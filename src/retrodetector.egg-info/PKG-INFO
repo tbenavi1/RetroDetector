@@ -1,0 +1,51 @@
+Metadata-Version: 2.4
+Name: retrodetector
+Version: 0.2.0.dev0
+Summary: Detect retrocopies from short- and long-read whole-genome sequencing data
+Author: T. Rhyker Ranallo-Benavidez, James E. Titus-McQuillan, Taylor D. Conway, Rebekah L. Rogers
+License: MIT License
+        
+        Copyright (c) 2022 Timothy Rhyker Ranallo-Benavidez
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the "Software"), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.
+        
+Project-URL: Repository, https://github.com/tbenavi1/RetroDetector
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Provides-Extra: dev
+Requires-Dist: pytest>=7; extra == "dev"
+Requires-Dist: ruff>=0.6; extra == "dev"
+Dynamic: license-file
+
+# RetroDetector
+
+RetroDetector looks for candidate retrocopies in genomic DNA sequencing. A read that crosses two exons of a parent transcript can be evidence that a spliced copy exists in the genome. Paired-end short reads identify candidate parent genes. Long reads can also place the copy on a reference genome and produce a consensus sequence. A call in one sample establishes neither biological function nor population frequency.
+
+The Snakemake workflow was developed with *Drosophila* data. The example includes two public samples that can be run independently. End-to-end validation of this revision and independent accuracy estimates are pending.
+
+- [Getting started](docs/source/start.rst) and [example accessions](docs/source/example.rst)
+- [Configuration](config/config.yaml), [detection logic](docs/source/pipeline.rst), and [output columns](docs/source/results.rst)
+- [Preparing an annotation for any organism](docs/source/annotation.rst) from a genome FASTA plus GTF or GFF3
+- [Development plan](docs/dev/PLAN.md)
+- [Publication and public-data validation plan](docs/source/validation.rst)
+
+## Authors
+
+T. Rhyker Ranallo-Benavidez, James E. Titus-McQuillan, Taylor D. Conway, Rebekah L. Rogers.

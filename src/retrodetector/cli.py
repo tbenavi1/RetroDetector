@@ -1,0 +1,99 @@
+"""Command-line entry point for RetroDetector."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from . import __version__
+from .annotation import AnnotationError, prepare_annotation
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="retrodetector",
+        description="Detect retrocopies from whole-genome sequencing reads.",
+    )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    prepare = commands.add_parser(
+        "prepare-annotation",
+        help="build spliced transcripts and exon-junction tables from a genome and annotation",
+        description=(
+            "Read a genome FASTA and a GTF or GFF3 annotation for any organism, and write a "
+            "FASTA of spliced multi-exon transcripts plus transcript and junction tables."
+        ),
+    )
+    prepare.add_argument(
+        "-g", "--genome", required=True, type=Path, help="genome FASTA (plain or gzip-compressed)"
+    )
+    prepare.add_argument(
+        "-a",
+        "--annotation",
+        required=True,
+        type=Path,
+        help="GTF or GFF3 annotation for the same assembly (plain or gzip-compressed)",
+    )
+    prepare.add_argument("-o", "--outdir", required=True, type=Path, help="output directory")
+    prepare.add_argument(
+        "--prefix", default="annotation", help="prefix for output file names (default: annotation)"
+    )
+    prepare.add_argument(
+        "--format",
+        choices=("auto", "gtf", "gff3"),
+        default="auto",
+        help="annotation format (default: detect from the file contents)",
+    )
+    prepare.add_argument(
+        "--legacy-tables",
+        action="store_true",
+        help="also write the headerless tables read by the legacy Snakemake workflow",
+    )
+    prepare.add_argument(
+        "--force",
+        action="store_true",
+        help="replace an existing output set that has the same prefix",
+    )
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = _build_parser().parse_args(argv)
+    if args.command == "prepare-annotation":
+        try:
+            summary = prepare_annotation(
+                genome=args.genome,
+                annotation=args.annotation,
+                outdir=args.outdir,
+                prefix=args.prefix,
+                annotation_format=args.format,
+                legacy_tables=args.legacy_tables,
+                overwrite=args.force,
+            )
+        except (AnnotationError, OSError) as error:
+            print(f"retrodetector: error: {error}", file=sys.stderr)
+            return 2
+        print(
+            f"Wrote {summary.multi_exon_transcripts} multi-exon transcripts and "
+            f"{summary.junctions} junctions from {summary.genes} genes to {args.outdir}. "
+            f"Single-exon transcripts (no junction signal): {summary.single_exon_transcripts}.",
+            file=sys.stderr,
+        )
+        for reason, count in summary.skipped.items():
+            print(f"Left out {count}: {reason}", file=sys.stderr)
+        if summary.legacy_incompatible_identifiers:
+            print(
+                f"Warning: {summary.legacy_incompatible_identifiers} transcripts have a ':' in "
+                "the transcript ID or a '-' in the gene ID. The legacy workflow scripts split "
+                "identifiers on those characters and will mishandle them.",
+                file=sys.stderr,
+            )
+        return 0
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

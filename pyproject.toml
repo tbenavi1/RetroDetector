@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retrodetector"
+version = "0.2.0.dev0"
+description = "Detect retrocopies from short- and long-read whole-genome sequencing data"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [
+    { name = "T. Rhyker Ranallo-Benavidez" },
+    { name = "James E. Titus-McQuillan" },
+    { name = "Taylor D. Conway" },
+    { name = "Rebekah L. Rogers" },
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.6"]
+
+[project.scripts]
+retrodetector = "retrodetector.cli:main"
+
+[project.urls]
+Repository = "https://github.com/tbenavi1/RetroDetector"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+# The legacy workflow scripts and the first regression tests predate these checks.
+# They are replaced stage by stage as logic moves into the package.
+extend-exclude = ["workflow", "docs", "tests/test_evidence.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]

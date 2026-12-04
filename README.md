@@ -6,6 +6,8 @@ The Snakemake workflow was developed with *Drosophila* data. The example include
 
 - [Getting started](docs/source/start.rst) and [example accessions](docs/source/example.rst)
 - [Configuration](config/config.yaml), [detection logic](docs/source/pipeline.rst), and [output columns](docs/source/results.rst)
+- [Preparing an annotation for any organism](docs/source/annotation.rst) from a genome FASTA plus GTF or GFF3
+- [Development plan](docs/dev/PLAN.md)
 - [Publication and public-data validation plan](docs/source/validation.rst)
 
 ## Authors

@@ -15,7 +15,7 @@ include: "rules/final_outputs.smk"
 rule all:
     input:
         expand(
-            "results/BAMS/{ref}/{sample}/transcriptome/short/{ref}.{sample}.transcriptome.short.sorted.bam",
+            "results/BAMS/{ref}/{sample}/transcriptome/short/{ref}.{sample}.transcriptome.short.sorted.bam.bai",
             ref=refs,
             sample=short_samples,
         ),
@@ -85,9 +85,14 @@ rule all:
             sample=short_samples,
         ),
         expand(
-            f"results/Summary/{{ref}}/{{sample}}/{{ref}}.{{sample}}.junctover{junction_overhang}.insertthresh{max_insertions}.totalsupport{read_support}.{strongthreshold}.results.txt",
+            f"results/Summary/{{ref}}/{{sample}}/short/{{ref}}.{{sample}}.junctover{junction_overhang}.insertthresh{max_insertions}.totalsupport{read_support}.{strongthreshold}.shortreads.numspannedjunctions.tsv",
             ref=refs,
             sample=short_samples,
+        ),
+        expand(
+            f"results/Summary/{{ref}}/{{sample}}/{{ref}}.{{sample}}.junctover{junction_overhang}.insertthresh{max_insertions}.totalsupport{read_support}.{strongthreshold}.results.txt",
+            ref=refs,
+            sample=short_and_long_samples,
         ),
         expand(
             f"results/Summary/{{ref}}/{{sample}}/{{ref}}.{{sample}}.junctover{junction_overhang}.insertthresh{max_insertions}.totalsupport{read_support}.{strongthreshold}.densityplots.png",

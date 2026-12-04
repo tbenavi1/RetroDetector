@@ -39,7 +39,7 @@ def get_num_matches(cigar):
 	if cigar == "*":
 		return 0
 	num_matches = 0
-	X = re.finditer("(\d+)([MIDNSHPX=])", cigar)
+	X = re.finditer(r"(\d+)([MIDNSHPX=])", cigar)
 	for block in X:
 		cigar_digits = int(block.group(1))
 		cigar_operation = block.group(2)
@@ -70,7 +70,7 @@ def get_flank_lengths(cigar, side):
 	flank_ops = {"S", "H"}
 	query_ops = {"M", "I", "=", "X"}
 	query_pos = 0
-	X = re.finditer("(\d+)([MIDNSHPX=])", cigar)
+	X = re.finditer(r"(\d+)([MIDNSHPX=])", cigar)
 	finished_left_flank = False
 	finished_right_flank = False
 	for block in X:
@@ -112,7 +112,7 @@ def subset_cigar_string(full_cigar, alignment_pos, ref_start, ref_stop):
 	"""
 	consumes_ref = {"M", "D", "N", "=", "X"}
 	assert alignment_pos <= ref_start
-	X = re.finditer("(\d+)([MIDNSHPX=])", full_cigar)
+	X = re.finditer(r"(\d+)([MIDNSHPX=])", full_cigar)
 	previous_block_stop = alignment_pos - 1
 	subset_cigar = ""
 	overlapping_region = False
@@ -146,7 +146,7 @@ def is_intronless(cigar, allowed_insertions):
 	and false otherwise.
 	"""
 	number_insertions = 0
-	X = re.finditer("(\d+)([MIDNSHPX=])", cigar)
+	X = re.finditer(r"(\d+)([MIDNSHPX=])", cigar)
 	for block in X:
 		cigar_digits = int(block.group(1))
 		cigar_operation = block.group(2)
@@ -177,7 +177,7 @@ def process_spanning_alignment(readname, transcript, tlen, left_overhang, right_
 	for junction in spanned_nonoverlapped_junctions:
 		spanned_intron_length = transcript_junction_to_intron_length[(transcript, junction)]
 		total_spanned_intron_length += spanned_intron_length
-	expected_genome_tlen = tlen + left_overhang + total_spanned_intron_length + right_overhang
+	expected_genome_tlen = abs(tlen) + left_overhang + total_spanned_intron_length + right_overhang
 	for junction in spanned_nonoverlapped_junctions:
 		output_spannedjunctions_file.write(f"{geneid}\t{transcript}\t{junction}\t{readname}\tnon-overlapping\t{expected_genome_tlen}\n")
 	return
@@ -253,12 +253,8 @@ def process_unpaired_alignment(readname, flag, transcript, pos, cigar, pnext, tl
 		output_spanningalignments_file.write(line)
 	return
 
-def process_alignment(readname, flag, transcript, pos, cigar, pnext, tlen, cigar_next, line):
+def process_alignment(original_readname, readname, flag, transcript, pos, cigar, pnext, tlen, cigar_next, line):
 	reads_mapped_to_parent_gene = transcript_to_reads_mapped_to_parent_gene[transcript]
-	if "_" in readname:
-		original_readname = readname.split("_")[0]
-	else:
-		original_readname = readname
 	if original_readname in reads_mapped_to_parent_gene:
 		read_is_mapped_to_parent_gene = True
 	else:
@@ -530,9 +526,8 @@ with open(sys.argv[9], "w") as output_spanningalignments_file, open(sys.argv[10]
 				readname, flag, transcript, pos, _, cigar, _, pnext, tlen, _, _, *optional_fields = line.strip().split()
 				flag, pos, pnext, tlen = int(flag), int(pos), int(pnext), int(tlen)
 				cigar_next = get_cigar_next(optional_fields)
-				process_alignment(readname, flag, transcript, pos, cigar, pnext, tlen, cigar_next, line)
+				process_alignment(readname, readname, flag, transcript, pos, cigar, pnext, tlen, cigar_next, line)
 				#process any alternate alignments
 				alternate_alignments = get_alternate_alignments(line)
 				for alternate_alignment in alternate_alignments:
-					readname, flag, transcript, pos, cigar, pnext, tlen, cigar_next, line = alternate_alignment
-					process_alignment(readname, flag, transcript, pos, cigar, pnext, tlen, cigar_next, line)
+					process_alignment(readname, *alternate_alignment)

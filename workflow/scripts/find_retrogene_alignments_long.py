@@ -31,7 +31,7 @@ def subset_cigar_string(full_cigar, alignment_pos, ref_start, ref_stop):
 	"""
 	consumes_ref = {"M", "D", "N", "=", "X"}
 	assert alignment_pos <= ref_start
-	X = re.finditer("(\d+)([MIDNSHPX=])", full_cigar)
+	X = re.finditer(r"(\d+)([MIDNSHPX=])", full_cigar)
 	previous_block_stop = alignment_pos - 1
 	subset_cigar = ""
 	overlapping_region = False
@@ -65,7 +65,7 @@ def is_intronless(cigar, allowed_insertions = 10):
 	and false otherwise.
 	"""
 	number_insertions = 0
-	X = re.finditer("(\d+)([MIDNSHPX=])", cigar)
+	X = re.finditer(r"(\d+)([MIDNSHPX=])", cigar)
 	for block in X:
 		cigar_digits = int(block.group(1))
 		cigar_operation = block.group(2)
@@ -79,7 +79,7 @@ def get_flank_regions(cigar):
 	flank_ops = {"S", "H"}
 	query_ops = {"M", "I", "=", "X"}
 	query_pos = 0
-	X = re.finditer("(\d+)([MIDNSHPX=])", cigar)
+	X = re.finditer(r"(\d+)([MIDNSHPX=])", cigar)
 	finished_left_flank = False
 	finished_right_flank = False
 	regions = []
@@ -126,12 +126,13 @@ with open(sys.argv[4], "w") as output_spanningalignments_file, open(sys.argv[5],
 				junctions = transcript_to_junctions[transcript]
 				geneid = transcript_to_geneid[transcript]
 				cigar_ref_len = ref_len(cigar)
+				alignment_end = pos + cigar_ref_len - 1
 				is_supporting_alignment = False
 				spanned_junctions = []
 				for junction in junctions:
 					junction = int(junction)
 					#if there is an alignment that spans junction_overhang base pairs on both sides of junction
-					if pos + junction_overhang - 1 <= junction <= pos + cigar_ref_len - junction_overhang:
+					if pos + junction_overhang - 1 <= junction <= alignment_end - junction_overhang:
 						region_cigar = subset_cigar_string(cigar, pos, junction - junction_overhang + 1, junction + junction_overhang)
 						#if this alignment does not have an intron
 						#aka, if the cigar has at most insertions_threshold insertions

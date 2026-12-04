@@ -1,7 +1,7 @@
 from collections import defaultdict
 
 short_read_strong_spanning_alignment_expected_genomic_insertion_size_threshold = snakemake.params.short_read_strong_spanning_alignment_expected_genomic_insertion_size_threshold
-junction_total_read_support_threshold = snakemake.params.junction_total_read_support_threshold
+junction_total_read_support_threshold = snakemake.params.read_support
 junction_strong_short_read_support_threshold = snakemake.params.junction_strong_short_read_support_threshold
 
 transcript_to_junctions = {}

@@ -24,7 +24,7 @@ def get_read_alignment_positions(cigar):
   flank_ops = {"S", "H"}
   query_ops = {"M", "I", "=", "X"}
   query_pos = 1
-  X = re.finditer("(\d+)([MIDNSHPX=])", cigar)
+  X = re.finditer(r"(\d+)([MIDNSHPX=])", cigar)
   finished_left_flank = False
   finished_right_flank = False
   regions = []
@@ -57,7 +57,7 @@ def convert_query_to_ref(full_cigar, read_reversed, alignment_pos, query_start, 
     query_start, query_stop = query_stop, query_start
   consumes_ref = {"M", "D", "N", "=", "X"}
   consumes_query = {"M", "I", "S", "H", "=", "X"}
-  X = re.finditer("(\d+)([MIDNSHPX=])", full_cigar)
+  X = re.finditer(r"(\d+)([MIDNSHPX=])", full_cigar)
   previous_ref_block_stop = alignment_pos - 1
   previous_query_block_stop = 1 - 1
   overlapping_region = False
@@ -115,13 +115,14 @@ with open(snakemake.input[0], "r") as input_transcript_sam_file:
 with open(snakemake.input[1], "r") as input_genome_sam_file, open(snakemake.output[0], "w") as output_file:
 	for line in input_genome_sam_file:
 		if not line.startswith("@"):
-			geneid, qname, flag, chrom, pos, mapq, cigar = line.strip().split()[:7]
+			fields = line.rstrip("\n").split("\t")  # GeneID followed by a SAM record
+			geneid, qname, flag, chrom, pos, mapq, cigar = fields[:7]
 			pos = int(pos)
 			flag = int(flag)
-			try:
-				AS = int(line.strip().split()[13][5:])
-			except:
+			score = next((tag[5:] for tag in fields[12:] if tag.startswith("AS:i:")), None)
+			if score is None:
 				continue
+			AS = int(score)
 			for transcript in geneid_to_transcripts[geneid]:
 				read_positions = read_geneid_transcript_to_positions[(qname, geneid, transcript)]
 				for read_position in read_positions:

@@ -1,7 +1,6 @@
 rule short_supporting_transcriptome:
     input:
-        bam="results/BAMS/{ref}/{sample}/transcriptome/short/{ref}.{sample}.transcriptome.short.sorted.bam",
-        bai="results/BAMS/{ref}/{sample}/transcriptome/short/{ref}.{sample}.transcriptome.short.sorted.bam.bai",
+        f"results/Spanned/{{ref}}/{{sample}}/short/{{ref}}.{{sample}}.junctover{junction_overhang}.insertthresh{max_insertions}.shortreads.spanningalignments.sam",
     output:
         bam="results/final_outputs/{ref}/{sample}/{sample}.shortread.supportingalignments.transcriptome.bam",
         bai="results/final_outputs/{ref}/{sample}/{sample}.shortread.supportingalignments.transcriptome.bam.bai",
@@ -10,8 +9,8 @@ rule short_supporting_transcriptome:
     log:
         "logs/short_supporting_transcriptome/{ref}.{sample}.log",
     shell:
-        "cp {input.bam} {output.bam}; "
-        "cp {input.bai} {output.bai}"
+        "samtools sort -o {output.bam:q} {input:q} && "
+        "samtools index {output.bam:q} {output.bai:q}"
 
 
 rule long_supporting_genome:
@@ -26,8 +25,8 @@ rule long_supporting_genome:
     log:
         "logs/long_supporting_genome/{ref}.{sample}.log",
     shell:
-        "mv {input.bam} {output.bam}; "
-        "mv {input.bai} {output.bai}"
+        "cp {input.bam:q} {output.bam:q} && "
+        "cp {input.bai:q} {output.bai:q}"
 
 
 rule long_supporting_transcriptome:
@@ -42,8 +41,8 @@ rule long_supporting_transcriptome:
     log:
         "logs/long_supporting_transcriptome/{ref}.{sample}.log",
     shell:
-        "mv {input.bam} {output.bam}; "
-        "mv {input.bai} {output.bai}"
+        "cp {input.bam:q} {output.bam:q} && "
+        "cp {input.bai:q} {output.bai:q}"
 
 
 rule retrogene_consensus_sequences:

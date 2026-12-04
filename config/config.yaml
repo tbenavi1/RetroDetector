@@ -19,6 +19,8 @@ fastqs:
       1:
         1: Downloads/SRR10728584_1.fastq.gz
         2: Downloads/SRR10728584_2.fastq.gz
+  # This run is from F1 females of an A4 x ISO1 cross (BioSample SAMN12476704).
+  "A4xISO1_F1":
     pacbio_hifi:
       1: Downloads/SRR10238607.fastq.gz
 

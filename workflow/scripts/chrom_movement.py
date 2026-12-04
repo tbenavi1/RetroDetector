@@ -29,13 +29,7 @@ with open(snakemake.input[0], "r") as input_file:
 			else:
 				x_to_x += 1
 
-a_to_a_pct = a_to_a/total*100
-a_to_x_pct = a_to_x/total*100
-x_to_a_pct = x_to_a/total*100
-x_to_x_pct = x_to_x/total*100
-
 with open(snakemake.output[0], "w") as output_file:
-	output_file.write(f"A to A: {a_to_a} ({a_to_a_pct:.2f}%)\n")
-	output_file.write(f"A to X: {a_to_x} ({a_to_x_pct:.2f}%)\n")
-	output_file.write(f"X to A: {x_to_a} ({x_to_a_pct:.2f}%)\n")
-	output_file.write(f"X to X: {x_to_x} ({x_to_x_pct:.2f}%)\n")
+	for label, count in (("A to A", a_to_a), ("A to X", a_to_x), ("X to A", x_to_a), ("X to X", x_to_x)):
+		percentage = f"{100 * count / total:.2f}%" if total else "NA"
+		output_file.write(f"{label}: {count} ({percentage})\n")

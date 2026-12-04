@@ -25,7 +25,7 @@ rule sort_anchors:
     log:
         "logs/sort_anchors/{ref}.{sample}.junctover{junction_overhang}.insertthresh{max_insertions}.totalsupport{read_support}.log",
     shell:
-        "cut -f1-13 {input} | sort -k1,1 -k2,2 -k9,9 -k10,10n -k11,11n > {output}"
+        "cut -f1-13 {input} | sort -k1,1 -k2,2 -k9,9 -k13,13 -k10,10n -k11,11n > {output}"
 
 
 rule cluster_anchors:

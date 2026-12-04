@@ -42,6 +42,8 @@ with gzip.open(snakemake.input[1], "rt") as input_transcriptome_file:
 		else:
 			line_length = len(line.strip())
 			transcript_length += line_length
+	if transcript_length > 0:
+		transcript_to_length[transcript] = transcript_length
 
 #def get_overlapping_geneids(retrogene_genome_location):
 #	overlapping_geneids = []

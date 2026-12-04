@@ -89,7 +89,7 @@ def gff3_text(models=MODELS) -> str:
 def read_table(path: Path) -> list[dict[str, str]]:
     header, *rows = path.read_text().splitlines()
     names = header.split("\t")
-    return [dict(zip(names, row.split("\t"))) for row in rows]
+    return [dict(zip(names, row.split("\t"), strict=True)) for row in rows]
 
 
 def read_fasta_records(path: Path) -> dict[str, str]:
@@ -378,7 +378,7 @@ def test_legacy_tables_match_the_legacy_parser(tmp_path):
     runpy.run_path(str(LEGACY_SCRIPT), init_globals={"snakemake": job})
 
     assert any(len(model[4]) > 1 for model in models)
-    for name, legacy_output in zip(legacy_names[1:], legacy_outputs[1:]):
+    for name, legacy_output in zip(legacy_names[1:], legacy_outputs[1:], strict=True):
         new = (outdir / f"annotation.legacy.{name}.tsv").read_text().splitlines()
         assert sorted(new) == sorted(legacy_output.read_text().splitlines()), name
     assert read_fasta_records(legacy_outputs[0]) == sequences

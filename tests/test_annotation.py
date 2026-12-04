@@ -8,9 +8,11 @@ import random
 import runpy
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import unquote
 
 import pytest
 
+import retrodetector.annotation as annotation_module
 from retrodetector.annotation import (
     AnnotationError,
     Transcript,
@@ -429,3 +431,231 @@ def test_command_line(tmp_path, genome, capsys):
         == 2
     )
     assert "error" in capsys.readouterr().err
+
+
+def gff3_models(tmp_path: Path, name: str, lines: list[str]):
+    path = tmp_path / name
+    path.write_text("\n".join(["##gff-version 3", *lines]) + "\n")
+    transcripts, skipped, _ = build_transcripts(parse_gff3(path))
+    return {t.transcript_id: t.gene_id for t in transcripts}, dict(skipped)
+
+
+EXONS = [
+    "c\t.\texon\t1\t5\t.\t+\t.\tParent=t1",
+    "c\t.\texon\t9\t12\t.\t+\t.\tParent=t1",
+]
+
+
+@pytest.mark.parametrize("parent_order", ["g1,g2", "g2,g1"])
+def test_gff3_transcript_with_two_genes_is_left_out_whatever_the_order(tmp_path, parent_order):
+    lines = [
+        "c\t.\tgene\t1\t12\t.\t+\t.\tID=g1",
+        "c\t.\tgene\t1\t12\t.\t+\t.\tID=g2",
+        f"c\t.\tmRNA\t1\t12\t.\t+\t.\tID=t1;Parent={parent_order}",
+        *EXONS,
+    ]
+    expected = {"t1": "transcript or one of its ancestors has more than one Parent"}
+    assert gff3_models(tmp_path, "a.gff3", lines) == ({}, expected)
+    # the same conflict spread over two lines that share an ID, in either line order
+    first, second = parent_order.split(",")
+    split_lines = [
+        *lines[:2],
+        f"c\t.\tmRNA\t1\t5\t.\t+\t.\tID=t1;Parent={first}",
+        f"c\t.\tmRNA\t9\t12\t.\t+\t.\tID=t1;Parent={second}",
+        *EXONS,
+    ]
+    assert gff3_models(tmp_path, "b.gff3", split_lines) == ({}, expected)
+
+
+def test_gff3_undeclared_relationships_are_left_out(tmp_path):
+    undeclared_gene = ["c\t.\tmRNA\t1\t12\t.\t+\t.\tID=t1;Parent=missing", *EXONS]
+    assert gff3_models(tmp_path, "a.gff3", undeclared_gene) == (
+        {},
+        {"t1": "an ancestor of the transcript is not declared in the annotation"},
+    )
+    assert gff3_models(tmp_path, "b.gff3", EXONS) == (
+        {},
+        {"t1": "transcript is not declared in the annotation"},
+    )
+    cycle = [
+        "c\t.\tgene\t1\t12\t.\t+\t.\tID=g1;Parent=t1",
+        "c\t.\tmRNA\t1\t12\t.\t+\t.\tID=t1;Parent=g1",
+        *EXONS,
+    ]
+    assert gff3_models(tmp_path, "c.gff3", cycle) == (
+        {},
+        {"t1": "Parent relationships form a cycle"},
+    )
+
+
+def test_gff3_gene_is_the_top_level_ancestor(tmp_path):
+    lines = [
+        "c\t.\tgene\t1\t50\t.\t+\t.\tID=g1",
+        "c\t.\tprimary_transcript\t1\t50\t.\t+\t.\tID=p1;Parent=g1",
+        "c\t.\tmiRNA\t1\t12\t.\t+\t.\tID=t1;Parent=p1",
+        *EXONS,
+        # exons attached directly to a top-level feature
+        "c\t.\tgene\t20\t40\t.\t-\t.\tID=g2",
+        "c\t.\texon\t20\t25\t.\t-\t.\tParent=g2",
+        "c\t.\texon\t30\t40\t.\t-\t.\tParent=g2",
+    ]
+    assert gff3_models(tmp_path, "a.gff3", lines) == ({"t1": "g1", "g2": "g2"}, {})
+
+
+def test_format_detection_honors_directive_and_skips_empty_attributes(tmp_path, genome):
+    declared = tmp_path / "declared.txt"
+    declared.write_text(
+        "##gff-version 3\n"
+        "chr1\t.\tregion\t1\t200\t.\t.\t.\t.\n"
+        "chr1\t.\tgene\t1\t40\t.\t+\t.\tID=g1\n"
+        "chr1\t.\tmRNA\t1\t40\t.\t+\t.\tID=t1;Parent=g1\n"
+        "chr1\t.\texon\t1\t10\t.\t+\t.\tParent=t1\n"
+        "chr1\t.\texon\t31\t40\t.\t+\t.\tParent=t1\n"
+    )
+    assert detect_format(declared) == "gff3"
+    genome_path = write_fasta(tmp_path / "genome.fa", genome)
+    arguments = ["prepare-annotation", "-g", str(genome_path), "-o", str(tmp_path / "out")]
+    assert main([*arguments, "-a", str(declared)]) == 0
+
+    undeclared = tmp_path / "undeclared.txt"
+    undeclared.write_text("\n".join(declared.read_text().splitlines()[1:]) + "\n")
+    assert detect_format(undeclared) == "gff3"
+    gtf = tmp_path / "gtf.txt"
+    gtf.write_text("##gff-version 2\nchr1\t.\tregion\t1\t200\t.\t.\t.\t\n" + gtf_text())
+    assert detect_format(gtf) == "gtf"
+    only_empty = tmp_path / "only_empty.txt"
+    only_empty.write_text("chr1\t.\tregion\t1\t200\t.\t.\t.\t.\n")
+    with pytest.raises(AnnotationError, match="no feature lines with attributes"):
+        detect_format(only_empty)
+
+
+def test_windows_line_endings(tmp_path, genome):
+    genome_path = write_fasta(tmp_path / "genome.fa", genome)
+    annotation = tmp_path / "crlf.gff3"
+    annotation.write_bytes(gff3_text().replace("\n", "\r\n").encode())
+    summary = prepare_annotation(genome_path, annotation, tmp_path / "out")
+    assert summary.multi_exon_transcripts == 4
+    assert summary.skipped == {}
+
+
+def test_free_text_cannot_break_table_columns(tmp_path, genome):
+    lines = [
+        "##gff-version 3",
+        "chr1\t.\tgene\t1\t40\t.\t+\t.\tID=g1;Name=alpha%09beta%0Agamma%0D 100%25",
+        "chr1\t.\tmRNA\t1\t40\t.\t+\t.\tID=t1;Parent=g1",
+        "chr1\t.\texon\t1\t10\t.\t+\t.\tParent=t1",
+        "chr1\t.\texon\t31\t40\t.\t+\t.\tParent=t1",
+        "chr1\t.\tmRNA\t1\t40\t.\t+\t.\tID=bad%09id;Parent=g1",
+        "chr1\t.\texon\t1\t10\t.\t+\t.\tParent=bad%09id",
+    ]
+    _summary, outdir = run(tmp_path, genome, "\n".join(lines) + "\n", ".gff3")
+    header, row = (outdir / "annotation.transcripts.tsv").read_text().split("\n")[:2]
+    assert len(row.split("\t")) == len(header.split("\t")) == 11
+    assert unquote(row.split("\t")[2]) == "alpha\tbeta\ngamma\r 100%"
+    skipped_lines = (outdir / "annotation.skipped.tsv").read_text().splitlines()
+    assert [len(line.split("\t")) for line in skipped_lines] == [2, 2]
+    assert unquote(skipped_lines[1].split("\t")[0]) == "bad\tid"
+
+
+def output_files(outdir: Path) -> list[str]:
+    return sorted(path.name for path in outdir.iterdir())
+
+
+def test_an_existing_output_set_is_refused_or_replaced_as_a_whole(tmp_path, genome):
+    genome_path = write_fasta(tmp_path / "genome.fa", genome)
+    first = tmp_path / "first.gtf"
+    first.write_text(gtf_text(MODELS[:1]))
+    second = tmp_path / "second.gtf"
+    second.write_text(gtf_text(MODELS[2:3]))
+    outdir = tmp_path / "out"
+    prepare_annotation(genome_path, first, outdir, legacy_tables=True)
+    before = {path.name: path.read_text() for path in outdir.iterdir()}
+    assert len(before) == 9
+
+    for legacy_tables in (False, True):
+        with pytest.raises(AnnotationError, match="already exist"):
+            prepare_annotation(genome_path, second, outdir, legacy_tables=legacy_tables)
+        assert {path.name: path.read_text() for path in outdir.iterdir()} == before
+
+    prepare_annotation(genome_path, second, outdir, overwrite=True)
+    assert output_files(outdir) == [
+        "annotation.junctions.tsv",
+        "annotation.multiexon.fa",
+        "annotation.skipped.tsv",
+        "annotation.summary.json",
+        "annotation.transcripts.tsv",
+    ]
+    assert [row["transcript_id"] for row in read_table(outdir / "annotation.transcripts.tsv")] == [
+        "txB1"
+    ]
+    # a different prefix is a different set and does not collide
+    prepare_annotation(genome_path, first, outdir, prefix="other")
+    assert len(output_files(outdir)) == 10
+
+
+def test_failed_publication_leaves_no_files(tmp_path, genome, monkeypatch):
+    genome_path = write_fasta(tmp_path / "genome.fa", genome)
+    annotation = tmp_path / "a.gtf"
+    annotation.write_text(gtf_text())
+
+    blocked = tmp_path / "blocked"
+    (blocked / "annotation.transcripts.tsv").mkdir(parents=True)
+    for overwrite in (False, True):
+        with pytest.raises(AnnotationError, match="not regular files"):
+            prepare_annotation(genome_path, annotation, blocked, overwrite=overwrite)
+        assert output_files(blocked) == ["annotation.transcripts.tsv"]
+
+    real_replace = annotation_module.os.replace
+    calls = []
+
+    def failing_replace(source, target):
+        calls.append(target)
+        if len(calls) == 3:
+            raise OSError("disk full")
+        real_replace(source, target)
+
+    monkeypatch.setattr(annotation_module.os, "replace", failing_replace)
+    outdir = tmp_path / "out"
+    with pytest.raises(OSError, match="disk full"):
+        prepare_annotation(genome_path, annotation, outdir, legacy_tables=True)
+    assert len(calls) == 3
+    assert output_files(outdir) == []
+
+
+@pytest.mark.parametrize("prefix", ["", ".hidden", "..", "a/b", "a b", "-x"])
+def test_prefix_must_be_a_plain_file_name_component(tmp_path, genome, prefix):
+    with pytest.raises(AnnotationError, match="invalid prefix"):
+        run(tmp_path, genome, gtf_text(), prefix=prefix)
+    assert not (tmp_path / "out").exists()
+
+
+def test_identifiers_the_legacy_scripts_mishandle_are_counted(tmp_path, genome, capsys):
+    lines = [
+        "##gff-version 3",
+        "chr1\t.\tgene\t1\t40\t.\t+\t.\tID=gene-A",
+        "chr1\t.\tmRNA\t1\t40\t.\t+\t.\tID=rna-1;Parent=gene-A",
+        "chr1\t.\texon\t1\t10\t.\t+\t.\tParent=rna-1",
+        "chr1\t.\texon\t31\t40\t.\t+\t.\tParent=rna-1",
+        "chr1\t.\tgene\t51\t90\t.\t+\t.\tID=geneB",
+        "chr1\t.\tmRNA\t51\t90\t.\t+\t.\tID=transcript:2;Parent=geneB",
+        "chr1\t.\texon\t51\t60\t.\t+\t.\tParent=transcript:2",
+        "chr1\t.\texon\t81\t90\t.\t+\t.\tParent=transcript:2",
+        "chr1\t.\tgene\t101\t140\t.\t+\t.\tID=geneC",
+        "chr1\t.\tmRNA\t101\t140\t.\t+\t.\tID=t3;Parent=geneC",
+        "chr1\t.\texon\t101\t110\t.\t+\t.\tParent=t3",
+        "chr1\t.\texon\t131\t140\t.\t+\t.\tParent=t3",
+    ]
+    genome_path = write_fasta(tmp_path / "genome.fa", genome)
+    annotation = tmp_path / "a.gff3"
+    annotation.write_text("\n".join(lines) + "\n")
+    arguments = ["prepare-annotation", "-g", str(genome_path), "-a", str(annotation)]
+    assert main([*arguments, "-o", str(tmp_path / "plain")]) == 0
+    assert "Warning" not in capsys.readouterr().err
+    assert main([*arguments, "-o", str(tmp_path / "legacy"), "--legacy-tables"]) == 0
+    assert "Warning: 2 transcripts" in capsys.readouterr().err
+    written = json.loads((tmp_path / "legacy/annotation.summary.json").read_text())
+    assert written["legacy_incompatible_identifiers"] == 2
+    assert main([*arguments, "-o", str(tmp_path / "legacy"), "--legacy-tables"]) == 2
+    assert "--force" in capsys.readouterr().err
+    assert main([*arguments, "-o", str(tmp_path / "legacy"), "--force"]) == 0
+    assert len(output_files(tmp_path / "legacy")) == 5

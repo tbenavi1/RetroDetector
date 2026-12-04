@@ -17,9 +17,14 @@ Then run::
        --outdir reference \
        --prefix dmel
 
-Both inputs may be plain or gzip-compressed, and the annotation format is
-detected from the file. The genome and annotation must use the same contig
-names.
+Both inputs may be plain or gzip-compressed. The genome and annotation must
+use the same contig names. The annotation format is detected from the file: a
+``##gff-version 3`` line means GFF3, and otherwise the first feature line that
+has attributes decides. Use ``--format`` to set it yourself.
+
+The files that share a prefix form one output set. The command refuses to run
+if any file of that set already exists, so one prefix never mixes results
+from two runs. Add ``--force`` to replace the whole previous set.
 
 Outputs
 -------
@@ -46,13 +51,26 @@ Outputs
 Coordinates are 1-based and inclusive. A junction position is the transcript
 coordinate of the last base of the upstream exon, in transcript orientation.
 
+Identifiers are written exactly as they appear in the annotation. Free text
+(the ``gene_name`` column and the ``record`` column of the skipped table) is
+percent-encoded where needed so that it cannot break the table: ``%09`` for a
+tab, ``%0A`` and ``%0D`` for line breaks, and ``%25`` for a percent sign. Any
+URL-decoding function restores the original text.
+
 How transcripts are built
 -------------------------
 
 * Only ``exon`` features are used. In GTF they are grouped by
-  ``transcript_id`` and ``gene_id``. In GFF3 they are grouped by ``Parent``,
-  and the gene is the parent of the transcript. Identifiers are kept exactly
-  as written in the annotation.
+  ``transcript_id`` and ``gene_id``.
+* In GFF3, exons are grouped by ``Parent``, which is the transcript. An exon
+  with several parents belongs to each of them. The gene is the top-level
+  ancestor of the transcript, found by following ``Parent`` upwards. Exons
+  attached directly to a top-level feature give a transcript that is its own
+  gene.
+* GFF3 relationships are resolved after the whole file has been read, so the
+  order of lines, and of the IDs inside a ``Parent`` attribute, does not
+  change the result. A transcript is left out when it or one of its ancestors
+  has more than one parent, or refers to a feature the file does not declare.
 * Exons that abut are merged, because they have no intron between them.
 * A transcript is left out, and listed in ``<prefix>.skipped.tsv``, when its
   exons overlap, lie on more than one contig or strand, fall outside the
@@ -73,3 +91,11 @@ Use with the current workflow
 Add ``--legacy-tables`` to also write the headerless ``coords``,
 ``junctions``, ``introns``, and ``intronlengths`` tables in the format the
 Snakemake workflow reads today. The workflow does not call this command yet.
+
+These tables match the layout the workflow expects, but the workflow scripts
+themselves split transcript locations on ``:`` and cut gene identifiers at
+``-``. Identifiers such as ``transcript:ENST00000454360`` (Ensembl GFF3) or
+``gene-Dmel_CG1234`` (NCBI GFF3) will therefore be mishandled downstream. The
+command prints a warning and records the count in the summary when it writes
+legacy tables for such identifiers. This has to be fixed in the workflow
+scripts, and tested end to end, before the two are connected.

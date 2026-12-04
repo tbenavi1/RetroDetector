@@ -52,6 +52,11 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also write the headerless tables read by the legacy Snakemake workflow",
     )
+    prepare.add_argument(
+        "--force",
+        action="store_true",
+        help="replace an existing output set that has the same prefix",
+    )
     return parser
 
 
@@ -66,6 +71,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 prefix=args.prefix,
                 annotation_format=args.format,
                 legacy_tables=args.legacy_tables,
+                overwrite=args.force,
             )
         except (AnnotationError, OSError) as error:
             print(f"retrodetector: error: {error}", file=sys.stderr)
@@ -78,6 +84,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         for reason, count in summary.skipped.items():
             print(f"Left out {count}: {reason}", file=sys.stderr)
+        if summary.legacy_incompatible_identifiers:
+            print(
+                f"Warning: {summary.legacy_incompatible_identifiers} transcripts have a ':' in "
+                "the transcript ID or a '-' in the gene ID. The legacy workflow scripts split "
+                "identifiers on those characters and will mishandle them.",
+                file=sys.stderr,
+            )
         return 0
     return 2
 

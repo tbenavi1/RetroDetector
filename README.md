@@ -1,5 +1,13 @@
 # RetroDetector
-A pipeline for identifying fixed and segregating retrocopies from short- and long-read whole genome sequencing data. RetroDetector is built on the [Snakemake](https://snakemake.readthedocs.io/en/stable/) workflow management system. For detailed documentation, please visit [Read the Docs](https://retrodetector.readthedocs.io/en/latest/index.html).
 
-# Authors
+RetroDetector looks for candidate retrocopies in genomic DNA sequencing. A read that crosses two exons of a parent transcript can be evidence that a spliced copy exists in the genome. Paired-end short reads identify candidate parent genes. Long reads can also place the copy on a reference genome and produce a consensus sequence. A call in one sample establishes neither biological function nor population frequency.
+
+The Snakemake workflow was developed with *Drosophila* data. The example includes two public samples that can be run independently. End-to-end validation of this revision and independent accuracy estimates are pending.
+
+- [Getting started](docs/source/start.rst) and [example accessions](docs/source/example.rst)
+- [Configuration](config/config.yaml), [detection logic](docs/source/pipeline.rst), and [output columns](docs/source/results.rst)
+- [Publication and public-data validation plan](docs/source/validation.rst)
+
+## Authors
+
 T. Rhyker Ranallo-Benavidez, James E. Titus-McQuillan, Taylor D. Conway, Rebekah L. Rogers.

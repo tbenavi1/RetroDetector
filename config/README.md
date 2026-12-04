@@ -1,1 +1,1 @@
-To add
+Edit [config.yaml](config.yaml) from the repository root before running the workflow. The two samples in the example have different genotypes. Group multiple technologies under one sample only when they belong to the same biological sample. See the [configuration guide](../docs/source/config.rst) for input formats and the [public example](../docs/source/example.rst) for accession records.

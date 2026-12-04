@@ -1,20 +1,24 @@
-FAQs
-====
+Frequently asked questions
+==========================
 
-What do I do if I have more than one set of short-read FASTQ files or more than one long-read FASTQ file for a given sample?
-----------------------------------------------------------------------------------------------------------------------------
+How do I add another library?
+-----------------------------
 
-All you need to do is to adjust the config.yaml file accordingly. For example, if you have two sets of short-read FASTQ files and three long-read FASTQ files for sample1, then the fastqs section of config.yaml would look something like this:
-
-.. code-block:: console
+Add an integer key under the existing sample and technology. For example,
+two paired-end libraries and one HiFi library from the same biological sample
+would look like this inside the configuration::
 
    fastqs:
-     short_paired_end:
-       sample1:
-         1: [sample1_short1_R1.fastq, sample1_short1_R2.fastq]
-         2: [sample1_short2_R1.fastq, sample1_short2_R2.fastq]
-     long:
-       sample1:
-         1: sample1_long1.fastq
-         2: sample1_long2.fastq
-         3: sample1_long3.fastq
+     specimen_A:
+       short:
+         1: {1: reads/lib1_R1.fq.gz, 2: reads/lib1_R2.fq.gz}
+         2: {1: reads/lib2_R1.fq.gz, 2: reads/lib2_R2.fq.gz}
+       pacbio_hifi:
+         1: reads/hifi.fq.gz
+
+Can a single sample tell me that a retrocopy is fixed?
+------------------------------------------------------
+
+A call gives evidence in the sequenced material. Estimating frequency requires
+multiple independent samples and a way to distinguish absence from insufficient
+coverage. Expression and function require additional evidence.

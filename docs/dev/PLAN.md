@@ -1,0 +1,117 @@
+# RetroDetector consolidated plan
+
+Approved by Rhyker on 4 December 2026
+Merges Claude's review, the independent review agent's review, and its written responses.
+
+Baseline: `main` at `cb37dbe` (original code) and `dev` at `a3e3945` (review agent fixes, tests, and docs).
+
+## 1. Decisions
+
+| Topic | Decision | Status |
+|---|---|---|
+| Scope | Organism-independent caller. Validate in fly and human first, and publish which event classes are supported in each. | Both agents agree |
+| Claims | Two separate claims, scored separately: (1) detecting the parent gene of a retrocopy from genomic DNA, and (2) placing the copy at a locus. | Both agree |
+| Technology | Long reads are the core. Short reads share the same evidence code and ship as full or "experimental" depending on benchmark results. | Both agree |
+| Priority | Fix the two places where evidence is lost (parent filter and projection) before changing aligners. | Both agree |
+| Packaging | Installable Python package with a command-line tool (pysam for alignment access). A thin, optional Snakemake workflow handles FASTQ mapping and calls the same command-line tool. No Slurm assumption. | Both agree |
+| Inputs | Genome FASTA plus GTF or GFF3. Reads as FASTQ, or as a genome BAM or CRAM. | Both agree |
+| BAM-first candidate selection | Build it, but keep the full transcriptome pass as the sensitivity comparator and fallback until measurements show what the shortcut misses. | Claude proposed, review agent qualified |
+| Aligners | Keep the legacy settings as a reproducibility arm. Choose new defaults from measured results, not from release notes. | Both agree |
+
+Terminology: "non-reference" means present in the sample and absent from the reference. "Segregating" means variable among individuals, which a single sample cannot show. The docs will use each term only where it applies.
+
+## 2. Placement tiers
+
+Every placed call is reported in one of three tiers, fixed before any benchmarking:
+
+1. **Unique site.** Supported by genomic flanks outside any mobile element, ideally on both sides.
+2. **Bounded.** An interval or an explicit set of indistinguishable sites.
+3. **Parent only.** Junction evidence with no usable placement.
+
+Parent recovery is scored separately, including for truncated and chimeric copies.
+
+## 3. Confirmed defects
+
+"Ran" means a fixture was executed. "Read" means code inspection only.
+
+| Defect | Found by | Evidence | Phase |
+|---|---|---|---|
+| Short-read parent filter removes every read name with any genome alignment in the parent's span, which discards the expected evidence for non-reference copies | Both | Ran (review agent fixture) | 3 |
+| Long-read anchors inside an insertion or clip project to a single base and are dropped. Split alignments are never joined. | Both | Ran (expected-failure test available) | 3 |
+| Clusters within 10 kb of the parent are discarded, and parent hits can use up a read's support before that happens | Claude (rule), review agent (support starvation) | Read | 3 |
+| Junction check counts reference span, so a deletion or skip across the junction still counts as support | Review agent | Read | 3 |
+| Greedy read assignment is order-dependent and does not rescore, and set ordering makes output nondeterministic | Review agent | Read | 3 |
+| Read identity relies on read-name strings (`_` suffixes, `lcl\|`), with no read group or mate number | Both | Read | 1 and 3 |
+| Code depends on bwa-specific tags and flags (`XA`, `SA`, `MC`, proper pair, `M`-only CIGAR counting) | Both | Read | 3 and 4 |
+| Score tag changed from `ms` (by position) to `AS` (by name), which can reverse cluster ranking | Both | Ran (two-read fixture). Real-data effect unmeasured. | 5 |
+| Annotation parser is tied to NCBI and FlyBase FASTA headers and has Drosophila special cases | Both | Read | 1 |
+| Undeclared outputs, unchecked subprocesses, parsing `needle` output by line number, and rules that consume their own inputs | Both | Read | 1 |
+| Per-transcript `samtools view` loop will not scale to human | Both | Read. Review agent's cost estimate is illustrative. | 4 |
+| Fixed thresholds (fragment window, 1 kb clustering, 1,000 bp "strong" pairs) are library- and organism-specific | Both | Read | 3 |
+| Matched-sample reports and plots are not exercised by any test or example, and lack declared dependencies | Both | Ran (dry run only) | 6 |
+
+## 4. Phases
+
+**Phase 0. Baseline (done).** Branch `dev`, commit identity, and push.
+
+**Phase 1. Package skeleton and annotation input.**
+- Create the `retrodetector` package and command-line entry point. Move existing logic in one stage at a time, and compare evidence rows against the legacy scripts on fixtures.
+- Annotation preparation from genome FASTA plus GTF or GFF3: transcript-to-gene table, strand-aware exon intervals, derived spliced sequences, and validation before any output is written.
+- Explicit evidence schema: molecule, mate, read group, transcript, evidence class, and origin as separate fields.
+- Housekeeping: `.gitignore`, remove built HTML and dead scripts, move manuscript-only analysis out of the tool, continuous integration with lint and tests, and add the insertion expected-failure test.
+
+**Phase 2. Simulation harness.**
+- Diploid truth manifests with both alleles and exact junctions.
+- Event classes: reference-present, homozygous and heterozygous non-reference, both strands, 5' and 3' truncation, near-parent, repeat-flanked, multiple copies per parent, paralogs, and chimeras.
+- Negative controls: parent only, intron-bearing DNA duplication, intron deletion at the parent, close paralog, and cDNA contamination.
+- Small cases run in continuous integration. Large cases run on the HPC.
+
+**Phase 3. Fix evidence loss.**
+- Replace the parent veto with evidence categories: intact parent, parent alignment consistent with intron loss, ambiguous, and distant insertion.
+- Reconstruct each molecule once across primary and supplementary records, identify transcript evidence and left and right flanks separately, and emit breakpoint records.
+- Turn parent proximity into an annotation instead of a filter.
+- Count aligned query bases on each side of a junction.
+- Make read assignment deterministic and keep tied explanations.
+- Estimate fragment size per library, with an override.
+
+**Phase 4. BAM and CRAM input, and scale.**
+- Input contract: matching reference, `@SQ` dictionary, read groups, full sequence for each read, and supplementary records. `MC`, `SA`, `XA`, and `AS` become optional because the tool recomputes what it needs.
+- Candidate-first path, measured against the full transcriptome pass on the same molecules.
+- Single-pass interval join to replace the per-transcript loop.
+
+**Phase 5. HPC runs (implementation agent, from written run specifications).**
+1. Legacy baseline on the public fly example, with versions, checksums, wall time, memory, and scratch recorded.
+2. Replay the same alignments with `ms` and with `AS`, and report rank changes and read reassignment.
+3. Aligner matrix on the simulation suite: bwa 0.7.17 legacy and default, bwa 0.7.19, bwa-mem2, and minibwa for short reads. minimap2 2.24 legacy and 2.31 with per-technology presets for long reads.
+4. Human-scale resource measurements.
+
+**Phase 6. Truth sets and accuracy.**
+- **Fly, parent detection.** PCR-confirmed line and gene pairs from Tan et al. 2016, matched to public DGRP short reads.
+- **Fly, non-reference placement.** A4-specific copies in the A4 x ISO1 F1 HiFi run, with truth built from the published A4 assembly by a method independent of RetroDetector.
+- **Human.** HG002, with the processed-pseudogene catalogue from Feng and Li 2021.
+- Freeze each truth table before looking at calls, hold out samples, and report denominators and the unresolved fraction.
+- The Rech et al. Raleigh strains are set aside as truth for now. The review agent found only one of the eight in Tan's discovery set and none among the PCR-confirmed pairs.
+
+**Phase 7. Comparison, docs, release, and manuscript.**
+- Compare with sideRETRO (short reads) and an assembly-based approach on the same data, after a literature check for newer tools.
+- Rewrite docs for the package, tag a release with a DOI, and limit claims to what the held-out evaluation supports.
+
+## 5. Roles and working rules
+
+| Who | Role |
+|---|---|
+| Rhyker | Decisions, co-author communication, and merges into `dev` and `main` |
+| Claude | Implementation on feature branches, run specifications, and plan upkeep |
+| Review agent | Independent review of each change before merge, and truth-table curation checks |
+| HPC implementation agent | Heavy runs from written specifications, returning results and logs |
+
+- All work lands on `dev` through reviewed feature branches. `main` moves only at release points.
+- One writer per checkout at a time. Each agent should work from its own clone where possible.
+- Every claim in a report is labeled as ran, read, inferred, or proposed.
+
+## 6. Open items
+
+1. **`ms` versus `AS`.** Rhyker to recall whether the original column choice was deliberate. The HPC replay will show how much it matters.
+2. **Claims not yet independently verified by Claude.** All come from the review agent with sources cited: the meaning of the four legacy `bwa mem` options, minibwa v0.7 not being flag-compatible with that command, the ten Tan et al. PCR pairs and their line numbers, HG002 being among Feng and Li's samples, and the `SRR10238607` to BioSample link.
+3. **Reference-present copies.** These could be annotated once per reference by aligning spliced transcripts to the genome, with reads used only to confirm presence and genotype. This is a proposal to evaluate in Phase 4.
+4. **Co-authors.** Scope and authorship to be confirmed by Rhyker.

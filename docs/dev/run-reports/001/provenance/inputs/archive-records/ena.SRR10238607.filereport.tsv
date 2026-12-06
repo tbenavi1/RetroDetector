@@ -1,0 +1,2 @@
+run_accession	sample_accession	secondary_sample_accession	experiment_accession	study_accession	scientific_name	instrument_model	library_strategy	library_layout	sample_title	read_count	base_count	fastq_md5	fastq_bytes
+SRR10238607	SAMN12476704	SRS5269936	SRX6957826	PRJNA573706	Drosophila melanogaster	Sequel II	WGS	SINGLE	Drosophila melanogaster F1 females from A4 X ISO1 cross	1057390	25844041905	3549346db37b5855160cee05719e6304	24401380432

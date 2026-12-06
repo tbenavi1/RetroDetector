@@ -1,0 +1,18 @@
+date: 2026-12-06T13:53:32-07:00
+host: g-c-1-4-03
+kernel: Linux 5.14.0-687.44.1.el9_8.x86_64 x86_64
+os: Rocky Linux 9.7 (Blue Onyx)
+commit: 4785bbe0e83d36586e4322ad0135c8acb5015ddf
+tracked changes: []
+snakemake: 9.14.3
+python: Python 3.12.3 (/tgen_labs/barthel/software/miniforge3_new/envs/snakemake/bin/python)
+conda: conda 26.1.0
+mamba: 2.4.0
+conda solver: solver: libmamba
+channel_priority: channel_priority: flexible
+slurm: slurm 24.11.6
+locale: LANG=C.UTF-8 LC_ALL=unset
+PATH=/tgen_labs/barthel/software/miniforge3_new/envs/snakemake/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
+sort: sort (GNU coreutils) 8.32
+gunzip: gunzip (gzip) 1.12
+bash: 5.1.8(1)-release

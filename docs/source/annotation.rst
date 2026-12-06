@@ -67,8 +67,24 @@ end in GT-AG, GC-AG, or AT-AC. The counts are in the summary under
 percentage usually means the annotation belongs to a different assembly, and
 the command prints a warning when it is below 80%.
 
+Introns that cannot be classified are counted apart from readable
+non-standard pairs: ``shorter_than_4bp`` for introns too short to have two
+separate ends, and ``ambiguous_bases`` when an end contains a base other than
+A, C, G, or T.
+
 The summary also gives the shortest, median, and longest intron, and the
 number of introns of 10 bp or shorter.
+
+What was left out
+-----------------
+
+The summary separates two kinds of omission. ``transcripts_left_out`` counts
+transcript models that have exons but could not be used. The fraction lost is
+that number divided by ``transcripts`` plus ``transcripts_left_out``.
+``features_without_transcript`` counts features that could not be attached to
+any transcript, such as a GFF3 exon with no ``Parent``. A transcript declared
+in the file with no exon features at all is not a model and appears in
+neither count.
 
 How transcripts are built
 -------------------------

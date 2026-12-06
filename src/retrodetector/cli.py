@@ -84,6 +84,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         for reason, count in summary.skipped.items():
             print(f"Left out {count}: {reason}", file=sys.stderr)
+        if summary.transcripts_left_out:
+            models = summary.transcripts + summary.transcripts_left_out
+            print(
+                f"Transcripts left out: {summary.transcripts_left_out} of {models} "
+                f"({100 * summary.transcripts_left_out / models:.1f}%).",
+                file=sys.stderr,
+            )
         if summary.distinct_introns:
             canonical = sum(summary.splice_sites[site] for site in CANONICAL_SPLICE_SITES)
             percent = 100 * canonical / summary.distinct_introns

@@ -3,6 +3,7 @@
 For: the HPC implementation agent
 Written by: Claude, 4 December 2026
 Plan reference: `docs/dev/PLAN.md`, Phase 5, item 1
+Amended: 4 December 2026, after review by the independent review agent. The amendments change what to collect and report, not how to run. They apply to a run that has already started.
 
 ## Purpose
 
@@ -101,14 +102,19 @@ Long reads (`A4xISO1_F1`):
 
 Short reads (`ISO1`):
 
-- `results/Summary/ncbi_dmel/ISO1/short/*.shortreads.numspannedjunctions.tsv` (all three variants)
-- the matching `*.coverage.across.junctions.tsv` files
+- `results/Summary/ncbi_dmel/ISO1/short/*.numspannedjunctions.tsv`
+- `results/Summary/ncbi_dmel/ISO1/short/*.coverage.across.junctions.tsv`
+
+Expect three files for each pattern: unfiltered, `no_alternate`, and `no_non_overlapping`. Report it if you find a different number.
 
 Reference tables:
 
 - `results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.coords.tsv`, `.junctions.tsv`, `.introns.tsv`, and `.intronlengths.tsv`
 
-Logs: the `logs/` directory and the Snakemake log, compressed.
+Logs, compressed:
+
+- the `logs/` directory and the Snakemake log
+- Slurm standard output and standard error for every job, including failed ones. Several rules declare a log file but do not redirect the tool's standard error into it. The bwa mapping rules are an example, so their diagnostics appear only in the job's standard error.
 
 ### 3. Files to keep on cluster storage
 
@@ -117,16 +123,20 @@ Do not delete these. Record their absolute paths and sizes in the report.
 - `results/BAMS/ncbi_dmel/*/genome/*/*.sorted.bam` and their indexes
 - `results/BAMS/ncbi_dmel/*/transcriptome/*/*.sorted.bam`
 - `results/Spanned/`, `results/Anchor/`, and `results/AS/` in full
-- the staged inputs under `Downloads/`
+- the staged inputs under `Downloads/`, including all FASTQ files. The merged BAMs leave out unmapped reads, so a later comparison that starts from all reads needs the FASTQ files.
 
 ### Numbers to report
 
 - reads in each input FASTQ
-- mapped records in each of the four merged BAMs (`samtools view -c`)
+- alignment records in each of the four merged BAMs (`samtools view -c`). Label these as alignment records, not reads. One read can have several records.
 - transcripts and junctions in the reference tables
 - long reads: junctions with at least `read_support` supporting reads, rows in each `AS` file, and rows in each of the final, main-chromosome, duplicate, and low-confidence tables
 - short reads: rows in `spannedjunctions.tsv` by evidence class (overlapping and non-overlapping), and transcripts and distinct genes in each `numspannedjunctions.tsv`
-- number of per-candidate consensus FASTA files that are empty, and number of `needle` outputs that are missing or empty
+- per-candidate consensus and alignment check. For every row of `*.genome.best.AS.diff`, look for that candidate's `*.consensus.fasta` and `*.needle` files under `results/retrogenes/ncbi_dmel/A4xISO1_F1/long/consensus/`, and count the candidates in each of these states:
+  - consensus FASTA: missing, header only or empty, or has sequence
+  - `needle` report: missing, empty, present with no `# Identity:` line that can be read, or present with a readable identity
+
+  Counting only the files that exist would miss absent ones. Both scripts can report success after their command has failed.
 
 ## Where to put the results
 

@@ -146,7 +146,28 @@ class Summary:
     junctions: int = 0
     transcripts_with_merged_abutting_exons: int = 0
     legacy_incompatible_identifiers: int = 0
+    distinct_introns: int = 0
+    introns_10bp_or_shorter: int = 0
+    intron_length: dict[str, int] = field(default_factory=dict)
+    splice_sites: dict[str, int] = field(default_factory=dict)
     skipped: dict[str, int] = field(default_factory=dict)
+
+
+CANONICAL_SPLICE_SITES = ("GT-AG", "GC-AG", "AT-AC")
+
+
+def splice_site(contig_sequence: bytes, intron_start: int, intron_end: int, strand: str) -> str:
+    """Return the first and last two bases of an intron in transcript orientation.
+
+    The result looks like "GT-AG". Introns shorter than four bases give "".
+    """
+    if intron_end - intron_start + 1 < 4:
+        return ""
+    first = contig_sequence[intron_start - 1 : intron_start + 1].upper()
+    last = contig_sequence[intron_end - 2 : intron_end].upper()
+    if strand == "-":
+        first, last = last.translate(_COMPLEMENT)[::-1], first.translate(_COMPLEMENT)[::-1]
+    return f"{first.decode()}-{last.decode()}"
 
 
 def _open_text(path: Path):
@@ -494,6 +515,8 @@ def prepare_annotation(
             handles["skipped"].write("record\treason\n")
             seen_contigs: set[str] = set()
             genes: set[str] = set()
+            splice_sites: Counter[str] = Counter()
+            intron_lengths: list[int] = []
             for contig, sequence in read_fasta(genome):
                 if contig in seen_contigs:
                     raise AnnotationError(f"{genome}: contig {contig} appears more than once")
@@ -501,6 +524,7 @@ def prepare_annotation(
                 models = sorted(
                     by_contig.get(contig, ()), key=lambda t: (t.start, t.end, t.transcript_id)
                 )
+                introns: set[tuple[int, int, str]] = set()
                 for transcript in models:
                     if transcript.end > len(sequence):
                         skipped.append((transcript.transcript_id, "exon extends past contig end"))
@@ -515,6 +539,10 @@ def prepare_annotation(
                     mishandled = ":" in transcript.transcript_id or "-" in transcript.gene_id
                     if legacy_tables and len(transcript.exons) > 1 and mishandled:
                         summary.legacy_incompatible_identifiers += 1
+                    introns.update(
+                        (junction.intron_start, junction.intron_end, transcript.strand)
+                        for junction in transcript.junctions
+                    )
                     genes.add(transcript.gene_id)
                     summary.transcripts += 1
                     summary.junctions += len(transcript.exons) - 1
@@ -522,6 +550,10 @@ def prepare_annotation(
                         summary.multi_exon_transcripts += 1
                     else:
                         summary.single_exon_transcripts += 1
+                for intron_start, intron_end, strand in introns:
+                    site = splice_site(sequence, intron_start, intron_end, strand)
+                    splice_sites[site if site in CANONICAL_SPLICE_SITES else "other"] += 1
+                    intron_lengths.append(intron_end - intron_start + 1)
             for contig in sorted(set(by_contig) - seen_contigs):
                 for transcript in by_contig[contig]:
                     skipped.append((transcript.transcript_id, "contig is not in the genome FASTA"))
@@ -545,6 +577,18 @@ def prepare_annotation(
             for record, reason in sorted(skipped):
                 handles["skipped"].write(f"{tsv_text(record)}\t{tsv_text(reason)}\n")
             summary.genome_contigs = len(seen_contigs)
+            summary.distinct_introns = len(intron_lengths)
+            summary.splice_sites = {
+                site: splice_sites[site] for site in (*CANONICAL_SPLICE_SITES, "other")
+            }
+            if intron_lengths:
+                intron_lengths.sort()
+                summary.introns_10bp_or_shorter = sum(length <= 10 for length in intron_lengths)
+                summary.intron_length = {
+                    "min": intron_lengths[0],
+                    "median": intron_lengths[len(intron_lengths) // 2],
+                    "max": intron_lengths[-1],
+                }
             summary.genes = len(genes)
             summary.skipped = dict(sorted(Counter(reason for _, reason in skipped).items()))
             json.dump(asdict(summary), handles["summary"], indent=2)

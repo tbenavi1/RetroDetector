@@ -46,7 +46,7 @@ Outputs
    * - ``<prefix>.skipped.tsv``
      - Every record that was left out, with the reason.
    * - ``<prefix>.summary.json``
-     - Inputs, tool version, and counts.
+     - Inputs, tool version, counts, intron lengths, and splice-site ends.
 
 Coordinates are 1-based and inclusive. A junction position is the transcript
 coordinate of the last base of the upstream exon, in transcript orientation.
@@ -56,6 +56,19 @@ Identifiers are written exactly as they appear in the annotation. Free text
 percent-encoded where needed so that it cannot break the table: ``%09`` for a
 tab, ``%0A`` and ``%0D`` for line breaks, and ``%25`` for a percent sign. Any
 URL-decoding function restores the original text.
+
+Checking that the genome and annotation match
+---------------------------------------------
+
+The command reads the first and last two bases of every distinct intron from
+the genome, in transcript orientation. In most organisms nearly all introns
+end in GT-AG, GC-AG, or AT-AC. The counts are in the summary under
+``splice_sites``, and the percentage is printed at the end of the run. A low
+percentage usually means the annotation belongs to a different assembly, and
+the command prints a warning when it is below 80%.
+
+The summary also gives the shortest, median, and longest intron, and the
+number of introns of 10 bp or shorter.
 
 How transcripts are built
 -------------------------

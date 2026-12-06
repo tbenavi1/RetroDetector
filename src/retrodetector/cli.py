@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from . import __version__
-from .annotation import AnnotationError, prepare_annotation
+from .annotation import CANONICAL_SPLICE_SITES, AnnotationError, prepare_annotation
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -84,6 +84,21 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         for reason, count in summary.skipped.items():
             print(f"Left out {count}: {reason}", file=sys.stderr)
+        if summary.distinct_introns:
+            canonical = sum(summary.splice_sites[site] for site in CANONICAL_SPLICE_SITES)
+            percent = 100 * canonical / summary.distinct_introns
+            print(
+                f"Distinct introns: {summary.distinct_introns}. With GT-AG, GC-AG, or AT-AC "
+                f"ends: {percent:.1f}%. Introns of 10 bp or shorter: "
+                f"{summary.introns_10bp_or_shorter}.",
+                file=sys.stderr,
+            )
+            if summary.distinct_introns >= 20 and percent < 80:
+                print(
+                    "Warning: few introns have standard splice-site ends. The genome and the "
+                    "annotation may come from different assemblies.",
+                    file=sys.stderr,
+                )
         if summary.legacy_incompatible_identifiers:
             print(
                 f"Warning: {summary.legacy_incompatible_identifiers} transcripts have a ':' in "

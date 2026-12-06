@@ -12,7 +12,7 @@ from urllib.parse import unquote
 
 import pytest
 
-import retrodetector.annotation as annotation_module
+import retrodetector.outputs as outputs_module
 from retrodetector.annotation import (
     AnnotationError,
     Transcript,
@@ -23,6 +23,7 @@ from retrodetector.annotation import (
     prepare_annotation,
 )
 from retrodetector.cli import main
+from retrodetector.outputs import OutputError
 
 LEGACY_SCRIPT = Path(__file__).resolve().parents[1] / "workflow/scripts/process_transcriptome.py"
 COMPLEMENT = str.maketrans("ACGT", "TGCA")
@@ -573,7 +574,7 @@ def test_an_existing_output_set_is_refused_or_replaced_as_a_whole(tmp_path, geno
     assert len(before) == 9
 
     for legacy_tables in (False, True):
-        with pytest.raises(AnnotationError, match="already exist"):
+        with pytest.raises(OutputError, match="already exist"):
             prepare_annotation(genome_path, second, outdir, legacy_tables=legacy_tables)
         assert {path.name: path.read_text() for path in outdir.iterdir()} == before
 
@@ -601,11 +602,11 @@ def test_failed_publication_leaves_no_files(tmp_path, genome, monkeypatch):
     blocked = tmp_path / "blocked"
     (blocked / "annotation.transcripts.tsv").mkdir(parents=True)
     for overwrite in (False, True):
-        with pytest.raises(AnnotationError, match="not regular files"):
+        with pytest.raises(OutputError, match="not regular files"):
             prepare_annotation(genome_path, annotation, blocked, overwrite=overwrite)
         assert output_files(blocked) == ["annotation.transcripts.tsv"]
 
-    real_replace = annotation_module.os.replace
+    real_replace = outputs_module.os.replace
     calls = []
 
     def failing_replace(source, target):
@@ -614,7 +615,7 @@ def test_failed_publication_leaves_no_files(tmp_path, genome, monkeypatch):
             raise OSError("disk full")
         real_replace(source, target)
 
-    monkeypatch.setattr(annotation_module.os, "replace", failing_replace)
+    monkeypatch.setattr(outputs_module.os, "replace", failing_replace)
     outdir = tmp_path / "out"
     with pytest.raises(OSError, match="disk full"):
         prepare_annotation(genome_path, annotation, outdir, legacy_tables=True)
@@ -624,7 +625,7 @@ def test_failed_publication_leaves_no_files(tmp_path, genome, monkeypatch):
 
 @pytest.mark.parametrize("prefix", ["", ".hidden", "..", "a/b", "a b", "-x"])
 def test_prefix_must_be_a_plain_file_name_component(tmp_path, genome, prefix):
-    with pytest.raises(AnnotationError, match="invalid prefix"):
+    with pytest.raises(OutputError, match="invalid prefix"):
         run(tmp_path, genome, gtf_text(), prefix=prefix)
     assert not (tmp_path / "out").exists()
 

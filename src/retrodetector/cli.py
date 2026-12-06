@@ -8,7 +8,9 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from . import __version__
-from .annotation import CANONICAL_SPLICE_SITES, AnnotationError, prepare_annotation
+from .annotation import CANONICAL_SPLICE_SITES, prepare_annotation
+from .errors import RetroDetectorError
+from .junction_evidence import write_junction_evidence
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -57,6 +59,56 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="replace an existing output set that has the same prefix",
     )
+
+    evidence = commands.add_parser(
+        "junction-evidence",
+        help="find reads that align across exon junctions of spliced transcripts",
+        description=(
+            "Read alignments of genomic DNA reads to the spliced transcripts written by "
+            "prepare-annotation, and write one evidence row for every alignment that crosses "
+            "an exon junction without its intron, plus the number of distinct molecules "
+            "supporting each junction. Example: samtools view -h reads.bam | retrodetector "
+            "junction-evidence --junctions ref.junctions.tsv --outdir out --prefix sample1"
+        ),
+    )
+    evidence.add_argument(
+        "-j",
+        "--junctions",
+        required=True,
+        type=Path,
+        help="junction table from prepare-annotation (<prefix>.junctions.tsv)",
+    )
+    evidence.add_argument(
+        "-s",
+        "--sam",
+        default="-",
+        help="alignments to the spliced transcripts as SAM text (default: standard input)",
+    )
+    evidence.add_argument("-o", "--outdir", required=True, type=Path, help="output directory")
+    evidence.add_argument("--prefix", required=True, help="prefix for output file names")
+    evidence.add_argument(
+        "--junction-overhang",
+        type=int,
+        default=10,
+        help="reference bases an alignment must cover on each side of a junction (default: 10)",
+    )
+    evidence.add_argument(
+        "--max-insertions",
+        type=int,
+        default=10,
+        help="most inserted read bases allowed within the overhang window (default: 10)",
+    )
+    evidence.add_argument(
+        "--min-support",
+        type=int,
+        default=10,
+        help="distinct molecules for a junction to count as supported (default: 10)",
+    )
+    evidence.add_argument(
+        "--force",
+        action="store_true",
+        help="replace an existing output set that has the same prefix",
+    )
     return parser
 
 
@@ -73,7 +125,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 legacy_tables=args.legacy_tables,
                 overwrite=args.force,
             )
-        except (AnnotationError, OSError) as error:
+        except (RetroDetectorError, OSError) as error:
             print(f"retrodetector: error: {error}", file=sys.stderr)
             return 2
         print(
@@ -106,6 +158,35 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "identifiers on those characters and will mishandle them.",
                 file=sys.stderr,
             )
+        return 0
+    if args.command == "junction-evidence":
+        try:
+            stream = sys.stdin if args.sam == "-" else open(args.sam)
+            try:
+                summary = write_junction_evidence(
+                    stream,
+                    junction_table=args.junctions,
+                    outdir=args.outdir,
+                    prefix=args.prefix,
+                    junction_overhang=args.junction_overhang,
+                    max_insertions=args.max_insertions,
+                    min_support=args.min_support,
+                    overwrite=args.force,
+                )
+            finally:
+                if stream is not sys.stdin:
+                    stream.close()
+        except (RetroDetectorError, OSError) as error:
+            print(f"retrodetector: error: {error}", file=sys.stderr)
+            return 2
+        print(
+            f"Read {summary.alignment_records} alignment records. "
+            f"{summary.supporting_records} records from {summary.supporting_molecules} "
+            f"molecules cross a junction. Junctions with at least {summary.min_support} "
+            f"supporting molecules: {summary.junctions_meeting_min_support}, in "
+            f"{summary.genes_meeting_min_support} genes.",
+            file=sys.stderr,
+        )
         return 0
     return 2
 

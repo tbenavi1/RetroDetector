@@ -1,0 +1,92 @@
+"""Shared fixtures: simulated reads aligned with minimap2 and passed through a caller stage."""
+
+from __future__ import annotations
+
+import io
+import runpy
+import sys
+from collections import defaultdict
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import pytest
+
+from retrodetector.annotation import prepare_annotation
+from retrodetector.simulate import Scenario, simulate_long_reads, write_simulation
+
+LEGACY_LONG_SCRIPT = (
+    Path(__file__).resolve().parents[1] / "workflow/scripts/find_retrogene_alignments_long.py"
+)
+# minimap2's "keep all chains" flag, which the workflow sets with -P
+ALL_CHAINS = 0x800000
+
+
+def sam_lines_from_minimap2(aligner, reads) -> list[str]:
+    """Align reads with mappy and write each hit as a SAM line, soft-clipping the ends."""
+    lines = []
+    for read in reads:
+        sequence = read.sequence.decode()
+        for hit in aligner.map(sequence):
+            before, after = hit.q_st, len(sequence) - hit.q_en
+            left, right = (before, after) if hit.strand == 1 else (after, before)
+            cigar = (f"{left}S" if left else "") + hit.cigar_str + (f"{right}S" if right else "")
+            flag = (16 if hit.strand == -1 else 0) | (0 if hit.is_primary else 256)
+            lines.append(
+                f"{read.name}\t{flag}\t{hit.ctg}\t{hit.r_st + 1}\t{hit.mapq}\t{cigar}"
+                "\t*\t0\t0\t*\t*\n"
+            )
+    return lines
+
+
+@pytest.fixture(scope="session")
+def long_read_run(tmp_path_factory):
+    """Return a function that simulates long reads and finds junction support for them.
+
+    The reads are aligned to the spliced transcripts with minimap2, using the preset and
+    the all-chains flag of the workflow, and then passed through the workflow's
+    long-read junction script with its default thresholds. Results are cached, since
+    several tests look at the same run.
+    """
+    mappy = pytest.importorskip("mappy", reason="needs minimap2's Python module")
+    cache: dict = {}
+
+    def run(seed: int, cdna_fraction: float = 0.0, long_depth: float = 30.0):
+        key = (seed, cdna_fraction, long_depth)
+        if key in cache:
+            return cache[key]
+        root = tmp_path_factory.mktemp(f"long{seed}")
+        scenario = Scenario(
+            seed=seed, long_depth=long_depth, short_depth=0, cdna_fraction=cdna_fraction
+        )
+        simulation = write_simulation(scenario, root / "sim")
+        prepare_annotation(
+            root / "sim/reference.fa", root / "sim/annotation.gtf", root / "ref", legacy_tables=True
+        )
+        aligner = mappy.Aligner(
+            str(root / "ref/annotation.multiexon.fa"), preset="map-ont", extra_flags=ALL_CHAINS
+        )
+        reads = {read.name: read for read in simulate_long_reads(simulation)}
+        lines = sam_lines_from_minimap2(aligner, reads.values())
+        outputs = [root / name for name in ("sam", "txt", "spanned", "flanks")]
+        arguments = [LEGACY_LONG_SCRIPT, 10, 10, root / "ref/annotation.legacy.junctions.tsv"]
+        with (
+            patch.object(sys, "argv", [str(value) for value in (*arguments, *outputs)]),
+            patch.object(sys, "stdin", io.StringIO("".join(lines))),
+        ):
+            runpy.run_path(str(LEGACY_LONG_SCRIPT))
+        support: dict[tuple[str, int], set[str]] = defaultdict(set)
+        for row in outputs[2].read_text().splitlines():
+            _gene, transcript_id, position, read_name = row.split("\t")
+            support[(transcript_id, int(position))].add(read_name)
+        cache[key] = SimpleNamespace(
+            simulation=simulation,
+            reads=reads,
+            sam_lines=lines,
+            support=dict(support),
+            transcripts={t.transcript_id: t for t in simulation.transcripts},
+            events={event.label: event for event in simulation.events},
+        )
+        return cache[key]
+
+    return run

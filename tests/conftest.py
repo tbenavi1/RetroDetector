@@ -20,6 +20,27 @@ LEGACY_LONG_SCRIPT = (
 )
 # minimap2's "keep all chains" flag, which the workflow sets with -P
 ALL_CHAINS = 0x800000
+# the workflow's defaults: bases an alignment must cover on each side of a junction, the
+# inserted bases it may have there, and the reads a junction needs to be called
+OVERHANG = 10
+MAX_INSERTIONS = 10
+READ_SUPPORT = 10
+
+
+def junction_support(sam_lines: list[str], junction_table: Path, workdir: Path) -> dict:
+    """Run the workflow's long-read junction script. Returns reads per (transcript, position)."""
+    outputs = [workdir / name for name in ("sam", "txt", "spanned", "flanks")]
+    arguments = [LEGACY_LONG_SCRIPT, OVERHANG, MAX_INSERTIONS, junction_table]
+    with (
+        patch.object(sys, "argv", [str(value) for value in (*arguments, *outputs)]),
+        patch.object(sys, "stdin", io.StringIO("".join(sam_lines))),
+    ):
+        runpy.run_path(str(LEGACY_LONG_SCRIPT))
+    support: dict[tuple[str, int], set[str]] = defaultdict(set)
+    for row in outputs[2].read_text().splitlines():
+        _gene, transcript_id, position, read_name = row.split("\t")
+        support[(transcript_id, int(position))].add(read_name)
+    return dict(support)
 
 
 def sam_lines_from_minimap2(aligner, reads) -> list[str]:
@@ -55,6 +76,47 @@ def long_read_run(tmp_path_factory):
         key = (seed, cdna_fraction, long_depth)
         if key in cache:
             return cache[key]
+        root = tmp_path_factory.mktemp(f"long{seed}")
+        scenario = Scenario(
+            seed=seed, long_depth=long_depth, short_depth=0, cdna_fraction=cdna_fraction
+        )
+        simulation = write_simulation(scenario, root / "sim")
+        prepare_annotation(
+            root / "sim/reference.fa", root / "sim/annotation.gtf", root / "ref", legacy_tables=True
+        )
+        aligner = mappy.Aligner(
+            str(root / "ref/annotation.multiexon.fa"), preset="map-ont", extra_flags=ALL_CHAINS
+        )
+        reads = {read.name: read for read in simulate_long_reads(simulation)}
+        lines = sam_lines_from_minimap2(aligner, reads.values())
+        by_position = junction_support(lines, root / "ref/annotation.legacy.junctions.tsv", root)
+        transcripts = {t.transcript_id: t for t in simulation.transcripts}
+        index_at = {
+            (t.transcript_id, junction.position): junction.index
+            for t in simulation.transcripts
+            for junction in t.junctions
+        }
+        # reads that truly cover enough bases on both sides of a junction without its
+        # intron, per (transcript, junction index) and origin (an event ID or "cdna")
+        spanning: dict[tuple[str, int], dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+        for read in reads.values():
+            for junction in read.junctions:
+                if min(junction.left, junction.right) >= OVERHANG:
+                    where = (junction.transcript_id, junction.index)
+                    spanning[where][junction.origin].add(read.name)
+        cache[key] = SimpleNamespace(
+            simulation=simulation,
+            reads=reads,
+            sam_lines=lines,
+            junction_table=root / "ref/annotation.legacy.junctions.tsv",
+            mappy_version=mappy.__version__,
+            # reads the junction stage reports, per (transcript, junction index)
+            reported={(t, index_at[(t, p)]): names for (t, p), names in by_position.items()},
+            spanning={where: dict(origins) for where, origins in spanning.items()},
+            transcripts=transcripts,
+            events={event.label: event for event in simulation.events},
+        )
+        return cache[key]
         root = tmp_path_factory.mktemp(f"long{seed}")
         scenario = Scenario(
             seed=seed, long_depth=long_depth, short_depth=0, cdna_fraction=cdna_fraction

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import gzip
 import json
 import random
@@ -65,8 +66,8 @@ def test_the_panel_has_one_event_of_each_kind(simulation):
     assert len(set(parents)) == len(LABELS) - 1  # every other event has its own parent
     assert events["nonref_het_near_parent"].distance_to_parent == SMALL.near_parent_distance
     assert {e.haplotypes for e in simulation.events if e.label.startswith("nonref_het")} == {
-        (0,),
         (1,),
+        (2,),
     }
     assert {label for label, event in events.items() if event.in_reference} == {
         "ref_full_forward",
@@ -128,7 +129,7 @@ def test_every_copy_is_where_the_truth_says(simulation):
 
 def test_haplotypes_differ_from_the_reference_only_by_their_events(simulation):
     tsd = SMALL.target_site_duplication
-    for haplotype in (0, 1):
+    for haplotype in (1, 2):
         for contig, reference in simulation.reference.items():
             expected = len(reference)
             for event in simulation.events:
@@ -140,7 +141,7 @@ def test_haplotypes_differ_from_the_reference_only_by_their_events(simulation):
                     )
             assert len(simulation.haplotypes[haplotype][contig]) == expected
     # with every event removed again, each haplotype is the reference
-    for haplotype in (0, 1):
+    for haplotype in (1, 2):
         for contig, sequence in simulation.haplotypes[haplotype].items():
             restored = bytearray(sequence)
             edits = [
@@ -162,7 +163,7 @@ def test_parent_genes_are_intact_except_for_the_deleted_intron(simulation):
     deletion = by_label(simulation)["control_intron_deletion"]
     for transcript in simulation.transcripts:
         gene = simulation.reference[transcript.contig][transcript.start - 1 : transcript.end]
-        for haplotype in (0, 1):
+        for haplotype in (1, 2):
             present = gene in simulation.haplotypes[haplotype][transcript.contig]
             deleted_here = (
                 transcript.gene_id == deletion.gene_id and haplotype in deletion.haplotypes
@@ -199,32 +200,40 @@ def test_error_free_reads_equal_their_origin(simulation):
     assert {first.source for first, _ in pairs} == {"genome", "cdna"}
     for first, second in pairs:
         assert first.name == second.name and len(first.sequence) == len(second.sequence) == length
-        if first.source == "cdna":
-            origin = exact_simulation.spliced(transcripts[first.contig])
-        else:
-            origin = exact_simulation.haplotypes[first.haplotype][first.contig]
-        fragment = origin[first.start - 1 : first.end]
-        if first.strand == "-":
-            fragment = reverse_complement(fragment)
-        assert first.sequence == fragment[:length]
-        assert second.sequence == reverse_complement(fragment[-length:])
+        assert (first.mate, second.mate) == (1, 2)
+        assert first.fragment == second.fragment and {first.strand, second.strand} == {"+", "-"}
+        for mate in (first, second):
+            if mate.source == "cdna":
+                origin = exact_simulation.spliced(transcripts[mate.contig])
+            else:
+                origin = exact_simulation.haplotypes[mate.haplotype][mate.contig]
+            # each mate is described by its own bases, not by the fragment
+            own = origin[mate.start - 1 : mate.end]
+            assert mate.sequence == (own if mate.strand == "+" else reverse_complement(own))
+            assert mate.fragment[0] <= mate.start <= mate.end <= mate.fragment[1]
+        forward = first if first.strand == "+" else second
+        assert forward.start == first.fragment[0]
     genomic = sum(read.source == "genome" for read in long_reads)
     assert sum(read.source == "cdna" for read in long_reads) == round(0.05 * genomic)
 
 
-def test_reads_are_labeled_with_the_events_they_overlap(simulation):
+def test_reads_are_labeled_with_the_events_they_touch(simulation):
     reads = list(simulate_long_reads(simulation))
     events = {event.event_id: event for event in simulation.events}
     labeled = 0
     for read in reads:
-        expected = {
-            event.event_id
-            for event in simulation.events
-            if event.contig == read.contig
-            and read.haplotype in event.haplotype_intervals
-            and event.haplotype_intervals[read.haplotype][0] <= read.end
-            and event.haplotype_intervals[read.haplotype][1] >= read.start
-        }
+        expected = set()
+        for event in simulation.events:
+            if event.contig != read.contig or read.haplotype not in event.haplotype_intervals:
+                continue
+            first, last = event.haplotype_intervals[read.haplotype]
+            if event.kind == "intron_deletion":
+                # there is no inserted base to touch, so both sides must be read
+                touched = read.start <= first and read.end >= last
+            else:
+                touched = first <= read.end and last >= read.start
+            if touched:
+                expected.add(event.event_id)
         assert set(read.events) == expected
         labeled += bool(expected)
         for event_id in read.events:
@@ -234,6 +243,140 @@ def test_reads_are_labeled_with_the_events_they_overlap(simulation):
     het = by_label(simulation)["nonref_het_full"]
     carriers = {read.haplotype for read in reads if het.event_id in read.events}
     assert carriers == set(het.haplotypes)
+
+
+def test_junction_sites_hold_the_exons_on_either_side(simulation):
+    """Each site is checked against the sequence, not against the code that placed it."""
+    transcripts = {t.transcript_id: t for t in simulation.transcripts}
+    events = {event.event_id: event for event in simulation.events}
+    expected_sites = sum(
+        len(event.retained_junctions) * len(event.haplotypes) for event in simulation.events
+    )
+    assert len(simulation.junction_sites) == expected_sites > 20
+    for site in simulation.junction_sites:
+        event, transcript = events[site.event_id], transcripts[site.transcript_id]
+        spliced = simulation.spliced(transcript)
+        position = transcript.junctions[site.index - 1].position
+        sequence = simulation.haplotypes[site.haplotype][site.contig]
+        before = sequence[site.left[0] - 1 : site.left[1]]
+        after = sequence[site.right[0] - 1 : site.right[1]]
+        if event.kind == "intron_deletion":
+            reads_like_transcript = transcript.strand == "+"
+        else:
+            reads_like_transcript = event.orientation == "+"
+        if reads_like_transcript:
+            assert site.left[1] + 1 == site.right[0]
+        else:
+            assert site.right[1] + 1 == site.left[0]
+            before, after = reverse_complement(before), reverse_complement(after)
+        assert len(before) >= 20 and len(after) >= 20
+        assert before == spliced[position - len(before) : position], (event.label, site)
+        assert after == spliced[position : position + len(after)], (event.label, site)
+    assert by_label(simulation)["control_dna_duplication"].event_id not in {
+        site.event_id for site in simulation.junction_sites
+    }
+
+
+def test_touching_a_copy_is_not_the_same_as_spanning_its_junction(simulation):
+    spanned = simulate_module._junctions_spanned
+    touched = simulate_module._events_touched
+    event = by_label(simulation)["nonref_het_full"]
+    (haplotype,) = event.haplotypes
+    sites = [s for s in simulation.junction_sites if s.event_id == event.event_id]
+    first, last = event.haplotype_intervals[haplotype]
+    # a read that ends on the first base of the copy touches it and spans nothing
+    assert touched(simulation, haplotype, event.contig, first - 500, first) == (event.event_id,)
+    assert spanned(simulation, haplotype, event.contig, first - 500, first) == ()
+    for site in sites:
+        low, high = sorted((site.left, site.right))
+        # up to the last base before the junction: one side only
+        assert spanned(simulation, haplotype, event.contig, low[0], low[1]) == ()
+        assert spanned(simulation, haplotype, event.contig, high[0], high[1]) == ()
+        (one,) = (
+            j
+            for j in spanned(simulation, haplotype, event.contig, low[1] - 8, high[0] + 4)
+            if j.index == site.index
+        )
+        assert {one.left, one.right} == {9, 5} and one.origin == event.event_id
+        assert (one.left == 9) == (site.left == low)
+    # the whole copy spans every retained junction, with the flanks of the truth manifest
+    whole = spanned(simulation, haplotype, event.contig, first, last)
+    assert [(j.index, j.left, j.right) for j in sorted(whole, key=lambda j: j.index)] == [
+        (j.index, j.left_flank, j.right_flank) for j in event.retained_junctions
+    ]
+    # the other haplotype does not carry this copy at all
+    other = 3 - haplotype
+    assert spanned(simulation, other, event.contig, first, last) == ()
+
+    deletion = by_label(simulation)["control_intron_deletion"]
+    (haplotype,) = deletion.haplotypes
+    left, right = deletion.haplotype_intervals[haplotype]
+    for start, end in ((left - 300, left), (right, right + 300)):
+        # reads that end at the lost intron, or start after it, do not show its loss
+        assert touched(simulation, haplotype, deletion.contig, start, end) == ()
+        assert spanned(simulation, haplotype, deletion.contig, start, end) == ()
+    assert touched(simulation, haplotype, deletion.contig, left - 30, right + 11) == (
+        deletion.event_id,
+    )
+    (one,) = spanned(simulation, haplotype, deletion.contig, left - 30, right + 11)
+    assert {one.left, one.right} == {31, 12}
+
+
+def replace_simulation(simulation, **changes):
+    """The same genome and events with other read settings."""
+    return replace(simulation, scenario=replace(simulation.scenario, **changes))
+
+
+def test_reads_list_the_junctions_they_span(simulation):
+    reads = list(simulate_long_reads(replace_simulation(simulation, cdna_fraction=0.05)))
+    transcripts = {t.transcript_id: t for t in simulation.transcripts}
+    sites = {(s.event_id, s.index, s.haplotype): s for s in simulation.junction_sites}
+    genomic = cdna = 0
+    for read in reads:
+        if read.source == "cdna":
+            transcript = transcripts[read.contig]
+            assert [(j.origin, j.index, j.left, j.right) for j in read.junctions] == [
+                ("cdna", j.index, j.position, transcript.length - j.position)
+                for j in transcript.junctions
+            ]
+            cdna += 1
+            continue
+        for junction in read.junctions:
+            site = sites[(junction.origin, junction.index, read.haplotype)]
+            assert junction.origin in read.events
+            assert junction.left == min(read.end, site.left[1]) - max(read.start, site.left[0]) + 1
+            assert junction.left > 0 and junction.right > 0
+            genomic += 1
+        if not read.events:
+            # a read of a parent gene keeps its introns, so it spans no junction
+            assert read.junctions == ()
+    assert genomic > 50 and cdna > 5
+
+
+def test_a_mate_is_labeled_by_its_own_bases(simulation):
+    """An event in the unsequenced middle of a fragment belongs to neither mate."""
+    wide = replace_simulation(simulation, short_fragment_length=(700, 30), short_depth=30)
+    length = SMALL.short_read_length
+    in_the_middle = one_mate_only = 0
+    for first, second in simulate_short_reads(wide):
+        if first.source != "genome":
+            continue
+        start, end = first.fragment
+        for event in simulation.events:
+            if event.contig != first.contig or first.haplotype not in event.haplotype_intervals:
+                continue
+            low, high = event.haplotype_intervals[first.haplotype]
+            if event.kind == "intron_deletion" or not (low <= end and high >= start):
+                continue
+            labels = (event.event_id in first.events, event.event_id in second.events)
+            if low > start + length - 1 and high < end - length + 1:
+                assert labels == (False, False)
+                in_the_middle += 1
+            one_mate_only += labels[0] != labels[1]
+        for mate in (first, second):
+            for junction in mate.junctions:
+                assert junction.left + junction.right <= length
+    assert in_the_middle >= 1 and one_mate_only > 20
 
 
 def test_depth_is_close_to_the_request(simulation):
@@ -311,6 +454,70 @@ def test_written_files_match_the_simulation(tmp_path):
     assert len(first_names) == manifest["short_read_pairs"]
 
 
+def read_table(path) -> list[dict]:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt", newline="") as handle:
+        return list(csv.DictReader(handle, delimiter="\t"))
+
+
+def test_the_public_files_agree_on_haplotypes_and_junctions(tmp_path):
+    """Joining the files on event ID and haplotype number must work as written."""
+    scenario = replace(SMALL, long_depth=10, short_depth=6, cdna_fraction=0.02)
+    simulation = write_simulation(scenario, tmp_path / "sim")
+    events = {row["event_id"]: row for row in read_table(tmp_path / "sim/truth.events.tsv")}
+    manifest = json.loads((tmp_path / "sim/truth.json").read_text())
+    by_haplotype = {1: 0, 2: 0}
+    for record in manifest["events"]:
+        row = events[record["event_id"]]
+        assert [int(h) for h in row["haplotypes"].split(",")] == record["haplotypes"]
+        assert set(record["haplotypes"]) <= {1, 2}
+        assert set(record["haplotype_intervals"]) == {str(h) for h in record["haplotypes"]}
+        for haplotype in (1, 2):
+            interval = record["haplotype_intervals"].get(str(haplotype))
+            written = row[f"haplotype{haplotype}_interval"]
+            assert written == ("." if interval is None else f"{interval[0]}-{interval[1]}")
+            if interval and record["kind"] != "intron_deletion":
+                # the interval indexes the FASTA file with the same number in its name
+                fasta = (tmp_path / f"sim/sample.haplotype{haplotype}.fa").read_text()
+                contigs = dict(
+                    (block.split("\n", 1)[0], block.split("\n", 1)[1].replace("\n", ""))
+                    for block in fasta.split(">")[1:]
+                )
+                copy = contigs[record["contig"]][interval[0] - 1 : interval[1]]
+                event = next(e for e in simulation.events if e.event_id == record["event_id"])
+                assert copy.encode() == expected_insert(simulation, event)
+        if len(record["haplotypes"]) == 1:
+            by_haplotype[record["haplotypes"][0]] += 1
+    assert min(by_haplotype.values()) >= 2  # heterozygous events on each haplotype
+
+    for name, paired in (("long", False), ("short", True)):
+        rows = read_table(tmp_path / f"sim/truth.reads.{name}.tsv.gz")
+        assert list(rows[0]) == list(simulate_module.READ_TRUTH_COLUMNS)
+        assert {row["mate"] for row in rows} == ({"1", "2"} if paired else {"."})
+        assert {row["haplotype"] for row in rows} == {"1", "2", "."}
+        carriers: dict[str, set[str]] = {}
+        for row in rows:
+            assert (row["haplotype"] == ".") == (row["source"] == "cdna")
+            assert int(row["fragment_start"]) <= int(row["start"]) <= int(row["end"])
+            assert int(row["end"]) <= int(row["fragment_end"])
+            if not paired:
+                assert (row["fragment_start"], row["fragment_end"]) == (row["start"], row["end"])
+            for event_id in filter(None, row["events"].strip(".").split(",")):
+                carriers.setdefault(event_id, set()).add(row["haplotype"])
+            for entry in filter(None, row["junctions"].strip(".").split(",")):
+                origin, transcript_id, index, left, right = entry.split(":")
+                assert int(left) > 0 and int(right) > 0
+                if origin == "cdna":
+                    assert row["source"] == "cdna" and transcript_id == row["contig"]
+                else:
+                    assert events[origin]["transcript_id"] == transcript_id
+                    assert index in events[origin]["retained_junctions"].split(",")
+                    assert row["haplotype"] in events[origin]["haplotypes"].split(",")
+        # every event is seen on exactly the haplotypes that the event table gives it
+        for event_id, row in events.items():
+            assert carriers[event_id] == set(row["haplotypes"].split(",")), (name, event_id)
+
+
 def test_a_simulation_directory_appears_only_when_complete(tmp_path, monkeypatch):
     occupied = tmp_path / "occupied"
     occupied.mkdir()
@@ -343,6 +550,15 @@ def test_scenarios_that_cannot_be_built_are_errors():
         build_simulation(replace(SMALL, long_error_rate=1.0))
     with pytest.raises(SimulationError, match="short_depth"):
         build_simulation(replace(SMALL, short_depth=-1))
+    for name, value in (
+        ("long_depth", float("nan")),
+        ("short_depth", float("inf")),
+        ("cdna_fraction", float("inf")),
+        ("long_error_rate", float("nan")),
+        ("short_error_rate", float("inf")),
+    ):
+        with pytest.raises(SimulationError, match=name):
+            build_simulation(replace(SMALL, **{name: value}))
 
 
 def test_command_line(tmp_path, capsys):
@@ -363,3 +579,8 @@ def test_command_line(tmp_path, capsys):
     assert json.loads((tmp_path / "sim/truth.json").read_text())["scenario"]["seed"] == 3
     assert main(arguments) == 2
     assert "already exists" in capsys.readouterr().err
+    for option, value in (("--long-depth", "nan"), ("--cdna-fraction", "inf")):
+        refused = ["simulate", "--outdir", str(tmp_path / "bad"), option, value]
+        assert main(refused) == 2
+        assert "finite number" in capsys.readouterr().err
+        assert not (tmp_path / "bad").exists()

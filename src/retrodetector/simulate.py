@@ -12,7 +12,9 @@ that was copied, the junctions that part retains, and its location on the refere
 on each haplotype. Callers are scored against that manifest.
 
 Coordinates are 1-based and inclusive. A non-reference insertion at ``position`` lies
-between reference bases ``position`` and ``position + 1``.
+between reference bases ``position`` and ``position + 1``. The two haplotypes of the
+sample are numbered 1 and 2 everywhere: in these objects, in every file, and in the
+names of the haplotype FASTA files.
 
 Not simulated yet: repeat-flanked insertions, paralogs, chimeric copies, and genes with
 several isoforms.
@@ -29,6 +31,7 @@ import shutil
 import uuid
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
+from functools import cached_property
 from pathlib import Path
 
 from . import __version__
@@ -91,7 +94,7 @@ class Event:
     gene_id: str
     transcript_id: str
     in_reference: bool  # True: the reference genome contains it too
-    haplotypes: tuple[int, ...]  # sample haplotypes that carry it (0 and 1)
+    haplotypes: tuple[int, ...]  # sample haplotypes that carry it (1 and 2)
     contig: str
     position: int  # see the module description
     reference_end: int  # last reference base of the event when in_reference, else position
@@ -107,18 +110,55 @@ class Event:
 
 
 @dataclass(frozen=True)
+class SpannedJunction:
+    """A junction without its intron, covered by a read on both sides.
+
+    ``left`` and ``right`` count the transcript bases next to the junction that the read
+    covers, before and after it in transcript order. A caller that asks for 10 bases on
+    each side can be supported by this read only when both are at least 10.
+    """
+
+    origin: str  # an event ID, or "cdna" for a read from a spliced transcript
+    transcript_id: str
+    index: int
+    left: int
+    right: int
+
+
+@dataclass(frozen=True)
+class JunctionSite:
+    """Where one intron-less junction of an event lies on one haplotype."""
+
+    event_id: str
+    transcript_id: str
+    index: int
+    haplotype: int
+    contig: str
+    left: tuple[int, int]  # haplotype interval of the transcript bases before the junction
+    right: tuple[int, int]  # and of those after it. The two intervals touch.
+
+
+@dataclass(frozen=True)
 class Read:
-    """A simulated read and its origin."""
+    """A simulated read, or one mate of a pair, and its origin.
+
+    ``start``, ``end``, ``strand``, ``events``, and ``junctions`` describe the bases of
+    this read itself. For a mate, ``fragment`` is the interval of the whole fragment,
+    including the part between the mates that neither of them sequences.
+    """
 
     name: str
     sequence: bytes
     source: str  # "genome" or "cdna"
-    haplotype: int  # -1 for cDNA reads
+    haplotype: int | None  # 1 or 2. None for cDNA reads, which come from no haplotype.
     contig: str  # a transcript ID for cDNA reads
     start: int  # on the haplotype, or on the transcript for cDNA reads
     end: int
     strand: str
-    events: tuple[str, ...]  # events whose sequence the read overlaps
+    events: tuple[str, ...]  # events this read touches, see _events_touched
+    junctions: tuple[SpannedJunction, ...] = ()
+    mate: int = 0  # 1 or 2 for the mates of a pair, 0 for a single read
+    fragment: tuple[int, int] | None = None
 
 
 @dataclass
@@ -127,10 +167,66 @@ class Simulation:
     reference: dict[str, bytes]
     transcripts: list[Transcript]
     events: list[Event]
-    haplotypes: tuple[dict[str, bytes], dict[str, bytes]]
+    haplotypes: dict[int, dict[str, bytes]]  # keyed by haplotype number, 1 and 2
+    # per haplotype and contig, in reference order: ("insert", position, bases added) and
+    # ("delete", first base, last base)
+    edits: dict[int, dict[str, tuple[tuple[str, int, int], ...]]] = field(default_factory=dict)
 
     def spliced(self, transcript: Transcript) -> bytes:
         return transcript.spliced_sequence(self.reference[transcript.contig])
+
+    def haplotype_position(self, haplotype: int, contig: str, position: int) -> int | None:
+        """Where a reference base lies on a haplotype. None when that haplotype lacks it."""
+        shift = 0
+        for kind, first, second in self.edits.get(haplotype, {}).get(contig, ()):
+            if kind == "insert":
+                if position > first:
+                    shift += second
+            elif first <= position <= second:
+                return None
+            elif position > second:
+                shift -= second - first + 1
+        return position + shift
+
+    @cached_property
+    def junction_sites(self) -> tuple[JunctionSite, ...]:
+        """Every place in the sample where two exons are joined without their intron."""
+        by_id = {transcript.transcript_id: transcript for transcript in self.transcripts}
+        sites = []
+        for event in self.events:
+            transcript = by_id[event.transcript_id]
+            for haplotype, (first, last) in sorted(event.haplotype_intervals.items()):
+                for junction in event.retained_junctions:
+                    if event.kind == "intron_deletion":
+                        # first and last are the two bases on either side of the lost intron
+                        model = transcript.junctions[junction.index - 1]
+                        before = next(e for e in transcript.exons if e[1] == model.intron_start - 1)
+                        after = next(e for e in transcript.exons if e[0] == model.intron_end + 1)
+                        low = (first - (before[1] - before[0]), first)
+                        high = (last, last + (after[1] - after[0]))
+                        left, right = (low, high) if transcript.strand == "+" else (high, low)
+                    elif event.orientation == "+":
+                        left = (first, first + junction.left_flank - 1)
+                        right = (left[1] + 1, left[1] + junction.right_flank)
+                    else:
+                        # the copy is reversed: its poly-A tail comes first, as poly-T
+                        right = (
+                            first + event.poly_a,
+                            first + event.poly_a + junction.right_flank - 1,
+                        )
+                        left = (right[1] + 1, right[1] + junction.left_flank)
+                    sites.append(
+                        JunctionSite(
+                            event.event_id,
+                            event.transcript_id,
+                            junction.index,
+                            haplotype,
+                            event.contig,
+                            left,
+                            right,
+                        )
+                    )
+        return tuple(sites)
 
 
 class _Gaps:
@@ -250,35 +346,36 @@ def _distance(transcript: Transcript, contig: str, start: int, end: int) -> int 
 # The panel: one event of each kind, on its own parent gene unless stated otherwise.
 # (label, kind, in_reference, haplotypes, orientation, part of the transcript, near parent)
 _PANEL = (
-    ("ref_full_forward", "retrocopy", True, (0, 1), "+", "full", False),
-    ("ref_full_reverse", "retrocopy", True, (0, 1), "-", "full", False),
-    ("nonref_hom_full", "retrocopy", False, (0, 1), "+", "full", False),
-    ("nonref_het_full", "retrocopy", False, (0,), "-", "full", False),
-    ("nonref_het_5prime_truncated", "retrocopy", False, (1,), "+", "5prime", False),
-    ("nonref_het_3prime_truncated", "retrocopy", False, (0,), "-", "3prime", False),
-    ("nonref_het_near_parent", "retrocopy", False, (1,), "+", "full", True),
-    ("two_copies_ref", "retrocopy", True, (0, 1), "+", "full", False),
-    ("two_copies_nonref", "retrocopy", False, (0,), "-", "full", False),  # same parent as above
-    ("control_dna_duplication", "dna_duplication", False, (1,), "+", "gene", False),
-    ("control_intron_deletion", "intron_deletion", False, (0,), "+", "intron", False),
+    ("ref_full_forward", "retrocopy", True, (1, 2), "+", "full", False),
+    ("ref_full_reverse", "retrocopy", True, (1, 2), "-", "full", False),
+    ("nonref_hom_full", "retrocopy", False, (1, 2), "+", "full", False),
+    ("nonref_het_full", "retrocopy", False, (1,), "-", "full", False),
+    ("nonref_het_5prime_truncated", "retrocopy", False, (2,), "+", "5prime", False),
+    ("nonref_het_3prime_truncated", "retrocopy", False, (1,), "-", "3prime", False),
+    ("nonref_het_near_parent", "retrocopy", False, (2,), "+", "full", True),
+    ("two_copies_ref", "retrocopy", True, (1, 2), "+", "full", False),
+    ("two_copies_nonref", "retrocopy", False, (1,), "-", "full", False),  # same parent as above
+    ("control_dna_duplication", "dna_duplication", False, (2,), "+", "gene", False),
+    ("control_intron_deletion", "intron_deletion", False, (1,), "+", "intron", False),
 )
 
 
 def build_simulation(scenario: Scenario) -> Simulation:
     """Build the reference, the events of the panel, and the two sample haplotypes."""
     for name in ("long_error_rate", "short_error_rate"):
-        if not 0 <= getattr(scenario, name) < 1:
+        if not 0 <= getattr(scenario, name) < 1:  # also false for a value that is not a number
             raise SimulationError(f"{name} must be at least 0 and less than 1")
     for name in ("long_depth", "short_depth", "cdna_fraction"):
-        if getattr(scenario, name) < 0:
-            raise SimulationError(f"{name} must not be negative")
+        value = getattr(scenario, name)
+        if not math.isfinite(value) or value < 0:
+            raise SimulationError(f"{name} must be a finite number that is not negative")
     reference, transcripts, gaps = _build_reference(scenario, random.Random(f"{scenario.seed}/ref"))
     rng = random.Random(f"{scenario.seed}/events")
     available = list(range(len(transcripts)))
     rng.shuffle(available)
     tsd = scenario.target_site_duplication
     events: list[Event] = []
-    edits: tuple[dict[str, list], dict[str, list]] = ({}, {})
+    edits: dict[int, dict[str, list]] = {1: {}, 2: {}}
     parent_of: dict[str, int] = {}
 
     def choose_parent(label: str, part: str) -> int:
@@ -400,17 +497,23 @@ def build_simulation(scenario: Scenario) -> Simulation:
         )
 
     frozen = {name: bytes(sequence) for name, sequence in reference.items()}
-    haplotypes = ({}, {})
+    haplotypes: dict[int, dict[str, bytes]] = {1: {}, 2: {}}
+    simple_edits: dict[int, dict[str, tuple]] = {1: {}, 2: {}}
     intervals: dict[str, dict[int, tuple[int, int]]] = {event.event_id: {} for event in events}
     by_id = {event.event_id: event for event in events}
-    for haplotype in (0, 1):
+    for haplotype in (1, 2):
         for name, sequence in frozen.items():
             pieces: list[bytes] = []
             cursor = 0  # reference bases already copied
             length = 0  # haplotype bases written so far
             shifts: list[tuple[int, int]] = []  # (reference position, shift after it)
             shift = 0
-            for edit in sorted(edits[haplotype].get(name, []), key=lambda item: item[1]):
+            ordered = sorted(edits[haplotype].get(name, []), key=lambda item: item[1])
+            simple_edits[haplotype][name] = tuple(
+                ("insert", edit[1], len(edit[2]) + tsd) if edit[0] == "insert" else edit[:3]
+                for edit in ordered
+            )
+            for edit in ordered:
                 if edit[0] == "insert":
                     _, position, insert, event_id = edit
                     pieces.append(sequence[cursor:position])
@@ -446,7 +549,7 @@ def build_simulation(scenario: Scenario) -> Simulation:
         Event(**{**asdict_shallow(by_id[event_id]), "haplotype_intervals": spans})
         for event_id, spans in intervals.items()
     ]
-    return Simulation(scenario, frozen, transcripts, events, haplotypes)
+    return Simulation(scenario, frozen, transcripts, events, haplotypes, simple_edits)
 
 
 def asdict_shallow(event: Event) -> dict:
@@ -484,17 +587,77 @@ def _with_errors(sequence: bytes, rate: float, rng: random.Random) -> bytes:
     return bytes(edited)
 
 
-def _events_overlapping(
+def _events_touched(
     simulation: Simulation, haplotype: int, contig: str, start: int, end: int
 ) -> tuple[str, ...]:
+    """Events of which the interval contains at least one base.
+
+    For an intron deletion there is no inserted base to contain, so the interval must
+    hold the base on each side of the lost intron. Touching an event says nothing about
+    which of its junctions the read covers. ``_junctions_spanned`` answers that.
+    """
+    touched = []
+    for event in simulation.events:
+        if event.contig != contig or haplotype not in event.haplotype_intervals:
+            continue
+        first, last = event.haplotype_intervals[haplotype]
+        if event.kind == "intron_deletion":
+            if start <= first and end >= last:
+                touched.append(event.event_id)
+        elif first <= end and last >= start:
+            touched.append(event.event_id)
+    return tuple(touched)
+
+
+def _junctions_spanned(
+    simulation: Simulation, haplotype: int, contig: str, start: int, end: int
+) -> tuple[SpannedJunction, ...]:
+    spanned = []
+    for site in simulation.junction_sites:
+        if site.haplotype != haplotype or site.contig != contig:
+            continue
+        left = min(end, site.left[1]) - max(start, site.left[0]) + 1
+        right = min(end, site.right[1]) - max(start, site.right[0]) + 1
+        if left > 0 and right > 0:
+            spanned.append(
+                SpannedJunction(site.event_id, site.transcript_id, site.index, left, right)
+            )
+    return tuple(spanned)
+
+
+def _cdna_junctions_spanned(transcript: Transcript, start: int, end: int) -> tuple:
     return tuple(
-        event.event_id
-        for event in simulation.events
-        if event.contig == contig
-        and haplotype in event.haplotype_intervals
-        and event.haplotype_intervals[haplotype][0] <= end
-        and event.haplotype_intervals[haplotype][1] >= start
+        SpannedJunction(
+            "cdna",
+            transcript.transcript_id,
+            junction.index,
+            junction.position - start + 1,
+            end - junction.position,
+        )
+        for junction in transcript.junctions
+        if start <= junction.position < end
     )
+
+
+_SHORTEST_LONG_READ = 500
+
+
+def _intervals(
+    rng: random.Random, contig: int, depth: float, mean: int, deviation: int, shortest: int
+) -> Iterator[tuple[int, int]]:
+    """Sample molecules that cover every base of a contig equally often, ends included.
+
+    A molecule may start before the contig or run past its end, and is then cut at the
+    contig end, like a molecule from a broken chromosome end. Without this, the last
+    few kilobases of every contig would be covered less than the rest. What is left of
+    a cut molecule is dropped when it is shorter than ``shortest``.
+    """
+    for _ in range(round(depth * (contig + mean - 1) / mean)):
+        length = max(shortest, round(rng.gauss(mean, deviation)))
+        start = rng.randint(2 - length, contig)
+        first, last = max(1, start), min(contig, start + length - 1)
+        if last - first + 1 >= shortest:
+            yield first, last
 
 
 def simulate_long_reads(simulation: Simulation) -> Iterator[Read]:
@@ -503,13 +666,11 @@ def simulate_long_reads(simulation: Simulation) -> Iterator[Read]:
     rng = random.Random(f"{scenario.seed}/long")
     mean, deviation = scenario.long_read_length
     number = 0
-    for haplotype in (0, 1):
+    for haplotype in (1, 2):
         for contig, sequence in simulation.haplotypes[haplotype].items():
-            count = round(scenario.long_depth / 2 * len(sequence) / mean)
-            for _ in range(count):
-                length = min(len(sequence), max(500, round(rng.gauss(mean, deviation))))
-                start = rng.randint(1, len(sequence) - length + 1)
-                end = start + length - 1
+            for start, end in _intervals(
+                rng, len(sequence), scenario.long_depth / 2, mean, deviation, _SHORTEST_LONG_READ
+            ):
                 strand = rng.choice("+-")
                 fragment = sequence[start - 1 : end]
                 if strand == "-":
@@ -524,7 +685,8 @@ def simulate_long_reads(simulation: Simulation) -> Iterator[Read]:
                     start=start,
                     end=end,
                     strand=strand,
-                    events=_events_overlapping(simulation, haplotype, contig, start, end),
+                    events=_events_touched(simulation, haplotype, contig, start, end),
+                    junctions=_junctions_spanned(simulation, haplotype, contig, start, end),
                 )
     for transcript in _cdna_templates(simulation, rng, number):
         number += 1
@@ -535,12 +697,13 @@ def simulate_long_reads(simulation: Simulation) -> Iterator[Read]:
             name=f"long{number:07d}",
             sequence=_with_errors(fragment, scenario.long_error_rate, rng),
             source="cdna",
-            haplotype=-1,
+            haplotype=None,
             contig=transcript.transcript_id,
             start=1,
             end=len(spliced),
             strand=strand,
             events=(),
+            junctions=_cdna_junctions_spanned(transcript, 1, len(spliced)),
         )
 
 
@@ -552,47 +715,83 @@ def _cdna_templates(
 
 
 def simulate_short_reads(simulation: Simulation) -> Iterator[tuple[Read, Read]]:
-    """Sample read pairs from both haplotypes, then any cDNA contamination."""
+    """Sample read pairs from both haplotypes, then any cDNA contamination.
+
+    Each mate carries its own interval, strand, events, and junctions. The middle of a
+    fragment that is longer than the two reads together is sequenced by neither mate.
+    """
     scenario = simulation.scenario
     rng = random.Random(f"{scenario.seed}/short")
     read_length = scenario.short_read_length
     mean, deviation = scenario.short_fragment_length
     number = 0
 
-    def pair(template: bytes, rng: random.Random) -> tuple[bytes, bytes, str]:
+    def pair(template: bytes, start: int, end: int, rng: random.Random):
+        """The two mates of a fragment: sequence, interval, and strand of each."""
         strand = rng.choice("+-")
+        low = (start, min(end, start + read_length - 1), "+")
+        high = (max(start, end - read_length + 1), end, "-")
         if strand == "-":
             template = reverse_complement(template)
         first = _with_errors(template[:read_length], scenario.short_error_rate, rng)
         second = _with_errors(
             reverse_complement(template[-read_length:]), scenario.short_error_rate, rng
         )
-        return first, second, strand
+        # the first mate reads the fragment from its low end when the fragment is forward
+        return (
+            ((first, *low), (second, *high)) if strand == "+" else ((first, *high), (second, *low))
+        )
 
-    for haplotype in (0, 1):
+    for haplotype in (1, 2):
         for contig, sequence in simulation.haplotypes[haplotype].items():
-            count = round(scenario.short_depth / 2 * len(sequence) / (2 * read_length))
-            for _ in range(count):
-                length = min(len(sequence), max(read_length, round(rng.gauss(mean, deviation))))
-                start = rng.randint(1, len(sequence) - length + 1)
-                end = start + length - 1
-                first, second, strand = pair(sequence[start - 1 : end], rng)
+            # two reads of read_length per fragment give the requested depth
+            pairs_per_base = scenario.short_depth / 2 / (2 * read_length)
+            for start, end in _intervals(
+                rng, len(sequence), pairs_per_base * mean, mean, deviation, read_length
+            ):
+                mates = pair(sequence[start - 1 : end], start, end, rng)
                 number += 1
-                events = _events_overlapping(simulation, haplotype, contig, start, end)
-                common = (f"short{number:08d}", "genome", haplotype, contig, start, end, strand)
-                yield (
-                    Read(common[0], first, *common[1:], events),
-                    Read(common[0], second, *common[1:], events),
+                yield tuple(
+                    Read(
+                        name=f"short{number:08d}",
+                        sequence=bases,
+                        source="genome",
+                        haplotype=haplotype,
+                        contig=contig,
+                        start=first,
+                        end=last,
+                        strand=strand,
+                        events=_events_touched(simulation, haplotype, contig, first, last),
+                        junctions=_junctions_spanned(simulation, haplotype, contig, first, last),
+                        mate=mate,
+                        fragment=(start, end),
+                    )
+                    for mate, (bases, first, last, strand) in enumerate(mates, 1)
                 )
     for transcript in _cdna_templates(simulation, rng, number):
         spliced = simulation.spliced(transcript)
         length = min(len(spliced), max(read_length, round(rng.gauss(mean, deviation))))
         start = rng.randint(1, len(spliced) - length + 1)
         end = start + length - 1
-        first, second, strand = pair(spliced[start - 1 : end], rng)
+        mates = pair(spliced[start - 1 : end], start, end, rng)
         number += 1
-        common = (f"short{number:08d}", "cdna", -1, transcript.transcript_id, start, end, strand)
-        yield Read(common[0], first, *common[1:], ()), Read(common[0], second, *common[1:], ())
+        yield tuple(
+            Read(
+                name=f"short{number:08d}",
+                sequence=bases,
+                source="cdna",
+                haplotype=None,
+                contig=transcript.transcript_id,
+                start=first,
+                end=last,
+                strand=strand,
+                events=(),
+                junctions=_cdna_junctions_spanned(transcript, first, last),
+                mate=mate,
+                fragment=(start, end),
+            )
+            for mate, (bases, first, last, strand) in enumerate(mates, 1)
+        )
 
 
 def _gtf_lines(transcripts: list[Transcript]) -> Iterator[str]:
@@ -619,15 +818,44 @@ def _gzip_text(path: Path):
     return gzip.GzipFile(path, "wb", mtime=0)
 
 
-_READ_TRUTH_HEADER = "read_name\tsource\thaplotype\tcontig\tstart\tend\tstrand\tevents\n"
+READ_TRUTH_COLUMNS = (
+    "read_name",
+    "mate",
+    "source",
+    "haplotype",
+    "contig",
+    "start",
+    "end",
+    "strand",
+    "fragment_start",
+    "fragment_end",
+    "events",
+    "junctions",
+)
+_READ_TRUTH_HEADER = "\t".join(READ_TRUTH_COLUMNS) + "\n"
 
 
 def _read_truth(read: Read) -> bytes:
-    events = ",".join(read.events) or "."
-    return (
-        f"{read.name}\t{read.source}\t{read.haplotype}\t{read.contig}\t{read.start}\t"
-        f"{read.end}\t{read.strand}\t{events}\n"
-    ).encode()
+    """One row of a read truth table. A value that does not apply is written as a dot."""
+    fragment_start, fragment_end = read.fragment or (read.start, read.end)
+    junctions = ",".join(
+        f"{j.origin}:{j.transcript_id}:{j.index}:{j.left}:{j.right}" for j in read.junctions
+    )
+    values = (
+        read.name,
+        read.mate or ".",
+        read.source,
+        read.haplotype or ".",
+        read.contig,
+        read.start,
+        read.end,
+        read.strand,
+        fragment_start,
+        fragment_end,
+        ",".join(read.events) or ".",
+        junctions or ".",
+    )
+    return ("\t".join(str(value) for value in values) + "\n").encode()
 
 
 def _fastq(read: Read) -> bytes:
@@ -641,7 +869,8 @@ def event_rows(simulation: Simulation) -> list[dict]:
         row = asdict(event)
         row["haplotypes"] = list(event.haplotypes)
         row["haplotype_intervals"] = {
-            str(haplotype): list(span) for haplotype, span in event.haplotype_intervals.items()
+            str(haplotype): list(span)
+            for haplotype, span in sorted(event.haplotype_intervals.items())
         }
         rows.append(row)
     return rows
@@ -663,9 +892,9 @@ def write_simulation(scenario: Scenario, outdir: Path) -> Simulation:
     try:
         _write_fasta(staging / "reference.fa", simulation.reference)
         (staging / "annotation.gtf").write_text("".join(_gtf_lines(simulation.transcripts)))
-        for haplotype in (0, 1):
+        for haplotype in (1, 2):
             _write_fasta(
-                staging / f"sample.haplotype{haplotype + 1}.fa", simulation.haplotypes[haplotype]
+                staging / f"sample.haplotype{haplotype}.fa", simulation.haplotypes[haplotype]
             )
         with (
             _gzip_text(staging / "reads.long.fastq.gz") as reads,
@@ -688,6 +917,7 @@ def write_simulation(scenario: Scenario, outdir: Path) -> Simulation:
                 first_reads.write(_fastq(first))
                 second_reads.write(_fastq(second))
                 truth.write(_read_truth(first))
+                truth.write(_read_truth(second))
                 short_pairs += 1
         manifest = {
             "retrodetector_version": __version__,
@@ -706,6 +936,8 @@ def write_simulation(scenario: Scenario, outdir: Path) -> Simulation:
             "transcript_id",
             "in_reference",
             "haplotypes",
+            "haplotype1_interval",
+            "haplotype2_interval",
             "contig",
             "position",
             "reference_end",
@@ -714,6 +946,7 @@ def write_simulation(scenario: Scenario, outdir: Path) -> Simulation:
             "transcript_end",
             "length",
             "poly_a",
+            "target_site_duplication",
             "distance_to_parent",
             "retained_junctions",
         )
@@ -723,7 +956,14 @@ def write_simulation(scenario: Scenario, outdir: Path) -> Simulation:
                 values = {
                     **asdict_shallow(event),
                     "in_reference": "yes" if event.in_reference else "no",
-                    "haplotypes": ",".join(str(h + 1) for h in event.haplotypes),
+                    "haplotypes": ",".join(str(h) for h in event.haplotypes),
+                    **{
+                        f"haplotype{h}_interval": "-".join(
+                            str(v) for v in event.haplotype_intervals.get(h, ())
+                        )
+                        or "."
+                        for h in (1, 2)
+                    },
                     "distance_to_parent": (
                         "." if event.distance_to_parent is None else event.distance_to_parent
                     ),

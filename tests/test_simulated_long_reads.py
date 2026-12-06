@@ -4,14 +4,31 @@ Reads are simulated from a genome with known retrocopies, aligned with minimap2,
 passed through the workflow's long-read junction script with its default thresholds
 (10 bases of overhang, at most 10 inserted bases). These tests record what that stage
 gets right and where it is fooled, so that later changes can be measured.
+
+Two things are kept apart throughout:
+
+* a *supporting read* is one read the stage reports for a junction
+* a junction is *called* when it has at least ``READ_SUPPORT`` supporting reads
+
+Truth is per read and per junction. A read truly spans a junction when its own bases
+cover at least 10 transcript bases on each side of the place where the two exons are
+joined without their intron, on the haplotype the read came from. Merely touching a
+retrocopy does not count.
+
+The numbers in the comments were measured with minimap2 2.31 (mappy), seed and depth as
+given. Another minimap2 version can move them.
 """
 
 from __future__ import annotations
 
-import pytest
+from pathlib import Path
 
-CLEAN_SEED = 11  # a simulation in which the defect below does not occur
+import pytest
+from conftest import READ_SUPPORT, junction_support
+
+CLEAN_SEED = 11  # a simulation in which the parent-read defect below does not occur
 ARTIFACT_SEED = 14  # one in which it does
+ARTIFACT_DATA = Path(__file__).parent / "data/parent_read_artifact"
 RETROCOPIES = (
     "ref_full_forward",
     "ref_full_reverse",
@@ -25,76 +42,120 @@ RETROCOPIES = (
 )
 
 
-def supporters(run, transcript_id: str, position: int, event_id: str | None = None) -> set[str]:
-    names = run.support.get((transcript_id, position), set())
-    if event_id is None:
-        return names
-    return {name for name in names if event_id in run.reads[name].events}
+def truly_spanning(run, transcript_id: str, index: int, origin: str | None = None) -> set[str]:
+    """Reads that cover the junction on both sides, from one origin or from any."""
+    origins = run.spanning.get((transcript_id, index), {})
+    if origin is not None:
+        return origins.get(origin, set())
+    return set().union(*origins.values())
 
 
-def reads_without_an_event_of_the_gene(run) -> dict[tuple[str, int], int]:
-    """Junctions with supporting genomic reads that carry no event of that gene."""
-    gene_events: dict[str, set[str]] = {}
-    for event in run.simulation.events:
-        gene_events.setdefault(event.transcript_id, set()).add(event.event_id)
+def reported(run, transcript_id: str, index: int) -> set[str]:
+    return run.reported.get((transcript_id, index), set())
+
+
+def reported_without_spanning(run) -> dict[tuple[str, int], set[str]]:
+    """Supporting reads that do not span the junction they are reported for."""
     found = {}
-    for (transcript_id, position), names in run.support.items():
-        count = sum(
-            not (set(run.reads[name].events) & gene_events.get(transcript_id, set()))
-            for name in names
-        )
-        if count:
-            found[(transcript_id, position)] = count
+    for (transcript_id, index), names in run.reported.items():
+        wrong = names - truly_spanning(run, transcript_id, index)
+        if wrong:
+            found[(transcript_id, index)] = wrong
     return found
 
 
+def overlaps_the_parental_boundary(run, read, transcript_id: str, index: int) -> bool:
+    """Whether a read contains an exon end of this junction with its intron still there."""
+    transcript = run.transcripts[transcript_id]
+    junction = transcript.junctions[index - 1]
+    if read.source != "genome" or read.contig != transcript.contig:
+        return False
+
+    def on_haplotype(position: int) -> int | None:
+        return run.simulation.haplotype_position(read.haplotype, read.contig, position)
+
+    # the last exon base and the first intron base, at each end of the intron
+    for exon_base, intron_base in (
+        (junction.intron_start - 1, junction.intron_start),
+        (junction.intron_end + 1, junction.intron_end),
+    ):
+        pair = (on_haplotype(exon_base), on_haplotype(intron_base))
+        if None in pair:
+            return False  # this haplotype has lost the intron
+        if read.start <= min(pair) and read.end >= max(pair):
+            return True
+    return False
+
+
 @pytest.mark.parametrize("label", RETROCOPIES)
-def test_every_retained_junction_of_a_retrocopy_is_supported(long_read_run, label):
-    """Reference-present or not, either strand, full or truncated, near the parent or far."""
+def test_supporting_reads_are_exactly_the_reads_that_span_the_junction(long_read_run, label):
+    """Reference-present or not, either strand, full or truncated, near the parent or far.
+
+    Measured at 30x: 12 to 25 reads per junction for a copy on one haplotype, and 26 to
+    45 for a copy on both.
+    """
     run = long_read_run(CLEAN_SEED)
     event = run.events[label]
     assert event.retained_junctions
     for junction in event.retained_junctions:
-        carrying = supporters(run, event.transcript_id, junction.position, event.event_id)
-        assert carrying, (label, junction)
-        # a copy on both haplotypes is covered about twice as deeply as one on a single one
+        from_this_copy = truly_spanning(run, event.transcript_id, junction.index, event.event_id)
+        assert from_this_copy, (label, junction)
+        # every read that spans the junction in this copy is reported
+        assert from_this_copy <= reported(run, event.transcript_id, junction.index)
+        # and nothing else is, except reads spanning it in another copy of the same gene
+        assert reported(run, event.transcript_id, junction.index) == truly_spanning(
+            run, event.transcript_id, junction.index
+        )
+        for name in from_this_copy:
+            assert run.reads[name].haplotype in event.haplotypes
+
+
+def test_copies_on_both_haplotypes_are_called_at_this_depth(long_read_run):
+    """Calling needs READ_SUPPORT reads. Support alone does not mean a junction is called.
+
+    Copies on one haplotype are not asserted here. Across seeds 11 to 15 at 30x their
+    junctions had 8 to 25 supporting reads, so some fall below the threshold of 10.
+    """
+    run = long_read_run(CLEAN_SEED)
+    for label in RETROCOPIES:
+        event = run.events[label]
         if len(event.haplotypes) == 2:
-            assert len(carrying) >= 5, (label, junction)
+            for junction in event.retained_junctions:
+                count = len(reported(run, event.transcript_id, junction.index))
+                assert count >= READ_SUPPORT, (label, junction.index, count)
 
 
 @pytest.mark.parametrize("label", ["nonref_het_5prime_truncated", "nonref_het_3prime_truncated"])
 def test_junctions_outside_a_truncated_copy_are_not_supported(long_read_run, label):
     run = long_read_run(CLEAN_SEED)
     event = run.events[label]
-    kept = {junction.position for junction in event.retained_junctions}
-    lost = [j for j in run.transcripts[event.transcript_id].junctions if j.position not in kept]
+    kept = {junction.index for junction in event.retained_junctions}
+    lost = [j for j in run.transcripts[event.transcript_id].junctions if j.index not in kept]
     assert lost
     for junction in lost:
-        assert supporters(run, event.transcript_id, junction.position) == set()
+        assert truly_spanning(run, event.transcript_id, junction.index) == set()
+        assert reported(run, event.transcript_id, junction.index) == set()
 
 
 def test_parents_alone_give_no_support_in_a_clean_simulation(long_read_run):
     run = long_read_run(CLEAN_SEED)
     with_events = {event.transcript_id for event in run.simulation.events}
     assert len(run.transcripts) - len(with_events) >= 10
-    assert {transcript_id for transcript_id, _ in run.support} <= with_events
-    assert reads_without_an_event_of_the_gene(run) == {}
+    assert {transcript_id for transcript_id, _ in run.reported} <= with_events
+    assert reported_without_spanning(run) == {}
 
 
 def test_two_copies_of_one_parent_both_contribute(long_read_run):
     run = long_read_run(CLEAN_SEED)
     reference_copy, other_copy = run.events["two_copies_ref"], run.events["two_copies_nonref"]
     assert reference_copy.transcript_id == other_copy.transcript_id
+    transcript_id = reference_copy.transcript_id
     for junction in reference_copy.retained_junctions:
-        names = supporters(run, reference_copy.transcript_id, junction.position)
-        from_reference = supporters(
-            run, reference_copy.transcript_id, junction.position, reference_copy.event_id
-        )
-        from_other = supporters(
-            run, other_copy.transcript_id, junction.position, other_copy.event_id
-        )
+        from_reference = truly_spanning(run, transcript_id, junction.index, reference_copy.event_id)
+        from_other = truly_spanning(run, transcript_id, junction.index, other_copy.event_id)
+        assert from_reference and from_other and not from_reference & from_other
         # the junction signal alone cannot tell how many copies there are, or where
-        assert from_reference and from_other and names == from_reference | from_other
+        assert reported(run, transcript_id, junction.index) == from_reference | from_other
 
 
 def test_an_intron_bearing_duplication_gives_no_support(long_read_run):
@@ -102,7 +163,8 @@ def test_an_intron_bearing_duplication_gives_no_support(long_read_run):
     event = run.events["control_dna_duplication"]
     assert sum(event.event_id in read.events for read in run.reads.values()) >= 5
     for junction in run.transcripts[event.transcript_id].junctions:
-        assert supporters(run, event.transcript_id, junction.position) == set()
+        assert truly_spanning(run, event.transcript_id, junction.index) == set()
+        assert reported(run, event.transcript_id, junction.index) == set()
 
 
 def test_an_intron_deleted_at_the_parent_looks_like_a_retrocopy_junction(long_read_run):
@@ -111,67 +173,111 @@ def test_an_intron_deleted_at_the_parent_looks_like_a_retrocopy_junction(long_re
     One haplotype has lost one intron of the parent gene in place. Reads across it
     support that junction exactly as a retrocopy would. Telling the two apart needs the
     location of the reads in the genome, which is the job of the placement stage.
+
+    Not every spanning read is reported: 7 of 14 here, and 7 of 9, 12 of 12, 18 of 18,
+    and 13 of 16 with seeds 12 to 15. Such a read also holds other exons of the parent
+    with their introns. For each of the 14 reads here, minimap2 returned one aligned
+    segment on this transcript, and for the 7 missed reads it was a segment that does
+    not contain the junction.
     """
     run = long_read_run(CLEAN_SEED)
     event = run.events["control_intron_deletion"]
     (deleted,) = event.retained_junctions
-    assert len(supporters(run, event.transcript_id, deleted.position, event.event_id)) >= 3
+    spanning = truly_spanning(run, event.transcript_id, deleted.index, event.event_id)
+    found = reported(run, event.transcript_id, deleted.index)
+    assert len(found) >= 3 and found <= spanning
     for junction in run.transcripts[event.transcript_id].junctions:
-        if junction.position != deleted.position:
-            assert supporters(run, event.transcript_id, junction.position) == set()
+        if junction.index != deleted.index:
+            assert reported(run, event.transcript_id, junction.index) == set()
 
 
 def test_spliced_contamination_gives_support_without_any_retrocopy(long_read_run):
     """Known limit: cDNA in a genomic library is spliced sequence, like a retrocopy.
 
     With 2% of reads coming from spliced transcripts, genes with no event gain junction
-    support. Every such read comes from the contamination.
+    support. Every such read comes from the contamination and does span the junction.
     """
     run = long_read_run(CLEAN_SEED, cdna_fraction=0.02)
     with_events = {event.transcript_id for event in run.simulation.events}
-    falsely_supported = {t for t, _ in run.support if t not in with_events}
+    falsely_supported = {t for t, _ in run.reported if t not in with_events}
     assert len(falsely_supported) >= 5
-    for (transcript_id, _position), names in run.support.items():
+    for (transcript_id, index), names in run.reported.items():
         if transcript_id in falsely_supported:
+            assert names <= truly_spanning(run, transcript_id, index, "cdna")
             assert {run.reads[name].source for name in names} == {"cdna"}
+
+
+def test_reads_from_the_parent_gene_support_its_junction_in_a_live_run(long_read_run):
+    """The defect described below, reproduced from simulation to junction stage.
+
+    Measured with minimap2 2.31, seed 14, 30x. Junction 4 of tx017, a gene with no
+    event: 23 supporting reads, none of which spans it. Junction 3 of tx009, a gene with
+    a reference-present copy: 44 supporting reads, of which 34 span the junction in the
+    copy and 10 do not. All 33 reads that do not span contain the exon end at the parent
+    gene with its intron.
+    """
+    run = long_read_run(ARTIFACT_SEED)
+    if run.mappy_version != "2.31":
+        pytest.skip(f"measured with minimap2 2.31, this is {run.mappy_version}")
+    wrong = reported_without_spanning(run)
+    assert {where: len(names) for where, names in wrong.items()} == {
+        ("tx017", 4): 23,
+        ("tx009", 3): 10,
+    }
+    for (transcript_id, index), names in wrong.items():
+        for name in names:
+            assert overlaps_the_parental_boundary(run, run.reads[name], transcript_id, index)
+    # one junction of a gene with no event is called: same junction, above the threshold
+    with_events = {event.transcript_id for event in run.simulation.events}
+    assert "tx017" not in with_events
+    assert len(reported(run, "tx017", 4)) == 23 > READ_SUPPORT
+    assert truly_spanning(run, "tx017", 4) == set()
+
+
+def load_saved_artifact() -> tuple[list[str], dict[str, dict]]:
+    lines = (ARTIFACT_DATA / "alignments.sam").read_text().splitlines(keepends=True)
+    header, *rows = (ARTIFACT_DATA / "reads.tsv").read_text().splitlines()
+    columns = header.split("\t")
+    origins = {row.split("\t")[0]: dict(zip(columns, row.split("\t"), strict=True)) for row in rows}
+    return lines, origins
+
+
+def test_the_saved_parent_reads_are_as_recorded(tmp_path):
+    """The alignments behind the defect, saved so that this does not depend on minimap2.
+
+    ``data/parent_read_artifact`` holds the alignments of the 23 reads above to tx017,
+    the junction table, and where each read came from. See the README there.
+    """
+    lines, origins = load_saved_artifact()
+    support = junction_support(lines, ARTIFACT_DATA / "junctions.tsv", tmp_path)
+    assert set(support) == {("tx017", 819)}
+    assert support[("tx017", 819)] == set(origins) and len(origins) == 23 > READ_SUPPORT
+    for origin in origins.values():
+        # a read from the genome at the parent gene, on a haplotype that has the intron,
+        # that contains the exon end and spans no junction of any event
+        assert origin["source"] == "genome" and origin["junctions"] == "."
+        assert origin["contig"] == origin["parent_contig"]
+        boundary = sorted((int(origin["exon_base"]), int(origin["intron_base"])))
+        assert int(origin["start"]) <= boundary[0] and int(origin["end"]) >= boundary[1]
 
 
 @pytest.mark.xfail(
     strict=True,
     reason="parent reads count when the aligner extends an exon a few bases past a junction",
 )
-def test_reads_from_the_parent_gene_do_not_support_its_junctions(long_read_run):
+def test_reads_from_the_parent_gene_do_not_support_its_junctions(tmp_path):
     """Known defect of the 10-base overhang rule, found with this harness.
 
     A read from the parent gene still contains the intron. minimap2 aligns the exon on
     one side of it and can extend that alignment about ten bases past the junction, with
     a small insertion or deletion, because the first bases of the intron happen to
     resemble the next exon. The alignment then covers 10 bases on both sides with fewer
-    than 10 inserted bases, so it counts. Every parent read does the same, so the
-    junction reaches any read-support threshold with no retrocopy present.
+    than 10 inserted bases, so it counts. When this happens at a junction it happens
+    for many reads of the parent, so the junction can be called with no retrocopy there.
 
-    With minimap2 2.31 it happens at two junctions of this simulation, one of them in a
-    gene that has no event at all. The test is strict: it will fail once the rule is
-    tightened (Phase 3 of docs/dev/PLAN.md), and the marker should then be removed.
+    The test uses saved alignments, so it does not change with the minimap2 version. It
+    is strict: it will fail once the rule is tightened (Phase 3 of docs/dev/PLAN.md),
+    and the marker should then be removed.
     """
-    run = long_read_run(ARTIFACT_SEED)
-    assert reads_without_an_event_of_the_gene(run) == {}
-
-
-def test_the_parent_read_artifact_is_as_described(long_read_run):
-    """Pins down the defect above, so that a change in its size is noticed."""
-    run = long_read_run(ARTIFACT_SEED)
-    artifacts = reads_without_an_event_of_the_gene(run)
-    with_events = {event.transcript_id for event in run.simulation.events}
-    assert artifacts
-    assert any(transcript_id not in with_events for transcript_id, _ in artifacts)
-    # one junction collects more reads than the workflow's default threshold of 10
-    assert max(artifacts.values()) > 10
-    # each of these reads comes from the genome, at the parent gene itself
-    for (transcript_id, position), _count in artifacts.items():
-        transcript = run.transcripts[transcript_id]
-        for name in run.support[(transcript_id, position)]:
-            read = run.reads[name]
-            if set(read.events):
-                continue
-            assert read.source == "genome" and read.contig == transcript.contig
+    lines, _origins = load_saved_artifact()
+    assert junction_support(lines, ARTIFACT_DATA / "junctions.tsv", tmp_path) == {}

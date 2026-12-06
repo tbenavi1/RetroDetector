@@ -43,7 +43,7 @@ Outputs
 -------
 
 The three files share a prefix and form one output set, as described in
-:doc:`annotation`.
+:doc:`outputs`.
 
 ``<prefix>.junction_evidence.tsv`` has one row for each alignment record and
 junction it supports:

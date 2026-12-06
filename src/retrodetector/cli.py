@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import signal
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -11,6 +12,7 @@ from . import __version__
 from .annotation import CANONICAL_SPLICE_SITES, prepare_annotation
 from .errors import RetroDetectorError
 from .junction_evidence import write_junction_evidence
+from .outputs import find_reservation, recover_output_set
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -109,11 +111,49 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="replace an existing output set that has the same prefix",
     )
+
+    recover = commands.add_parser(
+        "recover-outputs",
+        help="restore the outputs of an interrupted run and clear its reservation",
+        description=(
+            "A run that is killed leaves a hidden reservation directory, which blocks later "
+            "runs with the same prefix and may hold the previous outputs. This command puts "
+            "the previous outputs back and removes the reservation. It refuses while the "
+            "owning run is still working on this computer."
+        ),
+    )
+    recover.add_argument("-o", "--outdir", required=True, type=Path, help="output directory")
+    recover.add_argument("--prefix", required=True, help="prefix of the output set")
+    recover.add_argument(
+        "--owner-has-ended",
+        action="store_true",
+        help=(
+            "state that the run holding the reservation has ended. Needed when this cannot "
+            "be checked, for example when it ran on another computer"
+        ),
+    )
     return parser
+
+
+def _exit_on_terminate(signal_number, frame) -> None:
+    # Unwind normally, so that an output set in progress is rolled back and released.
+    raise SystemExit(128 + signal_number)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
+    try:
+        previous = signal.signal(signal.SIGTERM, _exit_on_terminate)
+    except ValueError:  # not in the main thread
+        previous = None
+    try:
+        return _run(args)
+    finally:
+        if previous is not None:
+            signal.signal(signal.SIGTERM, previous)
+
+
+def _run(args: argparse.Namespace) -> int:
     if args.command == "prepare-annotation":
         try:
             summary = prepare_annotation(
@@ -165,6 +205,22 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "identifiers on those characters and will mishandle them.",
                 file=sys.stderr,
             )
+        return 0
+    if args.command == "recover-outputs":
+        reservation = find_reservation(args.outdir, args.prefix)
+        if reservation is not None:
+            print(
+                f"Reservation: {reservation.path} ({reservation.describe()}). "
+                f"Owner state: {reservation.state}.",
+                file=sys.stderr,
+            )
+        try:
+            actions = recover_output_set(args.outdir, args.prefix, args.owner_has_ended)
+        except (RetroDetectorError, OSError) as error:
+            print(f"retrodetector: error: {error}", file=sys.stderr)
+            return 2
+        for action in actions:
+            print(action, file=sys.stderr)
         return 0
     if args.command == "junction-evidence":
         try:

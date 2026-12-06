@@ -23,16 +23,9 @@ use the same contig names. The annotation format is detected from the file: a
 has attributes decides. Use ``--format`` to set it yourself.
 
 The files that share a prefix form one output set. The command refuses to run
-if any file of that set already exists, so one prefix never mixes results
-from two runs. Add ``--force`` to replace the whole previous set. If a
-replacement fails partway, the previous set is put back.
-
-While a run is working it holds its prefix with a hidden directory named
-``.<prefix>.retrodetector-writing`` in the output directory, and a second run
-with the same prefix is refused. The directory is removed when the run ends.
-If a run is killed, a later run on the same computer takes over
-automatically. From another computer, remove the directory or use
-``--force``.
+if any file of that set already exists, and ``--force`` replaces the whole
+previous set. See :doc:`outputs` for how sets are written, and for what to do
+after a run has been killed.
 
 Outputs
 -------

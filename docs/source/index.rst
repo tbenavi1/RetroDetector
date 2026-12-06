@@ -13,6 +13,7 @@ candidate genomic intervals and consensus sequences.
    config
    annotation
    evidence
+   outputs
    example
    pipeline
    results

@@ -1,0 +1,209 @@
+Simulated data with known truth
+===============================
+
+``retrodetector simulate`` writes a small genome, a diploid sample that carries
+known retrocopies, and reads from that sample. Because every event is known,
+each stage of the caller can be scored exactly.
+
+::
+
+   retrodetector simulate --outdir simulation --seed 1
+
+The same options always give byte-identical files. The output directory must
+be new or empty, and it appears only when the simulation is complete.
+
+What is simulated
+-----------------
+
+**Reference.** Random sequence with multi-exon genes on both strands, written
+as ``reference.fa`` and ``annotation.gtf``. Every intron has standard GT-AG
+ends, so the reference passes the check described in :doc:`annotation`.
+
+**Events.** One of each kind below, each on its own parent gene unless noted.
+A retrocopy is the spliced transcript, or part of it, followed by a poly-A
+tail when its 3' end is present, and flanked by a target-site duplication.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Label
+     - What it is
+   * - ``ref_full_forward``, ``ref_full_reverse``
+     - Full-length copy present in the reference and on both haplotypes, in
+       each orientation.
+   * - ``nonref_hom_full``
+     - Full-length copy absent from the reference, on both haplotypes.
+   * - ``nonref_het_full``
+     - The same on one haplotype.
+   * - ``nonref_het_5prime_truncated``, ``nonref_het_3prime_truncated``
+     - Copies that keep some junctions of the parent and lose others.
+   * - ``nonref_het_near_parent``
+     - A copy inserted 1,500 bp from its parent gene.
+   * - ``two_copies_ref``, ``two_copies_nonref``
+     - Two copies of one parent, one in the reference and one not.
+   * - ``control_dna_duplication``
+     - Negative control: the parent gene duplicated with its introns.
+   * - ``control_intron_deletion``
+     - Negative control: one intron of the parent deleted in place on one
+       haplotype.
+
+Genes without an event are parent-only controls. ``--cdna-fraction`` adds
+reads from spliced transcripts, as contamination of the genomic library.
+
+**Reads.** Long reads and read pairs sampled from both haplotypes, with
+substitutions, insertions, and deletions at a chosen rate. Every base of a
+contig is covered equally often, the ends included: a molecule that runs past
+a contig end is cut there. The read model is simple and is meant for testing
+logic. Realistic error profiles need an external read simulator.
+
+Not simulated yet: insertions flanked by repeats, paralogs, chimeric copies,
+and genes with several isoforms.
+
+Files
+-----
+
+.. list-table::
+   :header-rows: 1
+
+   * - File
+     - Contents
+   * - ``reference.fa``, ``annotation.gtf``
+     - The reference and its genes.
+   * - ``sample.haplotype1.fa``, ``sample.haplotype2.fa``
+     - The two haplotypes the reads come from.
+   * - ``reads.long.fastq.gz``
+     - Long reads.
+   * - ``reads.short_R1.fastq.gz``, ``reads.short_R2.fastq.gz``
+     - Read pairs.
+   * - ``truth.events.tsv``
+     - One row per event: parent, kind, the haplotypes that carry it, its
+       interval on each haplotype, its location on the reference, the part of
+       the transcript copied, and the indexes of the junctions it retains.
+   * - ``truth.json``
+     - The same events with the flanks of each retained junction, and the
+       options used.
+   * - ``truth.reads.long.tsv.gz``
+     - One row per long read.
+   * - ``truth.reads.short.tsv.gz``
+     - One row per mate, so two rows per pair.
+
+Conventions shared by every file:
+
+* Coordinates are 1-based and inclusive.
+* Haplotypes are numbered 1 and 2. The number is the one in the FASTA file
+  name, in the ``haplotypes`` and ``haplotype`` columns, in the
+  ``haplotype1_interval`` and ``haplotype2_interval`` columns, and in the keys
+  of ``haplotype_intervals`` in the JSON file. A read from cDNA contamination
+  comes from no haplotype and has a dot there.
+* A dot marks a value that does not apply.
+* A non-reference insertion at ``position`` lies between reference bases
+  ``position`` and ``position + 1``.
+* The haplotype interval of a copy is the copy itself, with its poly-A tail
+  and without the target-site duplication. For the deleted intron it is the
+  two bases on either side of the deletion.
+
+Columns of the read tables:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Column
+     - Meaning
+   * - ``read_name``, ``mate``
+     - The mate is 1 or 2 for read pairs, and a dot for long reads.
+   * - ``source``
+     - ``genome`` or ``cdna``.
+   * - ``haplotype``, ``contig``
+     - Where the read came from. For cDNA, ``contig`` is the transcript.
+   * - ``start``, ``end``, ``strand``
+     - The bases of this read itself, on its haplotype (or transcript).
+   * - ``fragment_start``, ``fragment_end``
+     - The whole fragment of a pair. The middle of a fragment that is longer
+       than its two reads is sequenced by neither mate.
+   * - ``events``
+     - Events this read touches: at least one base of an inserted copy, or
+       the bases on both sides of the deleted intron.
+   * - ``junctions``
+     - Junctions this read spans, as ``origin:transcript:index:left:right``.
+       The origin is an event, or ``cdna``. ``left`` and ``right`` count the
+       transcript bases next to the junction that the read covers, before and
+       after it in transcript order.
+
+``events`` and ``junctions`` answer different questions. A read can touch a
+copy and end before any of its junctions. To score junction evidence, use
+``junctions``, and require as many bases on each side as the caller does.
+Both columns describe one read or one mate, never the fragment.
+
+What the first tests show
+-------------------------
+
+The test suite simulates long reads, aligns them to the spliced transcripts
+with minimap2, and runs the long-read junction stage with its default
+thresholds: 10 bases of overhang, at most 10 inserted bases, and 10 supporting
+reads to call a junction.
+
+These are results on simulated random sequence with one read model. They show
+how the logic behaves, and they are not accuracy estimates for real data. They
+were measured with minimap2 2.31 (through mappy 2.31), seeds 11 to 15, 30x
+long-read depth, 3 kb reads, and a 0.2% error rate. Another minimap2 version
+can move the numbers.
+
+Below, a read *spans* a junction when its own bases cover at least 10
+transcript bases on each side of it in a copy, on the haplotype it came from.
+A *supporting read* is a read the stage reports for a junction.
+
+* **Retrocopies.** In all five simulations and for every retained junction of
+  every copy, the supporting reads were exactly the reads that span the
+  junction, apart from the parent reads described in the last point. That
+  holds for copies in the reference or not, in either orientation, full or
+  truncated, near the parent or far.
+* **Support is not a call.** A junction of a copy on both haplotypes had 15
+  to 45 spanning reads. A junction of a copy on one haplotype had 8 to 25, so
+  at 30x some of them fall below the threshold of 10.
+* **No support where there should be none.** Junctions outside a truncated
+  copy, parent-only genes, and the intron-bearing duplication got no support
+  in the simulations where the last point does not occur.
+* **An intron deleted in place at the parent** is supported like a retrocopy
+  junction. The junction signal shows that an intron is missing, not where.
+  Between half and all of the spanning reads were reported (7 of 14, 7 of 9,
+  12 of 12, 18 of 18, and 13 of 16).
+* **Spliced contamination** gives junction support to genes that have no
+  retrocopy. With 2% cDNA reads, at least five such genes gained support.
+* **A defect in the overhang rule.** A read from the parent gene still
+  contains the intron. minimap2 aligns the exon on one side and can extend
+  that alignment about ten bases past the junction, with a small insertion or
+  deletion, when the end of the intron happens to resemble the neighboring
+  exon. The alignment then satisfies the rule. Where this happens it happens
+  for many reads of the parent, so the junction can be called with no
+  retrocopy there.
+
+  .. list-table::
+     :header-rows: 1
+
+     * - Seed
+       - Junction
+       - Supporting reads that do not span it
+     * - 11, 12
+       - none
+       - 0
+     * - 13
+       - ``tx002`` junction 1
+       - 40 (called)
+     * - 13
+       - ``tx004`` junction 4, ``tx020`` junction 5
+       - 1 each
+     * - 14
+       - ``tx017`` junction 4, a gene with no event
+       - 23 (called)
+     * - 14
+       - ``tx009`` junction 3
+       - 10, next to 34 reads that span it in a copy
+     * - 15
+       - ``tx012`` junction 6
+       - 3
+
+  For seed 14, every one of the 33 reads contains the exon end at the parent
+  gene with its intron, on the haplotype the read came from. The other seeds
+  were not checked read by read. The 23 reads of ``tx017`` are saved with
+  their alignments in ``tests/data/parent_read_artifact``, and a test on them
+  is marked as a known defect until the rule is tightened.

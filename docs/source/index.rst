@@ -14,6 +14,7 @@ candidate genomic intervals and consensus sequences.
    annotation
    evidence
    outputs
+   simulation
    example
    pipeline
    results

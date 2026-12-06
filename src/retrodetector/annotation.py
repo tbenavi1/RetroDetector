@@ -12,6 +12,7 @@ from __future__ import annotations
 import gzip
 import json
 import re
+import statistics
 from collections import Counter, defaultdict
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
@@ -141,12 +142,30 @@ class Summary:
     legacy_incompatible_identifiers: int = 0
     distinct_introns: int = 0
     introns_10bp_or_shorter: int = 0
-    intron_length: dict[str, int] = field(default_factory=dict)
+    intron_length: dict[str, float] = field(default_factory=dict)
     splice_sites: dict[str, int] = field(default_factory=dict)
+    transcripts_left_out: int = 0
+    features_without_transcript: int = 0
     skipped: dict[str, int] = field(default_factory=dict)
 
 
 CANONICAL_SPLICE_SITES = ("GT-AG", "GC-AG", "AT-AC")
+SPLICE_SITE_CLASSES = (*CANONICAL_SPLICE_SITES, "other", "ambiguous_bases", "shorter_than_4bp")
+
+
+def splice_site_class(site: str) -> str:
+    """Sort a result of ``splice_site`` into one of SPLICE_SITE_CLASSES.
+
+    "other" is a readable pair that is not a standard one. Introns too short to have two
+    separate ends, and ends with a base other than A, C, G, or T, are kept apart from it.
+    """
+    if site in CANONICAL_SPLICE_SITES:
+        return site
+    if not site:
+        return "shorter_than_4bp"
+    if set(site) <= set("ACGT-"):
+        return "other"
+    return "ambiguous_bases"
 
 
 def splice_site(contig_sequence: bytes, intron_start: int, intron_end: int, strand: str) -> str:
@@ -521,7 +540,7 @@ def prepare_annotation(
                     summary.single_exon_transcripts += 1
             for intron_start, intron_end, strand in introns:
                 site = splice_site(sequence, intron_start, intron_end, strand)
-                splice_sites[site if site in CANONICAL_SPLICE_SITES else "other"] += 1
+                splice_sites[splice_site_class(site)] += 1
                 intron_lengths.append(intron_end - intron_start + 1)
         for contig in sorted(set(by_contig) - seen_contigs):
             for transcript in by_contig[contig]:
@@ -547,19 +566,19 @@ def prepare_annotation(
             handles["skipped"].write(f"{tsv_text(record)}\t{tsv_text(reason)}\n")
         summary.genome_contigs = len(seen_contigs)
         summary.distinct_introns = len(intron_lengths)
-        summary.splice_sites = {
-            site: splice_sites[site] for site in (*CANONICAL_SPLICE_SITES, "other")
-        }
+        summary.splice_sites = {site: splice_sites[site] for site in SPLICE_SITE_CLASSES}
         if intron_lengths:
             intron_lengths.sort()
             summary.introns_10bp_or_shorter = sum(length <= 10 for length in intron_lengths)
             summary.intron_length = {
                 "min": intron_lengths[0],
-                "median": intron_lengths[len(intron_lengths) // 2],
+                "median": statistics.median(intron_lengths),
                 "max": intron_lengths[-1],
             }
         summary.genes = len(genes)
         summary.skipped = dict(sorted(Counter(reason for _, reason in skipped).items()))
+        summary.features_without_transcript = len(raw.skipped)
+        summary.transcripts_left_out = len(skipped) - len(raw.skipped)
         json.dump(asdict(summary), handles["summary"], indent=2)
         handles["summary"].write("\n")
     return summary

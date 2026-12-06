@@ -684,7 +684,14 @@ def test_splice_sites_and_intron_lengths_are_summarized(tmp_path, capsys):
     summary, outdir = run(tmp_path, genome, gtf_text(models))
     assert summary.junctions == 6
     assert summary.distinct_introns == 5
-    assert summary.splice_sites == {"GT-AG": 2, "GC-AG": 1, "AT-AC": 1, "other": 1}
+    assert summary.splice_sites == {
+        "GT-AG": 2,
+        "GC-AG": 1,
+        "AT-AC": 1,
+        "other": 1,
+        "ambiguous_bases": 0,
+        "shorter_than_4bp": 0,
+    }
     assert summary.intron_length == {"min": 8, "median": 20, "max": 60}
     assert summary.introns_10bp_or_shorter == 2
     written = json.loads((outdir / "annotation.summary.json").read_text())
@@ -725,3 +732,80 @@ def test_warning_when_introns_lack_standard_ends(tmp_path, capsys):
         == 0
     )
     assert "may come from different assemblies" in capsys.readouterr().err
+
+
+def test_median_of_an_even_number_of_introns_and_unclassifiable_ends(tmp_path):
+    sequence = list("A" * 200)
+    sequence[20:24] = "GTAG"  # intron 21-24, 4 bp, GT-AG
+    sequence[40:42] = "GC"  # intron 41-49, 9 bp, GC-AG
+    sequence[47:49] = "AG"
+    sequence[60:62] = "GN"  # intron 61-80: an unknown base at one end
+    sequence[100:103] = "GTG"  # intron 101-103: too short to have two separate ends
+    genome = {"chr1": "".join(sequence)}
+    two = [("g", "t", "chr1", "+", [(11, 20), (25, 40), (50, 55)])]
+    summary, _ = run(tmp_path / "two", genome, gtf_text(two))
+    assert summary.intron_length == {"min": 4, "median": 6.5, "max": 9}
+    assert (summary.splice_sites["GT-AG"], summary.splice_sites["GC-AG"]) == (1, 1)
+
+    four = [("g", "t", "chr1", "+", [(11, 20), (25, 40), (50, 60), (81, 100), (104, 110)])]
+    summary, outdir = run(tmp_path / "four", genome, gtf_text(four))
+    assert summary.splice_sites == {
+        "GT-AG": 1,
+        "GC-AG": 1,
+        "AT-AC": 0,
+        "other": 0,
+        "ambiguous_bases": 1,
+        "shorter_than_4bp": 1,
+    }
+    assert summary.intron_length == {"min": 3, "median": 6.5, "max": 20}
+    assert json.loads((outdir / "annotation.summary.json").read_text())["intron_length"] == {
+        "min": 3,
+        "median": 6.5,
+        "max": 20,
+    }
+
+
+def test_left_out_transcripts_are_counted_apart_from_unattached_features(tmp_path, capsys):
+    """One usable transcript and one parentless exon: no transcript model was lost."""
+    genome = {"chr1": "A" * 100}
+    lines = [
+        "##gff-version 3",
+        "chr1\t.\tgene\t1\t40\t.\t+\t.\tID=g1",
+        "chr1\t.\tmRNA\t1\t40\t.\t+\t.\tID=t1;Parent=g1",
+        "chr1\t.\texon\t1\t10\t.\t+\t.\tParent=t1",
+        "chr1\t.\texon\t31\t40\t.\t+\t.\tParent=t1",
+        "chr1\t.\texon\t60\t70\t.\t+\t.\tID=orphan",
+    ]
+    summary, _ = run(tmp_path / "a", genome, "\n".join(lines) + "\n", ".gff3")
+    assert (summary.transcripts, summary.transcripts_left_out) == (1, 0)
+    assert summary.features_without_transcript == 1
+    assert sum(summary.skipped.values()) == 1
+
+    # add a declared transcript whose exons overlap, and one with no exons at all
+    lines += [
+        "chr1\t.\tmRNA\t1\t40\t.\t+\t.\tID=t2;Parent=g1",
+        "chr1\t.\texon\t1\t20\t.\t+\t.\tParent=t2",
+        "chr1\t.\texon\t15\t40\t.\t+\t.\tParent=t2",
+        "chr1\t.\tmRNA\t1\t40\t.\t+\t.\tID=t3;Parent=g1",
+    ]
+    genome_path = write_fasta(tmp_path / "genome.fa", genome)
+    annotation = tmp_path / "b.gff3"
+    annotation.write_text("\n".join(lines) + "\n")
+    assert (
+        main(
+            [
+                "prepare-annotation",
+                "-g",
+                str(genome_path),
+                "-a",
+                str(annotation),
+                "-o",
+                str(tmp_path / "b"),
+            ]
+        )
+        == 0
+    )
+    assert "Transcripts left out: 1 of 2 (50.0%)." in capsys.readouterr().err
+    written = json.loads((tmp_path / "b/annotation.summary.json").read_text())
+    assert (written["transcripts"], written["transcripts_left_out"]) == (1, 1)
+    assert written["features_without_transcript"] == 1

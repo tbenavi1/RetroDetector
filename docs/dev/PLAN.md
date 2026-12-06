@@ -40,6 +40,7 @@ Parent recovery is scored separately, including for truncated and chimeric copie
 | Long-read anchors inside an insertion or clip project to a single base and are dropped. Split alignments are never joined. | Both | Ran (expected-failure test available) | 3 |
 | Clusters within 10 kb of the parent are discarded, and parent hits can use up a read's support before that happens | Claude (rule), review agent (support starvation) | Read | 3 |
 | Junction check counts reference span, so a deletion or skip across the junction still counts as support | Review agent | Read | 3 |
+| Reads from the parent gene, which still contain the intron, count as junction support when the aligner extends one exon about ten bases past the junction with a small insertion or deletion. Every parent read does the same, so the junction passes any read-support threshold. | Claude | Ran (simulation, strict expected-failure test in `tests/test_simulated_long_reads.py`). Rate in real data unmeasured. | 3 |
 | Greedy read assignment is order-dependent and does not rescore, and set ordering makes output nondeterministic | Review agent | Read | 3 |
 | Read identity relies on read-name strings (`_` suffixes, `lcl\|`), with no read group or mate number | Both | Read | 1 and 3 |
 | Code depends on bwa-specific tags and flags (`XA`, `SA`, `MC`, proper pair, `M`-only CIGAR counting) | Both | Read | 3 and 4 |

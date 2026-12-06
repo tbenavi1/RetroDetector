@@ -117,38 +117,5 @@ def long_read_run(tmp_path_factory):
             events={event.label: event for event in simulation.events},
         )
         return cache[key]
-        root = tmp_path_factory.mktemp(f"long{seed}")
-        scenario = Scenario(
-            seed=seed, long_depth=long_depth, short_depth=0, cdna_fraction=cdna_fraction
-        )
-        simulation = write_simulation(scenario, root / "sim")
-        prepare_annotation(
-            root / "sim/reference.fa", root / "sim/annotation.gtf", root / "ref", legacy_tables=True
-        )
-        aligner = mappy.Aligner(
-            str(root / "ref/annotation.multiexon.fa"), preset="map-ont", extra_flags=ALL_CHAINS
-        )
-        reads = {read.name: read for read in simulate_long_reads(simulation)}
-        lines = sam_lines_from_minimap2(aligner, reads.values())
-        outputs = [root / name for name in ("sam", "txt", "spanned", "flanks")]
-        arguments = [LEGACY_LONG_SCRIPT, 10, 10, root / "ref/annotation.legacy.junctions.tsv"]
-        with (
-            patch.object(sys, "argv", [str(value) for value in (*arguments, *outputs)]),
-            patch.object(sys, "stdin", io.StringIO("".join(lines))),
-        ):
-            runpy.run_path(str(LEGACY_LONG_SCRIPT))
-        support: dict[tuple[str, int], set[str]] = defaultdict(set)
-        for row in outputs[2].read_text().splitlines():
-            _gene, transcript_id, position, read_name = row.split("\t")
-            support[(transcript_id, int(position))].add(read_name)
-        cache[key] = SimpleNamespace(
-            simulation=simulation,
-            reads=reads,
-            sam_lines=lines,
-            support=dict(support),
-            transcripts={t.transcript_id: t for t in simulation.transcripts},
-            events={event.label: event for event in simulation.events},
-        )
-        return cache[key]
 
     return run

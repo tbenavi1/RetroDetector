@@ -1,0 +1,32 @@
+{
+  "retrodetector_version": "0.2.0.dev0",
+  "genome": "inputs/ensembl_plants/Arabidopsis_thaliana.TAIR10.dna.toplevel.fa.gz",
+  "annotation": "inputs/ensembl_plants/Arabidopsis_thaliana.TAIR10.63.gff3.gz",
+  "annotation_format": "gff3",
+  "genome_contigs": 7,
+  "genes": 32833,
+  "transcripts": 54013,
+  "multi_exon_transcripts": 43227,
+  "single_exon_transcripts": 10786,
+  "junctions": 259939,
+  "transcripts_with_merged_abutting_exons": 0,
+  "legacy_incompatible_identifiers": 43227,
+  "distinct_introns": 132526,
+  "introns_10bp_or_shorter": 28,
+  "intron_length": {
+    "min": 4,
+    "median": 102.0,
+    "max": 11602
+  },
+  "splice_sites": {
+    "GT-AG": 130333,
+    "GC-AG": 1475,
+    "AT-AC": 157,
+    "other": 561,
+    "ambiguous_bases": 0,
+    "shorter_than_4bp": 0
+  },
+  "transcripts_left_out": 0,
+  "features_without_transcript": 0,
+  "skipped": {}
+}

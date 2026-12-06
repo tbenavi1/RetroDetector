@@ -1,0 +1,605 @@
+{
+ "runs": {
+  "A": {
+   "run": "A",
+   "exit_code": 0,
+   "user_s": 6.56,
+   "wall": "0:07.41",
+   "max_rss_kb": 297148,
+   "time_exit_status": 0,
+   "summary": {
+    "retrodetector_version": "0.2.0.dev0",
+    "genome": "inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz",
+    "annotation": "inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gff.gz",
+    "annotation_format": "gff3",
+    "genome_contigs": 1870,
+    "genes": 17872,
+    "transcripts": 35668,
+    "multi_exon_transcripts": 29373,
+    "single_exon_transcripts": 6295,
+    "junctions": 154995,
+    "transcripts_with_merged_abutting_exons": 0,
+    "legacy_incompatible_identifiers": 29373,
+    "distinct_introns": 60489,
+    "introns_10bp_or_shorter": 2,
+    "intron_length": {
+     "min": 2,
+     "median": 101,
+     "max": 268107
+    },
+    "splice_sites": {
+     "GT-AG": 59741,
+     "GC-AG": 569,
+     "AT-AC": 20,
+     "other": 153,
+     "ambiguous_bases": 5,
+     "shorter_than_4bp": 1
+    },
+    "transcripts_left_out": 9,
+    "features_without_transcript": 0,
+    "skipped": {
+     "exons are on both strands": 9
+    }
+   },
+   "skipped_rows": 9,
+   "skipped_by_reason": {
+    "exons are on both strands": 9
+   },
+   "skipped_bytes": 398,
+   "step4_5": {
+    "transcripts_tsv_rows": 35668,
+    "transcripts_tsv_multi_exon": 29373,
+    "fasta_records": 29373,
+    "equals_summary_multi_exon": true,
+    "length_mismatches": 0,
+    "fasta_names_not_in_table": 0,
+    "mismatch_examples": [],
+    "faidx_status": "faidx exit: 0",
+    "minimap2_status": "minimap2 exit: 0",
+    "minimap2_log_tail": [
+     "[M::main] Version: 2.31-r1302",
+     "[M::main] CMD: minimap2 -x map-hifi -d out/A/A.mmi out/A/A.multiexon.fa",
+     "[M::main] Real time: 2.644 sec; CPU: 2.476 sec; Peak RSS: 0.372 GB"
+    ]
+   },
+   "distinct_short_introns_in_junction_table": 2
+  },
+  "B": {
+   "run": "B",
+   "exit_code": 0,
+   "user_s": 5.72,
+   "wall": "0:06.40",
+   "max_rss_kb": 262036,
+   "time_exit_status": 0,
+   "summary": {
+    "retrodetector_version": "0.2.0.dev0",
+    "genome": "inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz",
+    "annotation": "inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz",
+    "annotation_format": "gtf",
+    "genome_contigs": 1870,
+    "genes": 17561,
+    "transcripts": 35357,
+    "multi_exon_transcripts": 29234,
+    "single_exon_transcripts": 6123,
+    "junctions": 154743,
+    "transcripts_with_merged_abutting_exons": 0,
+    "legacy_incompatible_identifiers": 0,
+    "distinct_introns": 60237,
+    "introns_10bp_or_shorter": 0,
+    "intron_length": {
+     "min": 20,
+     "median": 102,
+     "max": 268107
+    },
+    "splice_sites": {
+     "GT-AG": 59526,
+     "GC-AG": 562,
+     "AT-AC": 20,
+     "other": 124,
+     "ambiguous_bases": 5,
+     "shorter_than_4bp": 0
+    },
+    "transcripts_left_out": 9,
+    "features_without_transcript": 0,
+    "skipped": {
+     "exons are on both strands": 9
+    }
+   },
+   "skipped_rows": 9,
+   "skipped_by_reason": {
+    "exons are on both strands": 9
+   },
+   "skipped_bytes": 362,
+   "step4_5": {
+    "transcripts_tsv_rows": 35357,
+    "transcripts_tsv_multi_exon": 29234,
+    "fasta_records": 29234,
+    "equals_summary_multi_exon": true,
+    "length_mismatches": 0,
+    "fasta_names_not_in_table": 0,
+    "mismatch_examples": [],
+    "faidx_status": "faidx exit: 0",
+    "minimap2_status": "minimap2 exit: 0",
+    "minimap2_log_tail": [
+     "[M::main] Version: 2.31-r1302",
+     "[M::main] CMD: minimap2 -x map-hifi -d out/B/B.mmi out/B/B.multiexon.fa",
+     "[M::main] Real time: 2.755 sec; CPU: 2.480 sec; Peak RSS: 0.371 GB"
+    ]
+   },
+   "distinct_short_introns_in_junction_table": 0
+  },
+  "C": {
+   "run": "C",
+   "exit_code": 0,
+   "user_s": 6.04,
+   "wall": "0:06.51",
+   "max_rss_kb": 290228,
+   "time_exit_status": 0,
+   "summary": {
+    "retrodetector_version": "0.2.0.dev0",
+    "genome": "inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz",
+    "annotation": "inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gtf.gz",
+    "annotation_format": "gtf",
+    "genome_contigs": 1870,
+    "genes": 24254,
+    "transcripts": 41590,
+    "multi_exon_transcripts": 29396,
+    "single_exon_transcripts": 12194,
+    "junctions": 155040,
+    "transcripts_with_merged_abutting_exons": 0,
+    "legacy_incompatible_identifiers": 0,
+    "distinct_introns": 60508,
+    "introns_10bp_or_shorter": 2,
+    "intron_length": {
+     "min": 2,
+     "median": 101.0,
+     "max": 268107
+    },
+    "splice_sites": {
+     "GT-AG": 59759,
+     "GC-AG": 569,
+     "AT-AC": 20,
+     "other": 154,
+     "ambiguous_bases": 5,
+     "shorter_than_4bp": 1
+    },
+    "transcripts_left_out": 0,
+    "features_without_transcript": 0,
+    "skipped": {}
+   },
+   "skipped_rows": 0,
+   "skipped_by_reason": {},
+   "skipped_bytes": 14,
+   "step4_5": {
+    "transcripts_tsv_rows": 41590,
+    "transcripts_tsv_multi_exon": 29396,
+    "fasta_records": 29396,
+    "equals_summary_multi_exon": true,
+    "length_mismatches": 0,
+    "fasta_names_not_in_table": 0,
+    "mismatch_examples": [],
+    "faidx_status": "faidx exit: 0",
+    "minimap2_status": "minimap2 exit: 0",
+    "minimap2_log_tail": [
+     "[M::main] Version: 2.31-r1302",
+     "[M::main] CMD: minimap2 -x map-hifi -d out/C/C.mmi out/C/C.multiexon.fa",
+     "[M::main] Real time: 2.559 sec; CPU: 2.310 sec; Peak RSS: 0.374 GB"
+    ]
+   },
+   "distinct_short_introns_in_junction_table": 2
+  },
+  "D": {
+   "run": "D",
+   "exit_code": 0,
+   "user_s": 5.42,
+   "wall": "0:05.94",
+   "max_rss_kb": 293472,
+   "time_exit_status": 0,
+   "summary": {
+    "retrodetector_version": "0.2.0.dev0",
+    "genome": "inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz",
+    "annotation": "inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gff3.gz",
+    "annotation_format": "gff3",
+    "genome_contigs": 1870,
+    "genes": 24254,
+    "transcripts": 41600,
+    "multi_exon_transcripts": 29404,
+    "single_exon_transcripts": 12196,
+    "junctions": 155064,
+    "transcripts_with_merged_abutting_exons": 0,
+    "legacy_incompatible_identifiers": 29404,
+    "distinct_introns": 60509,
+    "introns_10bp_or_shorter": 2,
+    "intron_length": {
+     "min": 2,
+     "median": 101,
+     "max": 268107
+    },
+    "splice_sites": {
+     "GT-AG": 59760,
+     "GC-AG": 569,
+     "AT-AC": 20,
+     "other": 154,
+     "ambiguous_bases": 5,
+     "shorter_than_4bp": 1
+    },
+    "transcripts_left_out": 0,
+    "features_without_transcript": 0,
+    "skipped": {}
+   },
+   "skipped_rows": 0,
+   "skipped_by_reason": {},
+   "skipped_bytes": 14,
+   "step4_5": {
+    "transcripts_tsv_rows": 41600,
+    "transcripts_tsv_multi_exon": 29404,
+    "fasta_records": 29404,
+    "equals_summary_multi_exon": true,
+    "length_mismatches": 0,
+    "fasta_names_not_in_table": 0,
+    "mismatch_examples": [],
+    "faidx_status": "faidx exit: 0",
+    "minimap2_status": "minimap2 exit: 0",
+    "minimap2_log_tail": [
+     "[M::main] Version: 2.31-r1302",
+     "[M::main] CMD: minimap2 -x map-hifi -d out/D/D.mmi out/D/D.multiexon.fa",
+     "[M::main] Real time: 2.589 sec; CPU: 2.312 sec; Peak RSS: 0.371 GB"
+    ]
+   },
+   "distinct_short_introns_in_junction_table": 2
+  },
+  "E": {
+   "run": "E",
+   "exit_code": 0,
+   "user_s": 140.57,
+   "wall": "2:25.63",
+   "max_rss_kb": 3047220,
+   "time_exit_status": 0,
+   "summary": {
+    "retrodetector_version": "0.2.0.dev0",
+    "genome": "inputs/gencode_human/GRCh38.primary_assembly.genome.fa.gz",
+    "annotation": "inputs/gencode_human/gencode.v50.primary_assembly.annotation.gtf.gz",
+    "annotation_format": "gtf",
+    "genome_contigs": 194,
+    "genes": 78941,
+    "transcripts": 646577,
+    "multi_exon_transcripts": 617543,
+    "single_exon_transcripts": 29034,
+    "junctions": 4441212,
+    "transcripts_with_merged_abutting_exons": 0,
+    "legacy_incompatible_identifiers": 0,
+    "distinct_introns": 698612,
+    "introns_10bp_or_shorter": 37,
+    "intron_length": {
+     "min": 1,
+     "median": 2396.0,
+     "max": 1240120
+    },
+    "splice_sites": {
+     "GT-AG": 681735,
+     "GC-AG": 12065,
+     "AT-AC": 306,
+     "other": 4479,
+     "ambiguous_bases": 0,
+     "shorter_than_4bp": 27
+    },
+    "transcripts_left_out": 0,
+    "features_without_transcript": 0,
+    "skipped": {}
+   },
+   "skipped_rows": 0,
+   "skipped_by_reason": {},
+   "skipped_bytes": 14,
+   "step4_5": {
+    "transcripts_tsv_rows": 646577,
+    "transcripts_tsv_multi_exon": 617543,
+    "fasta_records": 617543,
+    "equals_summary_multi_exon": true,
+    "length_mismatches": 0,
+    "fasta_names_not_in_table": 0,
+    "mismatch_examples": [],
+    "faidx_status": "faidx exit: 0",
+    "minimap2_status": "minimap2 exit: 0",
+    "minimap2_log_tail": [
+     "[M::main] Version: 2.31-r1302",
+     "[M::main] CMD: minimap2 -x map-hifi -d out/E/E.mmi out/E/E.multiexon.fa",
+     "[M::main] Real time: 34.926 sec; CPU: 34.096 sec; Peak RSS: 5.189 GB"
+    ]
+   },
+   "distinct_short_introns_in_junction_table": 37
+  },
+  "F": {
+   "run": "F",
+   "exit_code": 0,
+   "user_s": 162.93,
+   "wall": "2:48.09",
+   "max_rss_kb": 5225272,
+   "time_exit_status": 0,
+   "summary": {
+    "retrodetector_version": "0.2.0.dev0",
+    "genome": "inputs/gencode_human/GRCh38.primary_assembly.genome.fa.gz",
+    "annotation": "inputs/gencode_human/gencode.v50.primary_assembly.annotation.gff3.gz",
+    "annotation_format": "gff3",
+    "genome_contigs": 194,
+    "genes": 78941,
+    "transcripts": 646577,
+    "multi_exon_transcripts": 617543,
+    "single_exon_transcripts": 29034,
+    "junctions": 4441212,
+    "transcripts_with_merged_abutting_exons": 0,
+    "legacy_incompatible_identifiers": 0,
+    "distinct_introns": 698612,
+    "introns_10bp_or_shorter": 37,
+    "intron_length": {
+     "min": 1,
+     "median": 2396.0,
+     "max": 1240120
+    },
+    "splice_sites": {
+     "GT-AG": 681735,
+     "GC-AG": 12065,
+     "AT-AC": 306,
+     "other": 4479,
+     "ambiguous_bases": 0,
+     "shorter_than_4bp": 27
+    },
+    "transcripts_left_out": 0,
+    "features_without_transcript": 0,
+    "skipped": {}
+   },
+   "skipped_rows": 0,
+   "skipped_by_reason": {},
+   "skipped_bytes": 14,
+   "step4_5": {
+    "transcripts_tsv_rows": 646577,
+    "transcripts_tsv_multi_exon": 617543,
+    "fasta_records": 617543,
+    "equals_summary_multi_exon": true,
+    "length_mismatches": 0,
+    "fasta_names_not_in_table": 0,
+    "mismatch_examples": [],
+    "faidx_status": "faidx exit: 0",
+    "minimap2_status": "minimap2 exit: 0",
+    "minimap2_log_tail": [
+     "[M::main] Version: 2.31-r1302",
+     "[M::main] CMD: minimap2 -x map-hifi -d out/F/F.mmi out/F/F.multiexon.fa",
+     "[M::main] Real time: 34.892 sec; CPU: 33.956 sec; Peak RSS: 5.178 GB"
+    ]
+   },
+   "distinct_short_introns_in_junction_table": 37
+  },
+  "G": {
+   "run": "G",
+   "exit_code": 0,
+   "user_s": 81.54,
+   "wall": "1:24.42",
+   "max_rss_kb": 2337012,
+   "time_exit_status": 0,
+   "summary": {
+    "retrodetector_version": "0.2.0.dev0",
+    "genome": "inputs/ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.fna.gz",
+    "annotation": "inputs/ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.gff.gz",
+    "annotation_format": "gff3",
+    "genome_contigs": 705,
+    "genes": 55491,
+    "transcripts": 208475,
+    "multi_exon_transcripts": 193661,
+    "single_exon_transcripts": 14814,
+    "junctions": 2124074,
+    "transcripts_with_merged_abutting_exons": 0,
+    "legacy_incompatible_identifiers": 193661,
+    "distinct_introns": 388001,
+    "introns_10bp_or_shorter": 243,
+    "intron_length": {
+     "min": 1,
+     "median": 1858,
+     "max": 1160411
+    },
+    "splice_sites": {
+     "GT-AG": 381544,
+     "GC-AG": 4057,
+     "AT-AC": 301,
+     "other": 1849,
+     "ambiguous_bases": 8,
+     "shorter_than_4bp": 242
+    },
+    "transcripts_left_out": 0,
+    "features_without_transcript": 0,
+    "skipped": {}
+   },
+   "skipped_rows": 0,
+   "skipped_by_reason": {},
+   "skipped_bytes": 14,
+   "step4_5": {
+    "transcripts_tsv_rows": 208475,
+    "transcripts_tsv_multi_exon": 193661,
+    "fasta_records": 193661,
+    "equals_summary_multi_exon": true,
+    "length_mismatches": 0,
+    "fasta_names_not_in_table": 0,
+    "mismatch_examples": [],
+    "faidx_status": "faidx exit: 0",
+    "minimap2_status": "minimap2 exit: 0",
+    "minimap2_log_tail": [
+     "[M::main] Version: 2.31-r1302",
+     "[M::main] CMD: minimap2 -x map-hifi -d out/G/G.mmi out/G/G.multiexon.fa",
+     "[M::main] Real time: 19.131 sec; CPU: 18.474 sec; Peak RSS: 2.916 GB"
+    ]
+   },
+   "distinct_short_introns_in_junction_table": 243
+  },
+  "H": {
+   "run": "H",
+   "exit_code": 0,
+   "user_s": 6.85,
+   "wall": "0:07.49",
+   "max_rss_kb": 282072,
+   "time_exit_status": 0,
+   "summary": {
+    "retrodetector_version": "0.2.0.dev0",
+    "genome": "inputs/ensembl_plants/Arabidopsis_thaliana.TAIR10.dna.toplevel.fa.gz",
+    "annotation": "inputs/ensembl_plants/Arabidopsis_thaliana.TAIR10.63.gff3.gz",
+    "annotation_format": "gff3",
+    "genome_contigs": 7,
+    "genes": 32833,
+    "transcripts": 54013,
+    "multi_exon_transcripts": 43227,
+    "single_exon_transcripts": 10786,
+    "junctions": 259939,
+    "transcripts_with_merged_abutting_exons": 0,
+    "legacy_incompatible_identifiers": 43227,
+    "distinct_introns": 132526,
+    "introns_10bp_or_shorter": 28,
+    "intron_length": {
+     "min": 4,
+     "median": 102.0,
+     "max": 11602
+    },
+    "splice_sites": {
+     "GT-AG": 130333,
+     "GC-AG": 1475,
+     "AT-AC": 157,
+     "other": 561,
+     "ambiguous_bases": 0,
+     "shorter_than_4bp": 0
+    },
+    "transcripts_left_out": 0,
+    "features_without_transcript": 0,
+    "skipped": {}
+   },
+   "skipped_rows": 0,
+   "skipped_by_reason": {},
+   "skipped_bytes": 14,
+   "step4_5": {
+    "transcripts_tsv_rows": 54013,
+    "transcripts_tsv_multi_exon": 43227,
+    "fasta_records": 43227,
+    "equals_summary_multi_exon": true,
+    "length_mismatches": 0,
+    "fasta_names_not_in_table": 0,
+    "mismatch_examples": [],
+    "faidx_status": "faidx exit: 0",
+    "minimap2_status": "minimap2 exit: 0",
+    "minimap2_log_tail": [
+     "[M::main] Version: 2.31-r1302",
+     "[M::main] CMD: minimap2 -x map-hifi -d out/H/H.mmi out/H/H.multiexon.fa",
+     "[M::main] Real time: 2.381 sec; CPU: 2.235 sec; Peak RSS: 0.346 GB"
+    ]
+   },
+   "distinct_short_introns_in_junction_table": 28
+  }
+ },
+ "step7": [
+  {
+   "pair": "B_vs_A",
+   "gtf_run": "B",
+   "gff3_run": "A",
+   "distinct_introns_B": 60237,
+   "distinct_introns_A": 60489,
+   "intersection": 60237,
+   "only_in_B": 0,
+   "only_in_A": 252,
+   "transcripts_B": 35357,
+   "transcripts_A": 35668,
+   "multi_exon_transcripts_B": 29234,
+   "multi_exon_transcripts_A": 29373,
+   "gff3_id_collisions_after_stripping": 0,
+   "matched_transcripts": 35025,
+   "matched_multi_exon": 29218,
+   "share_of_B_matched": 0.9906100630709619,
+   "share_of_A_matched": 0.9819726365369519,
+   "unmatched_gtf_side": 332,
+   "unmatched_gff3_side": 643,
+   "unmatched_gtf_side_multi_exon": 16,
+   "unmatched_gff3_side_multi_exon": 155,
+   "unmatched_gtf_side_by_id_class": {
+    "unassigned_transcript_N": 332
+   },
+   "unmatched_gff3_side_by_id_class": {
+    "rna-*": 332,
+    "gene-*": 311
+   },
+   "unmatched_gtf_side_with_same_gene_and_exons_on_gff3_side": 332,
+   "unmatched_gff3_side_with_same_gene_and_exons_on_gtf_side": 332,
+   "matched_agree_on_all_four": 35025,
+   "matched_disagreements_by_kind": {}
+  },
+  {
+   "pair": "C_vs_D",
+   "gtf_run": "C",
+   "gff3_run": "D",
+   "distinct_introns_C": 60508,
+   "distinct_introns_D": 60509,
+   "intersection": 60508,
+   "only_in_C": 0,
+   "only_in_D": 1,
+   "transcripts_C": 41590,
+   "transcripts_D": 41600,
+   "multi_exon_transcripts_C": 29396,
+   "multi_exon_transcripts_D": 29404,
+   "gff3_id_collisions_after_stripping": 0,
+   "matched_transcripts": 41590,
+   "matched_multi_exon": 29396,
+   "share_of_C_matched": 1.0,
+   "share_of_D_matched": 0.9997596153846153,
+   "unmatched_gtf_side": 0,
+   "unmatched_gff3_side": 10,
+   "unmatched_gtf_side_multi_exon": 0,
+   "unmatched_gff3_side_multi_exon": 8,
+   "unmatched_gtf_side_by_id_class": {},
+   "unmatched_gff3_side_by_id_class": {
+    "transcript:*": 10
+   },
+   "unmatched_gtf_side_with_same_gene_and_exons_on_gff3_side": 0,
+   "unmatched_gff3_side_with_same_gene_and_exons_on_gtf_side": 0,
+   "matched_agree_on_all_four": 41590,
+   "matched_disagreements_by_kind": {}
+  },
+  {
+   "pair": "E_vs_F",
+   "gtf_run": "E",
+   "gff3_run": "F",
+   "distinct_introns_E": 698612,
+   "distinct_introns_F": 698612,
+   "intersection": 698612,
+   "only_in_E": 0,
+   "only_in_F": 0,
+   "transcripts_E": 646577,
+   "transcripts_F": 646577,
+   "multi_exon_transcripts_E": 617543,
+   "multi_exon_transcripts_F": 617543,
+   "gff3_id_collisions_after_stripping": 0,
+   "matched_transcripts": 646577,
+   "matched_multi_exon": 617543,
+   "share_of_E_matched": 1.0,
+   "share_of_F_matched": 1.0,
+   "unmatched_gtf_side": 0,
+   "unmatched_gff3_side": 0,
+   "unmatched_gtf_side_multi_exon": 0,
+   "unmatched_gff3_side_multi_exon": 0,
+   "unmatched_gtf_side_by_id_class": {},
+   "unmatched_gff3_side_by_id_class": {},
+   "unmatched_gtf_side_with_same_gene_and_exons_on_gff3_side": 0,
+   "unmatched_gff3_side_with_same_gene_and_exons_on_gtf_side": 0,
+   "matched_agree_on_all_four": 646577,
+   "matched_disagreements_by_kind": {}
+  }
+ ],
+ "step6": {
+  "legacy_file": "/scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.introns.tsv",
+  "legacy_rows": 27191,
+  "legacy_unparsed_fields": 0,
+  "legacy_distinct_introns": 57043,
+  "A_distinct_introns_ignoring_strand": 60489,
+  "intersection": 57043,
+  "only_in_legacy": 0,
+  "only_in_A": 3446,
+  "only_in_A_first_transcript_prefix": {
+   "NM": 1638,
+   "NR": 1554,
+   "gene-Dmel": 252,
+   "gnl|FlyBase|CR40596-RB": 1,
+   "gnl|FlyBase|CR45851-RA": 1
+  }
+ }
+}

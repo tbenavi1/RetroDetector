@@ -1,0 +1,26 @@
+Wrote 193661 multi-exon transcripts and 2124074 junctions from 55491 genes to out/G. Single-exon transcripts (no junction signal): 14814.
+Distinct introns: 388001. With GT-AG, GC-AG, or AT-AC ends: 99.5%. Introns of 10 bp or shorter: 243.
+Warning: 193661 transcripts have a ':' in the transcript ID or a '-' in the gene ID. The legacy workflow scripts split identifiers on those characters and will mishandle them.
+	Command being timed: "retrodetector prepare-annotation --genome inputs/ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.fna.gz --annotation inputs/ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.gff.gz --outdir out/G --prefix G --legacy-tables"
+	User time (seconds): 81.54
+	System time (seconds): 2.24
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:24.42
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2337012
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 498713
+	Voluntary context switches: 3774
+	Involuntary context switches: 294
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 2292656
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

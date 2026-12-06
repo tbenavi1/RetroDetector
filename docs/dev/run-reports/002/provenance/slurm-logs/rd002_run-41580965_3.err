@@ -1,0 +1,3 @@
++ /usr/bin/time -v retrodetector prepare-annotation --genome inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz --annotation inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gtf.gz --outdir out/C --prefix C --legacy-tables
++ rc=0
++ set +x

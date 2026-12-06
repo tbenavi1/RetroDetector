@@ -1,0 +1,1 @@
+retrodetector: error: outputs with prefix 'A' already exist in out/A (A.multiexon.fa, A.transcripts.tsv, A.junctions.tsv, A.skipped.tsv, A.summary.json, A.legacy.coords.tsv, A.legacy.junctions.tsv, A.legacy.introns.tsv, A.legacy.intronlengths.tsv). Choose another prefix or output directory, or replace the whole set with overwrite=True (--force on the command line).

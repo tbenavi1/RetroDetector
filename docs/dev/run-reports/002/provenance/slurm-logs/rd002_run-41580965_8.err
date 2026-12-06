@@ -1,0 +1,3 @@
++ /usr/bin/time -v retrodetector prepare-annotation --genome inputs/ensembl_plants/Arabidopsis_thaliana.TAIR10.dna.toplevel.fa.gz --annotation inputs/ensembl_plants/Arabidopsis_thaliana.TAIR10.63.gff3.gz --outdir out/H --prefix H --legacy-tables
++ rc=0
++ set +x

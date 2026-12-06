@@ -53,14 +53,21 @@ junction it supports:
 
    * - Column
      - Meaning
+   * - ``record_number``
+     - Position of the alignment record in the input, counted from 1 and not
+       counting header lines. Rows from the same record share it.
    * - ``read_group``
      - Value of the ``RG`` tag, or empty.
    * - ``read_name``
      - Read name. Read group and read name together identify a molecule.
    * - ``mate``
      - 1 or 2 for paired reads, 0 otherwise.
+   * - ``flag``
+     - The SAM flag of the record, unchanged.
    * - ``origin``
-     - ``primary``, ``secondary``, or ``supplementary``, from the SAM flag.
+     - ``primary``, ``secondary``, or ``supplementary``, from the SAM flag. A
+       record with both the supplementary and secondary bits is labeled
+       ``supplementary``.
    * - ``gene_id``, ``transcript_id``
      - As in the junction table.
    * - ``junction_index``, ``junction_position``
@@ -87,7 +94,28 @@ junction it supports:
 support: the number of distinct molecules, and whether that reaches
 ``--min-support`` (default 10).
 
+A record whose read name is ``*``, the SAM value for a missing name, cannot be
+matched to other records of the same molecule. Such records are written to the
+evidence table and counted in the summary, but they do not add to the
+molecule count.
+
 ``<prefix>.junction_evidence.summary.json`` records the parameters, the
 schema version, and counts.
 
 Coordinates are 1-based and inclusive.
+
+Matching the alignments to the junction table
+---------------------------------------------
+
+The reads must have been aligned to the spliced transcripts that the junction
+table describes, with the same sequence names. If the names do not match,
+every read would be ignored and the result would look like a sample with no
+evidence. The command therefore stops with an error, and writes nothing, when
+the SAM header lists reference sequences and none of them is in the junction
+table, or when there are mapped records and none of them is on a transcript
+in the table. An input with no records, or with reads that simply cross no
+junction, is not an error.
+
+The junction table must list each junction of a transcript once, with
+positions that increase with the junction index. A table that breaks this,
+for example two tables joined together, is rejected.

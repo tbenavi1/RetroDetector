@@ -114,6 +114,14 @@ def test_flags_and_read_groups_become_explicit_fields():
     ]
     # two records of one read are one molecule, and a read group separates equal names
     assert len({row.molecule for row in rows}) == 3
+    assert [row.record_number for row in rows] == [1, 2, 3, 4, 5]
+    assert [row.flag for row in rows] == [0, 272, 2048, 99, 147]
+    # the raw flag keeps apart records that share an origin label
+    both = evidence(sam("s", "tx", 1, "40M", flag=2048) + sam("s", "tx", 1, "40M", flag=2304))
+    assert [(row.origin, row.flag) for row in both] == [
+        ("supplementary", 2048),
+        ("supplementary", 2304),
+    ]
 
 
 def test_records_that_cannot_give_evidence_are_counted():
@@ -129,14 +137,15 @@ def test_records_that_cannot_give_evidence_are_counted():
     assert [row.read_name for row in rows] == ["good"]
     assert summary.alignment_records == 4
     assert summary.records_unmapped == 1
-    assert summary.records_on_transcripts_without_junctions == 1
+    assert summary.records_on_references_not_in_junction_table == 1
+    assert summary.records_on_references_in_junction_table == 2
     assert summary.supporting_records == 1
     assert summary.supporting_records_by_origin == {"secondary": 1}
 
 
 def test_malformed_alignments_are_errors():
-    with pytest.raises(EvidenceError, match="line 2: invalid CIGAR"):
-        evidence("@HD\n" + sam("r", "tx", 1, "40Q"))
+    with pytest.raises(EvidenceError, match="record 2: invalid CIGAR"):
+        evidence("@HD\n" + sam("ok", "tx", 1, "40M") + sam("r", "tx", 1, "40Q"))
     with pytest.raises(EvidenceError, match="at least 11"):
         evidence("r\t0\ttx\t1\t60\t40M\n")
     with pytest.raises(EvidenceError, match="must be integers"):
@@ -230,15 +239,15 @@ def legacy_view(rows) -> tuple[list[str], list[str], list[str]]:
         spanned.append(
             f"{row.gene_id}\t{row.transcript_id}\t{row.junction_position}\t{row.read_name}"
         )
-        if supporting and supporting[-1] == row.read_name:
+        if supporting and supporting[-1] == (row.record_number, row.read_name):
             continue
-        supporting.append(row.read_name)
+        supporting.append((row.record_number, row.read_name))
         prefix = f"{row.gene_id}\t{row.transcript_id}\t{row.read_name}:"
         if row.left_clip:
             flanks.append(f"{prefix}1-{row.left_clip}")
         if row.right_clip:
             flanks.append(f"{prefix}{row.read_length - row.right_clip + 1}-{row.read_length}")
-    return spanned, supporting, flanks
+    return spanned, [name for _, name in supporting], flanks
 
 
 @pytest.mark.parametrize(("overhang", "max_insertions"), [(10, 10), (1, 0), (5, 3), (25, 10)])
@@ -257,7 +266,7 @@ def test_same_decisions_as_the_legacy_script(tmp_path, overhang, max_insertions)
     names = [*junctions, "tx_without_junctions"]
     records = "@SQ\tSN:tx0\tLN:5000\n" + "".join(
         sam(
-            f"read{number}",
+            f"read{number // 3}",  # runs of three records share a read name
             rng.choice(names),
             rng.randint(1, 900),
             random_cigar(rng),
@@ -350,3 +359,115 @@ def test_command_line_with_a_prepared_annotation(tmp_path, capsys, monkeypatch):
     assert main([*arguments, "--prefix", "from_file", "--sam", str(alignments)]) == 2
     assert "--force" in capsys.readouterr().err
     assert main([*arguments, "--prefix", "x", "--sam", str(tmp_path / "missing.sam")]) == 2
+
+
+def test_alignments_to_a_different_reference_are_an_error(tmp_path):
+    """Names that never match would otherwise give an empty result that looks valid."""
+    header = "@HD\tVN:1.6\n@SQ\tSN:lcl|tx\tLN:500\n@SQ\tSN:lcl|other\tLN:900\n"
+    with pytest.raises(EvidenceError, match="none of the 2 reference sequences in the SAM header"):
+        evidence(header)
+    with pytest.raises(EvidenceError, match="'lcl\\|tx', while the junction table has 'tx'"):
+        evidence(header + sam("r1", "lcl|tx", 1, "40M"))
+    with pytest.raises(EvidenceError, match="none of the 2 mapped alignment records"):
+        evidence(sam("r1", "lcl|tx", 1, "40M") + sam("r2", "lcl|tx", 1, "40M"))
+
+    table = junction_table(tmp_path / "ref.junctions.tsv", JUNCTIONS)
+    records = sam("r1", "lcl|tx", 1, "40M")
+    with pytest.raises(EvidenceError, match="same transcript reference"):
+        write_junction_evidence(io.StringIO(records), table, tmp_path / "out", "s")
+    assert list((tmp_path / "out").iterdir()) == []
+
+
+def test_empty_and_unsupported_inputs_are_not_errors(tmp_path):
+    table = junction_table(tmp_path / "ref.junctions.tsv", JUNCTIONS)
+    cases = {
+        "no_records": "",
+        "header_only": "@SQ\tSN:tx\tLN:500\n",
+        "only_unmapped": sam("u", "*", 0, "*", flag=4),
+        "crosses_nothing": "@SQ\tSN:tx\tLN:500\n" + sam("r", "tx", 25, "20M"),
+        "partly_known_header": "@SQ\tSN:tx\tLN:500\n@SQ\tSN:single_exon\tLN:90\n"
+        + sam("r", "single_exon", 1, "40M")
+        + sam("r2", "tx", 25, "20M"),
+    }
+    for prefix, records in cases.items():
+        summary = write_junction_evidence(io.StringIO(records), table, tmp_path / "out", prefix)
+        assert summary.evidence_rows == 0
+        assert read_table(tmp_path / f"out/{prefix}.junction_support.tsv") == []
+    assert (summary.header_references, summary.header_references_in_junction_table) == (2, 1)
+    assert summary.transcripts_in_junction_table == 1
+
+
+def test_records_without_a_read_name_do_not_count_as_molecules(tmp_path):
+    table = junction_table(tmp_path / "ref.junctions.tsv", JUNCTIONS)
+    records = sam("*", "tx", 1, "40M") + sam("*", "tx", 1, "40M") + sam("named", "tx", 1, "40M")
+    summary = write_junction_evidence(
+        io.StringIO(records), table, tmp_path / "out", "s", min_support=2
+    )
+    assert len(read_table(tmp_path / "out/s.junction_evidence.tsv")) == 3
+    (row,) = read_table(tmp_path / "out/s.junction_support.tsv")
+    assert (row["supporting_molecules"], row["meets_min_support"]) == ("1", "no")
+    assert summary.supporting_records == 3
+    assert summary.supporting_records_without_read_name == 2
+    assert summary.supporting_molecules == 1
+
+
+def test_inconsistent_junction_tables_are_rejected(tmp_path):
+    header = "gene_id\ttranscript_id\tjunction_index\tjunction_position\n"
+    conflicting = tmp_path / "conflicting.tsv"
+    conflicting.write_text(header + "g\tt\t1\t10\ng\tt\t1\t60\n")
+    with pytest.raises(EvidenceError, match="line 3: junction 1 of transcript t is listed more"):
+        load_junctions(conflicting)
+    repeated = tmp_path / "repeated.tsv"
+    repeated.write_text(header + "g\tt\t1\t10\ng\tt\t1\t10\n")
+    with pytest.raises(EvidenceError, match="listed more than once"):
+        load_junctions(repeated)
+    for name, rows in (
+        ("decreasing", "g\tt\t1\t60\ng\tt\t2\t10\n"),
+        ("equal", "g\tt\t1\t10\ng\tt\t2\t10\n"),
+    ):
+        path = tmp_path / f"{name}.tsv"
+        path.write_text(header + rows)
+        with pytest.raises(EvidenceError, match="do not increase"):
+            load_junctions(path)
+    # the case from review: one molecule at each of two positions must not become two at one
+    with pytest.raises(EvidenceError, match="listed more than once"):
+        write_junction_evidence(
+            io.StringIO(sam("a", "t", 1, "25M") + sam("b", "t", 45, "30M")),
+            conflicting,
+            tmp_path / "out",
+            "s",
+            min_support=2,
+        )
+    assert list((tmp_path / "out").iterdir()) == []
+
+
+def test_identifiers_survive_the_junction_table_unchanged(tmp_path):
+    """Quotes in an identifier are data. The table is read as literally as it is written."""
+    genome = tmp_path / "genome.fa"
+    genome.write_text(">chr1\n" + "ACGT" * 30 + "\n")
+    annotation = tmp_path / "a.gff3"
+    annotation.write_text(
+        "##gff-version 3\n"
+        'chr1\t.\tgene\t1\t90\t.\t+\t.\tID="gene"\n'
+        'chr1\t.\tmRNA\t1\t90\t.\t+\t.\tID=t1;Parent="gene"\n'
+        "chr1\t.\texon\t1\t30\t.\t+\t.\tParent=t1\n"
+        "chr1\t.\texon\t61\t90\t.\t+\t.\tParent=t1\n"
+    )
+    assert (
+        main(
+            [
+                "prepare-annotation",
+                "-g",
+                str(genome),
+                "-a",
+                str(annotation),
+                "-o",
+                str(tmp_path / "ref"),
+            ]
+        )
+        == 0
+    )
+    junctions = load_junctions(tmp_path / "ref/annotation.junctions.tsv")
+    assert junctions == {"t1": TranscriptJunctions('"gene"', ((1, 30),))}
+    (row,) = evidence(sam("r", "t1", 11, "40M"), junctions)
+    assert row.gene_id == '"gene"'

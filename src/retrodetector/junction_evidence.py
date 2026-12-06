@@ -26,6 +26,7 @@ from .errors import RetroDetectorError
 from .outputs import OutputSet
 
 SCHEMA_VERSION = 1
+MISSING_READ_NAME = "*"  # SAM value for a read name that is not available
 
 _OUTPUTS = {
     "evidence": "junction_evidence.tsv",
@@ -43,9 +44,11 @@ class EvidenceError(RetroDetectorError):
 class JunctionEvidence:
     """One alignment record supporting one junction. Field order is the column order."""
 
+    record_number: int  # position of the alignment record in the input, counted from 1
     read_group: str  # RG tag, or "" when the record has none
     read_name: str
     mate: int  # 1 or 2 for paired reads, 0 otherwise
+    flag: int  # SAM FLAG, unchanged
     origin: str  # primary, secondary, or supplementary
     gene_id: str
     transcript_id: str
@@ -64,8 +67,14 @@ class JunctionEvidence:
     window_aligned_right: int
 
     @property
-    def molecule(self) -> tuple[str, str]:
-        """Identity of the sequenced molecule: read group and read name."""
+    def molecule(self) -> tuple[str, str] | None:
+        """Identity of the sequenced molecule: read group and read name.
+
+        None when the read name is missing, because records without a name cannot be
+        told apart or matched to each other.
+        """
+        if self.read_name == MISSING_READ_NAME:
+            return None
         return self.read_group, self.read_name
 
 
@@ -97,10 +106,15 @@ class EvidenceSummary:
     junction_overhang: int = 0
     max_insertions: int = 0
     min_support: int = 0
+    transcripts_in_junction_table: int = 0
+    header_references: int = 0
+    header_references_in_junction_table: int = 0
     alignment_records: int = 0
     records_unmapped: int = 0
-    records_on_transcripts_without_junctions: int = 0
+    records_on_references_in_junction_table: int = 0
+    records_on_references_not_in_junction_table: int = 0
     supporting_records: int = 0
+    supporting_records_without_read_name: int = 0
     evidence_rows: int = 0
     supporting_molecules: int = 0
     junctions_with_support: int = 0
@@ -111,11 +125,16 @@ class EvidenceSummary:
 
 
 def load_junctions(path: Path) -> dict[str, TranscriptJunctions]:
-    """Read ``<prefix>.junctions.tsv`` as written by ``retrodetector prepare-annotation``."""
-    grouped: dict[str, list[tuple[int, int]]] = defaultdict(list)
+    """Read ``<prefix>.junctions.tsv`` as written by ``retrodetector prepare-annotation``.
+
+    Fields are read literally, with no quoting rules, which is how they are written.
+    Each transcript must list every junction index once, with positions that increase
+    with the index.
+    """
+    grouped: dict[str, dict[int, int]] = defaultdict(dict)
     genes: dict[str, str] = {}
     with open(path, newline="") as handle:
-        reader = csv.DictReader(handle, delimiter="\t")
+        reader = csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE)
         missing = [name for name in _JUNCTION_COLUMNS if name not in (reader.fieldnames or ())]
         if missing:
             raise EvidenceError(
@@ -125,7 +144,7 @@ def load_junctions(path: Path) -> dict[str, TranscriptJunctions]:
         for number, row in enumerate(reader, start=2):
             transcript_id = row["transcript_id"]
             try:
-                junction = int(row["junction_index"]), int(row["junction_position"])
+                index, position = int(row["junction_index"]), int(row["junction_position"])
             except (TypeError, ValueError):
                 raise EvidenceError(
                     f"{path}, line {number}: junction_index and junction_position must be integers"
@@ -134,11 +153,23 @@ def load_junctions(path: Path) -> dict[str, TranscriptJunctions]:
                 raise EvidenceError(
                     f"{path}, line {number}: transcript {transcript_id} is listed under two genes"
                 )
-            grouped[transcript_id].append(junction)
-    return {
-        transcript_id: TranscriptJunctions(genes[transcript_id], tuple(sorted(junctions)))
-        for transcript_id, junctions in grouped.items()
-    }
+            if index in grouped[transcript_id]:
+                raise EvidenceError(
+                    f"{path}, line {number}: junction {index} of transcript {transcript_id} is "
+                    "listed more than once"
+                )
+            grouped[transcript_id][index] = position
+    table = {}
+    for transcript_id, by_index in grouped.items():
+        junctions = tuple(sorted(by_index.items()))
+        positions = [position for _, position in junctions]
+        if any(later <= earlier for earlier, later in zip(positions, positions[1:], strict=False)):
+            raise EvidenceError(
+                f"{path}: junction positions of transcript {transcript_id} do not increase "
+                "with the junction index"
+            )
+        table[transcript_id] = TranscriptJunctions(genes[transcript_id], junctions)
+    return table
 
 
 def _origin(flag: int) -> str:
@@ -157,6 +188,14 @@ def _mate(flag: int) -> int:
     return 0
 
 
+def _mismatch(found: str, example: str, junctions: dict[str, TranscriptJunctions]) -> str:
+    return (
+        f"{found} (for example {example!r}, while the junction table has "
+        f"{next(iter(junctions), '')!r}). The alignments and the junction table must come "
+        "from the same transcript reference."
+    )
+
+
 def direct_evidence(
     sam_lines: Iterable[str],
     junctions: dict[str, TranscriptJunctions],
@@ -166,40 +205,74 @@ def direct_evidence(
 ) -> Iterator[JunctionEvidence]:
     """Yield evidence for every alignment record that aligns across a junction.
 
-    ``sam_lines`` are SAM text lines. Header lines are ignored. A record supports a
-    junction when its reference span covers ``junction_overhang`` bases on each side, and
-    at most ``max_insertions`` read bases are inserted inside that window.
+    ``sam_lines`` are SAM text lines. A record supports a junction when its reference
+    span covers ``junction_overhang`` bases on each side, and at most ``max_insertions``
+    read bases are inserted inside that window.
+
+    Alignments made against a different transcript reference would silently give no
+    evidence, so that case is an error: when the header names reference sequences and
+    none of them is in the junction table, or when there are mapped records and none of
+    them is on a transcript in the table.
     """
     summary = summary if summary is not None else EvidenceSummary()
+    summary.transcripts_in_junction_table = len(junctions)
     by_origin: dict[str, int] = defaultdict(int)
-    for number, line in enumerate(sam_lines, start=1):
-        if line.startswith("@") or not line.strip():
+    header_checked = False
+    unknown_example = ""
+
+    def check_header() -> None:
+        if summary.header_references and not summary.header_references_in_junction_table:
+            raise EvidenceError(
+                _mismatch(
+                    f"none of the {summary.header_references} reference sequences in the SAM "
+                    "header is in the junction table",
+                    header_example,
+                    junctions,
+                )
+            )
+
+    header_example = ""
+    for line in sam_lines:
+        if line.startswith("@"):
+            if line.startswith("@SQ"):
+                name = next((f[3:] for f in line.rstrip("\r\n").split("\t") if f[:3] == "SN:"), "")
+                summary.header_references += 1
+                summary.header_references_in_junction_table += name in junctions
+                header_example = header_example or name
             continue
+        if not line.strip():
+            continue
+        if not header_checked:
+            check_header()
+            header_checked = True
         columns = line.rstrip("\r\n").split("\t")
+        summary.alignment_records += 1
+        number = summary.alignment_records
         if len(columns) < 11:
             raise EvidenceError(
-                f"alignment line {number}: expected at least 11 tab-separated SAM fields, "
+                f"alignment record {number}: expected at least 11 tab-separated SAM fields, "
                 f"found {len(columns)}"
             )
-        summary.alignment_records += 1
         read_name, transcript_id, cigar = columns[0], columns[2], columns[5]
         try:
             flag, position, mapq = int(columns[1]), int(columns[3]), int(columns[4])
         except ValueError:
             raise EvidenceError(
-                f"alignment line {number}: FLAG, POS, and MAPQ must be integers"
+                f"alignment record {number}: FLAG, POS, and MAPQ must be integers"
             ) from None
         if flag & 0x4 or cigar == "*":
             summary.records_unmapped += 1
             continue
         transcript = junctions.get(transcript_id)
         if transcript is None:
-            summary.records_on_transcripts_without_junctions += 1
+            summary.records_on_references_not_in_junction_table += 1
+            unknown_example = unknown_example or transcript_id
             continue
+        summary.records_on_references_in_junction_table += 1
         try:
             operations = parse_cigar(cigar)
         except ValueError as error:
-            raise EvidenceError(f"alignment line {number}: {error}") from None
+            raise EvidenceError(f"alignment record {number}: {error}") from None
         alignment_end = position + reference_length(operations) - 1
         supported = False
         for junction_index, junction_position in transcript.junctions:
@@ -219,12 +292,15 @@ def direct_evidence(
                 whole_read = read_length(operations)
                 origin = _origin(flag)
                 summary.supporting_records += 1
+                summary.supporting_records_without_read_name += read_name == MISSING_READ_NAME
                 by_origin[origin] += 1
             summary.evidence_rows += 1
             yield JunctionEvidence(
+                record_number=number,
                 read_group=read_group,
                 read_name=read_name,
                 mate=_mate(flag),
+                flag=flag,
                 origin=origin,
                 gene_id=transcript.gene_id,
                 transcript_id=transcript_id,
@@ -242,6 +318,18 @@ def direct_evidence(
                 window_aligned_left=window.aligned_left,
                 window_aligned_right=window.aligned_right,
             )
+    if not header_checked:
+        check_header()
+    mapped = summary.alignment_records - summary.records_unmapped
+    if mapped and not summary.records_on_references_in_junction_table:
+        raise EvidenceError(
+            _mismatch(
+                f"none of the {mapped} mapped alignment records is on a transcript in the "
+                "junction table",
+                unknown_example,
+                junctions,
+            )
+        )
     summary.supporting_records_by_origin = dict(sorted(by_origin.items()))
 
 
@@ -258,7 +346,9 @@ def write_junction_evidence(
     """Write the evidence table, the per-junction support table, and a summary.
 
     Support is the number of distinct molecules, identified by read group and read name,
-    with at least one record supporting the junction.
+    with at least one record supporting the junction. Records whose read name is missing
+    are written to the evidence table and counted in the summary, but cannot be assigned
+    to a molecule and do not add to support.
     """
     if junction_overhang < 1:
         raise EvidenceError("junction_overhang must be at least 1")
@@ -266,8 +356,6 @@ def write_junction_evidence(
         raise EvidenceError("max_insertions must not be negative")
     if min_support < 1:
         raise EvidenceError("min_support must be at least 1")
-    output_set = OutputSet(outdir, prefix, _OUTPUTS, overwrite=overwrite)
-    junctions = load_junctions(Path(junction_table))
     summary = EvidenceSummary(
         junction_table=str(junction_table),
         junction_overhang=junction_overhang,
@@ -276,14 +364,17 @@ def write_junction_evidence(
     )
     support: dict[tuple[str, int], set[tuple[str, str]]] = defaultdict(set)
     molecules: set[tuple[str, str]] = set()
-    with output_set as handles:
+    with OutputSet(outdir, prefix, _OUTPUTS, overwrite=overwrite) as handles:
+        junctions = load_junctions(Path(junction_table))
         handles["evidence"].write("\t".join(EVIDENCE_COLUMNS) + "\n")
         for evidence in direct_evidence(
             sam_lines, junctions, junction_overhang, max_insertions, summary
         ):
             handles["evidence"].write("\t".join(map(str, _row(evidence))) + "\n")
-            support[(evidence.transcript_id, evidence.junction_index)].add(evidence.molecule)
-            molecules.add(evidence.molecule)
+            molecule = evidence.molecule
+            if molecule is not None:
+                support[(evidence.transcript_id, evidence.junction_index)].add(molecule)
+                molecules.add(molecule)
         handles["support"].write("\t".join(SUPPORT_COLUMNS) + "\n")
         passing_transcripts: set[str] = set()
         passing_genes: set[str] = set()

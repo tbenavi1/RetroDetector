@@ -161,10 +161,10 @@ def test_tables_and_support_counts(tmp_path):
     summary = write_junction_evidence(
         io.StringIO(records), table, tmp_path / "out", "s1", min_support=4
     )
-    evidence_rows = read_table(tmp_path / "out/s1.junction_evidence.tsv")
+    evidence_rows = read_table(tmp_path / "out/s1/s1.junction_evidence.tsv")
     assert tuple(evidence_rows[0]) == EVIDENCE_COLUMNS
     assert len(evidence_rows) == 6
-    assert read_table(tmp_path / "out/s1.junction_support.tsv") == [
+    assert read_table(tmp_path / "out/s1/s1.junction_support.tsv") == [
         {
             "gene_id": "gene",
             "transcript_id": "tx",
@@ -186,7 +186,7 @@ def test_tables_and_support_counts(tmp_path):
     assert summary.junctions_with_support == 2
     assert summary.junctions_meeting_min_support == 1
     assert summary.genes_meeting_min_support == 1
-    written = json.loads((tmp_path / "out/s1.junction_evidence.summary.json").read_text())
+    written = json.loads((tmp_path / "out/s1/s1.junction_evidence.summary.json").read_text())
     assert written["schema_version"] == 1
     assert (written["junction_overhang"], written["max_insertions"], written["min_support"]) == (
         10,
@@ -339,7 +339,7 @@ def test_command_line_with_a_prepared_annotation(tmp_path, capsys, monkeypatch):
     arguments = [
         "junction-evidence",
         "-j",
-        str(reference / "ref.junctions.tsv"),
+        str(reference / "ref/ref.junctions.tsv"),
         "-o",
         str(tmp_path / "out"),
         "--min-support",
@@ -352,12 +352,15 @@ def test_command_line_with_a_prepared_annotation(tmp_path, capsys, monkeypatch):
 
     monkeypatch.setattr(sys, "stdin", io.StringIO(alignments.read_text()))
     assert main([*arguments, "--prefix", "from_stdin"]) == 0
-    files = {path.name: path.read_text() for path in (tmp_path / "out").iterdir()}
-    assert files["from_stdin.junction_support.tsv"] == files["from_file.junction_support.tsv"]
-    assert len(files) == 6
+    out = tmp_path / "out"
+    assert sorted(path.name for path in out.iterdir()) == ["from_file", "from_stdin"]
+    assert (out / "from_stdin/from_stdin.junction_support.tsv").read_text() == (
+        out / "from_file/from_file.junction_support.tsv"
+    ).read_text()
+    assert len(list((out / "from_file").iterdir())) == 3
 
     assert main([*arguments, "--prefix", "from_file", "--sam", str(alignments)]) == 2
-    assert "--force" in capsys.readouterr().err
+    assert "Choose another prefix or output directory" in capsys.readouterr().err
     assert main([*arguments, "--prefix", "x", "--sam", str(tmp_path / "missing.sam")]) == 2
 
 
@@ -392,7 +395,7 @@ def test_empty_and_unsupported_inputs_are_not_errors(tmp_path):
     for prefix, records in cases.items():
         summary = write_junction_evidence(io.StringIO(records), table, tmp_path / "out", prefix)
         assert summary.evidence_rows == 0
-        assert read_table(tmp_path / f"out/{prefix}.junction_support.tsv") == []
+        assert read_table(tmp_path / f"out/{prefix}/{prefix}.junction_support.tsv") == []
     assert (summary.header_references, summary.header_references_in_junction_table) == (2, 1)
     assert summary.transcripts_in_junction_table == 1
 
@@ -403,8 +406,8 @@ def test_records_without_a_read_name_do_not_count_as_molecules(tmp_path):
     summary = write_junction_evidence(
         io.StringIO(records), table, tmp_path / "out", "s", min_support=2
     )
-    assert len(read_table(tmp_path / "out/s.junction_evidence.tsv")) == 3
-    (row,) = read_table(tmp_path / "out/s.junction_support.tsv")
+    assert len(read_table(tmp_path / "out/s/s.junction_evidence.tsv")) == 3
+    (row,) = read_table(tmp_path / "out/s/s.junction_support.tsv")
     assert (row["supporting_molecules"], row["meets_min_support"]) == ("1", "no")
     assert summary.supporting_records == 3
     assert summary.supporting_records_without_read_name == 2
@@ -467,7 +470,7 @@ def test_identifiers_survive_the_junction_table_unchanged(tmp_path):
         )
         == 0
     )
-    junctions = load_junctions(tmp_path / "ref/annotation.junctions.tsv")
+    junctions = load_junctions(tmp_path / "ref/annotation/annotation.junctions.tsv")
     assert junctions == {"t1": TranscriptJunctions('"gene"', ((1, 30),))}
     (row,) = evidence(sam("r", "t1", 11, "40M"), junctions)
     assert row.gene_id == '"gene"'

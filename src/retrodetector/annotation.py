@@ -452,24 +452,19 @@ def prepare_annotation(
     prefix: str = "annotation",
     annotation_format: str = "auto",
     legacy_tables: bool = False,
-    overwrite: bool = False,
 ) -> Summary:
     """Write spliced multi-exon transcripts and junction tables for a genome and annotation.
 
-    The files sharing one prefix form a single output set, handled as described in
-    ``retrodetector.outputs``. They are moved into place only after every transcript has
-    been validated, so a failed run leaves no new files behind. If any file of the set
-    already exists the run is refused, unless ``overwrite`` is true, in which case the
-    whole previous set is replaced, including legacy tables this run does not write.
+    The files are written to the new directory ``<outdir>/<prefix>/``, as described in
+    ``retrodetector.outputs``. The directory appears only after every transcript has
+    been validated, so a failed run leaves nothing behind. The run is refused when that
+    directory already holds anything.
     """
     genome, annotation, outdir = Path(genome), Path(annotation), Path(outdir)
     suffixes = dict(_CORE_OUTPUTS)
     if legacy_tables:
         suffixes.update(_LEGACY_OUTPUTS)
-    output_set = OutputSet(
-        outdir, prefix, suffixes, also_owned=_LEGACY_OUTPUTS.values(), overwrite=overwrite
-    )
-    with output_set as handles:
+    with OutputSet(outdir, prefix, suffixes) as handles:
         return _fill_outputs(handles, genome, annotation, annotation_format, legacy_tables)
 
 

@@ -41,11 +41,13 @@ def main() -> None:
         root / "sim/reference.fa", root / "sim/annotation.gtf", root / "ref", legacy_tables=True
     )
     aligner = mappy.Aligner(
-        str(root / "ref/annotation.multiexon.fa"), preset="map-ont", extra_flags=ALL_CHAINS
+        str(root / "ref/annotation/annotation.multiexon.fa"),
+        preset="map-ont",
+        extra_flags=ALL_CHAINS,
     )
     reads = {read.name: read for read in simulate_long_reads(simulation)}
     lines = sam_lines_from_minimap2(aligner, reads.values())
-    table = root / "ref/annotation.legacy.junctions.tsv"
+    table = root / "ref/annotation/annotation.legacy.junctions.tsv"
     transcript = next(t for t in simulation.transcripts if t.transcript_id == TRANSCRIPT)
     junction = transcript.junctions[JUNCTION_INDEX - 1]
     names = junction_support(lines, table, root)[(TRANSCRIPT, junction.position)]

@@ -9,7 +9,7 @@ that crosses an exon junction without its intron.
 
    samtools view -h reads.transcriptome.bam | \
        retrodetector junction-evidence \
-           --junctions reference/dmel.junctions.tsv \
+           --junctions reference/dmel/dmel.junctions.tsv \
            --outdir evidence --prefix sample1
 
 Alignments are read as SAM text from standard input, or from a file given
@@ -42,8 +42,8 @@ and its effect measured.
 Outputs
 -------
 
-The three files share a prefix and form one output set, as described in
-:doc:`outputs`.
+The three files are written to the new directory ``<outdir>/<prefix>/``, as
+described in :doc:`outputs`.
 
 ``<prefix>.junction_evidence.tsv`` has one row for each alignment record and
 junction it supports:

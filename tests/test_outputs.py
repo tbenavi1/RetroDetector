@@ -1,426 +1,217 @@
-"""Tests for publishing a set of output files together."""
+"""Tests for run directories: complete or absent, and never written twice."""
 
 from __future__ import annotations
 
-import json
+import multiprocessing
 import os
 import signal
-import socket
 import subprocess
 import sys
+import textwrap
 import time
 from pathlib import Path
 
 import pytest
 
 import retrodetector.outputs as outputs_module
-from retrodetector.cli import main
-from retrodetector.outputs import (
-    ENDED,
-    RUNNING,
-    UNKNOWN,
-    OutputError,
-    OutputSet,
-    find_reservation,
-    recover_output_set,
-)
+from retrodetector.outputs import OutputError, OutputSet, staged_directory, tsv_text
 
-SUFFIXES = {"a": "a.tsv", "b": "b.tsv"}
-RESERVATION = ".s.retrodetector-writing"
+SUFFIXES = {"table": "table.tsv", "summary": "summary.json"}
 
 
-def write_set(outdir: Path, text: str, suffixes=SUFFIXES, **kwargs) -> None:
-    with OutputSet(outdir, "s", suffixes, **kwargs) as handles:
-        for handle in handles.values():
-            handle.write(text)
+def listing(directory: Path) -> list[str]:
+    return sorted(path.name for path in directory.iterdir())
 
 
-def contents(outdir: Path) -> dict[str, str]:
-    """Visible files only. Hidden entries are reservations, checked separately."""
-    return {p.name: p.read_text() for p in outdir.iterdir() if not p.name.startswith(".")}
+def write_set(outdir: Path, prefix: str = "run", text: str = "new") -> None:
+    with OutputSet(outdir, prefix, SUFFIXES) as handles:
+        for key, handle in handles.items():
+            handle.write(f"{text} {key}\n")
 
 
-def hidden(outdir: Path) -> list[str]:
-    return sorted(p.name for p in outdir.iterdir() if p.name.startswith("."))
+def test_a_run_directory_appears_complete(tmp_path):
+    outdir = tmp_path / "deep/out"
+    with OutputSet(outdir, "run", SUFFIXES) as handles:
+        handles["table"].write("a\n")
+        handles["summary"].write("{}\n")
+        # nothing is visible under the final name while the run works
+        assert listing(outdir) != ["run"] and not (outdir / "run").exists()
+        (staging,) = outdir.iterdir()
+        assert staging.name.startswith(".run.tmp-")
+    assert listing(outdir) == ["run"]
+    assert listing(outdir / "run") == ["run.summary.json", "run.table.tsv"]
+    assert (outdir / "run/run.table.tsv").read_text() == "a\n"
 
 
-def ended_process_id() -> int:
-    process = subprocess.Popen([sys.executable, "-c", "pass"])
-    process.wait()
-    return process.pid
+def test_an_existing_run_directory_is_refused_and_untouched(tmp_path):
+    write_set(tmp_path, text="old")
+    before = {path.name: path.read_text() for path in (tmp_path / "run").iterdir()}
+    with pytest.raises(OutputError, match="already exists and is not an empty directory"):
+        OutputSet(tmp_path, "run", SUFFIXES)  # refused before any work
+    with pytest.raises(OutputError, match="Choose another prefix or output directory"):
+        write_set(tmp_path)
+    assert listing(tmp_path) == ["run"]
+    assert {path.name: path.read_text() for path in (tmp_path / "run").iterdir()} == before
+    # one unrelated file is enough: the directory is not this run's to fill
+    (tmp_path / "notes").mkdir()
+    (tmp_path / "notes/readme.txt").write_text("mine")
+    with pytest.raises(OutputError, match="already exists"):
+        write_set(tmp_path, prefix="notes")
+    assert listing(tmp_path / "notes") == ["readme.txt"]
+    # a file or a link with the name of the run directory is refused too
+    (tmp_path / "file").write_text("mine")
+    (tmp_path / "link").symlink_to(tmp_path / "nowhere")
+    for prefix in ("file", "link"):
+        with pytest.raises(OutputError, match="already exists"):
+            write_set(tmp_path, prefix=prefix)
+    assert (tmp_path / "file").read_text() == "mine" and (tmp_path / "link").is_symlink()
+    # an empty directory may be filled, and another prefix is another directory
+    (tmp_path / "empty").mkdir()
+    write_set(tmp_path, prefix="empty")
+    write_set(tmp_path, prefix="second")
+    assert listing(tmp_path / "empty") == ["empty.summary.json", "empty.table.tsv"]
+    assert listing(tmp_path / "second") == ["second.summary.json", "second.table.tsv"]
 
 
-def set_owner(outdir: Path, **changes) -> None:
-    path = outdir / RESERVATION / "owner.json"
-    path.write_text(json.dumps({**json.loads(path.read_text()), **changes}))
-
-
-def killed_during_replacement(outdir: Path, at_call: int, suffixes=SUFFIXES) -> None:
-    """Replace the set in a child process that dies without cleanup.
-
-    It dies at the given os.replace call, or with ``at_call=0`` after publishing
-    everything and before releasing its reservation.
-    """
-    script = f"""
-import os, sys
-from pathlib import Path
-import retrodetector.outputs as outputs
-real, calls = os.replace, []
-def replace(source, target):
-    calls.append(target)
-    if len(calls) == {at_call}:
-        os._exit(9)
-    real(source, target)
-outputs.os.replace = replace
-if {at_call} == 0:
-    outputs.OutputSet._release = lambda self: os._exit(9)
-with outputs.OutputSet(Path(sys.argv[1]), "s", {suffixes!r}, overwrite=True) as handles:
-    for handle in handles.values():
-        handle.write("new")
-"""
-    subprocess.run([sys.executable, "-c", script, str(outdir)], check=False)
-
-
-def test_a_set_is_published_only_on_success(tmp_path):
-    write_set(tmp_path, "one")
-    assert contents(tmp_path) == {"s.a.tsv": "one", "s.b.tsv": "one"}
-    with pytest.raises(RuntimeError), OutputSet(tmp_path, "t", SUFFIXES) as handles:
-        handles["a"].write("partial")
-        raise RuntimeError("work failed")
-    assert contents(tmp_path) == {"s.a.tsv": "one", "s.b.tsv": "one"}
-    assert hidden(tmp_path) == []
-
-
-@pytest.mark.parametrize("error", [OSError("disk full"), KeyboardInterrupt()])
-def test_a_failed_replacement_puts_the_previous_set_back(tmp_path, monkeypatch, error):
-    write_set(tmp_path, "old")
-    real_replace = outputs_module.os.replace
-    calls = []
-
-    def failing_replace(source, target):
-        calls.append(Path(target).name)
-        if len(calls) == 4:  # two files set aside, one published, then the failure
-            raise error
-        real_replace(source, target)
-
-    monkeypatch.setattr(outputs_module.os, "replace", failing_replace)
+@pytest.mark.parametrize("error", [ValueError("bad input"), KeyboardInterrupt(), SystemExit(143)])
+def test_a_failed_or_interrupted_run_leaves_nothing(tmp_path, error):
     with pytest.raises(type(error)):
-        write_set(tmp_path, "new", overwrite=True)
-    assert len(calls) == 6  # the two restores also went through
-    assert contents(tmp_path) == {"s.a.tsv": "old", "s.b.tsv": "old"}
-    assert hidden(tmp_path) == []
-
-    monkeypatch.setattr(outputs_module.os, "replace", real_replace)
-    write_set(tmp_path, "new", overwrite=True)
-    assert contents(tmp_path) == {"s.a.tsv": "new", "s.b.tsv": "new"}
+        with OutputSet(tmp_path, "run", SUFFIXES) as handles:
+            handles["table"].write("partial\n")
+            raise error
+    assert listing(tmp_path) == []
 
 
-def test_previous_set_is_kept_and_recoverable_when_it_cannot_be_put_back(tmp_path, monkeypatch):
-    write_set(tmp_path, "old")
-    real_replace = outputs_module.os.replace
-    calls = []
-
-    def failing_replace(source, target):
-        calls.append(target)
-        if 4 <= len(calls) <= 5:  # the publication fails, and so does the first restore
-            raise OSError("disk full")
-        real_replace(source, target)
-
-    monkeypatch.setattr(outputs_module.os, "replace", failing_replace)
-    with pytest.raises(OutputError, match="could not be put back.*recover-outputs"):
-        write_set(tmp_path, "new", overwrite=True)
-    monkeypatch.setattr(outputs_module.os, "replace", real_replace)
-    assert hidden(tmp_path) == [RESERVATION]
-    assert contents(tmp_path) == {}  # both old files are in the reservation, not lost
-
-    # the reservation still belongs to this live process, so nobody may clear it
-    assert find_reservation(tmp_path, "s").state == RUNNING
-    for overwrite in (False, True):
-        with pytest.raises(OutputError, match="reserved by another run"):
-            write_set(tmp_path, "again", overwrite=overwrite)
-    with pytest.raises(OutputError, match="still running"):
-        recover_output_set(tmp_path, "s", owner_has_ended=True)
-
-    set_owner(tmp_path, process_id=ended_process_id())
-    actions = recover_output_set(tmp_path, "s")
-    assert "restored s.a.tsv" in actions and "restored s.b.tsv" in actions
-    assert contents(tmp_path) == {"s.a.tsv": "old", "s.b.tsv": "old"}
-    assert hidden(tmp_path) == []
-
-
-@pytest.mark.parametrize("overwrite", [False, True])
-def test_a_second_writer_is_refused_while_the_first_is_working(tmp_path, overwrite):
-    """Asking to overwrite replaces finished outputs. It never takes a live reservation."""
-    with OutputSet(tmp_path, "s", SUFFIXES) as handles:
-        handles["a"].write("first")
-        with pytest.raises(OutputError, match="reserved by another run.*still working, wait"):
-            OutputSet(tmp_path, "s", SUFFIXES, overwrite=overwrite)
-        assert find_reservation(tmp_path, "s").owner["process_id"] == os.getpid()
-        assert hidden(tmp_path) == [RESERVATION]  # the refused attempt left nothing behind
-        # a different prefix in the same directory is unaffected
-        with OutputSet(tmp_path, "other", SUFFIXES) as other:
-            other["a"].write("x")
-    assert contents(tmp_path)["s.a.tsv"] == "first"
-    assert hidden(tmp_path) == []
-
-
-def test_outputs_that_appear_during_a_run_are_not_overwritten(tmp_path):
-    with (
-        pytest.raises(OutputError, match="appeared in .* while this run was in progress"),
-        OutputSet(tmp_path, "s", SUFFIXES) as handles,
-    ):
-        handles["a"].write("mine")
-        (tmp_path / "s.b.tsv").write_text("someone else")
-    assert contents(tmp_path) == {"s.b.tsv": "someone else"}
-    assert hidden(tmp_path) == []
-
-
-def test_a_failure_while_reserving_leaves_nothing_behind(tmp_path, monkeypatch):
-    def failing_dumps(*args, **kwargs):
-        raise OSError("cannot write owner")
-
-    monkeypatch.setattr(outputs_module.json, "dumps", failing_dumps)
-    with pytest.raises(OSError, match="cannot write owner"):
-        write_set(tmp_path, "one")
-    monkeypatch.undo()
-    assert list(tmp_path.iterdir()) == []
-    write_set(tmp_path, "one")
-    assert contents(tmp_path) == {"s.a.tsv": "one", "s.b.tsv": "one"}
-
-
-@pytest.mark.parametrize("at_call", [1, 2, 3, 4])
-def test_a_retry_after_a_killed_replacement_loses_nothing(tmp_path, at_call):
-    """The review case: a writer dies while the previous files are set aside.
-
-    Calls 1 and 2 set the two old files aside and calls 3 and 4 publish the new ones.
-    Whatever a retry does, the previous complete set must be recoverable.
-    """
-    write_set(tmp_path, "old")
-    killed_during_replacement(tmp_path, at_call)
-    assert hidden(tmp_path) == [RESERVATION]
-    assert find_reservation(tmp_path, "s").state == ENDED
-    before = {p.relative_to(tmp_path) for p in tmp_path.rglob("*") if p.is_file()}
-
-    for overwrite in (False, True):
-        with pytest.raises(OutputError, match="That run has ended. Recover its outputs with"):
-            write_set(tmp_path, "retry", overwrite=overwrite)
-    # the refused retries changed nothing on disk
-    assert {p.relative_to(tmp_path) for p in tmp_path.rglob("*") if p.is_file()} == before
-
-    recover_output_set(tmp_path, "s")
-    assert contents(tmp_path) == {"s.a.tsv": "old", "s.b.tsv": "old"}
-    assert hidden(tmp_path) == []
-    write_set(tmp_path, "retry", overwrite=True)
-    assert contents(tmp_path) == {"s.a.tsv": "retry", "s.b.tsv": "retry"}
-
-
-def test_recovery_removes_files_that_only_the_interrupted_run_wrote(tmp_path):
-    write_set(tmp_path, "old", suffixes={"a": "a.tsv"})
-    # the new run writes a.tsv and b.tsv: one file set aside, then b.tsv is new
-    killed_during_replacement(tmp_path, at_call=4, suffixes={"b": "b.tsv", "a": "a.tsv", "c": "c"})
-    assert contents(tmp_path) == {"s.b.tsv": "new", "s.a.tsv": "new"}
-    actions = recover_output_set(tmp_path, "s")
-    assert "removed s.b.tsv, written by the interrupted run" in actions
-    assert contents(tmp_path) == {"s.a.tsv": "old"}
-
-
-def test_a_run_killed_after_publishing_keeps_its_outputs(tmp_path):
-    write_set(tmp_path, "old")
-    killed_during_replacement(tmp_path, at_call=0)
-    assert contents(tmp_path) == {"s.a.tsv": "new", "s.b.tsv": "new"}
-    assert hidden(tmp_path) == [RESERVATION]
-    assert recover_output_set(tmp_path, "s")[-1].startswith("the interrupted run had finished")
-    assert contents(tmp_path) == {"s.a.tsv": "new", "s.b.tsv": "new"}
-    assert hidden(tmp_path) == []
-
-
-def test_recovery_needs_to_know_that_the_owner_has_ended(tmp_path):
-    write_set(tmp_path, "old")
-    killed_during_replacement(tmp_path, at_call=3)
-    set_owner(tmp_path, host="another-node.invalid")
-    assert find_reservation(tmp_path, "s").state == UNKNOWN
-    with pytest.raises(OutputError, match="cannot tell whether.*--owner-has-ended"):
-        recover_output_set(tmp_path, "s")
-    assert contents(tmp_path) == {}
-    recover_output_set(tmp_path, "s", owner_has_ended=True)
-    assert contents(tmp_path) == {"s.a.tsv": "old", "s.b.tsv": "old"}
-
-    # an owner file that cannot be read is treated the same way
-    killed_during_replacement(tmp_path, at_call=3)
-    (tmp_path / RESERVATION / "owner.json").write_text("not json")
-    with pytest.raises(OutputError, match="reserved by another run \\(an owner that cannot"):
-        write_set(tmp_path, "retry", overwrite=True)
-    with pytest.raises(OutputError, match="cannot tell whether"):
-        recover_output_set(tmp_path, "s")
-    recover_output_set(tmp_path, "s", owner_has_ended=True)
-    assert contents(tmp_path) == {"s.a.tsv": "old", "s.b.tsv": "old"}
-
-
-def test_a_reused_process_id_does_not_look_like_a_running_owner(tmp_path):
-    if not Path("/proc/self/stat").exists():
-        pytest.skip("needs /proc to tell processes with the same ID apart")
-    write_set(tmp_path, "old")
-    killed_during_replacement(tmp_path, at_call=3)
-    # the owner's ID now belongs to this live process, which started at another time
-    set_owner(tmp_path, process_id=os.getpid())
-    assert find_reservation(tmp_path, "s").state == ENDED
-
-
-def test_an_interrupted_recovery_blocks_writers_and_can_be_finished(tmp_path, monkeypatch):
-    write_set(tmp_path, "old")
-    killed_during_replacement(tmp_path, at_call=3)
-
-    def failing_restore(outdir, work):
+def test_a_failure_while_publishing_leaves_nothing(tmp_path, monkeypatch):
+    def failing_rename(source, target):
         raise OSError("disk full")
 
-    monkeypatch.setattr(outputs_module, "_restore", failing_restore)
-    with pytest.raises(OutputError, match="recovery could not finish.*still in"):
-        recover_output_set(tmp_path, "s")
-    monkeypatch.undo()
-    (recovering,) = hidden(tmp_path)
-    assert recovering.startswith(".s.retrodetector-recovering-")
-
-    for overwrite in (False, True):
-        with pytest.raises(OutputError, match="recovery .* is in progress or was interrupted"):
-            write_set(tmp_path, "retry", overwrite=overwrite)
-    assert hidden(tmp_path) == [recovering]
-
-    recover_output_set(tmp_path, "s")
-    assert contents(tmp_path) == {"s.a.tsv": "old", "s.b.tsv": "old"}
-    assert hidden(tmp_path) == []
-    assert recover_output_set(tmp_path, "s") == [f"nothing to recover for prefix 's' in {tmp_path}"]
+    monkeypatch.setattr(outputs_module.os, "rename", failing_rename)
+    with pytest.raises(OutputError, match="could not move the finished outputs.*disk full"):
+        write_set(tmp_path)
+    assert listing(tmp_path) == []
 
 
-def test_a_writer_whose_reservation_was_taken_publishes_nothing(tmp_path):
-    """If recovery is forced while the owner is in fact alive, the owner must not interfere."""
-    first = OutputSet(tmp_path, "s", SUFFIXES)
-    handles = first.__enter__()
-    handles["a"].write("first")
-    set_owner(tmp_path, host="another-node.invalid")  # make its state impossible to check
-    recover_output_set(tmp_path, "s", owner_has_ended=True)
+def test_a_file_that_cannot_be_closed_is_not_published(tmp_path):
+    class Unclosable:
+        def close(self):
+            raise OSError("no space left on device")
 
-    second = OutputSet(tmp_path, "s", SUFFIXES)
-    second_handles = second.__enter__()
-    second_handles["a"].write("second")
-    with pytest.raises(OutputError, match="no longer holds the reservation"):
-        first.__exit__(None, None, None)
-    assert contents(tmp_path) == {}
-    assert find_reservation(tmp_path, "s") is not None  # the second writer's is untouched
-    second.__exit__(None, None, None)
-    assert contents(tmp_path) == {"s.a.tsv": "second", "s.b.tsv": ""}
-    assert hidden(tmp_path) == []
+    with pytest.raises(OSError, match="no space left"):
+        with OutputSet(tmp_path, "run", SUFFIXES) as handles:
+            handles["table"].write("a\n")
+            handles["extra"] = Unclosable()
+    assert listing(tmp_path) == []
 
 
-def test_recover_outputs_command(tmp_path, capsys):
-    write_set(tmp_path, "old")
-    killed_during_replacement(tmp_path, at_call=3)
-    set_owner(tmp_path, host="another-node.invalid")
-    arguments = ["recover-outputs", "--outdir", str(tmp_path), "--prefix", "s"]
-    assert main(arguments) == 2
-    message = capsys.readouterr().err
-    assert "host another-node.invalid" in message and "Owner state: unknown" in message
-    assert "--owner-has-ended" in message
-    assert main([*arguments, "--owner-has-ended"]) == 0
-    assert "restored s.a.tsv" in capsys.readouterr().err
-    assert contents(tmp_path) == {"s.a.tsv": "old", "s.b.tsv": "old"}
-    assert main(arguments) == 0
-    assert "nothing to recover" in capsys.readouterr().err
+def test_a_directory_that_appears_during_the_run_wins(tmp_path):
+    """Of two runs given the same new directory, the first to finish publishes."""
+    with pytest.raises(OutputError, match="already exists and is not an empty directory"):
+        with OutputSet(tmp_path, "run", SUFFIXES) as handles:
+            handles["table"].write("slow\n")
+            write_set(tmp_path, text="fast")  # another run finishes first
+    assert listing(tmp_path) == ["run"]
+    assert (tmp_path / "run/run.table.tsv").read_text() == "fast table\n"
 
 
-def test_owner_records_host_process_and_slurm_job(tmp_path, monkeypatch):
-    monkeypatch.setenv("SLURM_JOB_ID", "4242")
-    with OutputSet(tmp_path, "s", SUFFIXES):
-        reservation = find_reservation(tmp_path, "s")
-        assert reservation.state in (RUNNING, UNKNOWN)
-        assert reservation.owner["host"] == socket.gethostname()
-        assert reservation.owner["process_id"] == os.getpid()
-        assert reservation.owner["slurm_job_id"] == "4242"
-        assert len(reservation.owner["attempt"]) == 32
-        assert "Slurm job 4242" in reservation.describe()
+def _race(outdir: str, number: int, start, results) -> None:
+    start.wait()
+    try:
+        write_set(Path(outdir), text=f"writer{number}")
+        results.put((number, "published"))
+    except OutputError:
+        results.put((number, "refused"))
 
 
-def test_of_writers_that_start_together_exactly_one_gets_the_prefix(tmp_path):
-    """Both objects exist before either reserves, which is the overlapping-start case."""
-    first = OutputSet(tmp_path, "s", SUFFIXES)
-    second = OutputSet(tmp_path, "s", SUFFIXES, overwrite=True)
-    with first as handles:
-        handles["a"].write("first")
-        with pytest.raises(OutputError, match="reserved by another run"):
-            second.__enter__()
-        assert hidden(tmp_path) == [RESERVATION]
-    assert contents(tmp_path)["s.a.tsv"] == "first"
-
-    # the same with real processes that all try at the same moment
-    race = tmp_path / "race"
-    race.mkdir()
-    script = """
-import sys, time
-from pathlib import Path
-from retrodetector.outputs import OutputError, OutputSet
-outdir, go = Path(sys.argv[1]), Path(sys.argv[2])
-writer = OutputSet(outdir, "s", {"a": "a.tsv"})
-Path(str(go) + "." + sys.argv[3]).write_text("")  # ready: constructed, not yet reserved
-while not go.exists():
-    time.sleep(0.001)
-try:
-    with writer as handles:
-        handles["a"].write(sys.argv[3])
-        time.sleep(1.0)
-    print("published")
-except OutputError:
-    print("refused")
-"""
-    go = tmp_path / "go"
-    children = [
-        subprocess.Popen(
-            [sys.executable, "-c", script, str(race), str(go), f"writer{number}"],
-            stdout=subprocess.PIPE,
-            text=True,
-        )
+def test_racing_runs_publish_exactly_one_complete_directory(tmp_path):
+    context = multiprocessing.get_context("spawn")
+    start, results = context.Event(), context.Queue()
+    writers = [
+        context.Process(target=_race, args=(str(tmp_path), number, start, results))
         for number in range(6)
     ]
+    for writer in writers:
+        writer.start()
+    start.set()
+    outcomes = dict(results.get(timeout=60) for _ in writers)
+    for writer in writers:
+        writer.join(timeout=60)
+        assert writer.exitcode == 0
+    winners = [number for number, outcome in outcomes.items() if outcome == "published"]
+    assert len(winners) == 1
+    assert listing(tmp_path) == ["run"]
+    # both files come from the same writer
+    assert (tmp_path / "run/run.table.tsv").read_text() == f"writer{winners[0]} table\n"
+    assert (tmp_path / "run/run.summary.json").read_text() == f"writer{winners[0]} summary\n"
+
+
+CHILD = """
+    import sys, time
+    from pathlib import Path
+    from retrodetector.cli import _exit_on_terminate
+    from retrodetector.outputs import OutputSet
+    import signal
+    if sys.argv[2] == "handler":
+        signal.signal(signal.SIGTERM, _exit_on_terminate)
+    with OutputSet(Path(sys.argv[1]), "run", {"table": "table.tsv"}) as handles:
+        handles["table"].write("partial")
+        handles["table"].flush()
+        Path(sys.argv[1], "ready").touch()
+        time.sleep(60)
+"""
+
+
+def start_child(outdir: Path, mode: str) -> subprocess.Popen:
+    child = subprocess.Popen([sys.executable, "-c", textwrap.dedent(CHILD), str(outdir), mode])
     deadline = time.monotonic() + 30
-    while len(list(tmp_path.glob("go.writer*"))) < len(children):
-        assert time.monotonic() < deadline, "the writers never became ready"
-        time.sleep(0.01)
-    go.write_text("")
-    results = sorted(child.communicate()[0].strip() for child in children)
-    assert results == ["published"] + ["refused"] * 5
-    assert hidden(race) == []
-    assert list(contents(race)) == ["s.a.tsv"]
+    while not (outdir / "ready").exists():
+        assert child.poll() is None and time.monotonic() < deadline
+        time.sleep(0.02)
+    (outdir / "ready").unlink()
+    return child
 
 
-def test_a_terminated_command_releases_its_reservation(tmp_path):
-    """SIGTERM, which a scheduler sends before killing a job, unwinds the output set."""
-    table = tmp_path / "junctions.tsv"
-    table.write_text("gene_id\ttranscript_id\tjunction_index\tjunction_position\ng\tt\t1\t20\n")
-    outdir = tmp_path / "out"
-    child = subprocess.Popen(
-        [
-            sys.executable,
-            "-m",
-            "retrodetector",
-            "junction-evidence",
-            "-j",
-            str(table),
-            "-o",
-            str(outdir),
-            "--prefix",
-            "s",
-        ],
-        stdin=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        text=True,
-    )
-    try:
-        deadline = time.monotonic() + 20
-        while not (outdir / RESERVATION).exists():
-            assert time.monotonic() < deadline, "the command never reserved its prefix"
-            assert child.poll() is None
-            time.sleep(0.01)
-        child.send_signal(signal.SIGTERM)
-        assert child.wait(timeout=20) == 128 + signal.SIGTERM
-    finally:
-        child.kill()
-        child.stdin.close()
-    assert list(outdir.iterdir()) == []
+def test_a_terminated_run_removes_its_staging_directory(tmp_path):
+    """The command line turns the termination signal of a scheduler into a normal exit."""
+    child = start_child(tmp_path, "handler")
+    child.send_signal(signal.SIGTERM)
+    assert child.wait(timeout=30) == 128 + signal.SIGTERM
+    assert listing(tmp_path) == []
+
+
+def test_a_killed_run_leaves_only_a_hidden_staging_directory(tmp_path):
+    """A kill cannot be handled. What stays behind is hidden and blocks nothing."""
+    write_set(tmp_path, prefix="earlier", text="old")
+    child = start_child(tmp_path, "none")
+    os.kill(child.pid, signal.SIGKILL)
+    child.wait(timeout=30)
+    (leftover,) = [path for path in tmp_path.iterdir() if path.name != "earlier"]
+    assert leftover.name.startswith(".run.tmp-") and not (tmp_path / "run").exists()
+    # earlier results are untouched, and the same prefix can be run again at once
+    assert (tmp_path / "earlier/earlier.table.tsv").read_text() == "old table\n"
+    write_set(tmp_path)
+    assert (tmp_path / "run/run.table.tsv").read_text() == "new table\n"
+    assert leftover.exists()
+
+
+def test_staged_directory_is_the_shared_primitive(tmp_path):
+    with staged_directory(tmp_path / "plain") as staging:
+        (staging / "a.txt").write_text("a")
+        (staging / "sub").mkdir()
+        (staging / "sub/b.txt").write_text("b")
+    assert (tmp_path / "plain/sub/b.txt").read_text() == "b"
+    with pytest.raises(OutputError, match="already exists"):
+        with staged_directory(tmp_path / "plain"):
+            pass
+
+
+@pytest.mark.parametrize("prefix", ["", ".hidden", "..", "a/b", "a b", "-x"])
+def test_prefix_must_be_a_plain_name(tmp_path, prefix):
+    with pytest.raises(OutputError, match="invalid prefix"):
+        OutputSet(tmp_path, prefix, SUFFIXES)
+    assert listing(tmp_path) == []
+
+
+def test_tsv_text_keeps_one_field_per_value():
+    assert tsv_text("plain") == "plain"
+    assert tsv_text("a\tb\nc\rd%") == "a%09b%0Ac%0Dd%25"

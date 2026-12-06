@@ -341,7 +341,6 @@ def write_junction_evidence(
     junction_overhang: int = 10,
     max_insertions: int = 10,
     min_support: int = 10,
-    overwrite: bool = False,
 ) -> EvidenceSummary:
     """Write the evidence table, the per-junction support table, and a summary.
 
@@ -364,7 +363,7 @@ def write_junction_evidence(
     )
     support: dict[tuple[str, int], set[tuple[str, str]]] = defaultdict(set)
     molecules: set[tuple[str, str]] = set()
-    with OutputSet(outdir, prefix, _OUTPUTS, overwrite=overwrite) as handles:
+    with OutputSet(outdir, prefix, _OUTPUTS) as handles:
         junctions = load_junctions(Path(junction_table))
         handles["evidence"].write("\t".join(EVIDENCE_COLUMNS) + "\n")
         for evidence in direct_evidence(

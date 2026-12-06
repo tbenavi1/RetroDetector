@@ -1,64 +1,76 @@
-Output sets and interrupted runs
-================================
+Run directories and interrupted runs
+====================================
 
-Every command writes several files that share a prefix in one output
-directory. Together they are one output set, and the commands treat a set as
-a unit.
+Every command writes the files of one run into one directory of its own,
+``<outdir>/<prefix>/``. The file names inside start with the prefix too, so a
+file stays recognizable when it is copied elsewhere::
 
-Writing a set
+   reference/
+       dmel/
+           dmel.multiexon.fa
+           dmel.transcripts.tsv
+           ...
+
+The rule
+--------
+
+A run directory either does not exist or holds the complete result of one
+run.
+
+* The files are written into a hidden staging directory beside the final one,
+  named ``.<prefix>.tmp-<random>``. When the command has finished without
+  error, the staging directory is renamed to ``<prefix>`` in a single step.
+* A command refuses to start when its run directory already exists and is not
+  empty. It never writes into, replaces, or removes a directory that holds
+  results, and there is no option to make it do so.
+* To run again, use another ``--prefix`` or ``--outdir``, or remove the old
+  directory yourself first.
+
+Read the files of a run only after its command has exited successfully. From
+then on the directory is not changed by RetroDetector.
+
+Failed, terminated, and killed runs
+-----------------------------------
+
+* A run that fails, or is interrupted from the keyboard, removes its staging
+  directory. Nothing else was created, so nothing else needs undoing.
+* A scheduler usually sends a termination signal before it kills a job. The
+  commands treat that signal like a failure and try to remove the staging
+  directory. This is an attempt. A job that is killed before the removal has
+  finished leaves the directory, or part of it, behind.
+* A run that is killed outright, for example for exceeding its memory limit,
+  cannot clean up. Its staging directory stays.
+
+A leftover staging directory is hidden, is never read by any command, and
+does not block anything: the same prefix can be run again at once. It only
+takes up space. Delete it once you know that the run it belonged to has
+ended::
+
+   rm -r <outdir>/.<prefix>.tmp-*
+
+Runs that start together
+------------------------
+
+Two runs that are given the same new run directory both do their work, each
+in its own staging directory. The first to finish publishes its result. The
+other is refused at the end with a message that the directory already exists,
+and removes its own staging directory. The published directory is always the
+complete result of one of them, never a mixture.
+
+That costs the work of the second run. Give concurrent jobs different
+prefixes, or let a workflow manager ensure one job per output.
+
+In a workflow
 -------------
 
-* Files are prepared out of sight and moved into place only when the command
-  has finished without error. A failed run leaves no new files.
-* If any file of the set already exists, the command refuses to run, so one
-  prefix never mixes results from two runs.
-* ``--force`` replaces the whole previous set. The previous files are set
-  aside while the new ones are moved in, and are put back if that does not
-  complete.
+A workflow manager that re-runs a rule expects to recreate its outputs. Since
+the commands do not replace a run directory, remove it in the rule before the
+command, where the workflow manager guarantees that no other job writes the
+same output::
 
-One run per prefix
-------------------
+   rm -rf reference/dmel reference/.dmel.tmp-*
+   retrodetector prepare-annotation ... --outdir reference --prefix dmel
 
-While a command works it holds its prefix with a hidden directory named
-``.<prefix>.retrodetector-writing`` in the output directory. The directory
-records which run owns it: the host, the process, the start time, and the
-Slurm job when there is one.
-
-A second run with the same prefix is refused for as long as that directory
-exists. This holds with ``--force`` too. ``--force`` is about finished
-outputs, and never takes the prefix from another run.
-
-The directory is removed when the run ends, including when it fails, is
-interrupted from the keyboard, or receives the termination signal that a
-scheduler sends before it kills a job.
-
-After a killed run
-------------------
-
-A run that is killed outright, for example for exceeding its memory limit,
-cannot clean up. Its reservation stays behind. If it was killed while
-replacing an existing set, the reservation may also hold the only copy of the
-previous files. For that reason nothing removes a reservation as a side
-effect, and later runs with the same prefix stop with a message that names
-the owner.
-
-Once the killed run is known to have ended, recover with::
-
-   retrodetector recover-outputs --outdir <directory> --prefix <prefix>
-
-This puts the previous outputs back, removes anything the interrupted run had
-only partly published, and clears the reservation. Then the command can be
-run again.
-
-* If the run was on the same computer, the command checks for itself that the
-  process has ended.
-* If the run was on another computer, such as another node of a cluster, that
-  cannot be checked. Confirm that the job has ended, then add
-  ``--owner-has-ended``.
-* It refuses while the owning process is still running on this computer.
-* If the recovery is itself interrupted, run it again. Other runs with that
-  prefix are refused until it has finished.
-
-In a workflow manager that already guarantees one job per output, a rule can
-call ``recover-outputs --owner-has-ended`` before the command, so that a job
-restarted after being killed needs no manual step.
+Snakemake removes the declared outputs of a rule before it runs the rule
+again, which has the same effect for a directory declared with
+``directory("reference/dmel")``.

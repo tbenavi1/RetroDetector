@@ -1,0 +1,5 @@
+gene_id	transcript_id	junction_index	group	ont_eqx_molecules	ont_eqx_meets_min_support	ont_eqx_median_reach	hifi_eqx_molecules	hifi_eqx_meets_min_support	hifi_eqx_median_reach
+CG45760	lcl|NC_004353.4_mrna_NM_001110622.3_34900	2	none	4	no	19.0	15	yes	19
+CG10993	lcl|NC_004354.4_mrna_NM_132695.2_3660	1	none	1	no	342	64	yes	328.0
+CG17044	lcl|NT_033777.3_mrna_NM_142032.3_29532	2	none	6	no	11.0	211	yes	11
+CG18747	lcl|NT_033777.3_mrna_NM_144393.3_27783	2	none	6	no	131.0	74	yes	131.0

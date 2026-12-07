@@ -1,0 +1,12 @@
+host=g-c-1-6-29 job=41593391 task=none cpus=2 start=2026-12-07T10:44:09-07:00
++ [10:44:09] H=/scratch/rranallo-benavidez/retrodetector-work/run003/hpc/scripts/hand_reads.py
++ [10:44:09] python /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/scripts/hand_reads.py choose reach/ont_run001.junctions.tsv introns/ont_run001.junctions.tsv replay/ont_run001/ont_run001.junction_evidence.tsv hand
+20 reads chosen
++ [10:44:12] samtools view /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
++ [10:44:12] python /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/scripts/hand_reads.py txrecords hand
+20 transcript records of 15962868 read
++ [10:44:26] samtools view -N hand/read_names.txt /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam
++ [10:46:19] python /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/scripts/hand_reads.py report hand
+20 reads described
++ [10:46:19] wc -l hand/genome.sam hand/tx.records.tsv
++ [10:46:19] echo HAND_DONE

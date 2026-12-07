@@ -1,0 +1,18 @@
+host=g-h-1-9-05 job=41593273 task=none cpus=2 start=2026-12-07T11:19:12-07:00
++ [11:19:13] T E.compare_presets python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/compare_presets.py reach/ont_eqx.junctions.tsv reach/hifi_eqx.junctions.tsv presets/ont_vs_hifi --names ont_eqx hifi_eqx --final /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv
++ [11:19:13] local name=E.compare_presets
++ [11:19:13] shift
++ [11:19:13] /usr/bin/time -v -o time/E.compare_presets.txt python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/compare_presets.py reach/ont_eqx.junctions.tsv reach/hifi_eqx.junctions.tsv presets/ont_vs_hifi --names ont_eqx hifi_eqx --final /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv
++ [11:19:14] V=/scratch/rranallo-benavidez/retrodetector-work/run003/hpc/run/final
++ [11:19:14] mkdir -p /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/run/final
++ [11:19:14] sort '-t	' -k3,3
++ [11:19:14] find /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/logs -type f -printf '%s\t%T@\t%p\n'
++ [11:19:15] cmp /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/run/setup/run001-tree.before.tsv /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/run/final/run001-tree.after.tsv
++ [11:19:15] echo 'run 001 tree: same files, sizes and modification times as before'
++ [11:19:15] tee /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/run/final/run001-tree.check.txt
++ [11:19:15] git -C /scratch/rranallo-benavidez/retrodetector-work/RetroDetector status --porcelain --untracked-files=no
++ [11:19:16] wc -c /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/run/final/run001-git-status.txt
++ [11:19:16] sort '-t	' -k2,2
++ [11:19:16] find /scratch/rranallo-benavidez/retrodetector-work/run003/work -type f -printf '%s\t%p\n'
++ [11:19:16] du -sb /scratch/rranallo-benavidez/retrodetector-work/run003/work /scratch/rranallo-benavidez/retrodetector-work/run003/env /scratch/rranallo-benavidez/retrodetector-work/run003/tools
++ [11:19:27] echo PRESETS_DONE

@@ -1,0 +1,35 @@
+{
+  "min_support": 10,
+  "reach_only": false,
+  "supporting_records": 334671,
+  "cigars_read": 334671,
+  "groups": {
+    "distant": {
+      "junctions_with_support": 158,
+      "called_junctions": 146,
+      "called_with_median_reach_15_or_less": 4,
+      "still_called_counting_only_reach_over_15": 142,
+      "still_called_counting_only_reach_over_20": 136,
+      "still_called_counting_only_reach_over_30": 131,
+      "still_called_counting_only_reach_over_50": 126
+    },
+    "none": {
+      "junctions_with_support": 288,
+      "called_junctions": 4,
+      "called_with_median_reach_15_or_less": 1,
+      "still_called_counting_only_reach_over_15": 3,
+      "still_called_counting_only_reach_over_20": 2,
+      "still_called_counting_only_reach_over_30": 2,
+      "still_called_counting_only_reach_over_50": 2
+    },
+    "parent_only": {
+      "junctions_with_support": 198,
+      "called_junctions": 103,
+      "called_with_median_reach_15_or_less": 2,
+      "still_called_counting_only_reach_over_15": 101,
+      "still_called_counting_only_reach_over_20": 101,
+      "still_called_counting_only_reach_over_30": 101,
+      "still_called_counting_only_reach_over_50": 99
+    }
+  }
+}

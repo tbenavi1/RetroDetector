@@ -1,0 +1,12 @@
+commit: e1df1d6d6d3020bc7096a7832330765f943e1287
+tracked changes: []
+python: Python 3.12.16 at /scratch/rranallo-benavidez/retrodetector-work/run003/env/bin/python
+retrodetector: retrodetector 0.2.0.dev0 at /scratch/rranallo-benavidez/retrodetector-work/run003/env/bin/retrodetector
+samtools: samtools 1.16.1 at /scratch/rranallo-benavidez/retrodetector-work/run003/tools/bin/samtools
+htslib: Using htslib 1.21
+minimap2: 2.24-r1122 at /scratch/rranallo-benavidez/retrodetector-work/run003/tools/bin/minimap2
+time: time (GNU Time) 1.9
+bash: 5.1.8(1)-release
+os: Rocky Linux 9.7 (Blue Onyx)
+kernel: Linux 5.14.0-687.44.1.el9_8.x86_64 x86_64
+mamba: 2.4.0

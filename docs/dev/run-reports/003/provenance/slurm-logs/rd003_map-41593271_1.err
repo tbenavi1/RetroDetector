@@ -1,0 +1,83 @@
+host=g-c-1-4-22 job=41593313 task=1 cpus=32 start=2026-12-07T10:32:08-07:00
++ [10:32:08] case $SLURM_ARRAY_TASK_ID in
++ [10:32:08] preset=map-ont
++ [10:32:08] THREADS=31
++ [10:32:08] T E.map-ont.index minimap2 -x map-ont -d tx.map-ont.mmi /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz
++ [10:32:08] local name=E.map-ont.index
++ [10:32:08] shift
++ [10:32:08] /usr/bin/time -v -o time/E.map-ont.index.txt minimap2 -x map-ont -d tx.map-ont.mmi /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz
+[M::mm_idx_gen::1.600*1.27] collected minimizers
+[M::mm_idx_gen::1.945*1.57] sorted minimizers
+[M::main::2.159*1.52] loaded/built the index for 27194 target sequence(s)
+[M::mm_idx_stat] kmer size: 15; skip: 10; is_hpc: 0; #seq: 27194
+[M::mm_idx_stat::2.218*1.50] distinct minimizers: 5276596 (36.24% are singletons); average occurrences: 2.953; average spacing: 5.377; total length: 83792488
+[M::main] Version: 2.24-r1122
+[M::main] CMD: minimap2 -x map-ont -d tx.map-ont.mmi /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz
+[M::main] Real time: 2.426 sec; CPU: 3.371 sec; Peak RSS: 0.530 GB
++ [10:32:10] T E.map-ont.map minimap2 -x map-ont --eqx --sam-hit-only -P -t 31 -a tx.map-ont.mmi /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10238607.fastq.gz
++ [10:32:10] samtools view -F 4 -b -o tx.map-ont.eqx.bam -
++ [10:32:10] local name=E.map-ont.map
++ [10:32:10] shift
++ [10:32:10] /usr/bin/time -v -o time/E.map-ont.map.txt minimap2 -x map-ont --eqx --sam-hit-only -P -t 31 -a tx.map-ont.mmi /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10238607.fastq.gz
+[M::main::0.677*0.51] loaded/built the index for 27194 target sequence(s)
+[M::mm_mapopt_update::0.757*0.56] mid_occ = 75
+[M::mm_idx_stat] kmer size: 15; skip: 10; is_hpc: 0; #seq: 27194
+[M::mm_idx_stat::0.815*0.59] distinct minimizers: 5276596 (36.24% are singletons); average occurrences: 2.953; average spacing: 5.377; total length: 83792488
+[M::worker_pipeline::40.513*15.11] mapped 20496 sequences
+[M::worker_pipeline::64.000*16.86] mapped 20499 sequences
+[M::worker_pipeline::90.032*17.46] mapped 20517 sequences
+[M::worker_pipeline::121.062*17.95] mapped 20477 sequences
+[M::worker_pipeline::144.048*18.43] mapped 20497 sequences
+[M::worker_pipeline::172.458*18.14] mapped 20522 sequences
+[M::worker_pipeline::205.496*18.04] mapped 20457 sequences
+[M::worker_pipeline::234.535*18.03] mapped 20458 sequences
+[M::worker_pipeline::270.450*17.88] mapped 20443 sequences
+[M::worker_pipeline::297.518*17.96] mapped 20431 sequences
+[M::worker_pipeline::320.278*18.23] mapped 20413 sequences
+[M::worker_pipeline::352.388*18.00] mapped 20464 sequences
+[M::worker_pipeline::376.820*17.99] mapped 20419 sequences
+[M::worker_pipeline::410.279*17.80] mapped 20473 sequences
+[M::worker_pipeline::439.216*17.86] mapped 20467 sequences
+[M::worker_pipeline::460.885*18.06] mapped 20495 sequences
+[M::worker_pipeline::487.082*18.15] mapped 20434 sequences
+[M::worker_pipeline::515.509*18.17] mapped 20489 sequences
+[M::worker_pipeline::546.386*18.13] mapped 20448 sequences
+[M::worker_pipeline::570.425*18.13] mapped 20480 sequences
+[M::worker_pipeline::607.754*17.95] mapped 20481 sequences
+[M::worker_pipeline::628.506*18.03] mapped 20495 sequences
+[M::worker_pipeline::651.199*18.19] mapped 20496 sequences
+[M::worker_pipeline::674.756*18.22] mapped 20497 sequences
+[M::worker_pipeline::699.855*18.22] mapped 20523 sequences
+[M::worker_pipeline::726.890*18.34] mapped 20503 sequences
+[M::worker_pipeline::757.786*18.28] mapped 20423 sequences
+[M::worker_pipeline::783.590*18.28] mapped 20456 sequences
+[M::worker_pipeline::812.367*18.29] mapped 20437 sequences
+[M::worker_pipeline::835.244*18.37] mapped 20468 sequences
+[M::worker_pipeline::860.286*18.35] mapped 20443 sequences
+[M::worker_pipeline::890.095*18.37] mapped 20464 sequences
+[M::worker_pipeline::913.637*18.40] mapped 20453 sequences
+[M::worker_pipeline::946.498*18.34] mapped 20438 sequences
+[M::worker_pipeline::966.671*18.41] mapped 20458 sequences
+[M::worker_pipeline::988.691*18.46] mapped 20478 sequences
+[M::worker_pipeline::1014.470*18.51] mapped 20463 sequences
+[M::worker_pipeline::1039.272*18.55] mapped 20433 sequences
+[M::worker_pipeline::1064.053*18.62] mapped 20429 sequences
+[M::worker_pipeline::1083.822*18.68] mapped 20421 sequences
+[M::worker_pipeline::1110.008*18.72] mapped 20487 sequences
+[M::worker_pipeline::1136.428*18.69] mapped 20477 sequences
+[M::worker_pipeline::1164.762*18.70] mapped 20466 sequences
+[M::worker_pipeline::1187.582*18.69] mapped 20370 sequences
+[M::worker_pipeline::1221.895*18.60] mapped 20350 sequences
+[M::worker_pipeline::1245.634*18.61] mapped 20402 sequences
+[M::worker_pipeline::1262.534*18.69] mapped 20383 sequences
+[M::worker_pipeline::1296.217*18.61] mapped 20456 sequences
+[M::worker_pipeline::1326.418*18.61] mapped 20440 sequences
+[M::worker_pipeline::1360.483*18.50] mapped 20429 sequences
+[M::worker_pipeline::1380.783*18.56] mapped 20438 sequences
+[M::worker_pipeline::1410.918*18.39] mapped 14054 sequences
+[M::main] Version: 2.24-r1122
+[M::main] CMD: minimap2 -x map-ont --eqx --sam-hit-only -P -t 31 -a tx.map-ont.mmi /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10238607.fastq.gz
+[M::main] Real time: 1411.137 sec; CPU: 25941.308 sec; Peak RSS: 7.433 GB
++ [10:55:42] samtools quickcheck tx.map-ont.eqx.bam
++ [10:55:42] ls -l tx.map-ont.mmi tx.map-ont.eqx.bam
++ [10:55:42] echo MAP_DONE

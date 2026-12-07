@@ -1,0 +1,85 @@
+{
+  "chosen_reads": 7029,
+  "chosen_reads_with_a_mapped_genome_record": 7029,
+  "genome_records_of_chosen_reads": 9787,
+  "read_junction_pairs": {
+    "intron_present": 6354,
+    "intron_deleted": 3526,
+    "conflicting": 512,
+    "unclear": 375,
+    "mapped_elsewhere": 22184,
+    "no_genome_alignment": 0
+  },
+  "junctions": 253,
+  "junctions_by_majority": {
+    "intron_present": 53,
+    "intron_deleted": 44,
+    "conflicting": 2,
+    "unclear": 1,
+    "mapped_elsewhere": 148,
+    "no_genome_alignment": 0,
+    "none": 5
+  },
+  "junctions_by_group_reach_and_majority": {
+    "distant, median reach 15 or less": {
+      "junctions": 4,
+      "intron_present": 0,
+      "intron_deleted": 0,
+      "conflicting": 0,
+      "unclear": 0,
+      "mapped_elsewhere": 4,
+      "no_genome_alignment": 0,
+      "none": 0
+    },
+    "distant, median reach over 15": {
+      "junctions": 142,
+      "intron_present": 6,
+      "intron_deleted": 0,
+      "conflicting": 0,
+      "unclear": 0,
+      "mapped_elsewhere": 136,
+      "no_genome_alignment": 0,
+      "none": 0
+    },
+    "none, median reach 15 or less": {
+      "junctions": 1,
+      "intron_present": 1,
+      "intron_deleted": 0,
+      "conflicting": 0,
+      "unclear": 0,
+      "mapped_elsewhere": 0,
+      "no_genome_alignment": 0,
+      "none": 0
+    },
+    "none, median reach over 15": {
+      "junctions": 3,
+      "intron_present": 2,
+      "intron_deleted": 0,
+      "conflicting": 0,
+      "unclear": 0,
+      "mapped_elsewhere": 1,
+      "no_genome_alignment": 0,
+      "none": 0
+    },
+    "parent_only, median reach 15 or less": {
+      "junctions": 2,
+      "intron_present": 2,
+      "intron_deleted": 0,
+      "conflicting": 0,
+      "unclear": 0,
+      "mapped_elsewhere": 0,
+      "no_genome_alignment": 0,
+      "none": 0
+    },
+    "parent_only, median reach over 15": {
+      "junctions": 101,
+      "intron_present": 42,
+      "intron_deleted": 44,
+      "conflicting": 2,
+      "unclear": 1,
+      "mapped_elsewhere": 7,
+      "no_genome_alignment": 0,
+      "none": 5
+    }
+  }
+}

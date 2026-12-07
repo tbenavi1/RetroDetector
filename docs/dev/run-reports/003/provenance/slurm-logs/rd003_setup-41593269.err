@@ -1,0 +1,118 @@
+  /tmp/pip-build-env-zxwgd7zp/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  /tmp/pip-build-env-zxwgd7zp/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  /tmp/pip-build-env-zxwgd7zp/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+host=g-c-1-7-10 job=41593269 task=none cpus=8 start=2026-12-07T10:28:51-07:00
++ [10:28:51] V=/scratch/rranallo-benavidez/retrodetector-work/run003/hpc/run/setup
++ [10:28:51] mkdir -p /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/run/setup
++ [10:28:51] tee /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/run/setup/versions.txt
+++ [10:28:51] git -C /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector rev-parse HEAD
++ [10:28:51] echo 'commit: e1df1d6d6d3020bc7096a7832330765f943e1287'
+++ [10:28:51] git -C /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector status --porcelain --untracked-files=no
++ [10:28:52] echo 'tracked changes: []'
+++ [10:28:52] python --version
+++ [10:28:52] command -v python
++ [10:28:52] echo 'python: Python 3.12.16 at /scratch/rranallo-benavidez/retrodetector-work/run003/env/bin/python'
+++ [10:28:52] retrodetector --version
+++ [10:28:52] command -v retrodetector
++ [10:28:52] echo 'retrodetector: retrodetector 0.2.0.dev0 at /scratch/rranallo-benavidez/retrodetector-work/run003/env/bin/retrodetector'
+++ [10:28:52] head -1
+++ [10:28:52] samtools --version
+++ [10:28:52] command -v samtools
++ [10:28:52] echo 'samtools: samtools 1.16.1 at /scratch/rranallo-benavidez/retrodetector-work/run003/tools/bin/samtools'
+++ [10:28:52] samtools --version
+++ [10:28:52] sed -n 2p
++ [10:28:52] echo 'htslib: Using htslib 1.21'
+++ [10:28:52] minimap2 --version
+++ [10:28:52] command -v minimap2
++ [10:28:52] echo 'minimap2: 2.24-r1122 at /scratch/rranallo-benavidez/retrodetector-work/run003/tools/bin/minimap2'
+++ [10:28:52] head -1
+++ [10:28:52] /usr/bin/time --version
++ [10:28:52] echo 'time: time (GNU Time) 1.9'
++ [10:28:52] echo 'bash: 5.1.8(1)-release'
+++ [10:28:52] . /etc/os-release
++++ [10:28:52] NAME='Rocky Linux'
++++ [10:28:52] VERSION='9.7 (Blue Onyx)'
++++ [10:28:52] ID=rocky
++++ [10:28:52] ID_LIKE='rhel centos fedora'
++++ [10:28:52] VERSION_ID=9.7
++++ [10:28:52] PLATFORM_ID=platform:el9
++++ [10:28:52] PRETTY_NAME='Rocky Linux 9.7 (Blue Onyx)'
++++ [10:28:52] ANSI_COLOR='0;32'
++++ [10:28:52] LOGO=fedora-logo-icon
++++ [10:28:52] CPE_NAME=cpe:/o:rocky:rocky:9::baseos
++++ [10:28:52] HOME_URL=https://rockylinux.org/
++++ [10:28:52] VENDOR_NAME=RESF
++++ [10:28:52] VENDOR_URL=https://resf.org/
++++ [10:28:52] BUG_REPORT_URL=https://bugs.rockylinux.org/
++++ [10:28:52] SUPPORT_END=2032-05-31
++++ [10:28:52] ROCKY_SUPPORT_PRODUCT=Rocky-Linux-9
++++ [10:28:52] ROCKY_SUPPORT_PRODUCT_VERSION=9.7
++++ [10:28:52] REDHAT_SUPPORT_PRODUCT='Rocky Linux'
++++ [10:28:52] REDHAT_SUPPORT_PRODUCT_VERSION=9.7
+++ [10:28:52] echo 'Rocky Linux 9.7 (Blue Onyx)'
++ [10:28:52] echo 'os: Rocky Linux 9.7 (Blue Onyx)'
+++ [10:28:52] uname -srm
++ [10:28:52] echo 'kernel: Linux 5.14.0-687.44.1.el9_8.x86_64 x86_64'
+++ [10:28:52] /tgen_labs/barthel/software/miniforge3_new/bin/mamba --version
+++ [10:28:52] head -1
++ [10:28:52] echo 'mamba: 2.4.0'
++ [10:28:52] /tgen_labs/barthel/software/miniforge3_new/bin/mamba list -p /scratch/rranallo-benavidez/retrodetector-work/run003/env
++ [10:28:53] /tgen_labs/barthel/software/miniforge3_new/bin/mamba list -p /scratch/rranallo-benavidez/retrodetector-work/run003/tools
++ [10:28:53] python -m pip freeze
++ [10:28:53] sort '-t	' -k3,3
++ [10:28:53] find /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/logs -type f -printf '%s\t%T@\t%p\n'
++ [10:28:54] wc -l /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/run/setup/run001-tree.before.tsv
++ [10:28:54] printf '%s\n' /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam.bai /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10238607.fastq.gz /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.introns.tsv /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spannedjunctions.tsv /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.same /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv /scratch/rranallo-benavidez/retrodetector-work/run002/work/out/E/E.junctions.tsv
++ [10:28:54] sort -k2
++ [10:28:54] xargs -P 8 '-I{}' sha256sum '{}'
++ [10:29:55] cat /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/run/setup/inputs.sha256
++ [10:29:55] xargs stat -c '%s %n'
++ [10:29:55] M=/scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-reports/001/provenance
++ [10:29:55] tee /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/run/setup/check.merged_bams.txt
++ [10:29:55] cd /scratch/rranallo-benavidez/retrodetector-work/RetroDetector
++ [10:29:55] grep -E 'A4xISO1_F1/(genome|transcriptome)/long/' /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-reports/001/provenance/counts/merged_bams.sha256
++ [10:29:55] sha256sum -c -
++ [10:30:48] tee /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/run/setup/check.reads.txt
++ [10:30:48] cd /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads
++ [10:30:48] sha256sum -c -
++ [10:30:48] grep SRR10238607.fastq.gz /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-reports/001/provenance/inputs/downloads.sha256
++ [10:31:40] echo SETUP_DONE

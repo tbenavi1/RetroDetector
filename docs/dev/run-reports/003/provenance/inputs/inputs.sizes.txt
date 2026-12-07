@@ -1,0 +1,12 @@
+645151447 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
+23911783979 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam
+1865440 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam.bai
+24352867439 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10238607.fastq.gz
+16708846 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz
+1978251 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.junctions.tsv
+5650531 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.introns.tsv
+47837041 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spannedjunctions.tsv
+842243 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.same
+487217 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff
+17657 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv
+329239211 /scratch/rranallo-benavidez/retrodetector-work/run002/work/out/E/E.junctions.tsv

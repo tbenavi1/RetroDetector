@@ -19,6 +19,12 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install
         run: python -m pip install -e ".[dev]"
+      - name: Install bwa and samtools for the short-read simulation tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bwa samtools
+          bwa 2>&1 | grep Version
+          samtools --version | head -n 2
       - name: No ignored files are tracked
         run: |
           tracked_ignored="$(git ls-files --cached --ignored --exclude-standard)"
@@ -32,4 +38,6 @@ jobs:
           ruff check .
           ruff format --check .
       - name: Test
-        run: python -m pytest -q
+        env:
+          RETRODETECTOR_REQUIRE_ALIGNERS: "1"
+        run: python -m pytest -q -rs

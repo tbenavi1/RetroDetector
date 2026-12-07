@@ -223,3 +223,105 @@ A *supporting read* is a read the stage reports for a junction.
   were not checked read by read. The 23 reads of ``tx017`` are saved with
   their alignments in ``tests/data/parent_read_artifact``, and a test on them
   is marked as a known defect until the rule is tightened.
+
+What the short-read tests show
+------------------------------
+
+The test suite also simulates read pairs and takes them through the
+workflow's short-read stage as the workflow runs it. The pairs are mapped
+with bwa mem to the spliced transcripts, with the workflow's options, and to
+the genome, with the defaults. Then come the table of reads that map to each
+parent gene, the junction script, and the summary script, all unmodified and
+with the default thresholds. These tests need ``bwa`` and ``samtools`` on the
+``PATH`` and are skipped without them.
+
+The stage counts a pair for a junction in two ways. An *overlapping* pair has
+one mate whose alignment covers 10 transcript bases on each side of the
+junction. A *non-overlapping* pair maps as a proper pair, 215 to 485 bases
+apart on the transcript, with the junction between the mates. A
+non-overlapping pair is *strong* when its mates would be at least 1,000 bases
+apart on the genome, counting the introns of the junctions it spans. An
+overlapping pair is always strong. A junction is called with 10 supporting
+pairs, at least one of them strong.
+
+Before any of that, the *parent filter* drops every read whose name has any
+genome alignment inside the span of the gene.
+
+The numbers below were measured with bwa 0.7.17 and samtools 1.16.1, the
+versions the workflow pins, on seeds 11 to 15 at 30x, with 150-base reads,
+fragments of 350 bases, and a 0.1% error rate. A pair *spans* a junction when
+its fragment covers at least 10 transcript bases on each side of it in a
+copy. The same caution applies as for long reads: this is random sequence
+with no repeats and no gene families, so the numbers show how the logic
+behaves and are not accuracy estimates.
+
+.. list-table::
+   :header-rows: 1
+
+   * -
+     - With the parent filter (the workflow)
+     - Without it
+   * - Junctions of copies absent from the reference that are called
+     - 0 of 74
+     - 72 of 74
+   * - Their spanning pairs that are reported
+     - 0 of 1,576
+     - 1,567 of 1,576
+   * - Junctions of copies in the reference that are called
+     - 63 of 63
+     - 63 of 63
+   * - Their spanning pairs that are reported
+     - 2,334 of 2,347
+     - 2,341 of 2,347
+   * - Reported pairs that do not span the junction
+     - 3
+     - 349
+   * - Junctions called that no pair spans
+     - 0
+     - 1
+
+* **The parent filter removes every copy that the reference lacks.** The
+  reference has no place for the pairs of such a copy except the exons of the
+  parent gene, so they map there, and the filter drops them by name. This
+  holds for copies on one haplotype or both, full or truncated, near the
+  parent or far. All 1,576 spanning pairs were in the filter's table. Copies
+  absent from the reference are the ones a short-read caller is asked to
+  find, so this is the defect that matters most for short reads.
+* **Copies in the reference are found.** Their pairs map to the copy, which
+  lies outside the gene.
+* **A second copy of a gene that already has one in the reference is seen**,
+  because its pairs map to the copy the reference has. Nothing separates the
+  two copies.
+* **Without the filter the copies are found, and parent pairs add to the
+  counts.** The 349 pairs that do not span are all reported for junctions
+  with an intron of 67 to 213 bases, and 348 of them come from the parent
+  gene with that intron inside the fragment. With so short an intron the
+  mates still lie in the accepted range on the transcript, and the script
+  reports the pair as non-overlapping support. No pair that does not span
+  was reported as overlapping.
+* **A mate clipped at a junction still counts as a pair that spans it.** In
+  344 of those 349 pairs one mate reads into the intron, and bwa clips it
+  within 4 bases of the junction (in 300 of them exactly at it). The clip
+  shows that the mate does not continue into the next exon. The script looks
+  only at where the two alignments start and end, finds the junction between
+  them, and counts the pair. In 4 pairs no mate is clipped, and in 1 the
+  clip is far from the junction. That one was not looked at further.
+* **Strength can come from a neighboring junction.** 343 of the 349 pairs
+  are not strong, so on their own they cannot get a junction called. The
+  other 6 are behind the one wrong call. It is the junction next to the
+  deleted intron of the control, with an intron of 67 bases that every copy
+  keeps. Each of the 6 pairs has one mate across the deleted intron and the
+  other mate clipped at the short one. The expected distance on the genome
+  adds the introns of every junction the pair spans, so the deleted intron
+  makes the pair strong for the short junction too.
+* **Three pairs get past the filter.** Both mates lie in exons of a parent
+  gene, with an intron of 69 bases mostly in the part between them. Such a
+  pair fits the copy in the reference as well as the parent. bwa placed
+  these three at the copy, so the filter did not see them.
+* **An intron deleted in place at the parent** is hidden by the filter and
+  called without it.
+
+Not covered by these simulations: alternative alignments (bwa's ``XA`` and
+``SA`` tags, which the junction script turns into extra records), since
+random sequence has no second place for a read to map, and cDNA
+contamination.

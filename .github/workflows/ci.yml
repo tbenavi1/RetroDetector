@@ -25,7 +25,9 @@ jobs:
       # the runner's compiler crashed in bwa mem.
       - name: Install the pinned bwa and samtools
         run: |
-          curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C "$RUNNER_TEMP" bin/micromamba
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors \
+            --output "$RUNNER_TEMP/micromamba.tar.bz2" https://micro.mamba.pm/api/micromamba/linux-64/latest
+          tar -xj -C "$RUNNER_TEMP" -f "$RUNNER_TEMP/micromamba.tar.bz2" bin/micromamba
           "$RUNNER_TEMP/bin/micromamba" create --yes --quiet --prefix "$RUNNER_TEMP/aligners" \
             --channel bioconda --channel conda-forge bwa=0.7.17 samtools=1.16.1
           mkdir "$RUNNER_TEMP/aligner-bin"

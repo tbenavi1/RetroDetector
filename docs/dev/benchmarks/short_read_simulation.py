@@ -95,8 +95,10 @@ def main() -> int:
     if missing:
         parser.error(f"needs {' and '.join(missing)} on the PATH")
     if arguments.workdir:
-        arguments.workdir.mkdir(parents=True, exist_ok=True)
-        write_tables(arguments.seeds, arguments.outdir, arguments.workdir)
+        # absolute, because bwa and samtools run inside the work directory of each seed
+        workdir = arguments.workdir.resolve()
+        workdir.mkdir(parents=True, exist_ok=True)
+        write_tables(arguments.seeds, arguments.outdir, workdir)
     else:
         with tempfile.TemporaryDirectory() as workdir:
             write_tables(arguments.seeds, arguments.outdir, Path(workdir))

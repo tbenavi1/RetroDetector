@@ -172,6 +172,8 @@ def spanning_pairs(simulation, pairs):
 
 def map_reads(root: Path, seed: int) -> SimpleNamespace:
     """Simulate one sample at the default 30x and map its read pairs. The slow part."""
+    # absolute, because bwa and samtools run inside the work directory
+    root = Path(root).resolve()
     simulation = write_simulation(Scenario(seed=seed, long_depth=0), root / "sim")
     prepare_annotation(
         root / "sim/reference.fa", root / "sim/annotation.gtf", root / "ref", legacy_tables=True

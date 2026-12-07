@@ -11,11 +11,8 @@ from __future__ import annotations
 
 import gzip
 import json
-import os
 import re
-import shutil
 import statistics
-import tempfile
 from collections import Counter, defaultdict
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
@@ -23,9 +20,11 @@ from pathlib import Path
 from urllib.parse import unquote
 
 from . import __version__
+from .errors import RetroDetectorError
+from .outputs import OutputSet, tsv_text
 
 
-class AnnotationError(Exception):
+class AnnotationError(RetroDetectorError):
     """The annotation or genome cannot be used as given."""
 
 
@@ -36,7 +35,6 @@ _COMPLEMENT = bytes.maketrans(b"ACGTRYKMSWBDHVN", b"TGCAYRMKSWVHDBN")
 _SAM_NAME = re.compile(r"^[0-9A-Za-z!#$%&+./:;?@^_|~-][0-9A-Za-z!#$%&*+./:;=?@^_|~-]*$")
 _GTF_ATTRIBUTE = re.compile(r'\s*([^\s;"]+)\s+(?:"([^"]*)"|([^\s;"]+))\s*;?')
 _FASTA_WIDTH = 80
-_PREFIX = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 _CORE_OUTPUTS = {
     "fasta": "multiexon.fa",
     "transcripts": "transcripts.tsv",
@@ -48,11 +46,6 @@ _LEGACY_OUTPUTS = {
     f"legacy_{table}": f"legacy.{table}.tsv"
     for table in ("coords", "junctions", "introns", "intronlengths")
 }
-
-
-def tsv_text(value: str) -> str:
-    """Encode free text for one TSV field. Reverse it with urllib.parse.unquote."""
-    return value.replace("%", "%25").replace("\t", "%09").replace("\n", "%0A").replace("\r", "%0D")
 
 
 @dataclass(frozen=True)
@@ -459,43 +452,26 @@ def prepare_annotation(
     prefix: str = "annotation",
     annotation_format: str = "auto",
     legacy_tables: bool = False,
-    overwrite: bool = False,
 ) -> Summary:
     """Write spliced multi-exon transcripts and junction tables for a genome and annotation.
 
-    The files sharing one prefix form a single output set. They are written to a
-    temporary directory and moved into place only after every transcript has been
-    validated, so a failed run leaves no new files behind. If any file of the set already
-    exists the run is refused, unless ``overwrite`` is true, in which case the whole
-    previous set is removed, including legacy tables this run does not write.
+    The files are written to the new directory ``<outdir>/<prefix>/``, as described in
+    ``retrodetector.outputs``. The directory appears only after every transcript has
+    been validated, so a failed run leaves nothing behind. The run is refused when that
+    directory already holds anything.
     """
     genome, annotation, outdir = Path(genome), Path(annotation), Path(outdir)
-    if not _PREFIX.fullmatch(prefix):
-        raise AnnotationError(
-            f"invalid prefix {prefix!r}: use letters, digits, '.', '_', and '-', starting "
-            "with a letter or digit"
-        )
-    names = {key: f"{prefix}.{suffix}" for key, suffix in _CORE_OUTPUTS.items()}
+    suffixes = dict(_CORE_OUTPUTS)
     if legacy_tables:
-        names.update({key: f"{prefix}.{suffix}" for key, suffix in _LEGACY_OUTPUTS.items()})
-    full_set = [
-        outdir / f"{prefix}.{suffix}"
-        for suffix in (*_CORE_OUTPUTS.values(), *_LEGACY_OUTPUTS.values())
-    ]
-    existing = [path for path in full_set if path.exists() or path.is_symlink()]
-    blocked = [path for path in existing if path.is_symlink() or not path.is_file()]
-    if blocked:
-        raise AnnotationError(
-            "these output paths exist and are not regular files: "
-            + ", ".join(str(path) for path in blocked)
-        )
-    if existing and not overwrite:
-        raise AnnotationError(
-            f"outputs with prefix {prefix!r} already exist in {outdir} "
-            f"({', '.join(path.name for path in existing)}). Choose another prefix or "
-            "output directory, or replace the whole set with overwrite=True (--force on the "
-            "command line)."
-        )
+        suffixes.update(_LEGACY_OUTPUTS)
+    with OutputSet(outdir, prefix, suffixes) as handles:
+        return _fill_outputs(handles, genome, annotation, annotation_format, legacy_tables)
+
+
+def _fill_outputs(
+    handles, genome: Path, annotation: Path, annotation_format: str, legacy_tables: bool
+) -> Summary:
+    """Parse the annotation, read the genome, and write every staged output."""
     if annotation_format == "auto":
         annotation_format = detect_format(annotation)
     if annotation_format == "gtf":
@@ -518,116 +494,91 @@ def prepare_annotation(
         annotation_format=annotation_format,
         transcripts_with_merged_abutting_exons=merged_count,
     )
-    outdir.mkdir(parents=True, exist_ok=True)
-    staging = Path(tempfile.mkdtemp(prefix=".retrodetector-", dir=outdir))
-    try:
-        handles = {key: open(staging / name, "w") for key, name in names.items()}
-        try:
-            handles["transcripts"].write(
-                "transcript_id\tgene_id\tgene_name\tcontig\tstrand\tstart\tend\tn_exons\t"
-                "length\texon_starts\texon_ends\n"
-            )
-            handles["junctions"].write(
-                "gene_id\ttranscript_id\tjunction_index\tjunction_position\tcontig\tstrand\t"
-                "intron_start\tintron_end\tintron_length\n"
-            )
-            handles["skipped"].write("record\treason\n")
-            seen_contigs: set[str] = set()
-            genes: set[str] = set()
-            splice_sites: Counter[str] = Counter()
-            intron_lengths: list[int] = []
-            for contig, sequence in read_fasta(genome):
-                if contig in seen_contigs:
-                    raise AnnotationError(f"{genome}: contig {contig} appears more than once")
-                seen_contigs.add(contig)
-                models = sorted(
-                    by_contig.get(contig, ()), key=lambda t: (t.start, t.end, t.transcript_id)
+    handles["transcripts"].write(
+        "transcript_id\tgene_id\tgene_name\tcontig\tstrand\tstart\tend\tn_exons\t"
+        "length\texon_starts\texon_ends\n"
+    )
+    handles["junctions"].write(
+        "gene_id\ttranscript_id\tjunction_index\tjunction_position\tcontig\tstrand\t"
+        "intron_start\tintron_end\tintron_length\n"
+    )
+    handles["skipped"].write("record\treason\n")
+    seen_contigs: set[str] = set()
+    genes: set[str] = set()
+    splice_sites: Counter[str] = Counter()
+    intron_lengths: list[int] = []
+    for contig, sequence in read_fasta(genome):
+        if contig in seen_contigs:
+            raise AnnotationError(f"{genome}: contig {contig} appears more than once")
+        seen_contigs.add(contig)
+        models = sorted(by_contig.get(contig, ()), key=lambda t: (t.start, t.end, t.transcript_id))
+        introns: set[tuple[int, int, str]] = set()
+        for transcript in models:
+            if transcript.end > len(sequence):
+                skipped.append((transcript.transcript_id, "exon extends past contig end"))
+                continue
+            spliced = transcript.spliced_sequence(sequence)
+            if len(spliced) != transcript.length:
+                raise AnnotationError(
+                    f"{transcript.transcript_id}: spliced sequence length "
+                    f"{len(spliced)} does not match exon lengths {transcript.length}"
                 )
-                introns: set[tuple[int, int, str]] = set()
-                for transcript in models:
-                    if transcript.end > len(sequence):
-                        skipped.append((transcript.transcript_id, "exon extends past contig end"))
-                        continue
-                    spliced = transcript.spliced_sequence(sequence)
-                    if len(spliced) != transcript.length:
-                        raise AnnotationError(
-                            f"{transcript.transcript_id}: spliced sequence length "
-                            f"{len(spliced)} does not match exon lengths {transcript.length}"
-                        )
-                    _write_transcript(handles, transcript, spliced, legacy_tables)
-                    mishandled = ":" in transcript.transcript_id or "-" in transcript.gene_id
-                    if legacy_tables and len(transcript.exons) > 1 and mishandled:
-                        summary.legacy_incompatible_identifiers += 1
-                    introns.update(
-                        (junction.intron_start, junction.intron_end, transcript.strand)
-                        for junction in transcript.junctions
-                    )
-                    genes.add(transcript.gene_id)
-                    summary.transcripts += 1
-                    summary.junctions += len(transcript.exons) - 1
-                    if len(transcript.exons) > 1:
-                        summary.multi_exon_transcripts += 1
-                    else:
-                        summary.single_exon_transcripts += 1
-                for intron_start, intron_end, strand in introns:
-                    site = splice_site(sequence, intron_start, intron_end, strand)
-                    splice_sites[splice_site_class(site)] += 1
-                    intron_lengths.append(intron_end - intron_start + 1)
-            for contig in sorted(set(by_contig) - seen_contigs):
-                for transcript in by_contig[contig]:
-                    skipped.append((transcript.transcript_id, "contig is not in the genome FASTA"))
-            if summary.transcripts == 0:
-                reasons = Counter(reason for _, reason in skipped)
-                message = (
-                    "no usable transcripts ("
-                    + ", ".join(
-                        f"{count} left out: {reason}" for reason, count in reasons.most_common()
-                    )
-                    + ")."
-                )
-                if "contig is not in the genome FASTA" in reasons:
-                    annotation_contigs = ", ".join(sorted(by_contig)[:5])
-                    genome_contigs = ", ".join(sorted(seen_contigs)[:5]) or "none"
-                    message += (
-                        " Check that contig names match between the annotation (for example "
-                        f"{annotation_contigs}) and the genome (for example {genome_contigs})."
-                    )
-                raise AnnotationError(message)
-            for record, reason in sorted(skipped):
-                handles["skipped"].write(f"{tsv_text(record)}\t{tsv_text(reason)}\n")
-            summary.genome_contigs = len(seen_contigs)
-            summary.distinct_introns = len(intron_lengths)
-            summary.splice_sites = {site: splice_sites[site] for site in SPLICE_SITE_CLASSES}
-            if intron_lengths:
-                intron_lengths.sort()
-                summary.introns_10bp_or_shorter = sum(length <= 10 for length in intron_lengths)
-                summary.intron_length = {
-                    "min": intron_lengths[0],
-                    "median": statistics.median(intron_lengths),
-                    "max": intron_lengths[-1],
-                }
-            summary.genes = len(genes)
-            summary.skipped = dict(sorted(Counter(reason for _, reason in skipped).items()))
-            summary.features_without_transcript = len(raw.skipped)
-            summary.transcripts_left_out = len(skipped) - len(raw.skipped)
-            json.dump(asdict(summary), handles["summary"], indent=2)
-            handles["summary"].write("\n")
-        finally:
-            for handle in handles.values():
-                handle.close()
-        for path in existing:
-            path.unlink()
-        published: list[Path] = []
-        try:
-            for name in names.values():
-                os.replace(staging / name, outdir / name)
-                published.append(outdir / name)
-        except OSError:
-            for path in published:
-                path.unlink(missing_ok=True)
-            raise
-    finally:
-        shutil.rmtree(staging, ignore_errors=True)
+            _write_transcript(handles, transcript, spliced, legacy_tables)
+            mishandled = ":" in transcript.transcript_id or "-" in transcript.gene_id
+            if legacy_tables and len(transcript.exons) > 1 and mishandled:
+                summary.legacy_incompatible_identifiers += 1
+            introns.update(
+                (junction.intron_start, junction.intron_end, transcript.strand)
+                for junction in transcript.junctions
+            )
+            genes.add(transcript.gene_id)
+            summary.transcripts += 1
+            summary.junctions += len(transcript.exons) - 1
+            if len(transcript.exons) > 1:
+                summary.multi_exon_transcripts += 1
+            else:
+                summary.single_exon_transcripts += 1
+        for intron_start, intron_end, strand in introns:
+            site = splice_site(sequence, intron_start, intron_end, strand)
+            splice_sites[splice_site_class(site)] += 1
+            intron_lengths.append(intron_end - intron_start + 1)
+    for contig in sorted(set(by_contig) - seen_contigs):
+        for transcript in by_contig[contig]:
+            skipped.append((transcript.transcript_id, "contig is not in the genome FASTA"))
+    if summary.transcripts == 0:
+        reasons = Counter(reason for _, reason in skipped)
+        message = (
+            "no usable transcripts ("
+            + ", ".join(f"{count} left out: {reason}" for reason, count in reasons.most_common())
+            + ")."
+        )
+        if "contig is not in the genome FASTA" in reasons:
+            annotation_contigs = ", ".join(sorted(by_contig)[:5])
+            genome_contigs = ", ".join(sorted(seen_contigs)[:5]) or "none"
+            message += (
+                " Check that contig names match between the annotation (for example "
+                f"{annotation_contigs}) and the genome (for example {genome_contigs})."
+            )
+        raise AnnotationError(message)
+    for record, reason in sorted(skipped):
+        handles["skipped"].write(f"{tsv_text(record)}\t{tsv_text(reason)}\n")
+    summary.genome_contigs = len(seen_contigs)
+    summary.distinct_introns = len(intron_lengths)
+    summary.splice_sites = {site: splice_sites[site] for site in SPLICE_SITE_CLASSES}
+    if intron_lengths:
+        intron_lengths.sort()
+        summary.introns_10bp_or_shorter = sum(length <= 10 for length in intron_lengths)
+        summary.intron_length = {
+            "min": intron_lengths[0],
+            "median": statistics.median(intron_lengths),
+            "max": intron_lengths[-1],
+        }
+    summary.genes = len(genes)
+    summary.skipped = dict(sorted(Counter(reason for _, reason in skipped).items()))
+    summary.features_without_transcript = len(raw.skipped)
+    summary.transcripts_left_out = len(skipped) - len(raw.skipped)
+    json.dump(asdict(summary), handles["summary"], indent=2)
+    handles["summary"].write("\n")
     return summary
 
 

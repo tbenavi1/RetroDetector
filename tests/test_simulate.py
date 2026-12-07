@@ -13,6 +13,7 @@ import pytest
 import retrodetector.simulate as simulate_module
 from retrodetector.annotation import prepare_annotation
 from retrodetector.cli import main
+from retrodetector.outputs import OutputError
 from retrodetector.simulate import (
     Scenario,
     SimulationError,
@@ -101,6 +102,7 @@ def test_the_reference_and_annotation_agree(simulation, tmp_path):
     summary = prepare_annotation(
         tmp_path / "sim/reference.fa", tmp_path / "sim/annotation.gtf", tmp_path / "ref"
     )
+    assert (tmp_path / "ref/annotation/annotation.multiexon.fa").exists()
     assert summary.transcripts == summary.multi_exon_transcripts == SMALL.genes
     assert summary.skipped == {}
     assert summary.splice_sites["GT-AG"] == summary.distinct_introns == summary.junctions
@@ -522,7 +524,7 @@ def test_a_simulation_directory_appears_only_when_complete(tmp_path, monkeypatch
     occupied = tmp_path / "occupied"
     occupied.mkdir()
     (occupied / "notes.txt").write_text("mine")
-    with pytest.raises(SimulationError, match="already exists and is not an empty directory"):
+    with pytest.raises(OutputError, match="already exists and is not an empty directory"):
         write_simulation(SMALL, occupied)
     assert [path.name for path in occupied.iterdir()] == ["notes.txt"]
 

@@ -25,10 +25,7 @@ from __future__ import annotations
 import gzip
 import json
 import math
-import os
 import random
-import shutil
-import uuid
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
 from functools import cached_property
@@ -36,12 +33,14 @@ from pathlib import Path
 
 from . import __version__
 from .annotation import Transcript
+from .errors import RetroDetectorError
+from .outputs import staged_directory
 
 _COMPLEMENT = bytes.maketrans(b"ACGT", b"TGCA")
 _MARGIN = 300  # bases kept free around every event inside an intergenic gap
 
 
-class SimulationError(Exception):
+class SimulationError(RetroDetectorError):
     """The requested simulation cannot be built."""
 
 
@@ -645,12 +644,13 @@ _SHORTEST_LONG_READ = 500
 def _intervals(
     rng: random.Random, contig: int, depth: float, mean: int, deviation: int, shortest: int
 ) -> Iterator[tuple[int, int]]:
-    """Sample molecules that cover every base of a contig equally often, ends included.
+    """Sample molecules that cover a contig evenly, almost up to its ends.
 
     A molecule may start before the contig or run past its end, and is then cut at the
     contig end, like a molecule from a broken chromosome end. Without this, the last
     few kilobases of every contig would be covered less than the rest. What is left of
-    a cut molecule is dropped when it is shorter than ``shortest``.
+    a cut molecule is dropped when it is shorter than ``shortest``, so the first and
+    last ``shortest`` bases are still covered a little less.
     """
     for _ in range(round(depth * (contig + mean - 1) / mean)):
         length = max(shortest, round(rng.gauss(mean, deviation)))
@@ -879,17 +879,12 @@ def event_rows(simulation: Simulation) -> list[dict]:
 def write_simulation(scenario: Scenario, outdir: Path) -> Simulation:
     """Write a simulation into a new directory, which appears only when it is complete.
 
-    The files are written into a temporary sibling directory that is renamed into place
-    in one step. ``outdir`` must not exist yet, or must be empty.
+    The files are written into a staging directory that is renamed into place in one
+    step, as described in ``retrodetector.outputs``. ``outdir`` must not exist yet, or
+    must be empty.
     """
-    outdir = Path(outdir)
-    if outdir.exists() and (not outdir.is_dir() or any(outdir.iterdir())):
-        raise SimulationError(f"{outdir} already exists and is not an empty directory")
-    simulation = build_simulation(scenario)
-    outdir.parent.mkdir(parents=True, exist_ok=True)
-    staging = outdir.parent / f".{outdir.name}.tmp-{uuid.uuid4().hex}"
-    staging.mkdir()
-    try:
+    with staged_directory(Path(outdir)) as staging:
+        simulation = build_simulation(scenario)
         _write_fasta(staging / "reference.fa", simulation.reference)
         (staging / "annotation.gtf").write_text("".join(_gtf_lines(simulation.transcripts)))
         for haplotype in (1, 2):
@@ -971,7 +966,4 @@ def write_simulation(scenario: Scenario, outdir: Path) -> Simulation:
                     or ".",
                 }
                 handle.write("\t".join(str(values[column]) for column in columns) + "\n")
-        os.rename(staging, outdir)
-    finally:
-        shutil.rmtree(staging, ignore_errors=True)
     return simulation

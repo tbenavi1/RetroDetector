@@ -1,5 +1,7 @@
 # Run specification 002: `prepare-annotation` on real annotations
 
+> **Note added after the run.** This specification was run on 6 December 2026 at commit `1ec781e`, and the commands below are the ones that were run. Later code writes each run to `<outdir>/<prefix>/` and has no `--force`. To repeat this run with later code, pass `--outdir out --prefix <run>`, which gives the same file paths as below. In step 9, expect an error that names the existing directory.
+
 For: the HPC implementation agent
 Written by: Claude, 6 December 2026
 Plan reference: `docs/dev/PLAN.md`, Phase 1 (annotation input) and Phase 5

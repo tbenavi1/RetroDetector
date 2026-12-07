@@ -12,7 +12,7 @@ from urllib.parse import unquote
 
 import pytest
 
-import retrodetector.annotation as annotation_module
+import retrodetector.outputs as outputs_module
 from retrodetector.annotation import (
     AnnotationError,
     Transcript,
@@ -23,6 +23,7 @@ from retrodetector.annotation import (
     prepare_annotation,
 )
 from retrodetector.cli import main
+from retrodetector.outputs import OutputError
 
 LEGACY_SCRIPT = Path(__file__).resolve().parents[1] / "workflow/scripts/process_transcriptome.py"
 COMPLEMENT = str.maketrans("ACGT", "TGCA")
@@ -118,7 +119,8 @@ def run(tmp_path: Path, genome, annotation_text: str, suffix: str = ".gtf", **kw
     annotation.write_text(annotation_text)
     outdir = tmp_path / "out"
     summary = prepare_annotation(genome_path, annotation, outdir, **kwargs)
-    return summary, outdir
+    # each run writes its own directory, named after the prefix
+    return summary, outdir / kwargs.get("prefix", "annotation")
 
 
 def test_junctions_follow_transcript_orientation():
@@ -405,7 +407,8 @@ def test_command_line(tmp_path, genome, capsys):
     ]
     assert main(arguments) == 0
     assert "4 multi-exon transcripts and 7 junctions from 4 genes" in capsys.readouterr().err
-    assert sorted(path.name for path in outdir.iterdir()) == [
+    assert [path.name for path in outdir.iterdir()] == ["fly"]
+    assert sorted(path.name for path in (outdir / "fly").iterdir()) == [
         "fly.junctions.tsv",
         "fly.legacy.coords.tsv",
         "fly.legacy.intronlengths.tsv",
@@ -561,7 +564,7 @@ def output_files(outdir: Path) -> list[str]:
     return sorted(path.name for path in outdir.iterdir())
 
 
-def test_an_existing_output_set_is_refused_or_replaced_as_a_whole(tmp_path, genome):
+def test_a_run_directory_is_never_written_twice(tmp_path, genome):
     genome_path = write_fasta(tmp_path / "genome.fa", genome)
     first = tmp_path / "first.gtf"
     first.write_text(gtf_text(MODELS[:1]))
@@ -569,62 +572,66 @@ def test_an_existing_output_set_is_refused_or_replaced_as_a_whole(tmp_path, geno
     second.write_text(gtf_text(MODELS[2:3]))
     outdir = tmp_path / "out"
     prepare_annotation(genome_path, first, outdir, legacy_tables=True)
-    before = {path.name: path.read_text() for path in outdir.iterdir()}
+    assert output_files(outdir) == ["annotation"]
+    before = {path.name: path.read_text() for path in (outdir / "annotation").iterdir()}
     assert len(before) == 9
 
     for legacy_tables in (False, True):
-        with pytest.raises(AnnotationError, match="already exist"):
+        with pytest.raises(OutputError, match="already exists and is not an empty directory"):
             prepare_annotation(genome_path, second, outdir, legacy_tables=legacy_tables)
-        assert {path.name: path.read_text() for path in outdir.iterdir()} == before
+        assert output_files(outdir) == ["annotation"]
+        after = {path.name: path.read_text() for path in (outdir / "annotation").iterdir()}
+        assert after == before
 
-    prepare_annotation(genome_path, second, outdir, overwrite=True)
-    assert output_files(outdir) == [
-        "annotation.junctions.tsv",
-        "annotation.multiexon.fa",
-        "annotation.skipped.tsv",
-        "annotation.summary.json",
-        "annotation.transcripts.tsv",
+    # another prefix is another directory
+    prepare_annotation(genome_path, second, outdir, prefix="other")
+    assert output_files(outdir) == ["annotation", "other"]
+    assert output_files(outdir / "other") == [
+        "other.junctions.tsv",
+        "other.multiexon.fa",
+        "other.skipped.tsv",
+        "other.summary.json",
+        "other.transcripts.tsv",
     ]
-    assert [row["transcript_id"] for row in read_table(outdir / "annotation.transcripts.tsv")] == [
+    assert [row["transcript_id"] for row in read_table(outdir / "other/other.transcripts.tsv")] == [
         "txB1"
     ]
-    # a different prefix is a different set and does not collide
-    prepare_annotation(genome_path, first, outdir, prefix="other")
-    assert len(output_files(outdir)) == 10
 
 
-def test_failed_publication_leaves_no_files(tmp_path, genome, monkeypatch):
+def test_a_failed_run_leaves_nothing(tmp_path, genome, monkeypatch):
     genome_path = write_fasta(tmp_path / "genome.fa", genome)
     annotation = tmp_path / "a.gtf"
     annotation.write_text(gtf_text())
 
+    # the place of the run directory is taken by a file
     blocked = tmp_path / "blocked"
-    (blocked / "annotation.transcripts.tsv").mkdir(parents=True)
-    for overwrite in (False, True):
-        with pytest.raises(AnnotationError, match="not regular files"):
-            prepare_annotation(genome_path, annotation, blocked, overwrite=overwrite)
-        assert output_files(blocked) == ["annotation.transcripts.tsv"]
+    blocked.mkdir()
+    (blocked / "annotation").write_text("mine")
+    with pytest.raises(OutputError, match="already exists and is not an empty directory"):
+        prepare_annotation(genome_path, annotation, blocked)
+    assert output_files(blocked) == ["annotation"]
 
-    real_replace = annotation_module.os.replace
-    calls = []
-
-    def failing_replace(source, target):
-        calls.append(target)
-        if len(calls) == 3:
-            raise OSError("disk full")
-        real_replace(source, target)
-
-    monkeypatch.setattr(annotation_module.os, "replace", failing_replace)
+    # an annotation that fails validation part of the way through
+    bad = tmp_path / "bad.gtf"
+    bad.write_text(gtf_text() + "chrMissing\t.\tgarbage\n")
     outdir = tmp_path / "out"
-    with pytest.raises(OSError, match="disk full"):
+    with pytest.raises(AnnotationError):
+        prepare_annotation(genome_path, bad, outdir)
+    assert output_files(outdir) == []
+
+    # the final rename fails
+    def failing_rename(source, target):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(outputs_module.os, "rename", failing_rename)
+    with pytest.raises(OutputError, match="disk full"):
         prepare_annotation(genome_path, annotation, outdir, legacy_tables=True)
-    assert len(calls) == 3
     assert output_files(outdir) == []
 
 
 @pytest.mark.parametrize("prefix", ["", ".hidden", "..", "a/b", "a b", "-x"])
 def test_prefix_must_be_a_plain_file_name_component(tmp_path, genome, prefix):
-    with pytest.raises(AnnotationError, match="invalid prefix"):
+    with pytest.raises(OutputError, match="invalid prefix"):
         run(tmp_path, genome, gtf_text(), prefix=prefix)
     assert not (tmp_path / "out").exists()
 
@@ -653,12 +660,15 @@ def test_identifiers_the_legacy_scripts_mishandle_are_counted(tmp_path, genome, 
     assert "Warning" not in capsys.readouterr().err
     assert main([*arguments, "-o", str(tmp_path / "legacy"), "--legacy-tables"]) == 0
     assert "Warning: 2 transcripts" in capsys.readouterr().err
-    written = json.loads((tmp_path / "legacy/annotation.summary.json").read_text())
+    written = json.loads((tmp_path / "legacy/annotation/annotation.summary.json").read_text())
     assert written["legacy_incompatible_identifiers"] == 2
+    # a second run into the same directory is refused, and there is no option to force it
     assert main([*arguments, "-o", str(tmp_path / "legacy"), "--legacy-tables"]) == 2
-    assert "--force" in capsys.readouterr().err
-    assert main([*arguments, "-o", str(tmp_path / "legacy"), "--force"]) == 0
-    assert len(output_files(tmp_path / "legacy")) == 5
+    assert "Choose another prefix or output directory" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        main([*arguments, "-o", str(tmp_path / "legacy"), "--force"])
+    capsys.readouterr()
+    assert len(output_files(tmp_path / "legacy/annotation")) == 9
 
 
 def test_splice_sites_and_intron_lengths_are_summarized(tmp_path, capsys):
@@ -805,6 +815,6 @@ def test_left_out_transcripts_are_counted_apart_from_unattached_features(tmp_pat
         == 0
     )
     assert "Transcripts left out: 1 of 2 (50.0%)." in capsys.readouterr().err
-    written = json.loads((tmp_path / "b/annotation.summary.json").read_text())
+    written = json.loads((tmp_path / "b/annotation/annotation.summary.json").read_text())
     assert (written["transcripts"], written["transcripts_left_out"]) == (1, 1)
     assert written["features_without_transcript"] == 1

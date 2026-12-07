@@ -51,10 +51,14 @@ Genes without an event are parent-only controls. ``--cdna-fraction`` adds
 reads from spliced transcripts, as contamination of the genomic library.
 
 **Reads.** Long reads and read pairs sampled from both haplotypes, with
-substitutions, insertions, and deletions at a chosen rate. Every base of a
-contig is covered equally often, the ends included: a molecule that runs past
-a contig end is cut there. The read model is simple and is meant for testing
-logic. Realistic error profiles need an external read simulator.
+substitutions, insertions, and deletions at a chosen rate. A molecule that
+runs past a contig end is cut there, so that contig ends are covered almost
+as deeply as the rest. Almost, because what is left of a cut molecule is
+dropped when it is shorter than the shortest read allowed (500 bases for long
+reads, one read length for pairs). For long molecules of exactly 3,000 bases,
+2,501 start positions give a read that covers the first base of a contig,
+against 3,000 for a base in the middle. The read model is simple and is meant
+for testing logic. Realistic error profiles need an external read simulator.
 
 Not simulated yet: insertions flanked by repeats, paralogs, chimeric copies,
 and genes with several isoforms.
@@ -127,7 +131,10 @@ Columns of the read tables:
      - Junctions this read spans, as ``origin:transcript:index:left:right``.
        The origin is an event, or ``cdna``. ``left`` and ``right`` count the
        transcript bases next to the junction that the read covers, before and
-       after it in transcript order.
+       after it in transcript order. They are counted on the molecule the
+       read was copied from, before sequencing errors. A deletion or
+       insertion in the read changes how many of those bases appear in the
+       FASTQ record.
 
 ``events`` and ``junctions`` answer different questions. A read can touch a
 copy and end before any of its junctions. To score junction evidence, use

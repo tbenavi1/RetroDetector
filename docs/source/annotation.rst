@@ -22,12 +22,15 @@ use the same contig names. The annotation format is detected from the file: a
 ``##gff-version 3`` line means GFF3, and otherwise the first feature line that
 has attributes decides. Use ``--format`` to set it yourself.
 
-The files that share a prefix form one output set. The command refuses to run
-if any file of that set already exists, so one prefix never mixes results
-from two runs. Add ``--force`` to replace the whole previous set.
+The files are written to the new directory ``reference/dmel/``. That
+directory appears only when the command has finished without error, and the
+command refuses to run if it already exists and holds anything. See
+:doc:`outputs` for the details, and for what a killed run leaves behind.
 
 Outputs
 -------
+
+All in ``<outdir>/<prefix>/``:
 
 .. list-table::
    :header-rows: 1

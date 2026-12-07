@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import signal
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 from . import __version__
-from .annotation import CANONICAL_SPLICE_SITES, AnnotationError, prepare_annotation
-from .simulate import Scenario, SimulationError, write_simulation
+from .annotation import CANONICAL_SPLICE_SITES, prepare_annotation
+from .errors import RetroDetectorError
+from .junction_evidence import write_junction_evidence
+from .simulate import Scenario, write_simulation
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -38,9 +41,20 @@ def _build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="GTF or GFF3 annotation for the same assembly (plain or gzip-compressed)",
     )
-    prepare.add_argument("-o", "--outdir", required=True, type=Path, help="output directory")
     prepare.add_argument(
-        "--prefix", default="annotation", help="prefix for output file names (default: annotation)"
+        "-o",
+        "--outdir",
+        required=True,
+        type=Path,
+        help="directory in which the run directory <prefix>/ is created",
+    )
+    prepare.add_argument(
+        "--prefix",
+        default="annotation",
+        help=(
+            "name of the run directory and start of every file name in it (default: "
+            "annotation). The run directory must not hold anything yet"
+        ),
     )
     prepare.add_argument(
         "--format",
@@ -53,10 +67,63 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also write the headerless tables read by the legacy Snakemake workflow",
     )
-    prepare.add_argument(
-        "--force",
-        action="store_true",
-        help="replace an existing output set that has the same prefix",
+
+    evidence = commands.add_parser(
+        "junction-evidence",
+        help="find reads that align across exon junctions of spliced transcripts",
+        description=(
+            "Read alignments of genomic DNA reads to the spliced transcripts written by "
+            "prepare-annotation, and write one evidence row for every alignment that crosses "
+            "an exon junction without its intron, plus the number of distinct molecules "
+            "supporting each junction. Example: samtools view -h reads.bam | retrodetector "
+            "junction-evidence --junctions ref/dmel/dmel.junctions.tsv --outdir out --prefix s1"
+        ),
+    )
+    evidence.add_argument(
+        "-j",
+        "--junctions",
+        required=True,
+        type=Path,
+        help="junction table from prepare-annotation (<prefix>/<prefix>.junctions.tsv)",
+    )
+    evidence.add_argument(
+        "-s",
+        "--sam",
+        default="-",
+        help="alignments to the spliced transcripts as SAM text (default: standard input)",
+    )
+    evidence.add_argument(
+        "-o",
+        "--outdir",
+        required=True,
+        type=Path,
+        help="directory in which the run directory <prefix>/ is created",
+    )
+    evidence.add_argument(
+        "--prefix",
+        required=True,
+        help=(
+            "name of the run directory and start of every file name in it. The run "
+            "directory must not hold anything yet"
+        ),
+    )
+    evidence.add_argument(
+        "--junction-overhang",
+        type=int,
+        default=10,
+        help="reference bases an alignment must cover on each side of a junction (default: 10)",
+    )
+    evidence.add_argument(
+        "--max-insertions",
+        type=int,
+        default=10,
+        help="most inserted read bases allowed within the overhang window (default: 10)",
+    )
+    evidence.add_argument(
+        "--min-support",
+        type=int,
+        default=10,
+        help="distinct molecules for a junction to count as supported (default: 10)",
     )
 
     simulate = commands.add_parser(
@@ -93,31 +160,25 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _exit_on_terminate(signal_number, frame) -> None:
+    # Unwind normally, so that the staging directory of a run in progress is removed.
+    raise SystemExit(128 + signal_number)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
-    if args.command == "simulate":
-        scenario = Scenario(
-            seed=args.seed,
-            contigs=args.contigs,
-            contig_length=args.contig_length,
-            genes=args.genes,
-            long_depth=args.long_depth,
-            long_error_rate=args.long_error_rate,
-            short_depth=args.short_depth,
-            short_error_rate=args.short_error_rate,
-            cdna_fraction=args.cdna_fraction,
-        )
-        try:
-            simulation = write_simulation(scenario, args.outdir)
-        except (SimulationError, OSError) as error:
-            print(f"retrodetector: error: {error}", file=sys.stderr)
-            return 2
-        print(
-            f"Wrote a simulation with {len(simulation.transcripts)} genes and "
-            f"{len(simulation.events)} events to {args.outdir}.",
-            file=sys.stderr,
-        )
-        return 0
+    try:
+        previous = signal.signal(signal.SIGTERM, _exit_on_terminate)
+    except ValueError:  # not in the main thread
+        previous = None
+    try:
+        return _run(args)
+    finally:
+        if previous is not None:
+            signal.signal(signal.SIGTERM, previous)
+
+
+def _run(args: argparse.Namespace) -> int:
     if args.command == "prepare-annotation":
         try:
             summary = prepare_annotation(
@@ -127,14 +188,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                 prefix=args.prefix,
                 annotation_format=args.format,
                 legacy_tables=args.legacy_tables,
-                overwrite=args.force,
             )
-        except (AnnotationError, OSError) as error:
+        except (RetroDetectorError, OSError) as error:
             print(f"retrodetector: error: {error}", file=sys.stderr)
             return 2
         print(
             f"Wrote {summary.multi_exon_transcripts} multi-exon transcripts and "
-            f"{summary.junctions} junctions from {summary.genes} genes to {args.outdir}. "
+            f"{summary.junctions} junctions from {summary.genes} genes to "
+            f"{args.outdir / args.prefix}. "
             f"Single-exon transcripts (no junction signal): {summary.single_exon_transcripts}.",
             file=sys.stderr,
         )
@@ -169,6 +230,57 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "identifiers on those characters and will mishandle them.",
                 file=sys.stderr,
             )
+        return 0
+    if args.command == "simulate":
+        scenario = Scenario(
+            seed=args.seed,
+            contigs=args.contigs,
+            contig_length=args.contig_length,
+            genes=args.genes,
+            long_depth=args.long_depth,
+            long_error_rate=args.long_error_rate,
+            short_depth=args.short_depth,
+            short_error_rate=args.short_error_rate,
+            cdna_fraction=args.cdna_fraction,
+        )
+        try:
+            simulation = write_simulation(scenario, args.outdir)
+        except (RetroDetectorError, OSError) as error:
+            print(f"retrodetector: error: {error}", file=sys.stderr)
+            return 2
+        print(
+            f"Wrote a simulation with {len(simulation.transcripts)} genes and "
+            f"{len(simulation.events)} events to {args.outdir}.",
+            file=sys.stderr,
+        )
+        return 0
+    if args.command == "junction-evidence":
+        try:
+            stream = sys.stdin if args.sam == "-" else open(args.sam)
+            try:
+                summary = write_junction_evidence(
+                    stream,
+                    junction_table=args.junctions,
+                    outdir=args.outdir,
+                    prefix=args.prefix,
+                    junction_overhang=args.junction_overhang,
+                    max_insertions=args.max_insertions,
+                    min_support=args.min_support,
+                )
+            finally:
+                if stream is not sys.stdin:
+                    stream.close()
+        except (RetroDetectorError, OSError) as error:
+            print(f"retrodetector: error: {error}", file=sys.stderr)
+            return 2
+        print(
+            f"Read {summary.alignment_records} alignment records. "
+            f"{summary.supporting_records} records from {summary.supporting_molecules} "
+            f"molecules cross a junction. Junctions with at least {summary.min_support} "
+            f"supporting molecules: {summary.junctions_meeting_min_support}, in "
+            f"{summary.genes_meeting_min_support} genes.",
+            file=sys.stderr,
+        )
         return 0
     return 2
 

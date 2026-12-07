@@ -85,11 +85,15 @@ def long_read_run(tmp_path_factory):
             root / "sim/reference.fa", root / "sim/annotation.gtf", root / "ref", legacy_tables=True
         )
         aligner = mappy.Aligner(
-            str(root / "ref/annotation.multiexon.fa"), preset="map-ont", extra_flags=ALL_CHAINS
+            str(root / "ref/annotation/annotation.multiexon.fa"),
+            preset="map-ont",
+            extra_flags=ALL_CHAINS,
         )
         reads = {read.name: read for read in simulate_long_reads(simulation)}
         lines = sam_lines_from_minimap2(aligner, reads.values())
-        by_position = junction_support(lines, root / "ref/annotation.legacy.junctions.tsv", root)
+        by_position = junction_support(
+            lines, root / "ref/annotation/annotation.legacy.junctions.tsv", root
+        )
         transcripts = {t.transcript_id: t for t in simulation.transcripts}
         index_at = {
             (t.transcript_id, junction.position): junction.index
@@ -108,7 +112,7 @@ def long_read_run(tmp_path_factory):
             simulation=simulation,
             reads=reads,
             sam_lines=lines,
-            junction_table=root / "ref/annotation.legacy.junctions.tsv",
+            junction_table=root / "ref/annotation/annotation.legacy.junctions.tsv",
             mappy_version=mappy.__version__,
             # reads the junction stage reports, per (transcript, junction index)
             reported={(t, index_at[(t, p)]): names for (t, p), names in by_position.items()},

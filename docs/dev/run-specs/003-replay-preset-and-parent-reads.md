@@ -48,7 +48,16 @@ Paths are under `/scratch/rranallo-benavidez/retrodetector-work/RetroDetector/`.
 
 ## Steps
 
-Run every `junction-evidence`, `minimap2`, and `samtools sort` command under `/usr/bin/time -v`, and record wall time and maximum resident set size.
+Run every `junction-evidence` and `minimap2` command under `/usr/bin/time -v`, and record wall time and maximum resident set size.
+
+Use Bash, and start every job script with these lines:
+
+```sh
+set -euo pipefail
+mkdir -p replay compare reach introns presets
+```
+
+Most steps are pipelines. With `pipefail`, a failed `samtools` or `minimap2` stops the script instead of handing a shortened stream to the next command. The scripts in `$S` also check their input and stop with an error when it is incomplete, but do not rely on that alone. If you wrap a command differently, check the exit status of every command in each pipeline.
 
 ### A. Junction table for the legacy reference
 
@@ -98,35 +107,34 @@ Report the table you get. Keep `reach/ont_run001.junctions.tsv` for the report.
 ### D. Look at the reads: do they hold the intron?
 
 ```sh
-python $S/intron_in_reads.py legacy.junctions.tsv \
-    replay/ont_run001/ont_run001.junction_evidence.tsv \
-    replay/ont_run001/ont_run001.junction_support.tsv \
-    introns/ont_run001 --names-only
+TABLES="legacy.junctions.tsv replay/ont_run001/ont_run001.junction_evidence.tsv replay/ont_run001/ont_run001.junction_support.tsv"
+python $S/intron_in_reads.py names $TABLES introns/ont_run001
 samtools view -N introns/ont_run001.read_names.txt $GENOME_BAM | \
-    python $S/intron_in_reads.py legacy.junctions.tsv \
-    replay/ont_run001/ont_run001.junction_evidence.tsv \
-    replay/ont_run001/ont_run001.junction_support.tsv \
-    introns/ont_run001
+    python $S/intron_in_reads.py classify $TABLES introns/ont_run001 \
+    --reach reach/ont_run001.junctions.tsv
 ```
 
-For each called junction, up to 200 supporting reads are looked up in the genome alignments and sorted into `intron_present`, `intron_deleted`, `unclear`, and `not_at_parent`. The script's own text explains the classes.
+For each called junction, up to 200 supporting reads are looked up in the genome alignments. `names` writes the list of reads. `classify` reads that list, never writes it, and sorts each read into one of six classes. The script's own text defines them. In short:
 
-Then join `introns/ont_run001.junctions.tsv` with `reach/ont_run001.junctions.tsv` on transcript and junction index, and report this table, with junction counts in the cells:
+| Class | The genome alignments of the read show |
+|---|---|
+| `intron_present` | the intron, aligned, at the parent gene |
+| `intron_deleted` | the parent gene with the intron missing |
+| `conflicting` | both of the above, in one alignment or in two |
+| `unclear` | an overlap with the intron that fits none of these |
+| `mapped_elsewhere` | alignments, none of them over the intron |
+| `no_genome_alignment` | nothing. The read has no mapped record in the genome BAM. |
 
-| Group and reach | Junctions | Most reads `intron_present` | Most reads `intron_deleted` | Most reads `not_at_parent` | No majority |
-|---|---:|---:|---:|---:|---:|
-| `parent_only`, median reach 15 or less | | | | | |
-| `parent_only`, median reach over 15 | | | | | |
-| `distant`, median reach 15 or less | | | | | |
-| `distant`, median reach over 15 | | | | | |
+`introns/ont_run001.summary.json` then holds the table to report, under `junctions_by_group_reach_and_majority`: for each group and for a median reach of 15 or less or of more, the number of junctions whose reads are mostly in each class, with `none` for junctions without a majority. "Mostly" means more than half of the reads examined. Every called junction is in exactly one cell. Copy that table into the report as it is, with all seven columns.
 
-"Most" means more than half of the reads examined for that junction.
+Also report `chosen_reads` and `chosen_reads_with_a_mapped_genome_record` from the same file. If more than a few percent of the chosen reads have no mapped genome record, say so before interpreting anything, because those reads say nothing.
 
-What I expect, and what each outcome would mean:
+What I expect, and what each outcome would and would not mean:
 
-- **`parent_only` with short reach: mostly `intron_present`.** That confirms the defect read by read: the reads come from the gene itself and still hold the intron.
-- **`parent_only` with long reach** (about 350 junctions): I do not know. `intron_deleted` would mean that the sample truly lacks the intron at the parent gene on some reads, for example an intron that is present in one parental strain and absent in the other. `not_at_parent` would mean a copy that the legacy clustering put at the parent, for example one within 10 kb. `intron_present` would mean a second artifact that reach does not catch. Give 10 examples of each class that occurs, with gene, transcript, junction, intron coordinates, and the counts.
-- **`distant`: mostly `not_at_parent`.** These are the junctions of copies elsewhere in the genome.
+- **`parent_only` with short reach: mostly `intron_present`.** That would confirm the defect read by read: the reads come from the gene itself and still hold the intron.
+- **`parent_only` with long reach** (about 350 junctions): I do not know. `intron_deleted` would point to reads that lack the intron at the parent gene, for example an intron that is present in one parental strain and absent in the other. `mapped_elsewhere` would point to a copy that the legacy clustering put at the parent. `intron_present` would point to a second artifact that reach does not catch. Give 10 examples of each class that occurs, with gene, transcript, junction, intron coordinates, and the counts.
+- **`distant`: mostly `mapped_elsewhere`.** That is what junctions of copies elsewhere in the genome should look like. It shows where the reads aligned. It does not by itself show that a copy exists there.
+- **`conflicting`, `unclear`, `none`, and `no_genome_alignment`** support no conclusion about the intron. Report their counts and do not fold them into another class.
 
 Also look at 20 individual reads by hand: 10 from `parent_only` junctions with short reach and 10 from `distant` junctions. For each, give the read name, its transcriptome CIGAR string at the junction, and its genome alignment over the intron (position and CIGAR string, shortened if long). This is for a human reader to see one example of each kind.
 
@@ -145,18 +153,23 @@ done
 Do not sort these BAMs. Steps C and D need the records in the order `junction-evidence` saw them, and an unsorted BAM keeps the order of minimap2's output. Then, for each preset, with prefix `ont_eqx` or `hifi_eqx`:
 
 1. `samtools view -h tx.$preset.eqx.bam | retrodetector junction-evidence --junctions legacy.junctions.tsv --outdir replay --prefix <prefix>`
-2. Step C with that evidence table and `samtools view tx.$preset.eqx.bam`. Keep `--same` and `--diff` from run 001 for both, so that the groups mean the same thing.
-3. Step D with that evidence table and the same `GENOME_BAM`.
+2. Step C with that evidence table and `samtools view tx.$preset.eqx.bam`, writing `reach/<prefix>`. Keep `--same` and `--diff` from run 001 for both, so that the groups mean the same thing.
+3. Step D with that evidence table, the same `GENOME_BAM`, `--reach reach/<prefix>.junctions.tsv`, and the output prefix `introns/<prefix>`.
+
+Then compare the two presets:
+
+```sh
+python $S/compare_presets.py reach/ont_eqx.junctions.tsv reach/hifi_eqx.junctions.tsv \
+    presets/ont_vs_hifi --names ont_eqx hifi_eqx --final $FINAL
+```
+
+`FINAL` is `results/retrogenes/ncbi_dmel/A4xISO1_F1/long/*.retrogenes.final.results.tsv` of run 001. This comparison is a measurement and has no pass or fail. The two presets are expected to differ.
 
 Checks and comparisons to report:
 
 - **Control.** `ont_eqx` against `ont_run001`: `python $S/compare_with_legacy.py $LEGACY_SPANNED replay/ont_eqx/ont_eqx.junction_evidence.tsv compare/ont_eqx`. `--eqx` changes how the CIGAR string is written and should not change which alignments are found. Expected: identical. If not, report how many rows differ and stop interpreting the `--eqx` runs against run 001.
-- **Preset.** For `hifi_eqx` against `ont_eqx`, report:
-  - junctions with support, called junctions, and genes with a called junction, for each
-  - of the 952 `parent_only` and the 542 `distant` junctions called in `ont_run001`, how many are called in `hifi_eqx`
-  - junctions called in `hifi_eqx` and not in `ont_eqx`, by group
-  - the reach table of step C and the intron table of step D for `hifi_eqx`
-  - of the 96 genes in the final table of run 001 (`*.retrogenes.final.results.tsv`), how many have at least one called junction in `hifi_eqx`
+- **Preset.** Report `presets/ont_vs_hifi.json` as it is. It holds, for each preset, the junctions with support, the called junctions, and the genes with a called junction. By group, it holds how many junctions called with `map-ont` are still called with `map-hifi`, and how many are called with `map-hifi` only. It also holds how many of the 96 genes of the run 001 final table have a called junction with each preset. Beside it, report the reach table of step C and the intron table of step D for `hifi_eqx`.
+- **What was lost and gained.** `presets/ont_vs_hifi.lost.tsv` and `.gained.tsv` list the junctions called with only one preset. For the `distant` junctions that `map-hifi` loses, give 10 examples with their molecule counts under both presets. These are the possible cost of the change.
 - **Mismatches.** From `reach/ont_eqx.junctions.tsv`: for called junctions with a median reach of 15 or less, the distribution of `median_mismatches` and `median_indel_bases`, by group. In simulation, the short stretch past the junction was gapped. I want to know whether a limit on edits in that stretch would separate the two groups in real reads.
 
 `map-ont` took 47 minutes on 31 threads in run 001, while sharing the node. Expect about the same for each mapping here.
@@ -168,8 +181,9 @@ Run report 001 found that the repeat dry run of specification 001 planned all 62
 ## Known limits of this run
 
 - The groups `parent_only` and `distant` are the legacy workflow's own output on `map-ont` alignments. They are labels for comparison, not truth.
-- `intron_in_reads.py` calls a read `intron_present` when it holds the intron at the parent gene. A read long enough to hold both a nearby copy and the parent gene is counted the same way. These reads are 24 kb, so this can happen for copies within about that distance of the parent. Look at such cases one by one before drawing conclusions from them.
-- Reads without a genome alignment in `GENOME_BAM` (unmapped reads were not kept) count as `not_at_parent`.
+- `intron_in_reads.py` calls a read `intron_present` when it holds the intron at the parent gene. A read long enough to hold both a nearby copy and the parent gene is counted the same way, or as `conflicting`. These reads are 24 kb, so this can happen for copies within about that distance of the parent. Look at such cases one by one before drawing conclusions from them.
+- `GENOME_BAM` holds mapped records only. A read without one is counted as `no_genome_alignment`, apart from `mapped_elsewhere`, and says nothing.
+- `mapped_elsewhere` is a statement about alignments. A read can align away from the parent for reasons other than a copy, for example a paralog.
 - One sample, one technology, one aligner version.
 
 ## Deliverables
@@ -183,8 +197,10 @@ Open a pull request against `dev` from a branch named `hpc/003-replay-preset-and
    - the results of steps A to E, including the tables asked for above
    - the 20 reads of step D
    - anything surprising
-2. The three `junction_evidence.summary.json` files and the three `compare/*.json` files.
-3. The `reach/*.summary.json` and `introns/*.summary.json` files, and the `*.junctions.tsv` files beside them. Each should be well under 1 MB. Skip any file over 5 MB and report its size, line count, and checksum.
-4. The paths and sizes of the files left on cluster storage.
+2. The three `junction_evidence.summary.json` files: `ont_run001`, `ont_eqx`, and `hifi_eqx`.
+3. The two comparisons with the legacy output, `compare/ont_run001.json` and `compare/ont_eqx.json`. Both are expected to say `"identical": true`. There is no such file for `hifi_eqx`, because a different preset is expected to differ from the legacy output.
+4. The preset comparison: `presets/ont_vs_hifi.json`, `.lost.tsv`, and `.gained.tsv`.
+5. The three `reach/*.summary.json` and three `introns/*.summary.json` files, and the `*.junctions.tsv` files beside them. Each should be well under 1 MB. Skip any file over 5 MB and report its size, line count, and checksum.
+6. The paths and sizes of the files left on cluster storage.
 
 The pull request must not change any tracked file outside `docs/dev/run-reports/003/`.

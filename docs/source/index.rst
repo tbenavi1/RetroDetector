@@ -12,6 +12,7 @@ candidate genomic intervals and consensus sequences.
    installation
    config
    annotation
+   simulation
    example
    pipeline
    results

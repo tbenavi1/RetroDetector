@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import __version__
 from .annotation import CANONICAL_SPLICE_SITES, AnnotationError, prepare_annotation
+from .simulate import Scenario, SimulationError, write_simulation
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -57,11 +58,66 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="replace an existing output set that has the same prefix",
     )
+
+    simulate = commands.add_parser(
+        "simulate",
+        help="write a simulated genome, sample, and reads with known retrocopies",
+        description=(
+            "Build a reference genome with annotated genes, a diploid sample carrying a "
+            "panel of retrocopy events and negative controls, and long and short reads, "
+            "together with a truth manifest. The same options always give the same files."
+        ),
+    )
+    simulate.add_argument(
+        "-o", "--outdir", required=True, type=Path, help="new directory for the simulation"
+    )
+    defaults = Scenario()
+    simulate.add_argument("--seed", type=int, default=defaults.seed, help="random seed")
+    simulate.add_argument("--contigs", type=int, default=defaults.contigs)
+    simulate.add_argument("--contig-length", type=int, default=defaults.contig_length)
+    simulate.add_argument("--genes", type=int, default=defaults.genes)
+    simulate.add_argument(
+        "--long-depth", type=float, default=defaults.long_depth, help="long-read depth"
+    )
+    simulate.add_argument("--long-error-rate", type=float, default=defaults.long_error_rate)
+    simulate.add_argument(
+        "--short-depth", type=float, default=defaults.short_depth, help="short-read depth"
+    )
+    simulate.add_argument("--short-error-rate", type=float, default=defaults.short_error_rate)
+    simulate.add_argument(
+        "--cdna-fraction",
+        type=float,
+        default=defaults.cdna_fraction,
+        help="extra reads from spliced transcripts, as a fraction of the genomic reads",
+    )
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
+    if args.command == "simulate":
+        scenario = Scenario(
+            seed=args.seed,
+            contigs=args.contigs,
+            contig_length=args.contig_length,
+            genes=args.genes,
+            long_depth=args.long_depth,
+            long_error_rate=args.long_error_rate,
+            short_depth=args.short_depth,
+            short_error_rate=args.short_error_rate,
+            cdna_fraction=args.cdna_fraction,
+        )
+        try:
+            simulation = write_simulation(scenario, args.outdir)
+        except (SimulationError, OSError) as error:
+            print(f"retrodetector: error: {error}", file=sys.stderr)
+            return 2
+        print(
+            f"Wrote a simulation with {len(simulation.transcripts)} genes and "
+            f"{len(simulation.events)} events to {args.outdir}.",
+            file=sys.stderr,
+        )
+        return 0
     if args.command == "prepare-annotation":
         try:
             summary = prepare_annotation(

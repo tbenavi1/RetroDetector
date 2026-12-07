@@ -72,6 +72,23 @@ class Transcript:
     contig: str
     strand: str
     exons: tuple[Interval, ...]
+    # what the annotation says about the gene and the transcript, "" when it says nothing
+    gene_type: str = ""
+    transcript_type: str = ""
+    # False when the annotation has no transcript feature for this model, and the exons
+    # are attached to the gene itself
+    explicit_transcript: bool = True
+    # the annotation marks the gene as a pseudogene
+    pseudogene: bool = False
+
+    @property
+    def gene_level_pseudogene(self) -> bool:
+        """An exon structure given for a pseudogene, with no transcript in the annotation.
+
+        RefSeq writes non-transcribed pseudogenes this way. The exons describe the
+        inferred structure of the gene remnant, and no RNA is claimed to be made from it.
+        """
+        return self.pseudogene and not self.explicit_transcript
 
     @property
     def start(self) -> int:
@@ -118,6 +135,13 @@ class RawAnnotation:
     # transcript ID -> every gene ID seen for it
     genes: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
     gene_names: dict[str, str] = field(default_factory=dict)
+    # gene ID -> biotype, and transcript ID -> biotype, where the annotation gives one
+    gene_types: dict[str, str] = field(default_factory=dict)
+    transcript_types: dict[str, str] = field(default_factory=dict)
+    # genes that the annotation marks as pseudogenes
+    pseudogenes: set[str] = field(default_factory=set)
+    # models whose exons are attached to the gene itself, with no transcript feature
+    gene_level: set[str] = field(default_factory=set)
     # transcript ID -> why no gene could be assigned to it
     unresolved: dict[str, str] = field(default_factory=dict)
     # records that could not be attached to any transcript
@@ -147,6 +171,11 @@ class Summary:
     transcripts_left_out: int = 0
     features_without_transcript: int = 0
     skipped: dict[str, int] = field(default_factory=dict)
+    # models with no transcript feature, whose exons are attached to the gene
+    gene_level_models: int = 0
+    gene_level_pseudogene_models: int = 0
+    gene_level_pseudogene_models_multi_exon: int = 0
+    gene_level_pseudogenes_in_reference: bool = False
 
 
 CANONICAL_SPLICE_SITES = ("GT-AG", "GC-AG", "AT-AC")
@@ -265,7 +294,32 @@ def parse_gtf(path: Path) -> RawAnnotation:
         raw.genes[transcript_id].add(gene_id)
         if attributes.get("gene_name"):
             raw.gene_names.setdefault(gene_id, attributes["gene_name"])
+        gene_type = attributes.get("gene_biotype") or attributes.get("gene_type") or ""
+        transcript_type = (
+            attributes.get("transcript_biotype") or attributes.get("transcript_type") or ""
+        )
+        if gene_type:
+            raw.gene_types.setdefault(gene_id, gene_type)
+        if transcript_type:
+            raw.transcript_types.setdefault(transcript_id, transcript_type)
+        if _is_pseudogene("", gene_type, attributes.get("pseudo", "")):
+            raw.pseudogenes.add(gene_id)
     return raw
+
+
+def _is_pseudogene(feature_type: str, gene_type: str, pseudo: str) -> bool:
+    """Whether an annotation marks a gene as a pseudogene, in any of the usual ways."""
+    return (
+        "pseudogene" in feature_type.lower()
+        or "pseudogene" in gene_type.lower()
+        or pseudo.lower() == "true"
+    )
+
+
+# GFF3 features that are never a gene or a transcript. Their attributes are not kept.
+_GFF3_PARTS = frozenset(
+    ("exon", "CDS", "five_prime_UTR", "three_prime_UTR", "start_codon", "stop_codon")
+)
 
 
 def _resolve_gene(
@@ -300,13 +354,22 @@ def parse_gff3(path: Path) -> RawAnnotation:
     Exons are grouped by their Parent, which is the transcript. An exon with several
     parents belongs to each of them. The gene of a transcript is its top-level ancestor,
     so an exon attached directly to a top-level feature gives a transcript that is its
-    own gene. Relationships are resolved after the whole file is read, so the order of
-    lines and of the IDs within a Parent attribute does not affect the result.
+    own gene. Such a model is recorded as having no transcript feature. Relationships
+    are resolved after the whole file is read, so the order of lines and of the IDs
+    within a Parent attribute does not affect the result.
+
+    The type of a gene is its ``gene_biotype``, ``gene_type``, or ``biotype`` attribute,
+    or else its feature type (column 3). The type of a transcript is its
+    ``transcript_biotype``, ``transcript_type``, or ``biotype`` attribute, or else its
+    feature type. A model without a transcript feature has no transcript type.
     """
     raw = RawAnnotation()
     declared: set[str] = set()
     parents: dict[str, set[str]] = defaultdict(set)
     names: dict[str, str] = {}
+    # feature ID -> (feature type, gene type, transcript type, pseudo), for genes and
+    # transcripts
+    described: dict[str, tuple[str, str, str, str]] = {}
     for number, fields in _feature_lines(path):
         attributes: dict[str, str] = {}
         for item in fields[8].strip().strip(";").split(";"):
@@ -322,6 +385,23 @@ def parse_gff3(path: Path) -> RawAnnotation:
                 if attributes.get(key):
                     names.setdefault(feature_id, unquote(attributes[key]))
                     break
+            if fields[2] not in _GFF3_PARTS:
+                biotype = unquote(attributes.get("biotype", ""))
+                described.setdefault(
+                    feature_id,
+                    (
+                        fields[2],
+                        unquote(attributes.get("gene_biotype") or attributes.get("gene_type") or "")
+                        or biotype,
+                        unquote(
+                            attributes.get("transcript_biotype")
+                            or attributes.get("transcript_type")
+                            or ""
+                        )
+                        or biotype,
+                        attributes.get("pseudo", ""),
+                    ),
+                )
         if fields[2] != "exon":
             continue
         start, end = _coordinates(path, number, fields)
@@ -339,6 +419,18 @@ def parse_gff3(path: Path) -> RawAnnotation:
         name = names.get(gene_id) or names.get(transcript_id)
         if name:
             raw.gene_names.setdefault(gene_id, name)
+        feature_type, gene_type, _transcript_type, pseudo = described.get(gene_id, ("",) * 4)
+        raw.gene_types.setdefault(gene_id, gene_type or feature_type)
+        if _is_pseudogene(feature_type, gene_type, pseudo):
+            raw.pseudogenes.add(gene_id)
+        if transcript_id == gene_id:
+            # the exons hang on the top-level feature: there is no transcript feature
+            raw.gene_level.add(transcript_id)
+        else:
+            feature_type, _gene_type, transcript_type, _pseudo = described.get(
+                transcript_id, ("",) * 4
+            )
+            raw.transcript_types.setdefault(transcript_id, transcript_type or feature_type)
     return raw
 
 
@@ -400,6 +492,10 @@ def build_transcripts(raw: RawAnnotation) -> tuple[list[Transcript], list[tuple[
                 contig=records[0][0],
                 strand=records[0][3],
                 exons=tuple(exons),
+                gene_type=raw.gene_types.get(gene_id, ""),
+                transcript_type=raw.transcript_types.get(transcript_id, ""),
+                explicit_transcript=transcript_id not in raw.gene_level,
+                pseudogene=gene_id in raw.pseudogenes,
             )
         )
     return transcripts, skipped, merged_count
@@ -452,6 +548,7 @@ def prepare_annotation(
     prefix: str = "annotation",
     annotation_format: str = "auto",
     legacy_tables: bool = False,
+    gene_level_pseudogenes: bool = False,
 ) -> Summary:
     """Write spliced multi-exon transcripts and junction tables for a genome and annotation.
 
@@ -459,17 +556,30 @@ def prepare_annotation(
     ``retrodetector.outputs``. The directory appears only after every transcript has
     been validated, so a failed run leaves nothing behind. The run is refused when that
     directory already holds anything.
+
+    The transcript table lists every usable model. The spliced FASTA and the junction
+    table, which are the reference that reads are compared with, hold the multi-exon
+    models that can be the source of a retrocopy. A pseudogene whose exons are attached
+    to the gene, with no transcript in the annotation, is listed in the transcript table
+    and left out of the reference, unless ``gene_level_pseudogenes`` is true.
     """
     genome, annotation, outdir = Path(genome), Path(annotation), Path(outdir)
     suffixes = dict(_CORE_OUTPUTS)
     if legacy_tables:
         suffixes.update(_LEGACY_OUTPUTS)
     with OutputSet(outdir, prefix, suffixes) as handles:
-        return _fill_outputs(handles, genome, annotation, annotation_format, legacy_tables)
+        return _fill_outputs(
+            handles, genome, annotation, annotation_format, legacy_tables, gene_level_pseudogenes
+        )
 
 
 def _fill_outputs(
-    handles, genome: Path, annotation: Path, annotation_format: str, legacy_tables: bool
+    handles,
+    genome: Path,
+    annotation: Path,
+    annotation_format: str,
+    legacy_tables: bool,
+    gene_level_pseudogenes: bool = False,
 ) -> Summary:
     """Parse the annotation, read the genome, and write every staged output."""
     if annotation_format == "auto":
@@ -493,10 +603,12 @@ def _fill_outputs(
         annotation=str(annotation),
         annotation_format=annotation_format,
         transcripts_with_merged_abutting_exons=merged_count,
+        gene_level_pseudogenes_in_reference=gene_level_pseudogenes,
     )
     handles["transcripts"].write(
         "transcript_id\tgene_id\tgene_name\tcontig\tstrand\tstart\tend\tn_exons\t"
-        "length\texon_starts\texon_ends\n"
+        "length\texon_starts\texon_ends\tgene_type\ttranscript_type\tmodel\tpseudogene\t"
+        "reference\n"
     )
     handles["junctions"].write(
         "gene_id\ttranscript_id\tjunction_index\tjunction_position\tcontig\tstrand\t"
@@ -523,21 +635,32 @@ def _fill_outputs(
                     f"{transcript.transcript_id}: spliced sequence length "
                     f"{len(spliced)} does not match exon lengths {transcript.length}"
                 )
-            _write_transcript(handles, transcript, spliced, legacy_tables)
+            genes.add(transcript.gene_id)
+            summary.transcripts += 1
+            summary.gene_level_models += not transcript.explicit_transcript
+            multi_exon = len(transcript.exons) > 1
+            if transcript.gene_level_pseudogene:
+                summary.gene_level_pseudogene_models += 1
+                summary.gene_level_pseudogene_models_multi_exon += multi_exon
+            if not multi_exon:
+                reference = "single_exon"
+                summary.single_exon_transcripts += 1
+            elif transcript.gene_level_pseudogene and not gene_level_pseudogenes:
+                reference = "gene_level_pseudogene"
+            else:
+                reference = "yes"
+            _write_transcript(handles, transcript, spliced, legacy_tables, reference)
+            if reference != "yes":
+                continue
             mishandled = ":" in transcript.transcript_id or "-" in transcript.gene_id
-            if legacy_tables and len(transcript.exons) > 1 and mishandled:
+            if legacy_tables and mishandled:
                 summary.legacy_incompatible_identifiers += 1
             introns.update(
                 (junction.intron_start, junction.intron_end, transcript.strand)
                 for junction in transcript.junctions
             )
-            genes.add(transcript.gene_id)
-            summary.transcripts += 1
             summary.junctions += len(transcript.exons) - 1
-            if len(transcript.exons) > 1:
-                summary.multi_exon_transcripts += 1
-            else:
-                summary.single_exon_transcripts += 1
+            summary.multi_exon_transcripts += 1
         for intron_start, intron_end, strand in introns:
             site = splice_site(sequence, intron_start, intron_end, strand)
             splice_sites[splice_site_class(site)] += 1
@@ -582,15 +705,21 @@ def _fill_outputs(
     return summary
 
 
-def _write_transcript(handles, transcript: Transcript, spliced: bytes, legacy_tables: bool) -> None:
+def _write_transcript(
+    handles, transcript: Transcript, spliced: bytes, legacy_tables: bool, reference: str
+) -> None:
+    """Write one model to the transcript table and, if it is in the reference, to the rest."""
     starts = ",".join(str(start) for start, _ in transcript.exons)
     ends = ",".join(str(end) for _, end in transcript.exons)
     handles["transcripts"].write(
         f"{transcript.transcript_id}\t{transcript.gene_id}\t{tsv_text(transcript.gene_name)}\t"
         f"{transcript.contig}\t{transcript.strand}\t{transcript.start}\t{transcript.end}\t"
-        f"{len(transcript.exons)}\t{transcript.length}\t{starts}\t{ends}\n"
+        f"{len(transcript.exons)}\t{transcript.length}\t{starts}\t{ends}\t"
+        f"{tsv_text(transcript.gene_type)}\t{tsv_text(transcript.transcript_type)}\t"
+        f"{'transcript' if transcript.explicit_transcript else 'gene_exons'}\t"
+        f"{'yes' if transcript.pseudogene else 'no'}\t{reference}\n"
     )
-    if len(transcript.exons) < 2:
+    if reference != "yes":
         return
     for junction in transcript.junctions:
         handles["junctions"].write(

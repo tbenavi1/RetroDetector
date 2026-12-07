@@ -38,11 +38,13 @@ All in ``<outdir>/<prefix>/``:
    * - File
      - Contents
    * - ``<prefix>.multiexon.fa``
-     - Spliced sequence of every transcript with at least two exons, in
+     - Spliced sequence of every multi-exon model of the reference, in
        transcript orientation.
    * - ``<prefix>.transcripts.tsv``
-     - One row per usable transcript, including single-exon transcripts:
-       gene, contig, strand, span, exon count, length, and exon coordinates.
+     - The catalog: one row per usable model, including single-exon
+       transcripts and models that are not in the reference. Gene, contig,
+       strand, span, exon count, length, exon coordinates, and what the
+       annotation says about the model (see below).
    * - ``<prefix>.junctions.tsv``
      - One row per exon junction: its position on the transcript and the
        genomic interval and length of the intron it replaces.
@@ -59,6 +61,64 @@ Identifiers are written exactly as they appear in the annotation. Free text
 percent-encoded where needed so that it cannot break the table: ``%09`` for a
 tab, ``%0A`` and ``%0D`` for line breaks, and ``%25`` for a percent sign. Any
 URL-decoding function restores the original text.
+
+The catalog and the reference
+-----------------------------
+
+The transcript table is a catalog of every model the annotation gives. The
+spliced FASTA and the junction table are the reference: the models that reads
+are compared with, as possible sources of a retrocopy. Five columns of the
+transcript table say what each model is and whether it is in the reference.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Column
+     - Meaning
+   * - ``gene_type``
+     - The biotype of the gene: its ``gene_biotype``, ``gene_type``, or
+       ``biotype`` attribute, or else the feature type of the gene in a GFF3
+       file. Empty when the annotation gives none.
+   * - ``transcript_type``
+     - The same for the transcript: ``transcript_biotype``,
+       ``transcript_type``, or ``biotype``, or else its GFF3 feature type,
+       such as ``mRNA``. Empty when the annotation has no transcript feature
+       for the model.
+   * - ``model``
+     - ``transcript`` when the annotation has a transcript feature.
+       ``gene_exons`` when the exons are attached to the gene itself.
+   * - ``pseudogene``
+     - ``yes`` when the annotation marks the gene as a pseudogene, by its
+       feature type, its biotype, or ``pseudo=true``.
+   * - ``reference``
+     - ``yes`` when the model is in the spliced FASTA and the junction table.
+       Otherwise the reason: ``single_exon``, or ``gene_level_pseudogene``.
+
+**Pseudogenes without a transcript.** RefSeq describes a pseudogene that is
+not known to be transcribed with exons attached directly to the gene, and no
+transcript feature. The exons give the inferred structure of the gene
+remnant. No RNA is claimed to be made from it, so it is an unlikely source of
+a retrocopy. Such a model has ``model`` ``gene_exons`` and ``pseudogene``
+``yes``. It is listed in the catalog and left out of the reference.
+``--include-gene-level-pseudogenes`` puts the multi-exon ones into the
+reference.
+
+A pseudogene that the annotation gives a transcript stays in the reference,
+with ``pseudogene`` ``yes`` so that it can be told apart. Exons attached to a
+gene that is not a pseudogene are kept in the reference as before.
+
+This also removes a difference between file formats. The GTF file of a RefSeq
+release has only a gene line for these pseudogenes, so it never produced a
+model for them, while the GFF3 file did. In the NCBI *Drosophila
+melanogaster* annotation (Release 6 plus ISO1 MT, files dated December 2023),
+the GFF3 file has 311 such models, 139 of them with more than one exon. With
+them left out, the GFF3 and the GTF file give the same reference: 29,234
+multi-exon transcripts and the same 60,237 distinct introns. The summary
+counts these models under ``gene_level_pseudogene_models``.
+
+Annotation sources differ in what they call a transcript. Ensembl gives
+every pseudogene a transcript feature, so its pseudogenes are in the
+reference. Compare references built from different sources with that in mind.
 
 Checking that the genome and annotation match
 ---------------------------------------------
@@ -97,8 +157,8 @@ How transcripts are built
 * In GFF3, exons are grouped by ``Parent``, which is the transcript. An exon
   with several parents belongs to each of them. The gene is the top-level
   ancestor of the transcript, found by following ``Parent`` upwards. Exons
-  attached directly to a top-level feature give a transcript that is its own
-  gene.
+  attached directly to a top-level feature give a model that is its own
+  gene, with ``model`` ``gene_exons`` in the transcript table.
 * GFF3 relationships are resolved after the whole file has been read, so the
   order of lines, and of the IDs inside a ``Parent`` attribute, does not
   change the result. A transcript is left out when it or one of its ancestors
@@ -109,7 +169,8 @@ How transcripts are built
   genome sequence, or when its identifier cannot be used as a reference name
   in a SAM file.
 * Single-exon transcripts are listed in the transcript table but have no
-  junctions, so they cannot produce a junction signal.
+  junctions, so they cannot produce a junction signal. They are not in the
+  reference.
 * The command writes nothing if it fails, and it fails if no transcript is
   usable, for example when contig names differ between the two inputs.
 

@@ -193,13 +193,18 @@ def test_junction_positions_round_trip_to_the_genome(tmp_path):
 def test_gtf_and_gff3_give_identical_tables(tmp_path, genome):
     _, from_gtf = run(tmp_path / "a", genome, gtf_text(), ".gtf")
     _, from_gff3 = run(tmp_path / "b", genome, gff3_text(), ".gff3")
-    for name in (
-        "annotation.multiexon.fa",
-        "annotation.transcripts.tsv",
-        "annotation.junctions.tsv",
-    ):
+    for name in ("annotation.multiexon.fa", "annotation.junctions.tsv"):
         assert (from_gtf / name).read_text() == (from_gff3 / name).read_text()
-    assert read_table(from_gff3 / "annotation.transcripts.tsv")[0]["gene_name"] == "geneA_name"
+    gtf_rows = read_table(from_gtf / "annotation.transcripts.tsv")
+    gff3_rows = read_table(from_gff3 / "annotation.transcripts.tsv")
+    assert gff3_rows[0]["gene_name"] == "geneA_name"
+    # the two formats describe types differently: this GTF gives none, and for a GFF3
+    # without biotype attributes the feature types are used
+    assert {(r["gene_type"], r["transcript_type"]) for r in gtf_rows} == {("", "")}
+    assert {(r["gene_type"], r["transcript_type"]) for r in gff3_rows} == {("gene", "mRNA")}
+    for row in gtf_rows + gff3_rows:
+        del row["gene_type"], row["transcript_type"]
+    assert gtf_rows == gff3_rows
 
 
 def test_format_detection(tmp_path):
@@ -553,7 +558,7 @@ def test_free_text_cannot_break_table_columns(tmp_path, genome):
     ]
     _summary, outdir = run(tmp_path, genome, "\n".join(lines) + "\n", ".gff3")
     header, row = (outdir / "annotation.transcripts.tsv").read_text().split("\n")[:2]
-    assert len(row.split("\t")) == len(header.split("\t")) == 11
+    assert len(row.split("\t")) == len(header.split("\t")) == 16
     assert unquote(row.split("\t")[2]) == "alpha\tbeta\ngamma\r 100%"
     skipped_lines = (outdir / "annotation.skipped.tsv").read_text().splitlines()
     assert [len(line.split("\t")) for line in skipped_lines] == [2, 2]

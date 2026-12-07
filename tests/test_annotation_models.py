@@ -252,6 +252,10 @@ def test_other_ways_of_writing_types(tmp_path):
     assert raw.pseudogenes == {"ENSG1"} and raw.gene_level == set()
 
 
+def gtf_row(kind: str, start: int, end: int, attributes: str) -> str:
+    return f"chr1\tX\t{kind}\t{start}\t{end}\t.\t+\t.\t{attributes}\n"
+
+
 def test_a_transcript_feature_without_a_gene_is_still_a_transcript(tmp_path):
     """The feature type of the exons' parent decides, not whether it has a gene above it."""
     text = (
@@ -284,8 +288,62 @@ def test_a_transcript_feature_without_a_gene_is_still_a_transcript(tmp_path):
     assert fasta_names(out / "annotation.multiexon.fa") == ["lone", "lone_mrna", "gene_only"]
 
 
-def gtf_row(kind: str, start: int, end: int, attributes: str) -> str:
-    return f"chr1\tX\t{kind}\t{start}\t{end}\t.\t+\t.\t{attributes}\n"
+@pytest.mark.parametrize("include", [False, True])
+def test_a_named_kind_of_pseudogene_is_a_gene(tmp_path, include):
+    """Sequence Ontology names kinds of pseudogene, such as duplicated_pseudogene."""
+    text = (
+        "##gff-version 3\n"
+        "chr1\tX\tduplicated_pseudogene\t201\t340\t.\t+\t.\tID=dup\n"
+        + "\n".join(exon_lines("dup", [(201, 250), (301, 340)]))
+        # a model that is always in the reference, so that the default run has output
+        + "\nchr1\tX\tmRNA\t401\t540\t.\t+\t.\tID=other\n"
+        + "\n".join(exon_lines("other", [(401, 450), (501, 540)]))
+        + "\n"
+    )
+    summary, out = prepare(tmp_path, text, ".gff3", "dup", gene_level_pseudogenes=include)
+    rows = {row["transcript_id"]: row for row in read_table(out / "annotation.transcripts.tsv")}
+    row = rows["dup"]
+    assert (row["gene_type"], row["transcript_type"]) == ("duplicated_pseudogene", "")
+    assert (row["model"], row["pseudogene"]) == ("gene_exons", "yes")
+    assert row["reference"] == ("yes" if include else "gene_level_pseudogene")
+    assert ("dup" in fasta_names(out / "annotation.multiexon.fa")) is include
+    assert summary.junctions == (2 if include else 1)
+    assert summary.gene_level_pseudogene_models_multi_exon == 1
+
+
+def test_a_plain_biotype_describes_the_feature_that_states_it(tmp_path):
+    # GFF3: a transcript with no gene above it says nothing about a gene
+    path = tmp_path / "lone.gff3"
+    path.write_text(
+        "##gff-version 3\n"
+        "chr1\tX\tmRNA\t201\t340\t.\t+\t.\tID=lone;biotype=protein_coding\n"
+        + "\n".join(exon_lines("lone", [(201, 250), (301, 340)]))
+        + "\n"
+    )
+    raw = parse_gff3(path)
+    assert raw.gene_types == {"lone": ""}
+    assert raw.transcript_types == {"lone": "protein_coding"}
+    # GTF: on the gene row it is the gene type, and on the transcript row the transcript type
+    path = tmp_path / "plain.gtf"
+    path.write_text(
+        gtf_row("gene", 201, 340, 'gene_id "G1"; biotype "transcribed_pseudogene";')
+        + gtf_row(
+            "transcript",
+            201,
+            340,
+            'gene_id "G1"; transcript_id "T1"; biotype "processed_transcript";',
+        )
+        # on an exon row it is not clear which feature it describes, so it is not used
+        + gtf_row("exon", 201, 250, 'gene_id "G1"; transcript_id "T1"; biotype "ignored";')
+        + gtf_row("exon", 301, 340, 'gene_id "G1"; transcript_id "T1";')
+        # the qualified attribute comes first
+        + gtf_row("gene", 401, 540, 'gene_id "G2"; biotype "plain"; gene_biotype "qualified";')
+        + gtf_row("exon", 401, 450, 'gene_id "G2"; transcript_id "T2";')
+    )
+    raw = parse_gtf(path)
+    assert raw.gene_types == {"G1": "transcribed_pseudogene", "G2": "qualified"}
+    assert raw.transcript_types == {"T1": "processed_transcript"}
+    assert raw.pseudogenes == {"G1"}
 
 
 @pytest.mark.parametrize("declarations_first", [True, False])

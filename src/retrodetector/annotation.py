@@ -280,7 +280,9 @@ def parse_gtf(path: Path) -> RawAnnotation:
     of a transcript its ``transcript_biotype`` or ``transcript_type``. They are looked
     up by ID, so the order of the rows does not matter. The ``gene`` row decides for a
     gene and the ``transcript`` row for a transcript. A file that puts these attributes
-    only on other rows, such as the exons, is read from those.
+    only on other rows, such as the exons, is read from those. A plain ``biotype``
+    attribute is used when the qualified one is missing, and only on the ``gene`` or
+    ``transcript`` row, where it is clear which feature it describes.
     """
     raw = RawAnnotation()
     # types by ID, from the row that declares the feature and from any other row
@@ -301,6 +303,9 @@ def parse_gtf(path: Path) -> RawAnnotation:
             ("gene", gene_id, gene_type),
             ("transcript", transcript_id, transcript_type),
         ):
+            if fields[2] == level:
+                # the plain biotype attribute describes the feature of its own row
+                feature_type = feature_type or attributes.get("biotype", "")
             if feature_id and feature_type:
                 found = declared_types if fields[2] == level else other_types
                 found[level].setdefault(feature_id, feature_type)
@@ -328,9 +333,14 @@ def parse_gtf(path: Path) -> RawAnnotation:
 
 
 def _is_gene_feature(feature_type: str) -> bool:
-    """Whether a GFF3 feature type names a gene: gene, pseudogene, ncRNA_gene, and so on."""
+    """Whether a GFF3 feature type names a gene.
+
+    True for ``gene``, for types ending in ``_gene`` such as ``ncRNA_gene``, and for
+    ``pseudogene`` and its named kinds, such as ``duplicated_pseudogene``, which all end
+    in ``pseudogene``. Transcript types of pseudogenes are named ``pseudogenic_...``.
+    """
     kind = feature_type.lower()
-    return kind in ("gene", "pseudogene") or kind.endswith("_gene")
+    return kind == "gene" or kind.endswith(("_gene", "pseudogene"))
 
 
 def _is_pseudogene(feature_type: str, gene_type: str, pseudo: str) -> bool:
@@ -399,9 +409,9 @@ def parse_gff3(path: Path) -> RawAnnotation:
     declared: set[str] = set()
     parents: dict[str, set[str]] = defaultdict(set)
     names: dict[str, str] = {}
-    # feature ID -> (feature type, gene type, transcript type, pseudo), for genes and
-    # transcripts
-    described: dict[str, tuple[str, str, str, str]] = {}
+    # feature ID -> (feature type, gene type, transcript type, plain biotype, pseudo), for
+    # genes and transcripts. The plain biotype describes the feature that states it.
+    described: dict[str, tuple[str, str, str, str, str]] = {}
     for number, fields in _feature_lines(path):
         attributes: dict[str, str] = {}
         for item in fields[8].strip().strip(";").split(";"):
@@ -418,19 +428,19 @@ def parse_gff3(path: Path) -> RawAnnotation:
                     names.setdefault(feature_id, unquote(attributes[key]))
                     break
             if fields[2] not in _GFF3_PARTS:
-                biotype = unquote(attributes.get("biotype", ""))
                 described.setdefault(
                     feature_id,
                     (
                         fields[2],
-                        unquote(attributes.get("gene_biotype") or attributes.get("gene_type") or "")
-                        or biotype,
+                        unquote(
+                            attributes.get("gene_biotype") or attributes.get("gene_type") or ""
+                        ),
                         unquote(
                             attributes.get("transcript_biotype")
                             or attributes.get("transcript_type")
                             or ""
-                        )
-                        or biotype,
+                        ),
+                        unquote(attributes.get("biotype", "")),
                         attributes.get("pseudo", ""),
                     ),
                 )
@@ -451,19 +461,27 @@ def parse_gff3(path: Path) -> RawAnnotation:
         name = names.get(gene_id) or names.get(transcript_id)
         if name:
             raw.gene_names.setdefault(gene_id, name)
-        parent_type, _gene_type, transcript_type, _pseudo = described.get(transcript_id, ("",) * 4)
-        feature_type, gene_type, _transcript_type, pseudo = described.get(gene_id, ("",) * 4)
+        parent_type, _gene_type, transcript_type, parent_biotype, _pseudo = described.get(
+            transcript_id, ("",) * 5
+        )
+        feature_type, gene_type, _transcript_type, biotype, pseudo = described.get(
+            gene_id, ("",) * 5
+        )
         if transcript_id == gene_id and not _is_gene_feature(feature_type):
-            # a transcript feature with no gene above it: its feature type is not a gene type
-            feature_type = ""
-        raw.gene_types.setdefault(gene_id, gene_type or feature_type)
+            # a transcript feature with no gene above it. Its feature type and its plain
+            # biotype describe the transcript, so the gene type is known only if stated.
+            feature_type = biotype = ""
+        gene_type = gene_type or biotype or feature_type
+        raw.gene_types.setdefault(gene_id, gene_type)
         if _is_pseudogene(feature_type, gene_type, pseudo):
             raw.pseudogenes.add(gene_id)
         if _is_gene_feature(parent_type):
             # the exons hang on a gene: there is no transcript feature
             raw.gene_level.add(transcript_id)
         else:
-            raw.transcript_types.setdefault(transcript_id, transcript_type or parent_type)
+            raw.transcript_types.setdefault(
+                transcript_id, transcript_type or parent_biotype or parent_type
+            )
     return raw
 
 

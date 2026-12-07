@@ -76,21 +76,23 @@ transcript table say what each model is and whether it is in the reference.
    * - Column
      - Meaning
    * - ``gene_type``
-     - The biotype of the gene: its ``gene_biotype``, ``gene_type``, or
-       ``biotype`` attribute, or else the feature type of the gene in a GFF3
-       file. Empty when the annotation gives none, or when a GFF3 transcript
-       has no gene above it.
+     - The biotype of the gene: its ``gene_biotype`` or ``gene_type``
+       attribute, or else the plain ``biotype`` attribute of the gene itself,
+       or else the feature type of the gene in a GFF3 file. Empty when the
+       annotation gives none, or when a GFF3 transcript has no gene above it
+       and states no gene type.
    * - ``transcript_type``
-     - The same for the transcript: ``transcript_biotype``,
-       ``transcript_type``, or ``biotype``, or else its GFF3 feature type,
-       such as ``mRNA``. Empty when the annotation has no transcript feature
-       for the model.
+     - The same for the transcript: ``transcript_biotype`` or
+       ``transcript_type``, or else the plain ``biotype`` attribute of the
+       transcript itself, or else its GFF3 feature type, such as ``mRNA``.
+       Empty when the annotation has no transcript feature for the model.
    * - ``model``
      - ``transcript`` when the annotation has a transcript feature.
        ``gene_exons`` when the exons are attached to the gene itself. In
-       GFF3 the feature type of the exons' parent decides: ``gene``,
-       ``pseudogene``, and types ending in ``_gene`` are genes, and anything
-       else is a transcript. A GTF exon always names a transcript.
+       GFF3 the feature type of the exons' parent decides. ``gene``, types
+       ending in ``_gene``, and ``pseudogene`` with its named kinds, such as
+       ``duplicated_pseudogene``, are genes. Anything else is a transcript.
+       A GTF exon always names a transcript.
    * - ``pseudogene``
      - ``yes`` when the annotation marks the gene as a pseudogene, by its
        feature type, its biotype, or ``pseudo=true``.
@@ -175,6 +177,8 @@ How transcripts are built
 * In GTF, the types of a gene and of a transcript are looked up by their
   identifiers, so they are found whether the file states them on the ``gene``
   and ``transcript`` rows or repeats them on the exons, and in any row order.
+  A plain ``biotype`` attribute is read from the ``gene`` and ``transcript``
+  rows only, where it is clear which feature it describes.
 * GFF3 relationships are resolved after the whole file has been read, so the
   order of lines, and of the IDs inside a ``Parent`` attribute, does not
   change the result. A transcript is left out when it or one of its ancestors

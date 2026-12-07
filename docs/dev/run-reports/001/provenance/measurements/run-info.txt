@@ -1,0 +1,17 @@
+start: 2026-12-06T14:26:07-07:00
+host: g-c-1-4-04
+cpus: 32
+mem request: 65536 MB
+commit: 4785bbe0e83d36586e4322ad0135c8acb5015ddf
+tracked changes: []
+snakemake: 9.14.3
+python: Python 3.12.3 (/tgen_labs/barthel/software/miniforge3_new/envs/snakemake/bin/python)
+TMPDIR=/scratch/rranallo-benavidez/retrodetector-work/tmp/41580911
+LANG=C.UTF-8
+PATH=/tgen_labs/barthel/software/miniforge3_new/envs/snakemake/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
+RD_EXTRA=
+cpu model: Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz
+== snakemake exit status: 0 at 2026-12-06T15:37:16-07:00
+tracked changes after run: []
+cgroup memory.peak bytes: 68719476736
+end: 2026-12-06T15:37:24-07:00

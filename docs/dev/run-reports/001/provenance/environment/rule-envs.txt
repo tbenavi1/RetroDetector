@@ -1,0 +1,36 @@
+== .snakemake/conda/0e26187ba063e508bf50ad0aee00119f_
+channels:
+  - bioconda
+  - conda-forge
+dependencies:
+  - emboss =6.6.0
+  - samtools =1.16.1
+bgzip needle samtools 
+emboss                       6.6.0            h008e53c_10       bioconda
+htslib                       1.21             h5efdd21_0        bioconda
+samtools                     1.16.1           h00cdaf9_2        bioconda
+== .snakemake/conda/5bd94ebd10907c0e0abdf267a49993e1_
+channels:
+  - bioconda
+  - conda-forge
+dependencies:
+  - samtools =1.16.1
+bgzip samtools 
+htslib                     1.21             h5efdd21_0        bioconda
+samtools                   1.16.1           h00cdaf9_2        bioconda
+== .snakemake/conda/72a72d5a1f56ae232d80337f5a4be450_
+channels:
+  - bioconda
+  - conda-forge
+dependencies:
+  - minimap2 =2.24
+minimap2 
+minimap2                   2.24             h7132678_1       bioconda
+== .snakemake/conda/8cbe694fc78582a6c480181c7fb574a4_
+channels:
+  - bioconda
+  - conda-forge
+dependencies:
+  - bwa =0.7.17
+bwa 
+bwa                        0.7.17           he4a0461_11       bioconda

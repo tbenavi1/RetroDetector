@@ -1,0 +1,722 @@
+host: g-c-1-4-03
+Building DAG of jobs...
+Job stats:
+job                                        count
+---------------------------------------  -------
+add_geneid_to_subset_sams                      1
+all                                            1
+analyze_anchors                                1
+bam_final_genome_alignments                    1
+bam_subset_transcriptome_bam                   1
+best_AS                                        1
+bgzip_genome                                   1
+bgzip_multiexontranscriptome                   1
+bgzip_transcriptome                            1
+bwa_index_genome                               1
+bwa_index_transcriptome                        1
+bwa_mem_genome_short                           1
+bwa_mem_transcriptome_short                    1
+categorize_AS                                  1
+chrom_movement                                 1
+cluster_anchors                                1
+filter_mainchroms                              1
+final_genome_alignments                        1
+final_results                                  1
+find_novel_sequence                            1
+find_retrogene_alignments_long                 1
+find_short_alignments_overlapping_genes        1
+find_shortreads_alignments                     1
+get_retrogene_consensus_sequences              1
+get_retrogene_needles                          1
+index_bam_genome_long                          1
+index_bam_genome_short                         1
+index_bam_transcriptome_short                  1
+index_final_genome_alignments                  1
+index_subset_transcriptome_bam                 1
+long_supporting_genome                         1
+long_supporting_transcriptome                  1
+merge_bam_genome_long                          1
+merge_bam_genome_short                         1
+merge_bam_transcriptome_long                   1
+merge_bam_transcriptome_short                  1
+minimap_genome_long                            1
+minimap_index_genome                           1
+minimap_index_transcriptome                    1
+minimap_transcriptome_long                     1
+process_transcriptome                          1
+retrogene_consensus_sequences                  1
+sam_to_bam_genome_long                         1
+sam_to_bam_genome_short                        1
+sam_to_bam_transcriptome_long                  1
+sam_to_bam_transcriptome_short                 1
+short_supporting_transcriptome                 1
+sort_anchors                                   1
+sort_bam_genome_long                           1
+sort_bam_genome_short                          1
+sort_bam_transcriptome_long                    1
+sort_bam_transcriptome_short                   1
+sort_clustered_anchors                         1
+sort_final_genome_alignments                   1
+sort_genome_geneid_sam                         1
+sort_subset_transcriptome_bam                  1
+sort_transcriptome_geneid_sam                  1
+subset_genome_bam                              1
+subset_transcriptome_bam                       1
+summarize_alignments_short                     1
+unzip_genome                                   1
+unzip_transcriptome                            1
+total                                         62
+
+
+[Sun Dec  6 13:53:53 2026]
+rule unzip_genome:
+    input: Downloads/ncbi_dmel.genome.fna.gz
+    output: results/Genome/ncbi_dmel/ncbi_dmel.genome.fna
+    log: logs/unzip_genome/ncbi_dmel.log
+    jobid: 23
+    reason: Missing output files: results/Genome/ncbi_dmel/ncbi_dmel.genome.fna
+    wildcards: ref=ncbi_dmel
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule unzip_transcriptome:
+    input: Downloads/ncbi_dmel.transcriptome.fna.gz
+    output: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.fna
+    log: logs/unzip_transcriptome/ncbi_dmel.log
+    jobid: 10
+    reason: Missing output files: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.fna
+    wildcards: ref=ncbi_dmel
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule bgzip_transcriptome:
+    input: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.fna
+    output: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.fna.gz
+    log: logs/bgzip_transcriptome/ncbi_dmel.log
+    jobid: 9
+    reason: Missing output files: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.fna.gz; Input files updated by another job: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.fna
+    wildcards: ref=ncbi_dmel
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule bgzip_genome:
+    input: results/Genome/ncbi_dmel/ncbi_dmel.genome.fna
+    output: results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz
+    log: logs/bgzip_genome/ncbi_dmel.log
+    jobid: 22
+    reason: Missing output files: results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz; Input files updated by another job: results/Genome/ncbi_dmel/ncbi_dmel.genome.fna
+    wildcards: ref=ncbi_dmel
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule process_transcriptome:
+    input: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.fna.gz
+    output: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.coords.tsv, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.junctions.tsv, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.introns.tsv, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.intronlengths.tsv
+    log: logs/process_transcriptome/ncbi_dmel.log
+    jobid: 8
+    reason: Missing output files: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.intronlengths.tsv, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.junctions.tsv, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.coords.tsv; Input files updated by another job: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.fna.gz
+    wildcards: ref=ncbi_dmel
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule minimap_index_genome:
+    input: results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz
+    output: results/Genome/ncbi_dmel/ncbi_dmel.genome.pacbio_hifi.mmi
+    log: logs/minimap_index_genome/ncbi_dmel.pacbio_hifi.log
+    jobid: 29
+    reason: Missing output files: results/Genome/ncbi_dmel/ncbi_dmel.genome.pacbio_hifi.mmi; Input files updated by another job: results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz
+    wildcards: ref=ncbi_dmel, tech=pacbio_hifi
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule bwa_index_genome:
+    input: results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz
+    output: results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.amb, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.ann, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.bwt, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.pac, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.sa
+    log: logs/bwa_index_genome/ncbi_dmel.log
+    jobid: 21
+    reason: Missing output files: results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.amb, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.ann, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.sa, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.pac, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.bwt; Input files updated by another job: results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz
+    wildcards: ref=ncbi_dmel
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule minimap_genome_long:
+    input: results/Genome/ncbi_dmel/ncbi_dmel.genome.pacbio_hifi.mmi, Downloads/SRR10238607.fastq.gz
+    output: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.sam
+    log: logs/minimap_genome_long/ncbi_dmel.A4xISO1_F1.pacbio_hifi.1.log
+    jobid: 28
+    reason: Missing output files: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.sam; Input files updated by another job: results/Genome/ncbi_dmel/ncbi_dmel.genome.pacbio_hifi.mmi
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, tech=pacbio_hifi, i=1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule bwa_mem_genome_short:
+    input: results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.amb, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.ann, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.bwt, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.pac, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.sa, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz, Downloads/SRR10728584_1.fastq.gz, Downloads/SRR10728584_2.fastq.gz
+    output: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.illumina.1.sam
+    log: logs/bwa_mem_genome_short/ncbi_dmel.ISO1.1.log
+    jobid: 20
+    reason: Missing output files: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.illumina.1.sam; Input files updated by another job: results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.sa, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.pac, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.amb, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.bwt, results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz.ann
+    wildcards: ref=ncbi_dmel, sample=ISO1, i=1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule bgzip_multiexontranscriptome:
+    input: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna
+    output: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz
+    log: logs/bgzip_multiexontranscriptome/ncbi_dmel.log
+    jobid: 7
+    reason: Missing output files: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz; Input files updated by another job: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna
+    wildcards: ref=ncbi_dmel
+    resources: tmpdir=<TBD>
+Would remove temporary output results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna
+
+[Sun Dec  6 13:53:53 2026]
+rule sam_to_bam_genome_long:
+    input: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.sam
+    output: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.bam
+    log: logs/sam_to_bam_genome_long/ncbi_dmel.A4xISO1_F1.pacbio_hifi.1.log
+    jobid: 27
+    reason: Missing output files: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.bam; Input files updated by another job: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.sam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, tech=pacbio_hifi, i=1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule sam_to_bam_genome_short:
+    input: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.illumina.1.sam
+    output: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.illumina.1.bam
+    log: logs/sam_to_bam_genome_short/ncbi_dmel.ISO1.1.log
+    jobid: 19
+    reason: Missing output files: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.illumina.1.bam; Input files updated by another job: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.illumina.1.sam
+    wildcards: ref=ncbi_dmel, sample=ISO1, i=1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule bwa_index_transcriptome:
+    input: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz
+    output: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.amb, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.ann, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.bwt, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.pac, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.sa
+    log: logs/bwa_index_transcriptome/ncbi_dmel.log
+    jobid: 6
+    reason: Missing output files: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.pac, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.ann, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.bwt, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.sa, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.amb; Input files updated by another job: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz
+    wildcards: ref=ncbi_dmel
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule minimap_index_transcriptome:
+    input: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz
+    output: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.mmi
+    log: logs/minimap_index_transcriptome/ncbi_dmel.log
+    jobid: 15
+    reason: Missing output files: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.mmi; Input files updated by another job: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz
+    wildcards: ref=ncbi_dmel
+    resources: tmpdir=<TBD>
+Would remove temporary output results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.sam
+Would remove temporary output results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.illumina.1.sam
+
+[Sun Dec  6 13:53:53 2026]
+rule sort_bam_genome_long:
+    input: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.bam
+    output: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.sorted.bam
+    log: logs/sort_bam_genome_long/ncbi_dmel.A4xISO1_F1.pacbio_hifi.1.log
+    jobid: 26
+    reason: Missing output files: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.sorted.bam; Input files updated by another job: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.bam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, tech=pacbio_hifi, i=1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule sort_bam_genome_short:
+    input: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.illumina.1.bam
+    output: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.illumina.1.sorted.bam
+    log: logs/sort_bam_genome_short/ncbi_dmel.ISO1.1.log
+    jobid: 18
+    reason: Missing output files: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.illumina.1.sorted.bam; Input files updated by another job: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.illumina.1.bam
+    wildcards: ref=ncbi_dmel, sample=ISO1, i=1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule minimap_transcriptome_long:
+    input: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.mmi, Downloads/SRR10238607.fastq.gz
+    output: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.transcriptome.pacbio_hifi.1.sam
+    log: logs/minimap_transcriptome_long/ncbi_dmel.A4xISO1_F1.pacbio_hifi.1.log
+    jobid: 14
+    reason: Missing output files: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.transcriptome.pacbio_hifi.1.sam; Input files updated by another job: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.mmi
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, tech=pacbio_hifi, i=1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule bwa_mem_transcriptome_short:
+    input: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.amb, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.ann, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.bwt, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.pac, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.sa, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz, Downloads/SRR10728584_1.fastq.gz, Downloads/SRR10728584_2.fastq.gz
+    output: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.illumina.1.sam
+    log: logs/bwa_mem_transcriptome_short/ncbi_dmel.ISO1.1.log
+    jobid: 5
+    reason: Missing output files: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.illumina.1.sam; Input files updated by another job: results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.pac, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.sa, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.ann, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.amb, results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz.bwt
+    wildcards: ref=ncbi_dmel, sample=ISO1, i=1
+    resources: tmpdir=<TBD>
+Would remove temporary output results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.bam
+Would remove temporary output results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.illumina.1.bam
+
+[Sun Dec  6 13:53:53 2026]
+rule merge_bam_genome_long:
+    input: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.sorted.bam
+    output: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam
+    log: logs/merge_bam_genome_long/ncbi_dmel.A4xISO1_F1.log
+    jobid: 25
+    reason: Missing output files: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam; Input files updated by another job: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.sorted.bam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule merge_bam_genome_short:
+    input: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.illumina.1.sorted.bam
+    output: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.short.sorted.bam
+    log: logs/merge_bam_genome_short/ncbi_dmel.ISO1.log
+    jobid: 17
+    reason: Missing output files: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.short.sorted.bam; Input files updated by another job: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.illumina.1.sorted.bam
+    wildcards: ref=ncbi_dmel, sample=ISO1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule sam_to_bam_transcriptome_long:
+    input: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.transcriptome.pacbio_hifi.1.sam
+    output: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.transcriptome.temp.pacbio_hifi.1.bam
+    log: logs/sam_to_bam_transcriptome_long/ncbi_dmel.A4xISO1_F1.pacbio_hifi.1.log
+    jobid: 13
+    reason: Missing output files: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.transcriptome.temp.pacbio_hifi.1.bam; Input files updated by another job: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.transcriptome.pacbio_hifi.1.sam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, tech=pacbio_hifi, i=1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule sam_to_bam_transcriptome_short:
+    input: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.illumina.1.sam
+    output: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.illumina.1.bam
+    log: logs/sam_to_bam_transcriptome_short/ncbi_dmel.ISO1.1.log
+    jobid: 4
+    reason: Missing output files: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.illumina.1.bam; Input files updated by another job: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.illumina.1.sam
+    wildcards: ref=ncbi_dmel, sample=ISO1, i=1
+    resources: tmpdir=<TBD>
+Would remove temporary output results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.sorted.bam
+Would remove temporary output results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.illumina.1.sorted.bam
+Would remove temporary output results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.transcriptome.pacbio_hifi.1.sam
+Would remove temporary output results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.illumina.1.sam
+
+[Sun Dec  6 13:53:53 2026]
+rule index_bam_genome_long:
+    input: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam
+    output: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam.bai
+    log: logs/index_bam_genome_long/ncbi_dmel.A4xISO1_F1.log
+    jobid: 24
+    reason: Missing output files: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam.bai; Input files updated by another job: results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule sort_bam_transcriptome_short:
+    input: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.illumina.1.bam
+    output: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.illumina.1.sorted.bam
+    log: logs/sort_bam_transcriptome_short/ncbi_dmel.ISO1.1.log
+    jobid: 3
+    reason: Missing output files: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.illumina.1.sorted.bam; Input files updated by another job: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.illumina.1.bam
+    wildcards: ref=ncbi_dmel, sample=ISO1, i=1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule sort_bam_transcriptome_long:
+    input: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.transcriptome.temp.pacbio_hifi.1.bam
+    output: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.transcriptome.temp.pacbio_hifi.1.sorted.bam
+    log: logs/sort_bam_transcriptome_long/ncbi_dmel.A4xISO1_F1.pacbio_hifi.1.log
+    jobid: 12
+    reason: Missing output files: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.transcriptome.temp.pacbio_hifi.1.sorted.bam; Input files updated by another job: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.transcriptome.temp.pacbio_hifi.1.bam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, tech=pacbio_hifi, i=1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule index_bam_genome_short:
+    input: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.short.sorted.bam
+    output: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.short.sorted.bam.bai
+    log: logs/index_bam_genome_short/ncbi_dmel.ISO1.log
+    jobid: 16
+    reason: Missing output files: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.short.sorted.bam.bai; Input files updated by another job: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.short.sorted.bam
+    wildcards: ref=ncbi_dmel, sample=ISO1
+    resources: tmpdir=<TBD>
+Would remove temporary output results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.illumina.1.bam
+Would remove temporary output results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.transcriptome.temp.pacbio_hifi.1.bam
+
+[Sun Dec  6 13:53:53 2026]
+rule merge_bam_transcriptome_short:
+    input: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.illumina.1.sorted.bam
+    output: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam
+    log: logs/merge_bam_transcriptome_short/ncbi_dmel.ISO1.log
+    jobid: 2
+    reason: Missing output files: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam; Input files updated by another job: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.illumina.1.sorted.bam
+    wildcards: ref=ncbi_dmel, sample=ISO1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule find_short_alignments_overlapping_genes:
+    input: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.coords.tsv, results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.short.sorted.bam, results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.short.sorted.bam.bai
+    output: results/Spanned/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.shortreads.overlapping.genes.tsv
+    log: logs/find_short_alignments_overlapping_genes/ncbi_dmel.ISO1.log
+    jobid: 52
+    reason: Missing output files: results/Spanned/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.shortreads.overlapping.genes.tsv; Input files updated by another job: results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.short.sorted.bam.bai, results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.short.sorted.bam, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.coords.tsv
+    wildcards: ref=ncbi_dmel, sample=ISO1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule merge_bam_transcriptome_long:
+    input: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.transcriptome.temp.pacbio_hifi.1.sorted.bam
+    output: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
+    log: logs/merge_bam_transcriptome_long/ncbi_dmel.A4xISO1_F1.log
+    jobid: 11
+    reason: Missing output files: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam; Input files updated by another job: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.transcriptome.temp.pacbio_hifi.1.sorted.bam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1
+    resources: tmpdir=<TBD>
+Would remove temporary output results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.illumina.1.sorted.bam
+Would remove temporary output results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.transcriptome.temp.pacbio_hifi.1.sorted.bam
+
+[Sun Dec  6 13:53:53 2026]
+rule index_bam_transcriptome_short:
+    input: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam
+    output: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam.bai
+    log: logs/index_bam_transcriptome_short/ncbi_dmel.ISO1.log
+    jobid: 1
+    reason: Missing output files: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam.bai; Input files updated by another job: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam
+    wildcards: ref=ncbi_dmel, sample=ISO1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule find_shortreads_alignments:
+    input: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.junctions.tsv, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.intronlengths.tsv, results/Spanned/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.shortreads.overlapping.genes.tsv
+    output: results/Spanned/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.shortreads.spanningalignments.sam, results/Spanned/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.shortreads.spannedjunctions.tsv
+    log: logs/find_shortreads_alignments/ncbi_dmel.ISO1.junctover10.insertthresh10.log
+    jobid: 51
+    reason: Missing output files: results/Spanned/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.shortreads.spanningalignments.sam, results/Spanned/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.shortreads.spannedjunctions.tsv; Input files updated by another job: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.intronlengths.tsv, results/Spanned/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.shortreads.overlapping.genes.tsv, results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.junctions.tsv
+    wildcards: ref=ncbi_dmel, sample=ISO1, junction_overhang=10, max_insertions=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule find_retrogene_alignments_long:
+    input: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.junctions.tsv, results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
+    output: results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spanningalignments.sam, results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spanningalignments.txt, results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spannedjunctions.tsv, results/Flanks/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.flankregions.tsv
+    log: logs/find_retrogene_alignments_long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.log
+    jobid: 30
+    reason: Missing output files: results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spanningalignments.txt, results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spannedjunctions.tsv, results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spanningalignments.sam; Input files updated by another job: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.junctions.tsv
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule summarize_alignments_short:
+    input: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.junctions.tsv, results/Spanned/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.shortreads.spannedjunctions.tsv
+    output: results/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.coverage.across.junctions.tsv, results/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.numspannedjunctions.tsv, results/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.no_non_overlapping.coverage.across.junctions.tsv, results/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.no_non_overlapping.numspannedjunctions.tsv, results/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.no_alternate.coverage.across.junctions.tsv, results/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.no_alternate.numspannedjunctions.tsv
+    log: logs/summarize_alignments_short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.log
+    jobid: 53
+    reason: Missing output files: results/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.numspannedjunctions.tsv; Input files updated by another job: results/Spanned/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.shortreads.spannedjunctions.tsv, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.junctions.tsv
+    wildcards: ref=ncbi_dmel, sample=ISO1, junction_overhang=10, max_insertions=10, read_support=10, strongthreshold=1000
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule short_supporting_transcriptome:
+    input: results/Spanned/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.shortreads.spanningalignments.sam
+    output: results/final_outputs/ncbi_dmel/ISO1/ISO1.shortread.supportingalignments.transcriptome.bam, results/final_outputs/ncbi_dmel/ISO1/ISO1.shortread.supportingalignments.transcriptome.bam.bai
+    log: logs/short_supporting_transcriptome/ncbi_dmel.ISO1.log
+    jobid: 60
+    reason: Missing output files: results/final_outputs/ncbi_dmel/ISO1/ISO1.shortread.supportingalignments.transcriptome.bam.bai; Input files updated by another job: results/Spanned/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.shortreads.spanningalignments.sam
+    wildcards: ref=ncbi_dmel, sample=ISO1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule subset_transcriptome_bam:
+    input: results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spannedjunctions.tsv, results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spanningalignments.sam, results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spanningalignments.txt
+    output: results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.longreads.spannedjunctions.readnames.txt, results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sam
+    log: logs/subset_transcriptome_bam/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 34
+    reason: Missing output files: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sam, results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.longreads.spannedjunctions.readnames.txt; Input files updated by another job: results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spanningalignments.txt, results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spannedjunctions.tsv, results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spanningalignments.sam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule bam_subset_transcriptome_bam:
+    input: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sam
+    output: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.bam
+    log: logs/bam_subset_transcriptome_bam/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 58
+    reason: Missing output files: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.bam; Input files updated by another job: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule subset_genome_bam:
+    input: results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.longreads.spannedjunctions.readnames.txt, results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam
+    output: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.sam
+    log: logs/subset_genome_bam/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 35
+    reason: Missing output files: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.sam; Input files updated by another job: results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.longreads.spannedjunctions.readnames.txt, results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule sort_subset_transcriptome_bam:
+    input: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.bam
+    output: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sorted.bam
+    log: logs/sort_subset_transcriptome_bam/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 57
+    reason: Missing output files: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sorted.bam; Input files updated by another job: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.bam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule add_geneid_to_subset_sams:
+    input: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.coords.tsv, results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sam, results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.sam
+    output: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.geneid.sam, results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.geneid.sam
+    log: logs/add_geneid_to_subset_sams/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 33
+    reason: Missing output files: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.geneid.sam, results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.geneid.sam; Input files updated by another job: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sam, results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.sam, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.coords.tsv
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule sort_transcriptome_geneid_sam:
+    input: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.geneid.sam
+    output: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.geneid.sorted.sam
+    log: logs/sort_transcriptome_geneid_sam/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 32
+    reason: Missing output files: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.geneid.sorted.sam; Input files updated by another job: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.geneid.sam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule index_subset_transcriptome_bam:
+    input: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sorted.bam
+    output: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sorted.bam.bai
+    log: logs/index_subset_transcriptome_bam/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 59
+    reason: Missing output files: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sorted.bam.bai; Input files updated by another job: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sorted.bam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule sort_genome_geneid_sam:
+    input: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.geneid.sam
+    output: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.geneid.sorted.sam
+    log: logs/sort_genome_geneid_sam/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 36
+    reason: Missing output files: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.geneid.sorted.sam; Input files updated by another job: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.geneid.sam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule analyze_anchors:
+    input: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.geneid.sorted.sam, results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.geneid.sorted.sam
+    output: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.AS
+    log: logs/analyze_anchors/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 31
+    reason: Missing output files: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.AS; Input files updated by another job: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.geneid.sorted.sam, results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.geneid.sorted.sam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule long_supporting_transcriptome:
+    input: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sorted.bam, results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sorted.bam.bai
+    output: results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.longread.supportingalignments.transcriptome.bam, results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.longread.supportingalignments.transcriptome.bam.bai
+    log: logs/long_supporting_transcriptome/ncbi_dmel.A4xISO1_F1.log
+    jobid: 56
+    reason: Missing output files: results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.longread.supportingalignments.transcriptome.bam.bai; Input files updated by another job: results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sorted.bam, results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sorted.bam.bai
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule sort_anchors:
+    input: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.AS
+    output: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.sorted.AS
+    log: logs/sort_anchors/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 38
+    reason: Missing output files: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.sorted.AS; Input files updated by another job: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.AS
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule cluster_anchors:
+    input: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.sorted.AS
+    output: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.clustered.AS
+    log: logs/cluster_anchors/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 37
+    reason: Missing output files: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.clustered.AS; Input files updated by another job: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.sorted.AS
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule sort_clustered_anchors:
+    input: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.clustered.AS
+    output: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.clustered.sorted.AS
+    log: logs/sort_clustered_anchors/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 40
+    reason: Missing output files: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.clustered.sorted.AS; Input files updated by another job: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.clustered.AS
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule best_AS:
+    input: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.clustered.sorted.AS
+    output: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS
+    log: logs/best_AS/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 39
+    reason: Missing output files: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS; Input files updated by another job: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.clustered.sorted.AS
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule categorize_AS:
+    input: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.coords.tsv
+    output: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff, results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.same
+    log: logs/categorize_AS/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 41
+    reason: Missing output files: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff; Input files updated by another job: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.coords.tsv
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule final_genome_alignments:
+    input: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff, results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.sam, results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.AS
+    output: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sam
+    log: logs/final_genome_alignments/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 47
+    reason: Missing output files: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sam; Input files updated by another job: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.AS, results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.sam, results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule bam_final_genome_alignments:
+    input: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sam
+    output: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.bam
+    log: logs/bam_final_genome_alignments/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 46
+    reason: Missing output files: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.bam; Input files updated by another job: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+Would remove temporary output results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sam
+
+[Sun Dec  6 13:53:53 2026]
+rule sort_final_genome_alignments:
+    input: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.bam
+    output: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sorted.bam
+    log: logs/sort_final_genome_alignments/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 45
+    reason: Missing output files: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sorted.bam; Input files updated by another job: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.bam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+Would remove temporary output results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.bam
+
+[Sun Dec  6 13:53:53 2026]
+rule index_final_genome_alignments:
+    input: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sorted.bam
+    output: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sorted.bam.bai
+    log: logs/index_final_genome_alignments/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 48
+    reason: Missing output files: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sorted.bam.bai; Input files updated by another job: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sorted.bam
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule long_supporting_genome:
+    input: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sorted.bam, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sorted.bam.bai
+    output: results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.longread.supportingalignments.genome.bam, results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.longread.supportingalignments.genome.bam.bai
+    log: logs/long_supporting_genome/ncbi_dmel.A4xISO1_F1.log
+    jobid: 55
+    reason: Missing output files: results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.longread.supportingalignments.genome.bam.bai; Input files updated by another job: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sorted.bam, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sorted.bam.bai
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule get_retrogene_consensus_sequences:
+    input: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sorted.bam, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sorted.bam.bai
+    output: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/consensus/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.consensus.txt
+    log: logs/get_retrogene_consensus_sequences/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 44
+    reason: Missing output files: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/consensus/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.consensus.txt; Input files updated by another job: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sorted.bam, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sorted.bam.bai, results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule get_retrogene_needles:
+    input: results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.fna.gz, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/consensus/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.consensus.txt
+    output: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/consensus/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.needles.txt
+    log: logs/get_retrogene_needles/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 43
+    reason: Missing output files: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/consensus/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.needles.txt; Input files updated by another job: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.fna.gz, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/consensus/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.consensus.txt, results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule final_results:
+    input: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.coords.tsv, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.fna.gz, results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/consensus/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.needles.txt
+    output: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.duplicate.results.tsv, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.lowconfidence.results.tsv
+    log: logs/final_results/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 42
+    reason: Missing output files: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv; Input files updated by another job: results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.coords.tsv, results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.fna.gz, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/consensus/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.needles.txt, results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule filter_mainchroms:
+    input: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv
+    output: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.mainchrom.results.tsv
+    log: logs/filter_mainchroms/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 49
+    reason: Missing output files: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.mainchrom.results.tsv; Input files updated by another job: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule find_novel_sequence:
+    input: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.mainchrom.results.tsv
+    output: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/novel/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.novel
+    log: logs/find_novel_sequence/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 54
+    reason: Missing output files: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/novel/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.novel; Input files updated by another job: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.mainchrom.results.tsv
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule chrom_movement:
+    input: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.mainchrom.results.tsv
+    output: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.chrommovement.results.tsv
+    log: logs/chrom_movement/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.log
+    jobid: 50
+    reason: Missing output files: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.chrommovement.results.tsv; Input files updated by another job: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.mainchrom.results.tsv
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1, junction_overhang=10, max_insertions=10, read_support=10
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule retrogene_consensus_sequences:
+    input: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.mainchrom.results.tsv
+    output: results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.retrogene_consensus_sequences.fa
+    log: logs/retrogene_consensus_sequences/ncbi_dmel.A4xISO1_F1.log
+    jobid: 61
+    reason: Missing output files: results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.retrogene_consensus_sequences.fa; Input files updated by another job: results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.mainchrom.results.tsv
+    wildcards: ref=ncbi_dmel, sample=A4xISO1_F1
+    resources: tmpdir=<TBD>
+[Sun Dec  6 13:53:53 2026]
+rule all:
+    input: results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam.bai, results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam, results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.short.sorted.bam.bai, results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam.bai, results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spannedjunctions.tsv, results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.AS, results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.clustered.AS, results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS, results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.mainchrom.results.tsv, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.chrommovement.results.tsv, results/Spanned/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.shortreads.spannedjunctions.tsv, results/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.numspannedjunctions.tsv, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/novel/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.novel, results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.longread.supportingalignments.genome.bam.bai, results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.longread.supportingalignments.transcriptome.bam.bai, results/final_outputs/ncbi_dmel/ISO1/ISO1.shortread.supportingalignments.transcriptome.bam.bai, results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.retrogene_consensus_sequences.fa
+    jobid: 0
+    reason: Input files updated by another job: results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam, results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.retrogene_consensus_sequences.fa, results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.longread.supportingalignments.genome.bam.bai, results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam.bai, results/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.numspannedjunctions.tsv, results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff, results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.longread.supportingalignments.transcriptome.bam.bai, results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spannedjunctions.tsv, results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam.bai, results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.clustered.AS, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.mainchrom.results.tsv, results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.AS, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.chrommovement.results.tsv, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv, results/retrogenes/ncbi_dmel/A4xISO1_F1/long/novel/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.novel, results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS, results/BAMS/ncbi_dmel/ISO1/genome/short/ncbi_dmel.ISO1.genome.short.sorted.bam.bai, results/Spanned/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.shortreads.spannedjunctions.tsv, results/final_outputs/ncbi_dmel/ISO1/ISO1.shortread.supportingalignments.transcriptome.bam.bai
+    resources: tmpdir=<TBD>
+Job stats:
+job                                        count
+---------------------------------------  -------
+add_geneid_to_subset_sams                      1
+all                                            1
+analyze_anchors                                1
+bam_final_genome_alignments                    1
+bam_subset_transcriptome_bam                   1
+best_AS                                        1
+bgzip_genome                                   1
+bgzip_multiexontranscriptome                   1
+bgzip_transcriptome                            1
+bwa_index_genome                               1
+bwa_index_transcriptome                        1
+bwa_mem_genome_short                           1
+bwa_mem_transcriptome_short                    1
+categorize_AS                                  1
+chrom_movement                                 1
+cluster_anchors                                1
+filter_mainchroms                              1
+final_genome_alignments                        1
+final_results                                  1
+find_novel_sequence                            1
+find_retrogene_alignments_long                 1
+find_short_alignments_overlapping_genes        1
+find_shortreads_alignments                     1
+get_retrogene_consensus_sequences              1
+get_retrogene_needles                          1
+index_bam_genome_long                          1
+index_bam_genome_short                         1
+index_bam_transcriptome_short                  1
+index_final_genome_alignments                  1
+index_subset_transcriptome_bam                 1
+long_supporting_genome                         1
+long_supporting_transcriptome                  1
+merge_bam_genome_long                          1
+merge_bam_genome_short                         1
+merge_bam_transcriptome_long                   1
+merge_bam_transcriptome_short                  1
+minimap_genome_long                            1
+minimap_index_genome                           1
+minimap_index_transcriptome                    1
+minimap_transcriptome_long                     1
+process_transcriptome                          1
+retrogene_consensus_sequences                  1
+sam_to_bam_genome_long                         1
+sam_to_bam_genome_short                        1
+sam_to_bam_transcriptome_long                  1
+sam_to_bam_transcriptome_short                 1
+short_supporting_transcriptome                 1
+sort_anchors                                   1
+sort_bam_genome_long                           1
+sort_bam_genome_short                          1
+sort_bam_transcriptome_long                    1
+sort_bam_transcriptome_short                   1
+sort_clustered_anchors                         1
+sort_final_genome_alignments                   1
+sort_genome_geneid_sam                         1
+sort_subset_transcriptome_bam                  1
+sort_transcriptome_geneid_sam                  1
+subset_genome_bam                              1
+subset_transcriptome_bam                       1
+summarize_alignments_short                     1
+unzip_genome                                   1
+unzip_transcriptome                            1
+total                                         62
+
+Reasons:
+    (check individual jobs above for details)
+    input files updated by another job:
+        add_geneid_to_subset_sams, all, analyze_anchors, bam_final_genome_alignments, bam_subset_transcriptome_bam, best_AS, bgzip_genome, bgzip_multiexontranscriptome, bgzip_transcriptome, bwa_index_genome, bwa_index_transcriptome, bwa_mem_genome_short, bwa_mem_transcriptome_short, categorize_AS, chrom_movement, cluster_anchors, filter_mainchroms, final_genome_alignments, final_results, find_novel_sequence, find_retrogene_alignments_long, find_short_alignments_overlapping_genes, find_shortreads_alignments, get_retrogene_consensus_sequences, get_retrogene_needles, index_bam_genome_long, index_bam_genome_short, index_bam_transcriptome_short, index_final_genome_alignments, index_subset_transcriptome_bam, long_supporting_genome, long_supporting_transcriptome, merge_bam_genome_long, merge_bam_genome_short, merge_bam_transcriptome_long, merge_bam_transcriptome_short, minimap_genome_long, minimap_index_genome, minimap_index_transcriptome, minimap_transcriptome_long, process_transcriptome, retrogene_consensus_sequences, sam_to_bam_genome_long, sam_to_bam_genome_short, sam_to_bam_transcriptome_long, sam_to_bam_transcriptome_short, short_supporting_transcriptome, sort_anchors, sort_bam_genome_long, sort_bam_genome_short, ...
+    output files have to be generated:
+        add_geneid_to_subset_sams, analyze_anchors, bam_final_genome_alignments, bam_subset_transcriptome_bam, best_AS, bgzip_genome, bgzip_multiexontranscriptome, bgzip_transcriptome, bwa_index_genome, bwa_index_transcriptome, bwa_mem_genome_short, bwa_mem_transcriptome_short, categorize_AS, chrom_movement, cluster_anchors, filter_mainchroms, final_genome_alignments, final_results, find_novel_sequence, find_retrogene_alignments_long, find_short_alignments_overlapping_genes, find_shortreads_alignments, get_retrogene_consensus_sequences, get_retrogene_needles, index_bam_genome_long, index_bam_genome_short, index_bam_transcriptome_short, index_final_genome_alignments, index_subset_transcriptome_bam, long_supporting_genome, long_supporting_transcriptome, merge_bam_genome_long, merge_bam_genome_short, merge_bam_transcriptome_long, merge_bam_transcriptome_short, minimap_genome_long, minimap_index_genome, minimap_index_transcriptome, minimap_transcriptome_long, process_transcriptome, retrogene_consensus_sequences, sam_to_bam_genome_long, sam_to_bam_genome_short, sam_to_bam_transcriptome_long, sam_to_bam_transcriptome_short, short_supporting_transcriptome, sort_anchors, sort_bam_genome_long, sort_bam_genome_short, sort_bam_transcriptome_long, ...
+This was a dry-run (flag -n). The order of jobs does not reflect the order of execution.

@@ -1,0 +1,4 @@
+ncbi_dmel.genome.fna.gz	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/215/GCF_000001215.4_Release_6_plus_ISO1_MT/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz
+ncbi_dmel.transcriptome.fna.gz	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/215/GCF_000001215.4_Release_6_plus_ISO1_MT/GCF_000001215.4_Release_6_plus_ISO1_MT_rna_from_genomic.fna.gz
+SRR10728584.sra	https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR10728584/SRR10728584
+SRR10238607.sra	https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR10238607/SRR10238607

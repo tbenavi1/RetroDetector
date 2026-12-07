@@ -1,0 +1,6 @@
+32120	results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.longread.supportingalignments.genome.bam
+528667	results/final_outputs/ncbi_dmel/A4xISO1_F1/A4xISO1_F1.longread.supportingalignments.transcriptome.bam
+38100	results/final_outputs/ncbi_dmel/ISO1/ISO1.shortread.supportingalignments.transcriptome.bam
+528667	results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.bam
+528667	results/Anchor/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sorted.bam
+32120	results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.supportingalignments.genome.sorted.bam

@@ -186,7 +186,13 @@ def _map_short_reads(work: Path, reference: str, options: tuple[str, ...], reads
     """bwa mem, then the workflow's conversion: mapped records only, sorted, indexed."""
 
     def run(*command: str, **arguments) -> None:
-        subprocess.run(command, check=True, cwd=work, stderr=subprocess.DEVNULL, **arguments)
+        done = subprocess.run(command, cwd=work, stderr=subprocess.PIPE, **arguments)
+        if done.returncode:
+            last_lines = done.stderr.decode(errors="replace").splitlines()[-5:]
+            raise RuntimeError(
+                f"{' '.join(command)} ended with status {done.returncode}:\n"
+                + "\n".join(last_lines)
+            )
 
     run("bwa", "index", reference)
     with open(work / f"{name}.sam", "wb") as sam:

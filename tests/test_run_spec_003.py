@@ -373,6 +373,47 @@ def test_a_read_without_a_genome_record_is_not_called_a_copy(genome_alignments, 
     assert summary["read_junction_pairs"]["no_genome_alignment"] >= 23
 
 
+def test_called_junctions_without_evidence_are_refused(genome_alignments, tmp_path):
+    """An evidence table that is incomplete, or from another run, must not shrink the report."""
+    _run, tables, _work, _names, lines = genome_alignments
+    junctions, evidence, support = tables
+    rows = evidence.read_text().splitlines(keepends=True)
+    header = rows[0].rstrip("\n").split("\t")
+    at = (header.index("transcript_id"), header.index("junction_index"))
+    partial = tmp_path / "partial.tsv"
+    partial.write_text(
+        "".join(
+            row
+            for number, row in enumerate(rows)
+            if number == 0 or (row.split("\t")[at[0]], row.split("\t")[at[1]]) != ("tx017", "4")
+        )
+    )
+    for mode, stdin in (("names", None), ("classify", "".join(lines))):
+        result = script(
+            "intron_in_reads.py",
+            mode,
+            junctions,
+            partial,
+            support,
+            tmp_path / "out",
+            stdin=stdin,
+            check=False,
+        )
+        assert result.returncode != 0
+        assert "1 of " in result.stderr and "tx017 junction 4" in result.stderr
+        assert list(tmp_path.glob("out*")) == []
+    # no called junction at all is a valid, empty result
+    none = tmp_path / "none.tsv"
+    none.write_text(support.read_text().replace("\tyes\n", "\tno\n"))
+    script("intron_in_reads.py", "names", junctions, evidence, none, tmp_path / "empty")
+    assert (tmp_path / "empty.read_names.txt").read_text() == ""
+    script(
+        "intron_in_reads.py", "classify", junctions, evidence, none, tmp_path / "empty", stdin=""
+    )
+    summary = json.loads((tmp_path / "empty.summary.json").read_text())
+    assert summary["junctions"] == 0 and summary["chosen_reads"] == 0
+
+
 def test_one_genome_alignment_is_classified_by_what_it_shows():
     sys.path.insert(0, str(SCRIPTS))
     try:
@@ -388,6 +429,9 @@ def test_one_genome_alignment_is_classified_by_what_it_shows():
     assert classify("125M", 1, 101, 200) == "intron_present"  # ends inside the intron
     assert classify("100M90D110M", 1, 101, 200) == "intron_deleted"  # 10 bases aligned
     assert classify("50M", 400, 101, 200) is None
+    # intron sequence is enough for this class, even without an end of the intron. The
+    # class says that much and no more.
+    assert classify("20M", 501, 101, 1100) == "intron_present"
     # both at once: neither conclusion is drawn
     assert classify("100M60D140M", 1, 101, 200) == "conflicting"  # 40 aligned, 60 deleted
     assert classify("120M980D100M", 1, 101, 1100) == "conflicting"  # the review's example
@@ -450,6 +494,19 @@ def test_the_two_presets_are_compared_junction_by_junction(replay, long_read_run
     }
     genes = result["genes_of_the_final_table"]
     assert genes["genes"] == 3
+    # the same name for both runs would keep one and hide the difference
+    again = script(
+        "compare_presets.py",
+        tmp_path / "ont.junctions.tsv",
+        tmp_path / "hifi.junctions.tsv",
+        tmp_path / "cmp/same",
+        "--names",
+        "same",
+        "same",
+        check=False,
+    )
+    assert again.returncode != 0 and "different names" in again.stderr
+    assert not (tmp_path / "cmp/same.json").exists()
     assert genes["with_a_called_junction_in_ont"] - genes["with_a_called_junction_in_hifi"] == 1
 
 

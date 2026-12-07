@@ -15,8 +15,12 @@ Classes of a read, for one junction:
 ``intron_present``
     A genome alignment has at least 20 bases of the intron aligned (or the whole intron
     if it is shorter), and at least 80% of the intron bases it covers are aligned. The
-    read holds the intron. It comes from the gene itself, and its support for the
-    junction is an artifact.
+    read has a genome alignment that contains sequence of the annotated intron at the
+    parent gene. That is what a read of the gene itself looks like, and it is
+    consistent with its support for the junction being an artifact. It is not proof:
+    the alignment need not reach an end of the intron, and this script does not check
+    that the read bases which support the junction in the transcript alignment are the
+    same bases that lie at the parent gene in the genome alignment.
 ``intron_deleted``
     A genome alignment covers both ends of the intron, at least 80% of the intron is a
     deletion or a skip, and fewer than 20 intron bases are aligned. The read lacks the
@@ -42,7 +46,9 @@ supports the copy. Look at near-parent cases one by one.
 
 Only called junctions (``meets_min_support`` is ``yes``) are examined, with at most
 ``--max-reads`` supporting reads each, chosen in name order. JUNCTIONS.tsv must have
-the columns ``contig``, ``intron_start``, and ``intron_end``.
+the columns ``contig``, ``intron_start``, and ``intron_end``. Every called junction
+of SUPPORT.tsv must have named supporting reads in EVIDENCE.tsv. If one has none, the
+two tables do not belong together, and both modes stop before writing anything.
 
 ``names`` writes ``OUT_PREFIX.read_names.txt`` and nothing else. ``classify`` reads
 that file, and never writes it, so it is safe to use it for ``samtools view -N`` in the
@@ -165,7 +171,15 @@ def main() -> None:
             key = (row["transcript_id"], int(row["junction_index"]))
             if key in called and row["read_name"] != "*":
                 readers[key].add(row["read_name"])
-    chosen = {key: sorted(names)[: args.max_reads] for key, names in readers.items()}
+    without_evidence = sorted(called - set(readers))
+    if without_evidence:
+        examples = ", ".join(f"{t} junction {i}" for t, i in without_evidence[:5])
+        raise SystemExit(
+            f"{len(without_evidence)} of {len(called)} called junctions in {args.support} have "
+            f"no named supporting read in {args.evidence}, for example {examples}. The two "
+            "tables must come from the same junction-evidence run."
+        )
+    chosen = {key: sorted(readers[key])[: args.max_reads] for key in called}
     # read name -> junctions it was chosen for
     wanted: dict[str, list[tuple]] = defaultdict(list)
     for key, names in chosen.items():

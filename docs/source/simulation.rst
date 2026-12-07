@@ -249,7 +249,8 @@ genome alignment inside the span of the gene.
 
 The numbers below were measured with bwa 0.7.17 and samtools 1.16.1, the
 versions the workflow pins, on seeds 11 to 15 at 30x, with 150-base reads,
-fragments of 350 bases, and a 0.1% error rate. A pair *spans* a junction when
+fragments of 350 bases, and a 0.1% error rate. bwa 0.7.19 gave the same
+counts. A pair *spans* a junction when
 its fragment covers at least 10 transcript bases on each side of it in a
 copy. The same caution applies as for long reads: this is random sequence
 with no repeats and no gene families, so the numbers show how the logic
@@ -294,8 +295,9 @@ behaves and are not accuracy estimates.
   two copies.
 * **Without the filter the copies are found, and parent pairs add to the
   counts.** The 349 pairs that do not span are all reported for junctions
-  with an intron of 67 to 213 bases, and 348 of them come from the parent
-  gene with that intron inside the fragment. With so short an intron the
+  with an intron of 67 to 213 bases. 348 of them come from the parent gene
+  with that intron inside the fragment, and 1 comes in the same way from the
+  intron-bearing duplication of the control. With so short an intron the
   mates still lie in the accepted range on the transcript, and the script
   reports the pair as non-overlapping support. No pair that does not span
   was reported as overlapping.

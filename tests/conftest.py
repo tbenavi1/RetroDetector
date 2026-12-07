@@ -174,8 +174,9 @@ def _run_snakemake_script(name: str, workdir: Path, **snakemake) -> None:
 
 
 def _tool_version(command: list[str], line_start: str) -> str:
-    done = subprocess.run(command, capture_output=True, text=True)
-    for line in (done.stdout + done.stderr).splitlines():
+    # bytes, because the build details that samtools prints are not always UTF-8
+    done = subprocess.run(command, capture_output=True)
+    for line in (done.stdout + done.stderr).decode(errors="replace").splitlines():
         if line.startswith(line_start):
             return line.strip()
     return "unknown"

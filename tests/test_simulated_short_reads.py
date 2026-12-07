@@ -25,7 +25,7 @@ covers at least 10 transcript bases on each side of the place where the two exon
 joined without their intron, on the haplotype the pair came from.
 
 Measured with bwa 0.7.17-r1188 and samtools 1.16.1, the versions the workflow pins, on
-seeds 11 to 15 at 30x:
+seeds 11 to 15 at 30x. bwa 0.7.19-r1273 gave the same counts:
 
 * With the parent filter, as the workflow runs: none of the 74 junctions of copies
   absent from the reference is called, and none of their 1,576 truly spanning pairs is
@@ -34,9 +34,10 @@ seeds 11 to 15 at 30x:
   wrongly.
 * Without it: 72 of the 74 are called, with 1,567 of the 1,576 pairs. 349 pairs are
   reported that do not span, all for junctions with an intron of 67 to 213 bases. 348
-  of them are parent pairs with that intron inside the fragment, and in 344 bwa clipped
-  a mate within 4 bases of the junction. 343 are not strong. The other 6 get one
-  junction called wrongly, in the way the last test here describes.
+  of them are parent pairs with that intron inside the fragment, and 1 is such a pair
+  from the intron-bearing duplication. In 344 bwa clipped a mate within 4 bases of the
+  junction. 343 are not strong. The other 6 get one junction called wrongly, in the way
+  the last test here describes.
 
 The simulated genome is random sequence. It has no repeats and no gene families, so
 these numbers say nothing about what the filter removes in a real genome.

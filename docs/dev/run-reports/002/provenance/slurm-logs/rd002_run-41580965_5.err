@@ -1,0 +1,3 @@
++ /usr/bin/time -v retrodetector prepare-annotation --genome inputs/gencode_human/GRCh38.primary_assembly.genome.fa.gz --annotation inputs/gencode_human/gencode.v50.primary_assembly.annotation.gtf.gz --outdir out/E --prefix E --legacy-tables
++ rc=0
++ set +x

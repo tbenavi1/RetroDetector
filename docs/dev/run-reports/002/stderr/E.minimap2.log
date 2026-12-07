@@ -1,0 +1,8 @@
+[M::mm_idx_gen::24.237*1.00] collected minimizers
+[M::mm_idx_gen::32.417*1.00] sorted minimizers
+[M::main::33.654*1.00] loaded/built the index for 617543 target sequence(s)
+[M::mm_idx_stat] kmer size: 19; skip: 19; is_hpc: 0; #seq: 617543
+[M::mm_idx_stat::33.894*1.00] distinct minimizers: 18119855 (38.67% are singletons); average occurrences: 7.767; average spacing: 10.104; total length: 1422120357
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -x map-hifi -d out/E/E.mmi out/E/E.multiexon.fa
+[M::main] Real time: 34.926 sec; CPU: 34.096 sec; Peak RSS: 5.189 GB

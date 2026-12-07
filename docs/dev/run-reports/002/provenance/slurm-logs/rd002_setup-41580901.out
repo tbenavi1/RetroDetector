@@ -1,0 +1,124 @@
+2026-12-06T13:57:29-07:00
+g-c-1-4-03
+Channels:
+ - conda-forge
+ - bioconda
+Platform: linux-64
+Collecting package metadata (repodata.json): ...working... done
+Solving environment: ...working... done
+
+## Package Plan ##
+
+  environment location: /scratch/rranallo-benavidez/retrodetector-work/run002/env
+
+  added / updated specs:
+    - minimap2
+    - pip
+    - python=3.12
+    - samtools
+
+
+The following packages will be downloaded:
+
+    package                    |            build
+    ---------------------------|-----------------
+    htslib-1.25                |       ha79157c_0         1.1 MB  bioconda
+    icu-79.1                   |  py314hb486520_0        13.9 MB  conda-forge
+    k8-1.2                     |       he8db53b_6         7.2 MB  bioconda
+    ld_impl_linux-64-2.46.1    |bootstrap_ha15bf96_3         728 KB  conda-forge
+    libffi-3.7.0               |       h81df57d_1          66 KB  conda-forge
+    libnsl-2.0.1               |       hb9d3cd8_1          33 KB  conda-forge
+    libpsl-0.23.1              |       h7fe8442_2          71 KB  conda-forge
+    libpython-3.12.16          |ha57cdbe_0_cpython         8.4 MB  conda-forge
+    libsqlite-3.54.1           |       hf739112_1         962 KB  conda-forge
+    minimap2-2.31              |       h118bc1c_0        1017 KB  bioconda
+    packaging-26.4             |     pyhc364b38_0         121 KB  conda-forge
+    pip-26.3                   |     pyh8b19718_0         1.1 MB  conda-forge
+    python-3.12.16             |h5f976f7_0_cpython        21.9 MB  conda-forge
+    readline-8.3               |       hd6e31c0_1         341 KB  conda-forge
+    samtools-1.25              |       h9dcdb79_0         497 KB  bioconda
+    setuptools-84.2.1          |     pyhe730653_0         554 KB  conda-forge
+    tk-8.6.13                  | noxft_h1df4ec4_4         3.4 MB  conda-forge
+    wheel-0.48.0               |     pyhd8ed1ab_0          34 KB  conda-forge
+    ------------------------------------------------------------
+                                           Total:        61.3 MB
+
+The following NEW packages will be INSTALLED:
+
+  _openmp_mutex      conda-forge/linux-64::_openmp_mutex-4.5-20_gnu 
+  bzip2              conda-forge/linux-64::bzip2-1.0.8-hda65f42_10 
+  c-ares             conda-forge/linux-64::c-ares-1.34.9-hebe6cf0_0 
+  ca-certificates    conda-forge/noarch::ca-certificates-2026.11.20-hbd8a1cb_0 
+  htslib             bioconda/linux-64::htslib-1.25-ha79157c_0 
+  icu                conda-forge/linux-64::icu-79.1-py314hb486520_0 
+  k8                 bioconda/linux-64::k8-1.2-he8db53b_6 
+  kernel-headers_li~ conda-forge/noarch::kernel-headers_linux-64-5.14.0-he073ed8_3 
+  keyutils           conda-forge/linux-64::keyutils-1.6.3-h7cc23a3_1 
+  krb5               conda-forge/linux-64::krb5-1.22.3-hcdfc7bb_1 
+  ld_impl_linux-64   conda-forge/linux-64::ld_impl_linux-64-2.46.1-bootstrap_ha15bf96_3 
+  libcurl            conda-forge/linux-64::libcurl-8.23.0-h4c5f8ca_1 
+  libdeflate         conda-forge/linux-64::libdeflate-1.25-hd45a770_1 
+  libedit            conda-forge/linux-64::libedit-3.1.20260512-pl5321h373387f_0 
+  libev              conda-forge/linux-64::libev-4.33-h280c20c_3 
+  libexpat           conda-forge/linux-64::libexpat-2.11.0-hd2095e1_0 
+  libffi             conda-forge/linux-64::libffi-3.7.0-h81df57d_1 
+  libgcc             conda-forge/linux-64::libgcc-16.2.0-ha9f2e26_7 
+  libgomp            conda-forge/linux-64::libgomp-16.2.0-he0feb66_7 
+  liblzma            conda-forge/linux-64::liblzma-5.8.5-h7cc23a3_0 
+  libnghttp2         conda-forge/linux-64::libnghttp2-1.71.0-hc5e5977_0 
+  libnsl             conda-forge/linux-64::libnsl-2.0.1-hb9d3cd8_1 
+  libpsl             conda-forge/linux-64::libpsl-0.23.1-h7fe8442_2 
+  libpython          conda-forge/linux-64::libpython-3.12.16-ha57cdbe_0_cpython 
+  libsqlite          conda-forge/linux-64::libsqlite-3.54.1-hf739112_1 
+  libssh2            conda-forge/linux-64::libssh2-1.11.1-h1814cea_3 
+  libstdcxx          conda-forge/linux-64::libstdcxx-16.2.0-h934c35e_7 
+  libuuid            conda-forge/linux-64::libuuid-2.42.4-hcfc3c73_1 
+  libxcrypt          conda-forge/linux-64::libxcrypt-4.4.38-h280c20c_0 
+  libzlib            conda-forge/linux-64::libzlib-1.3.2-hc0fcb76_4 
+  minimap2           bioconda/linux-64::minimap2-2.31-h118bc1c_0 
+  ncurses            conda-forge/linux-64::ncurses-6.6-hdb14827_1 
+  openssl            conda-forge/linux-64::openssl-3.6.5-h781a0a9_0 
+  packaging          conda-forge/noarch::packaging-26.4-pyhc364b38_0 
+  pip                conda-forge/noarch::pip-26.3-pyh8b19718_0 
+  python             conda-forge/linux-64::python-3.12.16-h5f976f7_0_cpython 
+  readline           conda-forge/linux-64::readline-8.3-hd6e31c0_1 
+  samtools           bioconda/linux-64::samtools-1.25-h9dcdb79_0 
+  setuptools         conda-forge/noarch::setuptools-84.2.1-pyhe730653_0 
+  sysroot_linux-64   conda-forge/noarch::sysroot_linux-64-2.34-h087de78_3 
+  tk                 conda-forge/linux-64::tk-8.6.13-noxft_h1df4ec4_4 
+  tzdata             conda-forge/noarch::tzdata-2026e-h5d301ff_0 
+  wheel              conda-forge/noarch::wheel-0.48.0-pyhd8ed1ab_0 
+  zstd               conda-forge/linux-64::zstd-1.6.0-h5c3369b_0 
+
+
+Preparing transaction: ...working... done
+Verifying transaction: ...working... done
+Executing transaction: ...working... done
+Obtaining file:///scratch/rranallo-benavidez/retrodetector-work/run002/RetroDetector
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: retrodetector
+  Building editable for retrodetector (pyproject.toml): started
+  Building editable for retrodetector (pyproject.toml): finished with status 'done'
+  Created wheel for retrodetector: filename=retrodetector-0.2.0.dev0-0.editable-py3-none-any.whl size=3966 sha256=898a923384b5ed4849532856400ba47aa9d26babe0e9594a53df05a6d13e60f9
+  Stored in directory: /tmp/pip-ephem-wheel-cache-o526ch_e/wheels/57/e2/5d/99c918bbcc5b40738fc6901f238c6435ad0e3e13f163b08681
+Successfully built retrodetector
+Installing collected packages: retrodetector
+Successfully installed retrodetector-0.2.0.dev0
+commit: 1ec781e9a7d588c401d873b21910be738f1d376f
+tracked changes: []
+python: Python 3.12.16
+pip: pip 26.3 from /scratch/rranallo-benavidez/retrodetector-work/run002/env/lib/python3.12/site-packages/pip (python 3.12)
+retrodetector: retrodetector 0.2.0.dev0
+samtools: samtools 1.25
+minimap2: 2.31-r1302
+os: Rocky Linux 9.7 (Blue Onyx)
+kernel: Linux 5.14.0-687.44.1.el9_8.x86_64 x86_64
+conda: conda 26.1.0
+DOWNLOAD FAILED

@@ -1,0 +1,32 @@
+{
+  "retrodetector_version": "0.2.0.dev0",
+  "genome": "inputs/gencode_human/GRCh38.primary_assembly.genome.fa.gz",
+  "annotation": "inputs/gencode_human/gencode.v50.primary_assembly.annotation.gtf.gz",
+  "annotation_format": "gtf",
+  "genome_contigs": 194,
+  "genes": 78941,
+  "transcripts": 646577,
+  "multi_exon_transcripts": 617543,
+  "single_exon_transcripts": 29034,
+  "junctions": 4441212,
+  "transcripts_with_merged_abutting_exons": 0,
+  "legacy_incompatible_identifiers": 0,
+  "distinct_introns": 698612,
+  "introns_10bp_or_shorter": 37,
+  "intron_length": {
+    "min": 1,
+    "median": 2396.0,
+    "max": 1240120
+  },
+  "splice_sites": {
+    "GT-AG": 681735,
+    "GC-AG": 12065,
+    "AT-AC": 306,
+    "other": 4479,
+    "ambiguous_bases": 0,
+    "shorter_than_4bp": 27
+  },
+  "transcripts_left_out": 0,
+  "features_without_transcript": 0,
+  "skipped": {}
+}

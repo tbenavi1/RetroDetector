@@ -1,0 +1,241 @@
+{
+ "long_reads": {
+  "AS_files": {
+   "ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.AS": {
+    "bytes": 27905753229,
+    "rows": 727224
+   },
+   "ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS": {
+    "bytes": 1333753,
+    "rows": 553
+   },
+   "ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff": {
+    "bytes": 487217,
+    "rows": 186
+   },
+   "ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.same": {
+    "bytes": 842243,
+    "rows": 367
+   },
+   "ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.clustered.AS": {
+    "bytes": 3269075,
+    "rows": 2019
+   },
+   "ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.clustered.sorted.AS": {
+    "bytes": 3269075,
+    "rows": 2019
+   },
+   "ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.sorted.AS": {
+    "bytes": 123247321,
+    "rows": 727224
+   }
+  },
+  "anchor_sam_files": {
+   "ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.geneid.sam": {
+    "bytes": 3510104988,
+    "records": 95894
+   },
+   "ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.geneid.sorted.sam": {
+    "bytes": 3510104988,
+    "records": 95894
+   },
+   "ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.long.subset.sam": {
+    "bytes": 3078880664,
+    "records": 81807
+   },
+   "ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.geneid.sam": {
+    "bytes": 176569022,
+    "records": 528667
+   },
+   "ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.geneid.sorted.sam": {
+    "bytes": 176569022,
+    "records": 528667
+   },
+   "ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.transcriptome.long.subset.sam": {
+    "bytes": 173906311,
+    "records": 528667
+   }
+  },
+  "consensus_needle_check": {
+   "consensus_fasta_states": {
+    "has sequence": 186
+   },
+   "consensus_with_sequence_that_is_all_N": 0,
+   "diff_rows": 186,
+   "distinct_expected_consensus_fasta_names": 186,
+   "distinct_geneids_in_diff": 124,
+   "files_in_consensus_dir": 374,
+   "files_in_consensus_dir_by_suffix": {
+    "fasta": 186,
+    "needle": 186,
+    "txt": 2
+   },
+   "files_in_consensus_dir_not_expected_from_diff": [
+    "ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.consensus.txt",
+    "ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.needles.txt"
+   ],
+   "needle_states": {
+    "present, readable identity": 186
+   },
+   "transcript_fasta_files_under_results_Consensus": 124
+  },
+  "flankregions.tsv": {
+   "rows": 1034997
+  },
+  "result_tables": {
+   "novel": {
+    "bytes": 18465,
+    "lines": 144
+   },
+   "retrogene_consensus_sequences.fa": {
+    "bases": 145848,
+    "bytes": 152046,
+    "sequences": 144
+   },
+   "retrogenes.chrommovement.results.tsv": {
+    "bytes": 78,
+    "distinct_genes_in_those": 0,
+    "lines": 4,
+    "lines_with_9_or_more_tab_fields": 0
+   },
+   "retrogenes.duplicate.results.tsv": {
+    "bytes": 3049,
+    "distinct_genes_in_those": 20,
+    "lines": 25,
+    "lines_with_9_or_more_tab_fields": 24
+   },
+   "retrogenes.final.mainchrom.results.tsv": {
+    "bytes": 17531,
+    "distinct_genes_in_those": 96,
+    "lines": 144,
+    "lines_with_9_or_more_tab_fields": 144
+   },
+   "retrogenes.final.results.tsv": {
+    "bytes": 17657,
+    "distinct_genes_in_those": 96,
+    "lines": 145,
+    "lines_with_9_or_more_tab_fields": 145
+   },
+   "retrogenes.lowconfidence.results.tsv": {
+    "bytes": 2060,
+    "distinct_genes_in_those": 17,
+    "lines": 17,
+    "lines_with_9_or_more_tab_fields": 17
+   }
+  },
+  "spannedjunctions.readnames.txt": {
+   "rows": 59657
+  },
+  "spannedjunctions.tsv": {
+   "distinct_reads_all": 60986,
+   "distinct_reads_on_supported_junctions": 59657,
+   "distinct_transcript_junction_pairs": 3196,
+   "genes_with_a_supported_junction": 462,
+   "pairs_with_at_least_10_distinct_reads": 1501,
+   "rows": 673272,
+   "transcripts_with_a_supported_junction": 1158
+  },
+  "spanningalignments.sam": {
+   "records": 532079
+  },
+  "spanningalignments.txt": {
+   "rows": 532079
+  }
+ },
+ "reference_tables": {
+  "coords.tsv": {
+   "distinct_genes": 11370,
+   "distinct_transcripts": 27194,
+   "rows": 27194
+  },
+  "intronlengths.tsv": {
+   "rows": 149545
+  },
+  "introns.tsv": {
+   "distinct_intron_coordinates": 57043,
+   "introns_total": 149545,
+   "rows": 27191
+  },
+  "junctions.tsv": {
+   "distinct_genes": 11369,
+   "distinct_transcript_junction_pairs": 149545,
+   "distinct_transcripts": 27191,
+   "junctions_total": 149545,
+   "rows": 27191,
+   "transcripts_also_in_coords": 27191
+  },
+  "multiexontranscriptome.fna.gz": {
+   "sequences": 27194
+  },
+  "transcriptome.fna.gz.fai": {
+   "rows": 35353
+  }
+ },
+ "short_reads": {
+  "overlapping.genes.tsv": {
+   "rows": 27194
+  },
+  "spannedjunctions.tsv": {
+   "distinct_rows": 26818,
+   "distinct_rows_by_evidence_class": {
+    "non-overlapping": 7623,
+    "overlapping": 19195
+   },
+   "distinct_transcript_junction_pairs": 1688,
+   "pairs_with_at_least_10_distinct_reads": 487,
+   "rows": 31353,
+   "rows_by_evidence_class": {
+    "non-overlapping": 7623,
+    "overlapping": 23730
+   },
+   "rows_by_read_name_kind": {
+    "read name contains lcl| (alternate)": 23094,
+    "read name without lcl|": 8259
+   }
+  },
+  "spanningalignments.sam": {
+   "records": 38100
+  },
+  "summary_files": {
+   "ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.coverage.across.junctions.tsv": {
+    "bytes": 19184,
+    "distinct_genes": 99,
+    "distinct_transcripts": 219,
+    "rows": 219
+   },
+   "ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.no_alternate.coverage.across.junctions.tsv": {
+    "bytes": 7635,
+    "distinct_genes": 56,
+    "distinct_transcripts": 91,
+    "rows": 91
+   },
+   "ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.no_alternate.numspannedjunctions.tsv": {
+    "bytes": 4664,
+    "distinct_genes": 56,
+    "distinct_transcripts": 91,
+    "rows": 91,
+    "sum_of_spanned_junctions_column": 131
+   },
+   "ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.no_non_overlapping.coverage.across.junctions.tsv": {
+    "bytes": 19011,
+    "distinct_genes": 97,
+    "distinct_transcripts": 217,
+    "rows": 217
+   },
+   "ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.no_non_overlapping.numspannedjunctions.tsv": {
+    "bytes": 11164,
+    "distinct_genes": 97,
+    "distinct_transcripts": 217,
+    "rows": 217,
+    "sum_of_spanned_junctions_column": 322
+   },
+   "ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.numspannedjunctions.tsv": {
+    "bytes": 11265,
+    "distinct_genes": 99,
+    "distinct_transcripts": 219,
+    "rows": 219,
+    "sum_of_spanned_junctions_column": 325
+   }
+  }
+ }
+}

@@ -1,0 +1,5 @@
+SRR10238607.fastq.gz 24352867439
+SRR10728584_1.fastq.gz 3553497189
+SRR10728584_2.fastq.gz 3833028678
+ncbi_dmel.genome.fna.gz 44235956
+ncbi_dmel.transcriptome.fna.gz 17310353

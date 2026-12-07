@@ -1,0 +1,3 @@
++ /usr/bin/time -v retrodetector prepare-annotation --genome inputs/ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.fna.gz --annotation inputs/ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.gff.gz --outdir out/G --prefix G --legacy-tables
++ rc=0
++ set +x

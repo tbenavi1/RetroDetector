@@ -1,0 +1,9 @@
+== step 8: repeat A into out/A_repeat
+exit code: 0
+checksum diff exit: 0
+summary diff exit: 0
+== step 9: rerun A into out/A without --force
+exit code: 2
+retrodetector: error: outputs with prefix 'A' already exist in out/A (A.multiexon.fa, A.transcripts.tsv, A.junctions.tsv, A.skipped.tsv, A.summary.json, A.legacy.coords.tsv, A.legacy.junctions.tsv, A.legacy.introns.tsv, A.legacy.intronlengths.tsv). Choose another prefix or output directory, or replace the whole set with overwrite=True (--force on the command line).
+before/after diff exit: 0
+POST_DONE

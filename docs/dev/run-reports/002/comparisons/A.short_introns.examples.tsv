@@ -1,0 +1,3 @@
+contig	intron_start	intron_end	strand	intron_length	gene_id	transcript_id
+NT_033777.3	25268976	25268977	+	2	gene-Dmel_CR13656	gene-Dmel_CR13656
+NT_033778.4	8157773	8157782	-	10	gene-Dmel_CR30374	gene-Dmel_CR30374

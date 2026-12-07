@@ -1,0 +1,64 @@
+A done
+B done
+C done
+D done
+E done
+F done
+G done
+H done
+step 6 done
+B A done
+C D done
+E F done
+total 103
+-rw-r--r-- 1 rranallo-benavidez domain users   213 Dec  6 14:27 A.short_introns.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    41 Dec  6 14:27 A.skipped.counts.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users   398 Dec  6 14:27 A.skipped.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users   398 Dec  6 14:27 A.skipped.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    74 Dec  6 14:27 B.short_introns.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    41 Dec  6 14:27 B.skipped.counts.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users   362 Dec  6 14:27 B.skipped.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users   362 Dec  6 14:27 B.skipped.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users   171 Dec  6 14:27 C.short_introns.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    13 Dec  6 14:27 C.skipped.counts.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    14 Dec  6 14:27 C.skipped.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    14 Dec  6 14:27 C.skipped.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users   203 Dec  6 14:27 D.short_introns.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    13 Dec  6 14:27 D.skipped.counts.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    14 Dec  6 14:27 D.skipped.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    14 Dec  6 14:27 D.skipped.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users  1364 Dec  6 14:27 E.short_introns.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    13 Dec  6 14:27 E.skipped.counts.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    14 Dec  6 14:27 E.skipped.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    14 Dec  6 14:27 E.skipped.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users  1364 Dec  6 14:27 F.short_introns.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    13 Dec  6 14:27 F.skipped.counts.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    14 Dec  6 14:27 F.skipped.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    14 Dec  6 14:27 F.skipped.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users  1353 Dec  6 14:28 G.short_introns.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    13 Dec  6 14:27 G.skipped.counts.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    14 Dec  6 14:27 G.skipped.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    14 Dec  6 14:27 G.skipped.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users  1312 Dec  6 14:28 H.short_introns.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    13 Dec  6 14:28 H.skipped.counts.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    14 Dec  6 14:28 H.skipped.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    14 Dec  6 14:28 H.skipped.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users 17790 Dec  6 14:28 results.json
+-rw-r--r-- 1 rranallo-benavidez domain users  1280 Dec  6 14:28 step6.introns_only_in_A.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    61 Dec  6 14:28 step6.introns_only_in_legacy.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users   568 Dec  6 14:28 step7.B_vs_A.introns_only_in_A.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    38 Dec  6 14:28 step7.B_vs_A.introns_only_in_B.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    54 Dec  6 14:28 step7.B_vs_A.transcript_disagreements.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users 53254 Dec  6 14:28 step7.B_vs_A.unmatched_transcripts.all.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users  2245 Dec  6 14:28 step7.B_vs_A.unmatched_transcripts.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    38 Dec  6 14:28 step7.C_vs_D.introns_only_in_C.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    61 Dec  6 14:28 step7.C_vs_D.introns_only_in_D.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    54 Dec  6 14:28 step7.C_vs_D.transcript_disagreements.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users   539 Dec  6 14:28 step7.C_vs_D.unmatched_transcripts.all.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users   539 Dec  6 14:28 step7.C_vs_D.unmatched_transcripts.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    38 Dec  6 14:28 step7.E_vs_F.introns_only_in_E.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    38 Dec  6 14:28 step7.E_vs_F.introns_only_in_F.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    54 Dec  6 14:28 step7.E_vs_F.transcript_disagreements.examples.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    49 Dec  6 14:28 step7.E_vs_F.unmatched_transcripts.all.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    49 Dec  6 14:28 step7.E_vs_F.unmatched_transcripts.examples.tsv
+ANALYZE_DONE

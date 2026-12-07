@@ -1,0 +1,32 @@
+{
+  "retrodetector_version": "0.2.0.dev0",
+  "genome": "inputs/ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.fna.gz",
+  "annotation": "inputs/ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.gff.gz",
+  "annotation_format": "gff3",
+  "genome_contigs": 705,
+  "genes": 55491,
+  "transcripts": 208475,
+  "multi_exon_transcripts": 193661,
+  "single_exon_transcripts": 14814,
+  "junctions": 2124074,
+  "transcripts_with_merged_abutting_exons": 0,
+  "legacy_incompatible_identifiers": 193661,
+  "distinct_introns": 388001,
+  "introns_10bp_or_shorter": 243,
+  "intron_length": {
+    "min": 1,
+    "median": 1858,
+    "max": 1160411
+  },
+  "splice_sites": {
+    "GT-AG": 381544,
+    "GC-AG": 4057,
+    "AT-AC": 301,
+    "other": 1849,
+    "ambiguous_bases": 8,
+    "shorter_than_4bp": 242
+  },
+  "transcripts_left_out": 0,
+  "features_without_transcript": 0,
+  "skipped": {}
+}

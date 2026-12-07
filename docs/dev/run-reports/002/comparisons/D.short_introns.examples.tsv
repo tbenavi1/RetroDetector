@@ -1,0 +1,3 @@
+contig	intron_start	intron_end	strand	intron_length	gene_id	transcript_id
+2R	8157773	8157782	-	10	gene:FBgn0050374	transcript:FBtr0303310
+3R	25268976	25268977	+	2	gene:FBgn0039307	transcript:FBtr0084817

@@ -1,0 +1,139 @@
+  /tmp/pip-build-env-ykhqplvl/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  /tmp/pip-build-env-ykhqplvl/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  /tmp/pip-build-env-ykhqplvl/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+2026-12-06 13:59:02 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/215/GCF_000001215.4_Release_6_plus_ISO1_MT/md5checksums.txt [5747/5747] -> "ncbi_fly/md5checksums.txt.part" [1]
+2026-12-06 13:59:03 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/215/GCF_000001215.4_Release_6_plus_ISO1_MT/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz [7472346/7472346] -> "ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz.part" [1]
+2026-12-06 13:59:03 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/215/GCF_000001215.4_Release_6_plus_ISO1_MT/README.txt [56479/56479] -> "ncbi_fly/README.txt.part" [1]
+2026-12-06 13:59:03 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/215/GCF_000001215.4_Release_6_plus_ISO1_MT/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gff.gz [8688226/8688226] -> "ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gff.gz.part" [1]
+2026-12-06 13:59:04 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/215/GCF_000001215.4_Release_6_plus_ISO1_MT/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz [44235956/44235956] -> "ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz.part" [1]
+2026-12-06 13:59:04 URL:https://ftp.ensemblgenomes.ebi.ac.uk/pub/metazoa/release-63/fasta/drosophila_melanogaster/dna/CHECKSUMS [2279/2279] -> "ensembl_fly/CHECKSUMS.dna.part" [1]
+2026-12-06 13:59:04 URL:https://ftp.ensemblgenomes.ebi.ac.uk/pub/metazoa/release-63/gtf/drosophila_melanogaster/CHECKSUMS [128/128] -> "ensembl_fly/CHECKSUMS.gtf.part" [1]
+2026-12-06 13:59:05 URL:https://ftp.ensemblgenomes.ebi.ac.uk/pub/metazoa/release-63/gtf/drosophila_melanogaster/Drosophila_melanogaster.BDGP6.54.63.gtf.gz [7128823/7128823] -> "ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gtf.gz.part" [1]
+2026-12-06 13:59:05 URL:https://ftp.ensemblgenomes.ebi.ac.uk/pub/metazoa/release-63/gff3/drosophila_melanogaster/CHECKSUMS [736/736] -> "ensembl_fly/CHECKSUMS.gff3.part" [1]
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+2026-12-06 13:59:11 URL:https://ftp.ensemblgenomes.ebi.ac.uk/pub/metazoa/release-63/fasta/drosophila_melanogaster/dna/Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz [43290101/43290101] -> "ensembl_fly/Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz.part" [1]
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+2026-12-06 13:59:13 URL:https://ftp.ensemblgenomes.ebi.ac.uk/pub/metazoa/release-63/gff3/drosophila_melanogaster/Drosophila_melanogaster.BDGP6.54.63.gff3.gz [5816989/5816989] -> "ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gff3.gz.part" [1]
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+2026-12-06 14:02:26 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.40_GRCh38.p14/GCF_000001405.40_GRCh38.p14_genomic.gff.gz [78351486/78351486] -> "ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.gff.gz.part" [1]
+2026-12-06 14:02:26 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.40_GRCh38.p14/md5checksums.txt [202110/202110] -> "ncbi_human/md5checksums.txt.part" [1]
+2026-12-06 14:02:26 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.40_GRCh38.p14/README.txt [56479/56479] -> "ncbi_human/README.txt.part" [1]
+2026-12-06 14:02:27 URL:https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/current/fasta/arabidopsis_thaliana/dna/CHECKSUMS [1539/1539] -> "ensembl_plants/CHECKSUMS.dna.part" [1]
+2026-12-06 14:02:29 URL:https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/current/gff3/arabidopsis_thaliana/Arabidopsis_thaliana.TAIR10.63.gff3.gz [9571450/9571450] -> "ensembl_plants/Arabidopsis_thaliana.TAIR10.63.gff3.gz.part" [1]
+2026-12-06 14:02:29 URL:https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/current/fasta/arabidopsis_thaliana/dna/Arabidopsis_thaliana.TAIR10.dna.toplevel.fa.gz [36462703/36462703] -> "ensembl_plants/Arabidopsis_thaliana.TAIR10.dna.toplevel.fa.gz.part" [1]
+2026-12-06 14:02:31 URL:https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/current/gff3/arabidopsis_thaliana/CHECKSUMS [504/504] -> "ensembl_plants/CHECKSUMS.gff3.part" [1]
+2026-12-06 14:02:34 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.40_GRCh38.p14/GCF_000001405.40_GRCh38.p14_genomic.fna.gz [972898531/972898531] -> "ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.fna.gz.part" [1]
+2026-12-06 14:10:35 URL:https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/latest_release/GRCh38.primary_assembly.genome.fa.gz [845635028/845635028] -> "gencode_human/GRCh38.primary_assembly.genome.fa.gz.part" [18]

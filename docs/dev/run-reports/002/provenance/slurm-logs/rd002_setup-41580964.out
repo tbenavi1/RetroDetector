@@ -1,0 +1,71 @@
+2026-12-06T14:13:07-07:00
+g-c-1-4-05
+commit: 1ec781e9a7d588c401d873b21910be738f1d376f
+tracked changes: []
+python: Python 3.12.16
+pip: pip 26.3 from /scratch/rranallo-benavidez/retrodetector-work/run002/env/lib/python3.12/site-packages/pip (python 3.12)
+retrodetector: retrodetector 0.2.0.dev0
+samtools: samtools 1.25
+minimap2: 2.31-r1302
+os: Rocky Linux 9.7 (Blue Onyx)
+kernel: Linux 5.14.0-687.44.1.el9_8.x86_64 x86_64
+conda: conda 26.1.0
+have ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz
+have ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gff.gz
+have ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz
+have ncbi_fly/md5checksums.txt
+have ncbi_fly/README.txt
+have ensembl_fly/Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz
+have ensembl_fly/CHECKSUMS.dna
+have ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gtf.gz
+have ensembl_fly/CHECKSUMS.gtf
+have ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gff3.gz
+have ensembl_fly/CHECKSUMS.gff3
+have gencode_human/GRCh38.primary_assembly.genome.fa.gz
+have ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.fna.gz
+have ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.gff.gz
+have ncbi_human/md5checksums.txt
+have ncbi_human/README.txt
+have ensembl_plants/Arabidopsis_thaliana.TAIR10.dna.toplevel.fa.gz
+have ensembl_plants/CHECKSUMS.dna
+have ensembl_plants/Arabidopsis_thaliana.TAIR10.63.gff3.gz
+have ensembl_plants/CHECKSUMS.gff3
+ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz	44235956	e69e907b5e87ce756236dcef93e82001cfd08f1a0ed5f22e36cbbd3a87ebc57d	869cf40e4f5c7ca27d04ca9ae7baee4f	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/215/GCF_000001215.4_Release_6_plus_ISO1_MT/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz
+ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gff.gz	8688226	9a372f10f86f4fe4222d070a101716b7565affdd6cb96efae249e8afa3b2c726	1de22f17786c44ae98d7922116967b4e	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/215/GCF_000001215.4_Release_6_plus_ISO1_MT/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gff.gz
+ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz	7472346	3eb27f65bb48208006ffc4e5d556dfb6a5e4df37b6e340985bb476d75b57f8aa	5f46c3685c060951b3053938f754374d	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/215/GCF_000001215.4_Release_6_plus_ISO1_MT/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz
+ensembl_fly/Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz	43290101	f4e13ad38156784b7bc2ed2ddab0e09f0da0964acd90c9a75348862429e136c1	8fe2368eafe04a9d6c0bee0ba6e2f20a	https://ftp.ensemblgenomes.ebi.ac.uk/pub/metazoa/release-63/fasta/drosophila_melanogaster/dna/Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz
+ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gtf.gz	7128823	a2e52d7672380dcf8acbd6dc6383ce57e65da006f39e1ae5d60c39b5444a332e	4aaa5a1bb9d44253d93d23398c2b8afb	https://ftp.ensemblgenomes.ebi.ac.uk/pub/metazoa/release-63/gtf/drosophila_melanogaster/Drosophila_melanogaster.BDGP6.54.63.gtf.gz
+ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gff3.gz	5816989	b2b46794cd1210af05b782767b6e87c7e7aa32a4ce9aa1769ef115f365fe943c	d584fcfe46f37676c242c9c491949b09	https://ftp.ensemblgenomes.ebi.ac.uk/pub/metazoa/release-63/gff3/drosophila_melanogaster/Drosophila_melanogaster.BDGP6.54.63.gff3.gz
+gencode_human/GRCh38.primary_assembly.genome.fa.gz	845635028	b760d18dbb651dd14dfc290083371b3ef3bff122d43a9cefb13ca4ecf38f05ca	da1a11258be075cfa7af718162c894e7	https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/latest_release/GRCh38.primary_assembly.genome.fa.gz
+gencode_human/gencode.v50.primary_assembly.annotation.gtf.gz	124650284	89bbad69a8c89fee5fadec0a2f14a098752d27a4ef7f24e4de9bac681e1b18f4	289b91e5e95e8b0450d223246f10a12e	https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/latest_release/gencode.v50.primary_assembly.annotation.gtf.gz
+gencode_human/gencode.v50.primary_assembly.annotation.gff3.gz	160763187	272f9972d1bfffa344889c7ae47973bbd79a75e933c55505f347cd25121876fb	bfa97cfbd5fe76ce5fb19ac08c16f25b	https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/latest_release/gencode.v50.primary_assembly.annotation.gff3.gz
+ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.fna.gz	972898531	11912a45a545bf01a10b2a7f10eb7a42924436b4d19b476b1899834fb7ba74a3	c30471567037b2b2389d43c908c653e1	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.40_GRCh38.p14/GCF_000001405.40_GRCh38.p14_genomic.fna.gz
+ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.gff.gz	78351486	90945e3f8d132d87c109e35ca559bca36cf5f7cbe47dffae1366f587a48a8009	cae698956cf5677299c8f0a7879d04bd	https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.40_GRCh38.p14/GCF_000001405.40_GRCh38.p14_genomic.gff.gz
+ensembl_plants/Arabidopsis_thaliana.TAIR10.dna.toplevel.fa.gz	36462703	80a13166003333ba4982b57abdb3d2b62037bc831f4da29ea378c1b776fff8e2	bb2cd5da056b029bacbd558ecd9f1a27	https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/current/fasta/arabidopsis_thaliana/dna/Arabidopsis_thaliana.TAIR10.dna.toplevel.fa.gz
+ensembl_plants/Arabidopsis_thaliana.TAIR10.63.gff3.gz	9571450	39f97354999cc9599ee93198c196d23355f1c34162ae0b98e2b82197cf325903	fa754c524492674cbbc8434e4937b04c	https://ftp.ensemblgenomes.ebi.ac.uk/pub/plants/current/gff3/arabidopsis_thaliana/Arabidopsis_thaliana.TAIR10.63.gff3.gz
+== provider checksums
+ncbi_fly/md5checksums.txt:c3ea3177b4f55f92fa0fd0f6a89468ce  ./GCF_000001215.4_Release_6_plus_ISO1_MT_cds_from_genomic.fna.gz
+ncbi_fly/md5checksums.txt:869cf40e4f5c7ca27d04ca9ae7baee4f  ./GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz
+ncbi_fly/md5checksums.txt:1de22f17786c44ae98d7922116967b4e  ./GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gff.gz
+ncbi_fly/md5checksums.txt:5f46c3685c060951b3053938f754374d  ./GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz
+ncbi_fly/md5checksums.txt:770e72b6bb928e55dd3e37be8d9ab5ad  ./GCF_000001215.4_Release_6_plus_ISO1_MT_rna_from_genomic.fna.gz
+ncbi_human/md5checksums.txt:7595fb31b11182adde5d945476a2dc38  ./GCF_000001405.40_GRCh38.p14_cds_from_genomic.fna.gz
+ncbi_human/md5checksums.txt:c30471567037b2b2389d43c908c653e1  ./GCF_000001405.40_GRCh38.p14_genomic.fna.gz
+ncbi_human/md5checksums.txt:cae698956cf5677299c8f0a7879d04bd  ./GCF_000001405.40_GRCh38.p14_genomic.gff.gz
+ncbi_human/md5checksums.txt:2731786ddd3c6ab9d9b535971db9538e  ./GCF_000001405.40_GRCh38.p14_genomic.gtf.gz
+ncbi_human/md5checksums.txt:0cccf7696fd8cb99a69177e3463a7c53  ./GCF_000001405.40_GRCh38.p14_rna_from_genomic.fna.gz
+da1a11258be075cfa7af718162c894e7  GRCh38.primary_assembly.genome.fa.gz
+bfa97cfbd5fe76ce5fb19ac08c16f25b  gencode.v50.primary_assembly.annotation.gff3.gz
+289b91e5e95e8b0450d223246f10a12e  gencode.v50.primary_assembly.annotation.gtf.gz
+ensembl_fly/Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz sum: 41178 42276
+ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gtf.gz sum: 10582  6962
+ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gff3.gz sum: 62984  5681
+ensembl_plants/Arabidopsis_thaliana.TAIR10.dna.toplevel.fa.gz sum: 52039 35609
+ensembl_plants/Arabidopsis_thaliana.TAIR10.63.gff3.gz sum: 53036  9348
+ensembl_fly/CHECKSUMS.dna:41178 42276 Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz
+ensembl_fly/CHECKSUMS.gff3:62984 5681 Drosophila_melanogaster.BDGP6.54.63.gff3.gz
+ensembl_fly/CHECKSUMS.gtf:10582 6962 Drosophila_melanogaster.BDGP6.54.63.gtf.gz
+ensembl_plants/CHECKSUMS.dna:52039 35609 Arabidopsis_thaliana.TAIR10.dna.toplevel.fa.gz
+ensembl_plants/CHECKSUMS.gff3:53036 9348 Arabidopsis_thaliana.TAIR10.63.gff3.gz
+2026-12-06T14:19:51-07:00
+SETUP_DONE

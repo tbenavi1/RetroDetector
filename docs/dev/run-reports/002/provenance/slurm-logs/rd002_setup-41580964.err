@@ -1,0 +1,17 @@
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+failed: Connection refused.
+2026-12-06 14:17:06 URL:https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/latest_release/gencode.v50.primary_assembly.annotation.gtf.gz [124650284/124650284] -> "gencode_human/gencode.v50.primary_assembly.annotation.gtf.gz.part" [14]
+2026-12-06 14:19:43 URL:https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/latest_release/gencode.v50.primary_assembly.annotation.gff3.gz [160763187/160763187] -> "gencode_human/gencode.v50.primary_assembly.annotation.gff3.gz.part" [1]
+failed: Connection refused.
+2026-12-06 14:19:47 URL:https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/latest_release/MD5SUMS [3074/3074] -> "gencode_human/MD5SUMS.part" [2]

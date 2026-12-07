@@ -1,0 +1,10 @@
+commit: 1ec781e9a7d588c401d873b21910be738f1d376f
+tracked changes: []
+python: Python 3.12.16
+pip: pip 26.3 from /scratch/rranallo-benavidez/retrodetector-work/run002/env/lib/python3.12/site-packages/pip (python 3.12)
+retrodetector: retrodetector 0.2.0.dev0
+samtools: samtools 1.25
+minimap2: 2.31-r1302
+os: Rocky Linux 9.7 (Blue Onyx)
+kernel: Linux 5.14.0-687.44.1.el9_8.x86_64 x86_64
+conda: conda 26.1.0

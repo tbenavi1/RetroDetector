@@ -1,0 +1,32 @@
+{
+  "retrodetector_version": "0.2.0.dev0",
+  "genome": "inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz",
+  "annotation": "inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gff3.gz",
+  "annotation_format": "gff3",
+  "genome_contigs": 1870,
+  "genes": 24254,
+  "transcripts": 41600,
+  "multi_exon_transcripts": 29404,
+  "single_exon_transcripts": 12196,
+  "junctions": 155064,
+  "transcripts_with_merged_abutting_exons": 0,
+  "legacy_incompatible_identifiers": 29404,
+  "distinct_introns": 60509,
+  "introns_10bp_or_shorter": 2,
+  "intron_length": {
+    "min": 2,
+    "median": 101,
+    "max": 268107
+  },
+  "splice_sites": {
+    "GT-AG": 59760,
+    "GC-AG": 569,
+    "AT-AC": 20,
+    "other": 154,
+    "ambiguous_bases": 5,
+    "shorter_than_4bp": 1
+  },
+  "transcripts_left_out": 0,
+  "features_without_transcript": 0,
+  "skipped": {}
+}

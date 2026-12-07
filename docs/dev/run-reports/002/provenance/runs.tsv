@@ -1,0 +1,8 @@
+A	inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz	inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gff.gz
+B	inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz	inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz
+C	inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz	inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gtf.gz
+D	inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz	inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gff3.gz
+E	inputs/gencode_human/GRCh38.primary_assembly.genome.fa.gz	inputs/gencode_human/gencode.v50.primary_assembly.annotation.gtf.gz
+F	inputs/gencode_human/GRCh38.primary_assembly.genome.fa.gz	inputs/gencode_human/gencode.v50.primary_assembly.annotation.gff3.gz
+G	inputs/ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.fna.gz	inputs/ncbi_human/GCF_000001405.40_GRCh38.p14_genomic.gff.gz
+H	inputs/ensembl_plants/Arabidopsis_thaliana.TAIR10.dna.toplevel.fa.gz	inputs/ensembl_plants/Arabidopsis_thaliana.TAIR10.63.gff3.gz

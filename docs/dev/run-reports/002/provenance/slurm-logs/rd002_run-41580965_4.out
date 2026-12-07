@@ -1,0 +1,45 @@
+run=D genome=inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz annotation=inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gff3.gz host=g-c-1-4-22 start=2026-12-06T14:20:08-07:00
+retrodetector: retrodetector 0.2.0.dev0 at /scratch/rranallo-benavidez/retrodetector-work/run002/env/bin/retrodetector
+exit code: 0; end=2026-12-06T14:20:14-07:00
+Wrote 29404 multi-exon transcripts and 155064 junctions from 24254 genes to out/D. Single-exon transcripts (no junction signal): 12196.
+Distinct introns: 60509. With GT-AG, GC-AG, or AT-AC ends: 99.7%. Introns of 10 bp or shorter: 2.
+Warning: 29404 transcripts have a ':' in the transcript ID or a '-' in the gene ID. The legacy workflow scripts split identifiers on those characters and will mishandle them.
+	Command being timed: "retrodetector prepare-annotation --genome inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz --annotation inputs/ensembl_fly/Drosophila_melanogaster.BDGP6.54.63.gff3.gz --outdir out/D --prefix D --legacy-tables"
+	User time (seconds): 5.42
+	System time (seconds): 0.23
+	Percent of CPU this job got: 95%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:05.94
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 293472
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 72569
+	Voluntary context switches: 1468
+	Involuntary context switches: 23
+	Swaps: 0
+	File system inputs: 95920
+	File system outputs: 242592
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+total 121261
+-rw-r--r-- 1 rranallo-benavidez domain users 11228871 Dec  6 14:20 D.junctions.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users  1763893 Dec  6 14:20 D.legacy.coords.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users  7493406 Dec  6 14:20 D.legacy.intronlengths.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users  4266345 Dec  6 14:20 D.legacy.introns.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users  1883427 Dec  6 14:20 D.legacy.junctions.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users 90943221 Dec  6 14:20 D.multiexon.fa
+-rw-r--r-- 1 rranallo-benavidez domain users       14 Dec  6 14:20 D.skipped.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users      866 Dec  6 14:20 D.summary.json
+-rw-r--r-- 1 rranallo-benavidez domain users  6588848 Dec  6 14:20 D.transcripts.tsv
+faidx exit: 0
+minimap2 exit: 0
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -x map-hifi -d out/D/D.mmi out/D/D.multiexon.fa
+[M::main] Real time: 2.589 sec; CPU: 2.312 sec; Peak RSS: 0.371 GB
+done=2026-12-06T14:20:17-07:00

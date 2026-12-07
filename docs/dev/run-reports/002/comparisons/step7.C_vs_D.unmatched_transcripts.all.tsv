@@ -1,0 +1,11 @@
+side	transcript_id	gene_id	contig	strand	n_exons
+D	transcript:FBtr0084079	gene:FBgn0002781	3R	-	4
+D	transcript:FBtr0084080	gene:FBgn0002781	3R	-	4
+D	transcript:FBtr0084081	gene:FBgn0002781	3R	-	4
+D	transcript:FBtr0084082	gene:FBgn0002781	3R	-	2
+D	transcript:FBtr0084083	gene:FBgn0002781	3R	+	1
+D	transcript:FBtr0084084	gene:FBgn0002781	3R	-	4
+D	transcript:FBtr0084085	gene:FBgn0002781	3R	-	4
+D	transcript:FBtr0089347	gene:FBgn0283521	2R	-	6
+D	transcript:FBtr0307759	gene:FBgn0002781	3R	+	1
+D	transcript:FBtr0307760	gene:FBgn0002781	3R	-	4

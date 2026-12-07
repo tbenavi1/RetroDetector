@@ -1,0 +1,44 @@
+run=E genome=inputs/gencode_human/GRCh38.primary_assembly.genome.fa.gz annotation=inputs/gencode_human/gencode.v50.primary_assembly.annotation.gtf.gz host=g-c-1-4-05 start=2026-12-06T14:20:08-07:00
+retrodetector: retrodetector 0.2.0.dev0 at /scratch/rranallo-benavidez/retrodetector-work/run002/env/bin/retrodetector
+exit code: 0; end=2026-12-06T14:22:34-07:00
+Wrote 617543 multi-exon transcripts and 4441212 junctions from 78941 genes to out/E. Single-exon transcripts (no junction signal): 29034.
+Distinct introns: 698612. With GT-AG, GC-AG, or AT-AC ends: 99.4%. Introns of 10 bp or shorter: 37.
+	Command being timed: "retrodetector prepare-annotation --genome inputs/gencode_human/GRCh38.primary_assembly.genome.fa.gz --annotation inputs/gencode_human/gencode.v50.primary_assembly.annotation.gtf.gz --outdir out/E --prefix E --legacy-tables"
+	User time (seconds): 140.57
+	System time (seconds): 4.35
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:25.63
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3047220
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 1
+	Minor (reclaiming a frame) page faults: 1614019
+	Voluntary context switches: 1543
+	Involuntary context switches: 564
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 4648224
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+total 2324033
+-rw-r--r-- 1 rranallo-benavidez domain users  329239211 Dec  6 14:22 E.junctions.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users   37378445 Dec  6 14:22 E.legacy.coords.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users  204347270 Dec  6 14:22 E.legacy.intronlengths.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users  128549372 Dec  6 14:22 E.legacy.introns.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users   42256568 Dec  6 14:22 E.legacy.junctions.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users 1494254878 Dec  6 14:22 E.multiexon.fa
+-rw-r--r-- 1 rranallo-benavidez domain users         14 Dec  6 14:22 E.skipped.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users        867 Dec  6 14:22 E.summary.json
+-rw-r--r-- 1 rranallo-benavidez domain users  143780619 Dec  6 14:22 E.transcripts.tsv
+faidx exit: 0
+minimap2 exit: 0
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -x map-hifi -d out/E/E.mmi out/E/E.multiexon.fa
+[M::main] Real time: 34.926 sec; CPU: 34.096 sec; Peak RSS: 5.189 GB
+done=2026-12-06T14:23:15-07:00

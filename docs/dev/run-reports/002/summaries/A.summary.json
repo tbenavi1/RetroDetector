@@ -1,0 +1,34 @@
+{
+  "retrodetector_version": "0.2.0.dev0",
+  "genome": "inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz",
+  "annotation": "inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gff.gz",
+  "annotation_format": "gff3",
+  "genome_contigs": 1870,
+  "genes": 17872,
+  "transcripts": 35668,
+  "multi_exon_transcripts": 29373,
+  "single_exon_transcripts": 6295,
+  "junctions": 154995,
+  "transcripts_with_merged_abutting_exons": 0,
+  "legacy_incompatible_identifiers": 29373,
+  "distinct_introns": 60489,
+  "introns_10bp_or_shorter": 2,
+  "intron_length": {
+    "min": 2,
+    "median": 101,
+    "max": 268107
+  },
+  "splice_sites": {
+    "GT-AG": 59741,
+    "GC-AG": 569,
+    "AT-AC": 20,
+    "other": 153,
+    "ambiguous_bases": 5,
+    "shorter_than_4bp": 1
+  },
+  "transcripts_left_out": 9,
+  "features_without_transcript": 0,
+  "skipped": {
+    "exons are on both strands": 9
+  }
+}

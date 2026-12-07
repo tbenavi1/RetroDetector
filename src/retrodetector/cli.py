@@ -67,6 +67,15 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also write the headerless tables read by the legacy Snakemake workflow",
     )
+    prepare.add_argument(
+        "--include-gene-level-pseudogenes",
+        action="store_true",
+        help=(
+            "also put into the reference the pseudogenes whose exons are attached to the "
+            "gene, with no transcript in the annotation (RefSeq writes non-transcribed "
+            "pseudogenes this way). By default they are listed in the transcript table only"
+        ),
+    )
 
     evidence = commands.add_parser(
         "junction-evidence",
@@ -198,6 +207,7 @@ def _run(args: argparse.Namespace) -> int:
                 prefix=args.prefix,
                 annotation_format=args.format,
                 legacy_tables=args.legacy_tables,
+                gene_level_pseudogenes=args.include_gene_level_pseudogenes,
             )
         except (RetroDetectorError, OSError) as error:
             print(f"retrodetector: error: {error}", file=sys.stderr)
@@ -209,6 +219,21 @@ def _run(args: argparse.Namespace) -> int:
             f"Single-exon transcripts (no junction signal): {summary.single_exon_transcripts}.",
             file=sys.stderr,
         )
+        if summary.gene_level_pseudogene_models:
+            multi_exon = summary.gene_level_pseudogene_models_multi_exon
+            print(
+                f"Pseudogenes with exons and no transcript in the annotation: "
+                f"{summary.gene_level_pseudogene_models}, of which {multi_exon} have more "
+                "than one exon. They are listed in the transcript table. "
+                + (
+                    "The multi-exon ones are in the reference, because of "
+                    "--include-gene-level-pseudogenes."
+                    if summary.gene_level_pseudogenes_in_reference
+                    else "They are not in the reference. Use --include-gene-level-pseudogenes "
+                    "to add the multi-exon ones."
+                ),
+                file=sys.stderr,
+            )
         for reason, count in summary.skipped.items():
             print(f"Left out {count}: {reason}", file=sys.stderr)
         if summary.transcripts_left_out:

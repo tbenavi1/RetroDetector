@@ -11,14 +11,29 @@ The example sets three user-configurable thresholds.
 * ``max_insertions`` (10 bp) is the maximum total inserted length inside
   that window.
 
-Long reads are mapped to the genome and to the spliced transcripts with the
-minimap2 preset of their sequencing technology: ``map-hifi`` for
-``pacbio_hifi``, ``map-pb`` for ``pacbio_clr``, and ``map-ont`` for ``ont``.
-The original workflow mapped every long-read technology to the transcripts
-with the more permissive ``map-ont``. In simulations that preset let reads of
-the parent gene count as junction support, and ``map-hifi`` did not (see
-:doc:`simulation`). To use ``map-ont`` for the transcripts regardless of the
-technology, set ``transcriptome_minimap_preset: map-ont`` in the config.
+Long reads are mapped to the genome with the minimap2 preset of their
+sequencing technology: ``map-hifi`` for ``pacbio_hifi``, ``map-pb`` for
+``pacbio_clr``, and ``map-ont`` for ``ont``. They are mapped to the spliced
+transcripts with ``map-ont``, whatever the technology.
+
+``map-ont`` is the more permissive preset, and both choices have a measured
+cost on the public fly HiFi example (run reports 001 and 003 under
+``docs/dev/run-reports/``):
+
+* With ``map-ont``, reads of the parent gene, which still hold the intron,
+  can count as junction support, because the alignment runs a few bases past
+  the junction. 598 of 1,501 called junctions looked like this. The later
+  steps of the workflow discard them, because their reads cluster at the
+  parent gene.
+* With ``map-hifi``, nearly all of those are gone, and so are most real
+  calls: 20 of the 96 genes in the final table kept a called junction.
+  ``map-hifi`` does not align most reads of copies that have diverged from
+  their parent to the transcript at all.
+
+To map to the transcripts with another preset, set
+``transcriptome_minimap_preset`` in the config to its name, or to
+``technology`` for the preset of the sequencing technology. The mapping
+settings will be chosen again once a truth set is in place.
 
 The paired-end branch also uses a transcriptomic fragment range of 215–485 bp
 and at least 30 CIGAR ``M`` bases per mate for between-mate evidence.

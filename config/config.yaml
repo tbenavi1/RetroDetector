@@ -40,10 +40,11 @@ chroms:
 #Advanced parameters
 
 #Long reads are mapped to the spliced transcripts with the minimap2 preset
-#of their sequencing technology: map-hifi, map-pb, or map-ont.
-#The original workflow used map-ont for every long-read technology.
-#Uncomment the next line to do that again.
-#transcriptome_minimap_preset: map-ont
+#map-ont, whatever their sequencing technology. It is more permissive than
+#map-hifi and keeps reads of copies that have diverged from their parent gene.
+#To use another preset, name it here. The value "technology" uses the preset
+#of the sequencing technology: map-hifi, map-pb, or map-ont.
+#transcriptome_minimap_preset: technology
 
 #For both short and long reads, we require at least read_support
 #supporting reads/read pairs before we say that there is

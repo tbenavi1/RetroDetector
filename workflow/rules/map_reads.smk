@@ -18,9 +18,9 @@ rule bwa_index_transcriptome:
         "bwa index {input}"
 
 
-# The transcriptome is indexed and mapped with the preset of the sequencing technology,
-# like the genome. The original workflow used the more permissive map-ont for every
-# long-read technology. Set transcriptome_minimap_preset in the config to get that back.
+# The transcriptome is indexed and mapped with the more permissive map-ont for every
+# long-read technology, unless transcriptome_minimap_preset in the config says otherwise
+# (see get_transcriptome_minimap_preset).
 rule minimap_index_transcriptome:
     input:
         "results/Transcriptome/{ref}/{ref}.multiexontranscriptome.fna.gz",

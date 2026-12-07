@@ -1,0 +1,11 @@
+{
+  "legacy_rows": 673272,
+  "new_rows": 673272,
+  "rows_only_in_legacy": 0,
+  "rows_only_in_new": 0,
+  "legacy_junctions_with_support": 3196,
+  "new_junctions_with_support": 3196,
+  "legacy_junctions_with_10_reads": 1501,
+  "new_junctions_with_10_reads": 1501,
+  "identical": true
+}

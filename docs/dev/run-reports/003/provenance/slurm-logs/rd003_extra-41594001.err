@@ -1,0 +1,23 @@
+host=g-c-1-4-11 job=41594001 task=none cpus=4 start=2026-12-07T11:27:14-07:00
++ [11:27:14] X=/scratch/rranallo-benavidez/retrodetector-work/run003/hpc/scripts/extra_loss.py
++ [11:27:14] mkdir -p extra
++ [11:27:14] E=replay/ont_eqx/ont_eqx.junction_evidence.tsv
++ [11:27:14] T X.identity python /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/scripts/extra_loss.py identity replay/ont_eqx/ont_eqx.junction_evidence.tsv extra/ont_vs_hifi
++ [11:27:14] samtools view tx.map-ont.eqx.bam
++ [11:27:14] local name=X.identity
++ [11:27:14] shift
++ [11:27:14] /usr/bin/time -v -o time/X.identity.txt python /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/scripts/extra_loss.py identity replay/ont_eqx/ont_eqx.junction_evidence.tsv extra/ont_vs_hifi
+532079 supporting records of 16783462 read
++ [11:28:46] T X.hits python /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/scripts/extra_loss.py hits replay/ont_eqx/ont_eqx.junction_evidence.tsv replay/ont_eqx/ont_eqx.junction_support.tsv extra/ont_vs_hifi
++ [11:28:46] local name=X.hits
++ [11:28:46] samtools view tx.map-hifi.eqx.bam
++ [11:28:46] shift
++ [11:28:46] /usr/bin/time -v -o time/X.hits.txt python /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/scripts/extra_loss.py hits replay/ont_eqx/ont_eqx.junction_evidence.tsv replay/ont_eqx/ont_eqx.junction_support.tsv extra/ont_vs_hifi
+144478 read and transcript pairs, 100051 with a map-hifi record, 10770176 records read
++ [11:30:36] T X.summarize python /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/scripts/extra_loss.py summarize reach/ont_eqx.junctions.tsv reach/hifi_eqx.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv extra/ont_vs_hifi replay/ont_eqx/ont_eqx.junction_evidence.tsv
++ [11:30:36] local name=X.summarize
++ [11:30:36] shift
++ [11:30:36] /usr/bin/time -v -o time/X.summarize.txt python /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/scripts/extra_loss.py summarize reach/ont_eqx.junctions.tsv reach/hifi_eqx.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv extra/ont_vs_hifi replay/ont_eqx/ont_eqx.junction_evidence.tsv
++ [11:30:41] samtools view -c tx.map-ont.eqx.bam
++ [11:30:48] samtools view -c tx.map-hifi.eqx.bam
++ [11:30:53] echo EXTRA_DONE

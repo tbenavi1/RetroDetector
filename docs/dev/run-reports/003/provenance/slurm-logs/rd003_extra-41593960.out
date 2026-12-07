@@ -1,0 +1,159 @@
+{
+  "by_group_and_fate": {
+    "distant, median reach over 15, called": {
+      "junctions": 146,
+      "median_identity_minimum": 0.3807,
+      "median_identity_quartile_1": 0.8481,
+      "median_identity_median": 0.8657,
+      "median_identity_quartile_3": 0.8797,
+      "median_identity_maximum": 0.9988,
+      "junctions_with_median_identity_under_0.95": 140,
+      "junctions_with_median_identity_0.99_or_more": 4,
+      "supporting_read_junction_pairs": 30845,
+      "of_those_with_a_map_hifi_record_on_the_transcript": 26506
+    },
+    "distant, median reach over 15, support_not_called": {
+      "junctions": 12,
+      "median_identity_minimum": 0.7798,
+      "median_identity_quartile_1": 0.8155,
+      "median_identity_median": 0.8274,
+      "median_identity_quartile_3": 0.8274,
+      "median_identity_maximum": 0.9207,
+      "junctions_with_median_identity_under_0.95": 12,
+      "junctions_with_median_identity_0.99_or_more": 0,
+      "supporting_read_junction_pairs": 1777,
+      "of_those_with_a_map_hifi_record_on_the_transcript": 1591
+    },
+    "distant, median reach over 15, no_support": {
+      "junctions": 370,
+      "median_identity_minimum": 0.3907,
+      "median_identity_quartile_1": 0.6984,
+      "median_identity_median": 0.7544,
+      "median_identity_quartile_3": 0.8006,
+      "median_identity_maximum": 0.9553,
+      "junctions_with_median_identity_under_0.95": 368,
+      "junctions_with_median_identity_0.99_or_more": 0,
+      "supporting_read_junction_pairs": 65411,
+      "of_those_with_a_map_hifi_record_on_the_transcript": 5552
+    },
+    "distant, median reach 15 or less, no_support": {
+      "junctions": 14,
+      "median_identity_minimum": 0.5566,
+      "median_identity_quartile_1": 0.7732,
+      "median_identity_median": 0.8126,
+      "median_identity_quartile_3": 0.8311,
+      "median_identity_maximum": 0.9701,
+      "junctions_with_median_identity_under_0.95": 13,
+      "junctions_with_median_identity_0.99_or_more": 0,
+      "supporting_read_junction_pairs": 3165,
+      "of_those_with_a_map_hifi_record_on_the_transcript": 901
+    },
+    "parent_only, median reach over 15, called": {
+      "junctions": 102,
+      "median_identity_minimum": 0.3798,
+      "median_identity_quartile_1": 0.8247,
+      "median_identity_median": 0.8637,
+      "median_identity_quartile_3": 0.8891,
+      "median_identity_maximum": 0.9992,
+      "junctions_with_median_identity_under_0.95": 96,
+      "junctions_with_median_identity_0.99_or_more": 5,
+      "supporting_read_junction_pairs": 16202,
+      "of_those_with_a_map_hifi_record_on_the_transcript": 16172
+    },
+    "parent_only, median reach over 15, support_not_called": {
+      "junctions": 12,
+      "median_identity_minimum": 0.3497,
+      "median_identity_quartile_1": 0.4301,
+      "median_identity_median": 0.7162,
+      "median_identity_quartile_3": 0.7844,
+      "median_identity_maximum": 0.9882,
+      "junctions_with_median_identity_under_0.95": 11,
+      "junctions_with_median_identity_0.99_or_more": 0,
+      "supporting_read_junction_pairs": 776,
+      "of_those_with_a_map_hifi_record_on_the_transcript": 776
+    },
+    "parent_only, median reach over 15, no_support": {
+      "junctions": 240,
+      "median_identity_minimum": 0.2395,
+      "median_identity_quartile_1": 0.6921,
+      "median_identity_median": 0.8609,
+      "median_identity_quartile_3": 0.9588,
+      "median_identity_maximum": 0.9942,
+      "junctions_with_median_identity_under_0.95": 158,
+      "junctions_with_median_identity_0.99_or_more": 6,
+      "supporting_read_junction_pairs": 24440,
+      "of_those_with_a_map_hifi_record_on_the_transcript": 22317
+    },
+    "parent_only, median reach 15 or less, called": {
+      "junctions": 1,
+      "median_identity_minimum": 0.6354,
+      "median_identity_quartile_1": 0.6354,
+      "median_identity_median": 0.6354,
+      "median_identity_quartile_3": 0.6354,
+      "median_identity_maximum": 0.6354,
+      "junctions_with_median_identity_under_0.95": 1,
+      "junctions_with_median_identity_0.99_or_more": 0,
+      "supporting_read_junction_pairs": 154,
+      "of_those_with_a_map_hifi_record_on_the_transcript": 154
+    },
+    "parent_only, median reach 15 or less, support_not_called": {
+      "junctions": 31,
+      "median_identity_minimum": 0.1893,
+      "median_identity_quartile_1": 0.5606,
+      "median_identity_median": 0.9425,
+      "median_identity_quartile_3": 0.9943,
+      "median_identity_maximum": 0.9974,
+      "junctions_with_median_identity_under_0.95": 16,
+      "junctions_with_median_identity_0.99_or_more": 10,
+      "supporting_read_junction_pairs": 1135,
+      "of_those_with_a_map_hifi_record_on_the_transcript": 1066
+    },
+    "parent_only, median reach 15 or less, no_support": {
+      "junctions": 566,
+      "median_identity_minimum": 0.1901,
+      "median_identity_quartile_1": 0.7574,
+      "median_identity_median": 0.9506,
+      "median_identity_quartile_3": 0.9793,
+      "median_identity_maximum": 0.9963,
+      "junctions_with_median_identity_under_0.95": 276,
+      "junctions_with_median_identity_0.99_or_more": 57,
+      "supporting_read_junction_pairs": 57623,
+      "of_those_with_a_map_hifi_record_on_the_transcript": 54245
+    },
+    "none, median reach over 15, no_support": {
+      "junctions": 7,
+      "median_identity_minimum": 0.6618,
+      "median_identity_quartile_1": 0.6765,
+      "median_identity_median": 0.6913,
+      "median_identity_quartile_3": 0.8581,
+      "median_identity_maximum": 0.9757,
+      "junctions_with_median_identity_under_0.95": 5,
+      "junctions_with_median_identity_0.99_or_more": 0,
+      "supporting_read_junction_pairs": 279,
+      "of_those_with_a_map_hifi_record_on_the_transcript": 230
+    }
+  },
+  "final_table_genes": {
+    "with_a_called_junction_in_hifi_eqx": {
+      "genes": 20,
+      "gene_identity_minimum": 0.381,
+      "gene_identity_quartile_1": 0.8207,
+      "gene_identity_median": 0.8686,
+      "gene_identity_quartile_3": 0.8965,
+      "gene_identity_maximum": 0.9988,
+      "genes_with_identity_under_0.95": 17,
+      "genes_with_identity_0.99_or_more": 1
+    },
+    "without": {
+      "genes": 76,
+      "gene_identity_minimum": 0.5436,
+      "gene_identity_quartile_1": 0.7148,
+      "gene_identity_median": 0.7532,
+      "gene_identity_quartile_3": 0.7948,
+      "gene_identity_maximum": 0.9358,
+      "genes_with_identity_under_0.95": 76,
+      "genes_with_identity_0.99_or_more": 0
+    }
+  }
+}
+EXTRA_DONE

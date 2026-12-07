@@ -1,0 +1,45 @@
+{
+  "runs": {
+    "ont_eqx": {
+      "junctions_with_support": 3196,
+      "called_junctions": 1501,
+      "genes_with_a_called_junction": 462
+    },
+    "hifi_eqx": {
+      "junctions_with_support": 644,
+      "called_junctions": 253,
+      "genes_with_a_called_junction": 82
+    }
+  },
+  "by_group": {
+    "distant": {
+      "called_in_ont_eqx": 542,
+      "of_those_called_in_hifi_eqx": 146,
+      "of_those_with_support_but_not_called_in_hifi_eqx": 12,
+      "of_those_without_support_in_hifi_eqx": 384,
+      "called_in_hifi_eqx_and_not_in_ont_eqx": 0
+    },
+    "none": {
+      "called_in_ont_eqx": 7,
+      "of_those_called_in_hifi_eqx": 0,
+      "of_those_with_support_but_not_called_in_hifi_eqx": 0,
+      "of_those_without_support_in_hifi_eqx": 7,
+      "called_in_hifi_eqx_and_not_in_ont_eqx": 4
+    },
+    "parent_only": {
+      "called_in_ont_eqx": 952,
+      "of_those_called_in_hifi_eqx": 103,
+      "of_those_with_support_but_not_called_in_hifi_eqx": 43,
+      "of_those_without_support_in_hifi_eqx": 806,
+      "called_in_hifi_eqx_and_not_in_ont_eqx": 0
+    }
+  },
+  "genes_of_the_final_table": {
+    "genes": 96,
+    "with_a_called_junction_in_ont_eqx": 96,
+    "with_a_called_junction_in_hifi_eqx": 20
+  }
+}
+run 001 tree: same files, sizes and modification times as before
+0 /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/run/final/run001-git-status.txt
+PRESETS_DONE

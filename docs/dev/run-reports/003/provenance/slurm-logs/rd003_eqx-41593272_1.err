@@ -1,0 +1,36 @@
+host=g-c-1-7-10 job=41593274 task=1 cpus=4 start=2026-12-07T10:56:10-07:00
++ [10:56:10] case $SLURM_ARRAY_TASK_ID in
++ [10:56:10] preset=map-ont
++ [10:56:10] prefix=ont_eqx
++ [10:56:10] chain ont_eqx tx.map-ont.eqx.bam
++ [10:56:10] local prefix=ont_eqx bam=tx.map-ont.eqx.bam
++ [10:56:10] T B.ont_eqx.junction-evidence retrodetector junction-evidence --junctions legacy.junctions.tsv --outdir replay --prefix ont_eqx
++ [10:56:10] samtools view -h tx.map-ont.eqx.bam
++ [10:56:10] local name=B.ont_eqx.junction-evidence
++ [10:56:10] shift
++ [10:56:10] /usr/bin/time -v -o time/B.ont_eqx.junction-evidence.txt retrodetector junction-evidence --junctions legacy.junctions.tsv --outdir replay --prefix ont_eqx
+Read 16783462 alignment records. 532079 records from 60986 molecules cross a junction. Junctions with at least 10 supporting molecules: 1501, in 462 genes.
++ [11:12:23] reach_and_introns ont_eqx tx.map-ont.eqx.bam
++ [11:12:23] local prefix=ont_eqx bam=tx.map-ont.eqx.bam
++ [11:12:23] samtools view tx.map-ont.eqx.bam
++ [11:12:23] T C.ont_eqx.junction_reach python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/junction_reach.py replay/ont_eqx/ont_eqx.junction_evidence.tsv replay/ont_eqx/ont_eqx.junction_support.tsv reach/ont_eqx --same /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.same --diff /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff
++ [11:12:23] local name=C.ont_eqx.junction_reach
++ [11:12:23] shift
++ [11:12:23] /usr/bin/time -v -o time/C.ont_eqx.junction_reach.txt python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/junction_reach.py replay/ont_eqx/ont_eqx.junction_evidence.tsv replay/ont_eqx/ont_eqx.junction_support.tsv reach/ont_eqx --same /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.same --diff /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff
++ [11:16:20] local 'TABLES=legacy.junctions.tsv replay/ont_eqx/ont_eqx.junction_evidence.tsv replay/ont_eqx/ont_eqx.junction_support.tsv'
++ [11:16:20] T D.ont_eqx.names python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/intron_in_reads.py names legacy.junctions.tsv replay/ont_eqx/ont_eqx.junction_evidence.tsv replay/ont_eqx/ont_eqx.junction_support.tsv introns/ont_eqx
++ [11:16:20] local name=D.ont_eqx.names
++ [11:16:20] shift
++ [11:16:20] /usr/bin/time -v -o time/D.ont_eqx.names.txt python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/intron_in_reads.py names legacy.junctions.tsv replay/ont_eqx/ont_eqx.junction_evidence.tsv replay/ont_eqx/ont_eqx.junction_support.tsv introns/ont_eqx
+53748 read names for 1501 called junctions
++ [11:16:24] samtools view -N introns/ont_eqx.read_names.txt /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam
++ [11:16:24] T D.ont_eqx.classify python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/intron_in_reads.py classify legacy.junctions.tsv replay/ont_eqx/ont_eqx.junction_evidence.tsv replay/ont_eqx/ont_eqx.junction_support.tsv introns/ont_eqx --reach reach/ont_eqx.junctions.tsv
++ [11:16:24] local name=D.ont_eqx.classify
++ [11:16:24] shift
++ [11:16:24] /usr/bin/time -v -o time/D.ont_eqx.classify.txt python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/intron_in_reads.py classify legacy.junctions.tsv replay/ont_eqx/ont_eqx.junction_evidence.tsv replay/ont_eqx/ont_eqx.junction_support.tsv introns/ont_eqx --reach reach/ont_eqx.junctions.tsv
++ [11:18:42] '[' ont_eqx = ont_eqx ']'
++ [11:18:42] T E.ont_eqx.compare_with_legacy python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/compare_with_legacy.py /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spannedjunctions.tsv replay/ont_eqx/ont_eqx.junction_evidence.tsv compare/ont_eqx
++ [11:18:42] local name=E.ont_eqx.compare_with_legacy
++ [11:18:42] shift
++ [11:18:42] /usr/bin/time -v -o time/E.ont_eqx.compare_with_legacy.txt python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/compare_with_legacy.py /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spannedjunctions.tsv replay/ont_eqx/ont_eqx.junction_evidence.tsv compare/ont_eqx
++ [11:18:46] echo EQX_DONE

@@ -1,0 +1,75 @@
+{
+  "chosen_reads": 53748,
+  "chosen_reads_with_a_mapped_genome_record": 53747,
+  "genome_records_of_chosen_reads": 70238,
+  "read_junction_pairs": {
+    "intron_present": 85513,
+    "intron_deleted": 3822,
+    "conflicting": 1115,
+    "unclear": 432,
+    "mapped_elsewhere": 88765,
+    "no_genome_alignment": 2
+  },
+  "junctions": 1501,
+  "junctions_by_majority": {
+    "intron_present": 867,
+    "intron_deleted": 45,
+    "conflicting": 10,
+    "unclear": 1,
+    "mapped_elsewhere": 574,
+    "no_genome_alignment": 0,
+    "none": 4
+  },
+  "junctions_by_group_reach_and_majority": {
+    "distant, median reach 15 or less": {
+      "junctions": 14,
+      "intron_present": 2,
+      "intron_deleted": 0,
+      "conflicting": 0,
+      "unclear": 0,
+      "mapped_elsewhere": 12,
+      "no_genome_alignment": 0,
+      "none": 0
+    },
+    "distant, median reach over 15": {
+      "junctions": 528,
+      "intron_present": 8,
+      "intron_deleted": 0,
+      "conflicting": 2,
+      "unclear": 0,
+      "mapped_elsewhere": 516,
+      "no_genome_alignment": 0,
+      "none": 2
+    },
+    "none, median reach over 15": {
+      "junctions": 7,
+      "intron_present": 4,
+      "intron_deleted": 0,
+      "conflicting": 0,
+      "unclear": 0,
+      "mapped_elsewhere": 3,
+      "no_genome_alignment": 0,
+      "none": 0
+    },
+    "parent_only, median reach 15 or less": {
+      "junctions": 598,
+      "intron_present": 592,
+      "intron_deleted": 0,
+      "conflicting": 0,
+      "unclear": 0,
+      "mapped_elsewhere": 6,
+      "no_genome_alignment": 0,
+      "none": 0
+    },
+    "parent_only, median reach over 15": {
+      "junctions": 354,
+      "intron_present": 261,
+      "intron_deleted": 45,
+      "conflicting": 8,
+      "unclear": 1,
+      "mapped_elsewhere": 37,
+      "no_genome_alignment": 0,
+      "none": 2
+    }
+  }
+}

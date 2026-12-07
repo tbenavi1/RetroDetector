@@ -1,0 +1,32 @@
+host=g-c-1-4-11 job=41593272 task=2 cpus=4 start=2026-12-07T10:54:10-07:00
++ [10:54:10] case $SLURM_ARRAY_TASK_ID in
++ [10:54:10] preset=map-hifi
++ [10:54:10] prefix=hifi_eqx
++ [10:54:10] chain hifi_eqx tx.map-hifi.eqx.bam
++ [10:54:10] local prefix=hifi_eqx bam=tx.map-hifi.eqx.bam
++ [10:54:10] T B.hifi_eqx.junction-evidence retrodetector junction-evidence --junctions legacy.junctions.tsv --outdir replay --prefix hifi_eqx
++ [10:54:10] samtools view -h tx.map-hifi.eqx.bam
++ [10:54:10] local name=B.hifi_eqx.junction-evidence
++ [10:54:10] shift
++ [10:54:10] /usr/bin/time -v -o time/B.hifi_eqx.junction-evidence.txt retrodetector junction-evidence --junctions legacy.junctions.tsv --outdir replay --prefix hifi_eqx
+Read 10770176 alignment records. 334671 records from 8735 molecules cross a junction. Junctions with at least 10 supporting molecules: 253, in 82 genes.
++ [11:06:12] reach_and_introns hifi_eqx tx.map-hifi.eqx.bam
++ [11:06:12] local prefix=hifi_eqx bam=tx.map-hifi.eqx.bam
++ [11:06:12] samtools view tx.map-hifi.eqx.bam
++ [11:06:12] T C.hifi_eqx.junction_reach python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/junction_reach.py replay/hifi_eqx/hifi_eqx.junction_evidence.tsv replay/hifi_eqx/hifi_eqx.junction_support.tsv reach/hifi_eqx --same /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.same --diff /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff
++ [11:06:12] local name=C.hifi_eqx.junction_reach
++ [11:06:12] shift
++ [11:06:12] /usr/bin/time -v -o time/C.hifi_eqx.junction_reach.txt python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/junction_reach.py replay/hifi_eqx/hifi_eqx.junction_evidence.tsv replay/hifi_eqx/hifi_eqx.junction_support.tsv reach/hifi_eqx --same /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.same --diff /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff
++ [11:09:46] local 'TABLES=legacy.junctions.tsv replay/hifi_eqx/hifi_eqx.junction_evidence.tsv replay/hifi_eqx/hifi_eqx.junction_support.tsv'
++ [11:09:46] T D.hifi_eqx.names python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/intron_in_reads.py names legacy.junctions.tsv replay/hifi_eqx/hifi_eqx.junction_evidence.tsv replay/hifi_eqx/hifi_eqx.junction_support.tsv introns/hifi_eqx
++ [11:09:46] local name=D.hifi_eqx.names
++ [11:09:46] shift
++ [11:09:46] /usr/bin/time -v -o time/D.hifi_eqx.names.txt python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/intron_in_reads.py names legacy.junctions.tsv replay/hifi_eqx/hifi_eqx.junction_evidence.tsv replay/hifi_eqx/hifi_eqx.junction_support.tsv introns/hifi_eqx
+7029 read names for 253 called junctions
++ [11:09:48] T D.hifi_eqx.classify python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/intron_in_reads.py classify legacy.junctions.tsv replay/hifi_eqx/hifi_eqx.junction_evidence.tsv replay/hifi_eqx/hifi_eqx.junction_support.tsv introns/hifi_eqx --reach reach/hifi_eqx.junctions.tsv
++ [11:09:48] samtools view -N introns/hifi_eqx.read_names.txt /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam
++ [11:09:48] local name=D.hifi_eqx.classify
++ [11:09:48] shift
++ [11:09:48] /usr/bin/time -v -o time/D.hifi_eqx.classify.txt python /scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector/docs/dev/run-specs/003/intron_in_reads.py classify legacy.junctions.tsv replay/hifi_eqx/hifi_eqx.junction_evidence.tsv replay/hifi_eqx/hifi_eqx.junction_support.tsv introns/hifi_eqx --reach reach/hifi_eqx.junctions.tsv
++ [11:11:50] '[' hifi_eqx = ont_eqx ']'
++ [11:11:50] echo EQX_DONE

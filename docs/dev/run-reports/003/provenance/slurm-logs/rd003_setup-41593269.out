@@ -1,0 +1,47 @@
+Obtaining file:///scratch/rranallo-benavidez/retrodetector-work/run003/RetroDetector
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: retrodetector
+  Building editable for retrodetector (pyproject.toml): started
+  Building editable for retrodetector (pyproject.toml): finished with status 'done'
+  Created wheel for retrodetector: filename=retrodetector-0.2.0.dev0-0.editable-py3-none-any.whl size=3982 sha256=a32ea80046b21b1a579aadb1bff52656d4f9e9af6d13e7c4f84e7d4e668fee59
+  Stored in directory: /tmp/pip-ephem-wheel-cache-ukuhsbzg/wheels/07/d1/82/41afe1492e3676fcc1a1e59bbdcd22370d0b9789e55bc8f266
+Successfully built retrodetector
+Installing collected packages: retrodetector
+Successfully installed retrodetector-0.2.0.dev0
+commit: e1df1d6d6d3020bc7096a7832330765f943e1287
+tracked changes: []
+python: Python 3.12.16 at /scratch/rranallo-benavidez/retrodetector-work/run003/env/bin/python
+retrodetector: retrodetector 0.2.0.dev0 at /scratch/rranallo-benavidez/retrodetector-work/run003/env/bin/retrodetector
+samtools: samtools 1.16.1 at /scratch/rranallo-benavidez/retrodetector-work/run003/tools/bin/samtools
+htslib: Using htslib 1.21
+minimap2: 2.24-r1122 at /scratch/rranallo-benavidez/retrodetector-work/run003/tools/bin/minimap2
+time: time (GNU Time) 1.9
+bash: 5.1.8(1)-release
+os: Rocky Linux 9.7 (Blue Onyx)
+kernel: Linux 5.14.0-687.44.1.el9_8.x86_64 x86_64
+mamba: 2.4.0
+637 /scratch/rranallo-benavidez/retrodetector-work/run003/hpc/run/setup/run001-tree.before.tsv
+6959c4032da649cbdb42ce21ee60e72ce47b0258f0e0570a161b9efb70e07b33  /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10238607.fastq.gz
+8c38928d7aa4403881ccc569292395581fed767fdd9c2e41d8f1e8e8fc9669f0  /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.diff
+6780ca492c1de3946bbf0c62e5211adafcf7352fd236ac56de719f06800e6235  /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/AS/ncbi_dmel/A4xISO1_F1/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.genome.best.AS.same
+7ef5da00e10f60caf324890e9c3abfeb5d2a07acce88223e7fa81e785622f27b  /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam
+217331322122ba7a0dfafaf2a6ac06ef9cab639a805ccd4d2804f65f5249e984  /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam.bai
+f7393ad535a7488c7ea5c1953cd96d22656c4605135c374cb97d17c2c022bc04  /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
+c10e179c811809e10d5a9b24080b341ee312009ff5edd0ca308e870e1c5db20c  /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spannedjunctions.tsv
+b53fef2541e6199554297ded96c95dfbd539d65feb3b604e4f038788782890f6  /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz
+3235cad0a77db8f88e75fa02146f09721e1d3d003cd51746991d72b49f2d45bf  /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.introns.tsv
+ba8283ab98ee66c522007e3f3b6fdd845f22ba2212ac38103cefb4634bf92143  /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.junctions.tsv
+39682980353f7f49a5622caa950221fed5b1726c57e5bb13855362c3ad98a04b  /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv
+7e0ccc3c1af39ff42269d13a9dcc4e36a62664800ed4ec1c11a6d07d5dff2c12  /scratch/rranallo-benavidez/retrodetector-work/run002/work/out/E/E.junctions.tsv
+results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam: OK
+results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam.bai: OK
+results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam: OK
+SRR10238607.fastq.gz: OK
+SETUP_DONE

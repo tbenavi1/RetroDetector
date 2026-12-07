@@ -118,7 +118,7 @@ For each called junction, up to 200 supporting reads are looked up in the genome
 
 | Class | The genome alignments of the read show |
 |---|---|
-| `intron_present` | the intron, aligned, at the parent gene |
+| `intron_present` | sequence of the intron, aligned, at the parent gene |
 | `intron_deleted` | the parent gene with the intron missing |
 | `conflicting` | both of the above, in one alignment or in two |
 | `unclear` | an overlap with the intron that fits none of these |
@@ -131,12 +131,12 @@ Also report `chosen_reads` and `chosen_reads_with_a_mapped_genome_record` from t
 
 What I expect, and what each outcome would and would not mean:
 
-- **`parent_only` with short reach: mostly `intron_present`.** That would confirm the defect read by read: the reads come from the gene itself and still hold the intron.
-- **`parent_only` with long reach** (about 350 junctions): I do not know. `intron_deleted` would point to reads that lack the intron at the parent gene, for example an intron that is present in one parental strain and absent in the other. `mapped_elsewhere` would point to a copy that the legacy clustering put at the parent. `intron_present` would point to a second artifact that reach does not catch. Give 10 examples of each class that occurs, with gene, transcript, junction, intron coordinates, and the counts.
+- **`parent_only` with short reach: mostly `intron_present`.** Report that as: "these reads have genome alignments containing sequence from the annotated parent intron, consistent with the proposed artifact." It is not proof for each read. The class does not require the alignment to reach an end of the intron, and the script does not check that the read bases supporting the junction in the transcript alignment are the same bases that lie at the parent gene in the genome alignment. The 20 reads below are where that can be seen directly.
+- **`parent_only` with long reach** (about 350 junctions): I do not know. `intron_deleted` would point to reads that lack the intron at the parent gene, for example an intron that is present in one parental strain and absent in the other. `mapped_elsewhere` would point to a copy that the legacy clustering put at the parent. `intron_present` would be consistent with a second artifact that reach does not catch. Give 10 examples of each class that occurs, with gene, transcript, junction, intron coordinates, and the counts.
 - **`distant`: mostly `mapped_elsewhere`.** That is what junctions of copies elsewhere in the genome should look like. It shows where the reads aligned. It does not by itself show that a copy exists there.
 - **`conflicting`, `unclear`, `none`, and `no_genome_alignment`** support no conclusion about the intron. Report their counts and do not fold them into another class.
 
-Also look at 20 individual reads by hand: 10 from `parent_only` junctions with short reach and 10 from `distant` junctions. For each, give the read name, its transcriptome CIGAR string at the junction, and its genome alignment over the intron (position and CIGAR string, shortened if long). This is for a human reader to see one example of each kind.
+Also look at 20 individual reads by hand: 10 from `parent_only` junctions with short reach and 10 from `distant` junctions. For each, give the read name, its transcriptome CIGAR string at the junction, and its genome alignment over the intron (position and CIGAR string, shortened if long). For the 10 `parent_only` reads, also work out which read bases cross the junction in the transcript alignment, and say whether the genome alignment places those same read bases at the parent gene, across an end of the intron. Count clipped bases at the start of each alignment, and mind the strand, when you compare read positions. This is for a human reader to see one example of each kind, and it is the only place in this run where the two alignments of a read are tied together base by base.
 
 ### E. Map again with each preset, with mismatches marked
 
@@ -184,6 +184,7 @@ Run report 001 found that the repeat dry run of specification 001 planned all 62
 - `intron_in_reads.py` calls a read `intron_present` when it holds the intron at the parent gene. A read long enough to hold both a nearby copy and the parent gene is counted the same way, or as `conflicting`. These reads are 24 kb, so this can happen for copies within about that distance of the parent. Look at such cases one by one before drawing conclusions from them.
 - `GENOME_BAM` holds mapped records only. A read without one is counted as `no_genome_alignment`, apart from `mapped_elsewhere`, and says nothing.
 - `mapped_elsewhere` is a statement about alignments. A read can align away from the parent for reasons other than a copy, for example a paralog.
+- `intron_present` is also a statement about alignments: some genome alignment of the read contains intron sequence at the parent gene. Step D does not tie that alignment to the read bases that support the junction, except for the 10 reads examined by hand.
 - One sample, one technology, one aligner version.
 
 ## Deliverables

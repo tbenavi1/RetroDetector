@@ -44,6 +44,8 @@ def main() -> None:
     parser.add_argument("--final")
     parser.add_argument("--names", nargs=2, default=("a", "b"))
     args = parser.parse_args()
+    if args.names[0] == args.names[1]:
+        raise SystemExit(f"the two runs need different names, and both are {args.names[0]!r}")
     runs = dict(zip(args.names, (load(args.a), load(args.b)), strict=True))
     first, second = args.names
     called = {

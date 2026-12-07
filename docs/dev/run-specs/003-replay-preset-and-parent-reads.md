@@ -1,0 +1,190 @@
+# Run specification 003: replay on the run 001 alignments, the transcriptome preset, and a look at the reads
+
+For: the HPC implementation agent
+Written by: Claude, 6 December 2026
+Plan reference: `docs/dev/PLAN.md`, Phase 3 (the parent-read defect) and Phase 5, item 2
+
+## Purpose
+
+Run 001 left the alignments of the public fly HiFi sample on cluster storage. This run reuses them to answer four questions.
+
+1. **Parity.** Does `retrodetector junction-evidence` give the same junction evidence as the legacy script on the full run 001 alignments? A first check on the 532,079 records that the legacy script kept gave identical rows. That check cannot show a record that the legacy script rejects and the new command accepts. The full BAM can.
+2. **The parent-read defect in real data.** In run 001, 952 of the 1,501 called junctions belong to genes whose best read cluster is only at the parent gene. For 598 of those 952, the supporting alignments reach a median of 15 bases or fewer past the junction. Do those reads still hold the intron? This step looks at the reads themselves, in their genome alignments.
+3. **The transcriptome preset.** The original workflow maps every long-read technology to the transcripts with `minimap2 -x map-ont`. The workflow now uses the preset of the technology, so `map-hifi` for this sample. In simulation, `map-hifi` removed the defect completely. What does it do on real reads, to the suspect junctions and to the others?
+4. **Cost.** Wall time and peak memory of `junction-evidence` on 16.8 million records.
+
+This run does not measure accuracy. The groups in question 2 come from the legacy workflow's own clustering, which is a label and not a truth set.
+
+## Rules
+
+1. Do not modify tracked files. If a command fails, keep its full standard error and report it. Do not patch and continue.
+2. Label every statement in the report as ran, read, inferred, or proposed.
+3. Do not commit BAM, SAM, or FASTQ files, or the evidence tables. They stay on cluster storage. List their paths and sizes.
+4. Do not change or delete anything under the run 001 checkout, `/scratch/rranallo-benavidez/retrodetector-work/RetroDetector`. Read from it only. Write everything for this run under a new directory, for example `/scratch/rranallo-benavidez/retrodetector-work/run003`.
+
+## Code revision
+
+- Repository: `https://github.com/tbenavi1/RetroDetector`, branch `dev`.
+- Use a commit of `dev` that contains this specification and the `junction-evidence` command with the `junction_informative` column (pull requests 5 and 9). **Do not start before both are merged.** Record the exact commit.
+- Install with `python -m pip install -e .` in a fresh environment with Python 3.10 or later. The scripts in `docs/dev/run-specs/003/` need nothing beyond the standard library.
+- minimap2 2.24 and samtools 1.16.1, the versions pinned in `workflow/envs/` and used in run 001. Record what you use.
+
+## Inputs, all from run 001
+
+Paths are under `/scratch/rranallo-benavidez/retrodetector-work/RetroDetector/`. Run report 001, section 10, lists their sizes, and `provenance/counts/merged_bams.sha256` has the checksums of the BAMs. Verify those checksums before you start.
+
+| Name below | Path |
+|---|---|
+| `TX_BAM` | `results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam` |
+| `GENOME_BAM` | `results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam` |
+| `READS` | `Downloads/SRR10238607.fastq.gz` |
+| `TX_FASTA` | `results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz` |
+| `LEGACY_JUNCTIONS` | `results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.junctions.tsv` |
+| `LEGACY_INTRONS` | `results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.introns.tsv` |
+| `LEGACY_SPANNED` | `results/Spanned/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.longreads.spannedjunctions.tsv` |
+| `SAME`, `DIFF` | `results/AS/ncbi_dmel/A4xISO1_F1/*.genome.best.AS.same` and `*.genome.best.AS.diff` |
+
+`S` below is `docs/dev/run-specs/003` in the checkout.
+
+## Steps
+
+Run every `junction-evidence`, `minimap2`, and `samtools sort` command under `/usr/bin/time -v`, and record wall time and maximum resident set size.
+
+### A. Junction table for the legacy reference
+
+```sh
+python $S/legacy_junction_table.py $LEGACY_JUNCTIONS $LEGACY_INTRONS > legacy.junctions.tsv
+```
+
+Expected on standard error: `27191 transcripts, 149545 junctions`. I ran this on the run 001 tables and got that.
+
+### B. Replay on the run 001 alignments (map-ont, minimap2 2.24)
+
+```sh
+samtools view -h $TX_BAM | retrodetector junction-evidence \
+    --junctions legacy.junctions.tsv --outdir replay --prefix ont_run001
+python $S/compare_with_legacy.py $LEGACY_SPANNED \
+    replay/ont_run001/ont_run001.junction_evidence.tsv compare/ont_run001
+```
+
+Expected: `"identical": true`, 673,272 rows on each side, 3,196 junctions with support, and 1,501 junctions with at least 10 reads. If the two differ, do not go on to interpret the rest. Report the counts and the two example files.
+
+Two things to check and report:
+
+- The command line prints how many junctions are uninformative. I expect 0, because the smallest intron in this table is 11 bases or longer.
+- The BAM is sorted by coordinate, and the legacy script read the unsorted SAM. The comparison ignores order, so this should not matter. Say so if it does.
+
+### C. Reach of the supporting alignments
+
+```sh
+samtools view $TX_BAM | python $S/junction_reach.py \
+    replay/ont_run001/ont_run001.junction_evidence.tsv \
+    replay/ont_run001/ont_run001.junction_support.tsv \
+    reach/ont_run001 --same $SAME --diff $DIFF
+```
+
+The SAM records on standard input must be the same records, in the same order, as in step B. The script stops if they are not.
+
+Expected, from my run on the legacy script's subset of the records:
+
+| Group | Called junctions | Median reach of 15 or less | Still called when only reach over 15 counts |
+|---|---:|---:|---:|
+| `parent_only` | 952 | 598 | 354 |
+| `distant` | 542 | 14 | 530 |
+| `none` | 7 | 0 | 7 |
+
+Report the table you get. Keep `reach/ont_run001.junctions.tsv` for the report.
+
+### D. Look at the reads: do they hold the intron?
+
+```sh
+python $S/intron_in_reads.py legacy.junctions.tsv \
+    replay/ont_run001/ont_run001.junction_evidence.tsv \
+    replay/ont_run001/ont_run001.junction_support.tsv \
+    introns/ont_run001 --names-only
+samtools view -N introns/ont_run001.read_names.txt $GENOME_BAM | \
+    python $S/intron_in_reads.py legacy.junctions.tsv \
+    replay/ont_run001/ont_run001.junction_evidence.tsv \
+    replay/ont_run001/ont_run001.junction_support.tsv \
+    introns/ont_run001
+```
+
+For each called junction, up to 200 supporting reads are looked up in the genome alignments and sorted into `intron_present`, `intron_deleted`, `unclear`, and `not_at_parent`. The script's own text explains the classes.
+
+Then join `introns/ont_run001.junctions.tsv` with `reach/ont_run001.junctions.tsv` on transcript and junction index, and report this table, with junction counts in the cells:
+
+| Group and reach | Junctions | Most reads `intron_present` | Most reads `intron_deleted` | Most reads `not_at_parent` | No majority |
+|---|---:|---:|---:|---:|---:|
+| `parent_only`, median reach 15 or less | | | | | |
+| `parent_only`, median reach over 15 | | | | | |
+| `distant`, median reach 15 or less | | | | | |
+| `distant`, median reach over 15 | | | | | |
+
+"Most" means more than half of the reads examined for that junction.
+
+What I expect, and what each outcome would mean:
+
+- **`parent_only` with short reach: mostly `intron_present`.** That confirms the defect read by read: the reads come from the gene itself and still hold the intron.
+- **`parent_only` with long reach** (about 350 junctions): I do not know. `intron_deleted` would mean that the sample truly lacks the intron at the parent gene on some reads, for example an intron that is present in one parental strain and absent in the other. `not_at_parent` would mean a copy that the legacy clustering put at the parent, for example one within 10 kb. `intron_present` would mean a second artifact that reach does not catch. Give 10 examples of each class that occurs, with gene, transcript, junction, intron coordinates, and the counts.
+- **`distant`: mostly `not_at_parent`.** These are the junctions of copies elsewhere in the genome.
+
+Also look at 20 individual reads by hand: 10 from `parent_only` junctions with short reach and 10 from `distant` junctions. For each, give the read name, its transcriptome CIGAR string at the junction, and its genome alignment over the intron (position and CIGAR string, shortened if long). This is for a human reader to see one example of each kind.
+
+### E. Map again with each preset, with mismatches marked
+
+The run 001 alignments have no read sequences (`SEQ` is `*` on secondary records, and `-P` makes every record secondary) and do not mark mismatches. Map the reads to the same transcript FASTA twice more, with `--eqx`, which writes `=` and `X` in the CIGAR string. Nothing else differs from the workflow's command.
+
+```sh
+for preset in map-ont map-hifi; do
+    minimap2 -x $preset -d tx.$preset.mmi $TX_FASTA
+    minimap2 -x $preset --eqx --sam-hit-only -P -t $THREADS -a tx.$preset.mmi $READS \
+        | samtools view -F 4 -b -o tx.$preset.eqx.bam -
+done
+```
+
+Do not sort these BAMs. Steps C and D need the records in the order `junction-evidence` saw them, and an unsorted BAM keeps the order of minimap2's output. Then, for each preset, with prefix `ont_eqx` or `hifi_eqx`:
+
+1. `samtools view -h tx.$preset.eqx.bam | retrodetector junction-evidence --junctions legacy.junctions.tsv --outdir replay --prefix <prefix>`
+2. Step C with that evidence table and `samtools view tx.$preset.eqx.bam`. Keep `--same` and `--diff` from run 001 for both, so that the groups mean the same thing.
+3. Step D with that evidence table and the same `GENOME_BAM`.
+
+Checks and comparisons to report:
+
+- **Control.** `ont_eqx` against `ont_run001`: `python $S/compare_with_legacy.py $LEGACY_SPANNED replay/ont_eqx/ont_eqx.junction_evidence.tsv compare/ont_eqx`. `--eqx` changes how the CIGAR string is written and should not change which alignments are found. Expected: identical. If not, report how many rows differ and stop interpreting the `--eqx` runs against run 001.
+- **Preset.** For `hifi_eqx` against `ont_eqx`, report:
+  - junctions with support, called junctions, and genes with a called junction, for each
+  - of the 952 `parent_only` and the 542 `distant` junctions called in `ont_run001`, how many are called in `hifi_eqx`
+  - junctions called in `hifi_eqx` and not in `ont_eqx`, by group
+  - the reach table of step C and the intron table of step D for `hifi_eqx`
+  - of the 96 genes in the final table of run 001 (`*.retrogenes.final.results.tsv`), how many have at least one called junction in `hifi_eqx`
+- **Mismatches.** From `reach/ont_eqx.junctions.tsv`: for called junctions with a median reach of 15 or less, the distribution of `median_mismatches` and `median_indel_bases`, by group. In simulation, the short stretch past the junction was gapped. I want to know whether a limit on edits in that stretch would separate the two groups in real reads.
+
+`map-ont` took 47 minutes on 31 threads in run 001, while sharing the node. Expect about the same for each mapping here.
+
+### F. The same dry run as run 001, with the flag it lacked
+
+Run report 001 found that the repeat dry run of specification 001 planned all 62 jobs again because the command had no `--use-conda`. That specification is now corrected. Nothing to run here. This item only records that the correction came from your report.
+
+## Known limits of this run
+
+- The groups `parent_only` and `distant` are the legacy workflow's own output on `map-ont` alignments. They are labels for comparison, not truth.
+- `intron_in_reads.py` calls a read `intron_present` when it holds the intron at the parent gene. A read long enough to hold both a nearby copy and the parent gene is counted the same way. These reads are 24 kb, so this can happen for copies within about that distance of the parent. Look at such cases one by one before drawing conclusions from them.
+- Reads without a genome alignment in `GENOME_BAM` (unmapped reads were not kept) count as `not_at_parent`.
+- One sample, one technology, one aligner version.
+
+## Deliverables
+
+Open a pull request against `dev` from a branch named `hpc/003-replay-preset-and-parent-reads` that adds `docs/dev/run-reports/003/` containing:
+
+1. `003-report.md` with:
+   - the commit, tool versions, and the checksum check of the inputs
+   - the exact commands, the Slurm scripts, and every deviation from this specification
+   - wall time and peak memory of each `junction-evidence`, `minimap2`, and analysis step
+   - the results of steps A to E, including the tables asked for above
+   - the 20 reads of step D
+   - anything surprising
+2. The three `junction_evidence.summary.json` files and the three `compare/*.json` files.
+3. The `reach/*.summary.json` and `introns/*.summary.json` files, and the `*.junctions.tsv` files beside them. Each should be well under 1 MB. Skip any file over 5 MB and report its size, line count, and checksum.
+4. The paths and sizes of the files left on cluster storage.
+
+The pull request must not change any tracked file outside `docs/dev/run-reports/003/`.

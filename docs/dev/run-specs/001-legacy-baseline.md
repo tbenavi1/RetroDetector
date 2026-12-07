@@ -61,6 +61,8 @@ Notes:
    Expected: 62 jobs. With placeholder inputs, Snakemake 9.13.7 and 9.27.2 both planned 62. Report the count you get.
 4. Full run inside a Slurm allocation, with `--use-conda` and `--cores` set to the allocated CPU count. Several rules request up to 32 threads. A starting request of 32 CPUs and 64 GB of memory is a guess, not a measurement, so adjust it and report what was needed.
 5. After a successful run, repeat the dry run. Expected: nothing to do. If Snakemake wants to rerun jobs, list them and the reasons it gives. Three rules run `bgzip` on their own inputs, which may cause this.
+
+   > **Correction after the run (6 December 2026).** Repeat the dry run with `--use-conda`, like the full run: `snakemake --snakefile workflow/Snakefile --use-conda --cores 1 --dry-run all`. As written above, the command made Snakemake 9.14.3 plan all 62 jobs again, because the full run had recorded its software environments with `--use-conda` and the dry run compared against none. With the flag, it reported nothing to do. The `bgzip` rules were not the cause. See run report 001, section 5.
 6. Collect the deliverables below.
 
 Stop and report if any single rule runs longer than 24 hours, or if the run fails twice at the same rule.

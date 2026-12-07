@@ -1,15 +1,25 @@
 Run directories and interrupted runs
 ====================================
 
-Every command writes the files of one run into one directory of its own,
-``<outdir>/<prefix>/``. The file names inside start with the prefix too, so a
-file stays recognizable when it is copied elsewhere::
+Every command writes the files of one run into one directory of its own, the
+run directory.
 
-   reference/
-       dmel/
-           dmel.multiexon.fa
-           dmel.transcripts.tsv
-           ...
+* ``prepare-annotation`` and ``junction-evidence`` take ``--outdir`` and
+  ``--prefix``, and write to ``<outdir>/<prefix>/``. The file names inside
+  start with the prefix too, so a file stays recognizable when it is copied
+  elsewhere::
+
+     reference/
+         dmel/
+             dmel.multiexon.fa
+             dmel.transcripts.tsv
+             ...
+
+* ``simulate`` has no prefix. It writes directly to the directory given with
+  ``--outdir``, which is its run directory.
+
+Everything below holds for both. For ``simulate``, read ``<prefix>`` as the
+last part of ``--outdir``.
 
 The rule
 --------
@@ -43,10 +53,17 @@ Failed, terminated, and killed runs
 
 A leftover staging directory is hidden, is never read by any command, and
 does not block anything: the same prefix can be run again at once. It only
-takes up space. Delete it once you know that the run it belonged to has
-ended::
+takes up space.
 
-   rm -r <outdir>/.<prefix>.tmp-*
+Every attempt has a staging directory with its own random name. Delete the
+directory of one attempt, by its full name, once you know that this attempt
+has ended. List them first::
+
+   ls -ld <outdir>/.<prefix>.tmp-*
+   rm -r <outdir>/.<prefix>.tmp-3f9c0d5e8a7b4c1d9e2f6a0b7c8d4e1f
+
+Do not delete them with a wildcard. A retry of the same prefix that is
+running now has a staging directory that matches the same pattern.
 
 Runs that start together
 ------------------------
@@ -68,7 +85,7 @@ the commands do not replace a run directory, remove it in the rule before the
 command, where the workflow manager guarantees that no other job writes the
 same output::
 
-   rm -rf reference/dmel reference/.dmel.tmp-*
+   rm -rf reference/dmel
    retrodetector prepare-annotation ... --outdir reference --prefix dmel
 
 Snakemake removes the declared outputs of a rule before it runs the rule

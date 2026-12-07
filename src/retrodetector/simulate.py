@@ -644,12 +644,13 @@ _SHORTEST_LONG_READ = 500
 def _intervals(
     rng: random.Random, contig: int, depth: float, mean: int, deviation: int, shortest: int
 ) -> Iterator[tuple[int, int]]:
-    """Sample molecules that cover every base of a contig equally often, ends included.
+    """Sample molecules that cover a contig evenly, almost up to its ends.
 
     A molecule may start before the contig or run past its end, and is then cut at the
     contig end, like a molecule from a broken chromosome end. Without this, the last
     few kilobases of every contig would be covered less than the rest. What is left of
-    a cut molecule is dropped when it is shorter than ``shortest``.
+    a cut molecule is dropped when it is shorter than ``shortest``, so the first and
+    last ``shortest`` bases are still covered a little less.
     """
     for _ in range(round(depth * (contig + mean - 1) / mean)):
         length = max(shortest, round(rng.gauss(mean, deviation)))

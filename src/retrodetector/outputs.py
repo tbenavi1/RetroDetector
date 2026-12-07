@@ -27,7 +27,7 @@ import re
 import shutil
 import uuid
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import TextIO
 
@@ -105,14 +105,13 @@ class OutputSet:
         return self._handles
 
     def __exit__(self, exc_type, exc, traceback) -> None:
-        try:
-            for handle in self._handles.values():
-                handle.close()
-        except BaseException as error:
-            # files that could not be closed are not published
-            self._staged.__exit__(type(error), error, error.__traceback__)
-            raise
-        self._staged.__exit__(exc_type, exc, traceback)
+        # Every handle is closed, also after another one has failed to close. An error
+        # from any of them reaches the staging directory, which is then not published.
+        stack = ExitStack()
+        stack.push(self._staged)
+        for handle in self._handles.values():
+            stack.callback(handle.close)
+        stack.__exit__(exc_type, exc, traceback)
 
 
 def tsv_text(value: str) -> str:

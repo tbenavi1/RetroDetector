@@ -30,8 +30,22 @@ exon. An alignment record supports it when both of these hold:
 * at most ``--max-insertions`` read bases are inserted between reference
   positions inside that window (default 10)
 
-A read from the parent gene still carries the intron, which appears as a long
-insertion at the junction, so it fails the second test.
+A read from the parent gene still carries the intron. When the alignment
+shows the whole intron as an insertion at the junction, and the intron is
+longer than ``--max-insertions``, the read fails the second test. That is the
+usual case, and it is not the only one:
+
+* An intron no longer than ``--max-insertions`` passes. Annotations contain
+  such introns, often as a device to mark a frameshift.
+* The aligner can leave the intron out of the alignment. It aligns the exon on
+  one side and extends a few bases past the junction, with a small insertion
+  or deletion. If that reaches ``--junction-overhang`` bases, the read passes
+  with its intron intact. :doc:`simulation` describes this case, and
+  ``tests/data/parent_read_artifact`` in the repository holds 23 such reads
+  with their alignments.
+
+So a supporting read is evidence that should be weighed with the columns of
+the evidence table, and not proof that an intron is missing.
 
 These are the rules of the original workflow script, reproduced exactly. One
 known weakness is kept for now: deleted or skipped reference bases cover the

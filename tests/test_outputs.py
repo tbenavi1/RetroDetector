@@ -92,15 +92,37 @@ def test_a_failure_while_publishing_leaves_nothing(tmp_path, monkeypatch):
     assert listing(tmp_path) == []
 
 
-def test_a_file_that_cannot_be_closed_is_not_published(tmp_path):
+@pytest.mark.parametrize("failing", ["table", "summary"])
+def test_a_file_that_cannot_be_closed_is_not_published(tmp_path, failing):
+    """Whichever file fails to close, the others are still closed and nothing appears."""
+
     class Unclosable:
+        def __init__(self, real):
+            self.real = real
+
+        def write(self, text):
+            self.real.write(text)
+
         def close(self):
+            self.real.close()
             raise OSError("no space left on device")
 
     with pytest.raises(OSError, match="no space left"):
         with OutputSet(tmp_path, "run", SUFFIXES) as handles:
-            handles["table"].write("a\n")
-            handles["extra"] = Unclosable()
+            real = dict(handles)
+            handles[failing] = Unclosable(real[failing])
+            for handle in handles.values():
+                handle.write("a\n")
+    assert all(handle.closed for handle in real.values())
+    assert listing(tmp_path) == []
+
+
+def test_every_file_is_closed_when_the_run_itself_fails(tmp_path):
+    with pytest.raises(ValueError, match="bad input"):
+        with OutputSet(tmp_path, "run", SUFFIXES) as handles:
+            real = dict(handles)
+            raise ValueError("bad input")
+    assert all(handle.closed for handle in real.values())
     assert listing(tmp_path) == []
 
 

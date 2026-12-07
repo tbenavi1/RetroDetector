@@ -18,6 +18,7 @@ import csv
 import json
 import sys
 from collections import Counter
+from pathlib import Path
 
 
 def main() -> None:
@@ -56,6 +57,7 @@ def main() -> None:
         "new_junctions_with_10_reads": called(new),
         "identical": not only_legacy and not only_new,
     }
+    Path(prefix).parent.mkdir(parents=True, exist_ok=True)
     with open(prefix + ".json", "w") as handle:
         json.dump(result, handle, indent=2)
         handle.write("\n")

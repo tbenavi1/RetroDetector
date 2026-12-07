@@ -2,6 +2,7 @@
 
     samtools view BAM | python junction_reach.py EVIDENCE.tsv SUPPORT.tsv OUT_PREFIX \
         [--same BEST.AS.same --diff BEST.AS.diff]
+    python junction_reach.py --reach-only EVIDENCE.tsv SUPPORT.tsv OUT_PREFIX [...]
 
 A read of a spliced copy aligns across a junction and on through the next exon. A read
 of the parent gene that still holds the intron can also be counted, when the aligner
@@ -18,8 +19,12 @@ For each supporting record and junction of the evidence table:
 
 The SAM records on standard input must be the ones that were given to
 ``junction-evidence``, in the same order, with or without a header. They are matched
-to the evidence table by record number. Without standard input (a terminal), only
-reach is reported.
+to the evidence table by record number, and every supporting record must be found
+with the same read name, transcript, flag, start, and end as in the evidence table.
+Anything else is an error, so that a truncated or wrong stream cannot give a result.
+
+With ``--reach-only`` no SAM input is read, and the indel and mismatch columns are
+dots. Reach comes from the evidence table alone.
 
 Each molecule is represented by its record with the longest reach. Output:
 
@@ -46,9 +51,16 @@ import re
 import statistics
 import sys
 from collections import defaultdict
+from pathlib import Path
 
 OPERATION = re.compile(r"(\d+)([MIDNSHP=X])")
 THRESHOLDS = (15, 20, 30, 50)
+
+
+def reference_end(cigar: str, start: int) -> int:
+    return (
+        start - 1 + sum(int(n) for n, operation in OPERATION.findall(cigar) if operation in "MDN=X")
+    )
 
 
 def stretch_counts(cigar: str, start: int, low: int, high: int) -> tuple[int, int | None]:
@@ -88,6 +100,9 @@ def main() -> None:
     parser.add_argument("out_prefix")
     parser.add_argument("--same")
     parser.add_argument("--diff")
+    parser.add_argument(
+        "--reach-only", action="store_true", help="read no SAM input and report reach alone"
+    )
     args = parser.parse_args()
     same, diff = genes_of(args.same), genes_of(args.diff)
     grouped = bool(args.same or args.diff)
@@ -100,25 +115,52 @@ def main() -> None:
                 by_record[int(row["record_number"])].append(row)
 
     cigars: dict[int, str] = {}
-    if not sys.stdin.isatty():
+    if not args.reach_only:
+        if sys.stdin.isatty():
+            raise SystemExit(
+                "no SAM records on standard input. Pipe in the records that were given to "
+                "junction-evidence, or pass --reach-only."
+            )
         number = 0
         for line in sys.stdin:
             if line.startswith("@") or not line.strip():
                 continue
             number += 1
-            if number in by_record:
-                fields = line.split("\t", 6)
-                row = by_record[number][0]
-                if fields[0] != row["read_name"] or fields[2] != row["transcript_id"]:
-                    raise SystemExit(
-                        f"record {number} is {fields[0]} on {fields[2]}, and the evidence table "
-                        f"has {row['read_name']} on {row['transcript_id']}. The SAM records "
-                        "must be the ones given to junction-evidence, in the same order."
-                    )
-                cigars[number] = fields[5]
+            if number not in by_record:
+                continue
+            fields = line.split("\t", 6)
+            row = by_record[number][0]
+            if len(fields) < 6:
+                raise SystemExit(f"record {number} of the SAM input has fewer than 6 fields")
+            found = (
+                fields[0],
+                fields[1],
+                fields[2],
+                fields[3],
+                str(reference_end(fields[5], int(fields[3])) if fields[3].isdecimal() else ""),
+            )
+            expected = (
+                row["read_name"],
+                row["flag"],
+                row["transcript_id"],
+                row["alignment_start"],
+                row["alignment_end"],
+            )
+            if found != expected:
+                raise SystemExit(
+                    f"record {number} of the SAM input does not match the evidence table.\n"
+                    f"  read name, flag, transcript, start, end in the SAM input: {found}\n"
+                    f"  in the evidence table:                                   {expected}\n"
+                    "The SAM records must be the ones given to junction-evidence, in the same "
+                    "order."
+                )
+            cigars[number] = fields[5]
         missing = len(by_record) - len(cigars)
-        if cigars and missing:
-            raise SystemExit(f"{missing} supporting records are not in the SAM input")
+        if missing:
+            raise SystemExit(
+                f"{missing} of {len(by_record)} supporting records are not in the SAM input, "
+                f"which has {number} records. Is the input complete?"
+            )
 
     # the best record of each molecule at each junction
     best: dict[tuple, dict[tuple, tuple]] = defaultdict(dict)
@@ -168,6 +210,7 @@ def main() -> None:
             **{f"still_called_counting_only_reach_over_{t}": 0 for t in THRESHOLDS},
         }
     )
+    Path(args.out_prefix).parent.mkdir(parents=True, exist_ok=True)
     with open(args.out_prefix + ".junctions.tsv", "w") as out:
         out.write(
             "gene_id\ttranscript_id\tjunction_index\tjunction_position\tgroup\tmolecules\t"
@@ -211,6 +254,8 @@ def main() -> None:
             )
     result = {
         "min_support": minimum,
+        "reach_only": args.reach_only,
+        "supporting_records": len(by_record),
         "cigars_read": len(cigars),
         "groups": dict(sorted(summary.items())),
     }

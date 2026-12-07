@@ -261,6 +261,26 @@ def test_a_single_missing_length_is_unknown_and_a_bad_one_is_an_error(tmp_path):
             load_junctions(table(tmp_path / "bad.tsv", {"tx": bad}))
 
 
+def test_lengths_stay_with_their_junctions_whatever_the_row_order(tmp_path):
+    path = tmp_path / "shuffled.tsv"
+    path.write_text(
+        "gene_id\ttranscript_id\tjunction_index\tjunction_position\tintron_length\n"
+        "g2\tsecond\t2\t90\t7\n"
+        "g1\tfirst\t3\t300\t33\n"
+        "g2\tsecond\t1\t40\t\n"
+        "g1\tfirst\t1\t100\t11\n"
+        "g1\tfirst\t2\t200\t22\n"
+    )
+    loaded = load_junctions(path)
+    # transcripts in the order they first appear, junctions by index
+    assert list(loaded) == ["second", "first"]
+    assert loaded["first"] == TranscriptJunctions(
+        "g1", ((1, 100), (2, 200), (3, 300)), (11, 22, 33)
+    )
+    assert loaded["second"] == TranscriptJunctions("g2", ((1, 40), (2, 90)), (None, 7))
+    assert loaded["second"].intron_length(2) == 7 and loaded["second"].intron_length(1) is None
+
+
 def test_the_command_line_reports_what_was_set_aside(tmp_path, capsys):
     records = intact_parent("ten", 10) + spliced_control("ten") + spliced_control("eleven")
     alignments = tmp_path / "reads.sam"

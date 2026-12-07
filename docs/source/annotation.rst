@@ -113,9 +113,12 @@ How transcripts are built
 * The command writes nothing if it fails, and it fails if no transcript is
   usable, for example when contig names differ between the two inputs.
 
-A junction whose intron is shorter than the ``max_insertions`` threshold
-cannot be told apart from a small insertion. The ``intron_length`` column is
-there so that the caller can leave such junctions out.
+A junction whose intron is at most ``--max-insertions`` bases long cannot
+show that the intron is missing, because a read that still holds the intron
+passes the evidence test as well. This command keeps such junctions, with
+their coordinates and their ``intron_length``. ``junction-evidence`` reads
+that column and, by default, reports their evidence without calling them (see
+:doc:`evidence`).
 
 Use with the current workflow
 -----------------------------

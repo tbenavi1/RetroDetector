@@ -95,9 +95,15 @@ with the original workflow.
 
 The summary says how many junctions of the table are in each class, how many
 uninformative ones had support, and how many of those reached the minimum.
+These numbers count rows of the junction table, so one junction of one
+transcript each. An intron that several transcripts share is counted once for
+each of them.
 
-How common are such introns? In the annotations of HPC run 002, introns of 10
-bases or fewer numbered 37 in GENCODE v50, 243 in the NCBI human annotation,
+How common are such introns? HPC run 002 counted each distinct combination of
+contig, start, end, and strand once. At the same length threshold, that count
+equals the row count above when no such intron is shared by transcripts, and
+is lower when any is shared. Distinct introns of 10 bases or fewer numbered
+37 in GENCODE v50, 243 in the NCBI human annotation,
 28 in the Ensembl Plants *Arabidopsis* annotation, 2 in the NCBI fly GFF3,
 and none in the NCBI fly GTF. In the human annotations nearly all are 1 or 2
 bases. In *Arabidopsis* most are exactly 10. RefSeq annotations use very
@@ -169,7 +175,10 @@ junction it supports:
 support: the junction, its ``intron_length`` and ``junction_informative``
 class, the number of distinct molecules (``supporting_molecules``), and
 ``meets_min_support``. That last column is ``yes`` when the count reaches
-``--min-support`` (default 10) and the junction is not of class ``no``.
+``--min-support`` (default 10) and the junction is not of class ``no``. With
+``--count-uninformative-junctions`` the class is not considered, so a row can
+then have ``junction_informative`` ``no`` and ``meets_min_support`` ``yes``.
+The summary records whether the option was used.
 
 A record whose read name is ``*``, the SAM value for a missing name, cannot be
 matched to other records of the same molecule. Such records are written to the

@@ -174,8 +174,8 @@ def load_junctions(path: Path) -> dict[str, TranscriptJunctions]:
     with an empty value, is accepted, and the intron length of those junctions is
     unknown.
     """
-    grouped: dict[str, dict[int, int]] = defaultdict(dict)
-    lengths: dict[tuple[str, int], int | None] = {}
+    # per transcript: junction index -> (position, intron length or None)
+    grouped: dict[str, dict[int, tuple[int, int | None]]] = defaultdict(dict)
     genes: dict[str, str] = {}
     with open(path, newline="") as handle:
         reader = csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE)
@@ -202,16 +202,19 @@ def load_junctions(path: Path) -> dict[str, TranscriptJunctions]:
                     f"{path}, line {number}: junction {index} of transcript {transcript_id} is "
                     "listed more than once"
                 )
-            grouped[transcript_id][index] = position
             length = (row.get("intron_length") or "").strip()
             if length and (not length.isdecimal() or int(length) < 1):
                 raise EvidenceError(
                     f"{path}, line {number}: intron_length must be a positive integer or empty"
                 )
-            lengths[(transcript_id, index)] = int(length) if length else None
+            grouped[transcript_id][index] = (position, int(length) if length else None)
     table = {}
-    for transcript_id, by_index in grouped.items():
-        junctions = tuple(sorted(by_index.items()))
+    for transcript_id in list(grouped):
+        # taken out one at a time, in file order, so that the two forms of the table do
+        # not both exist in full
+        by_index = grouped.pop(transcript_id)
+        ordered = sorted(by_index.items())
+        junctions = tuple((index, position) for index, (position, _length) in ordered)
         positions = [position for _, position in junctions]
         if any(later <= earlier for earlier, later in zip(positions, positions[1:], strict=False)):
             raise EvidenceError(
@@ -219,9 +222,9 @@ def load_junctions(path: Path) -> dict[str, TranscriptJunctions]:
                 "with the junction index"
             )
         table[transcript_id] = TranscriptJunctions(
-            genes[transcript_id],
+            genes.pop(transcript_id),
             junctions,
-            tuple(lengths[(transcript_id, index)] for index, _ in junctions),
+            tuple(length for _index, (_position, length) in ordered),
         )
     return table
 

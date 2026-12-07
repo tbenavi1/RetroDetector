@@ -5,9 +5,12 @@ without the intron, is evidence that a spliced copy of the gene exists in the ge
 This module turns alignment records into explicit evidence rows, one per alignment and
 junction, and counts the distinct molecules that support each junction.
 
-This first version reproduces the decisions of the legacy
-``find_retrogene_alignments_long.py``. It adds columns that describe each alignment, but
-does not change which alignments count.
+Which alignment records count is decided exactly as in the legacy
+``find_retrogene_alignments_long.py``, and every such record is written to the evidence
+table. One thing differs when junctions are called: a junction whose annotated intron is
+no longer than the insertion allowance is uninformative, because a read that still holds
+the intron passes the same test. Such junctions keep their evidence rows and their
+counts, and are not called. See ``junction_informative``.
 """
 
 from __future__ import annotations
@@ -25,7 +28,7 @@ from .cigar import clip_lengths, junction_window, parse_cigar, read_length, refe
 from .errors import RetroDetectorError
 from .outputs import OutputSet
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 MISSING_READ_NAME = "*"  # SAM value for a read name that is not available
 
 _OUTPUTS = {
@@ -65,6 +68,8 @@ class JunctionEvidence:
     window_inserted: int  # see retrodetector.cigar.junction_window
     window_aligned_left: int
     window_aligned_right: int
+    intron_length: int | str  # annotated length of the intron, or "" when not known
+    junction_informative: str  # yes, no, or unknown. See junction_informative().
 
     @property
     def molecule(self) -> tuple[str, str] | None:
@@ -85,6 +90,8 @@ SUPPORT_COLUMNS = (
     "transcript_id",
     "junction_index",
     "junction_position",
+    "intron_length",
+    "junction_informative",
     "supporting_molecules",
     "meets_min_support",
 )
@@ -94,6 +101,32 @@ SUPPORT_COLUMNS = (
 class TranscriptJunctions:
     gene_id: str
     junctions: tuple[tuple[int, int], ...]  # (junction_index, junction_position), in order
+    # annotated intron length of each junction, in the same order. None where the
+    # junction table does not give it. Empty when the table has no such column.
+    intron_lengths: tuple[int | None, ...] = ()
+
+    def intron_length(self, junction_index: int) -> int | None:
+        for (index, _position), length in zip(self.junctions, self.intron_lengths, strict=False):
+            if index == junction_index:
+                return length
+        return None
+
+
+def junction_informative(intron_length: int | None, max_insertions: int) -> str:
+    """Whether support for a junction can show that its intron is missing.
+
+    A read that still holds the intron shows it as inserted bases at the junction. The
+    evidence rule accepts up to ``max_insertions`` inserted bases, so it accepts that
+    read whenever the intron is that short. Annotations contain such introns, for
+    example as a way to write a frameshift. Support for their junctions cannot tell a
+    spliced copy from the gene itself.
+
+    Returns "no" when the intron is at most ``max_insertions`` long, "yes" when it is
+    longer, and "unknown" when the junction table gives no length.
+    """
+    if intron_length is None:
+        return "unknown"
+    return "no" if intron_length <= max_insertions else "yes"
 
 
 @dataclass
@@ -121,6 +154,12 @@ class EvidenceSummary:
     junctions_meeting_min_support: int = 0
     transcripts_meeting_min_support: int = 0
     genes_meeting_min_support: int = 0
+    count_uninformative_junctions: bool = False
+    junctions_in_junction_table: int = 0
+    uninformative_junctions_in_junction_table: int = 0
+    junctions_with_unknown_intron_length: int = 0
+    uninformative_junctions_with_support: int = 0
+    uninformative_junctions_reaching_min_support: int = 0
     supporting_records_by_origin: dict[str, int] = field(default_factory=dict)
 
 
@@ -130,8 +169,13 @@ def load_junctions(path: Path) -> dict[str, TranscriptJunctions]:
     Fields are read literally, with no quoting rules, which is how they are written.
     Each transcript must list every junction index once, with positions that increase
     with the index.
+
+    The ``intron_length`` column is used when present. A table without it, or a row
+    with an empty value, is accepted, and the intron length of those junctions is
+    unknown.
     """
     grouped: dict[str, dict[int, int]] = defaultdict(dict)
+    lengths: dict[tuple[str, int], int | None] = {}
     genes: dict[str, str] = {}
     with open(path, newline="") as handle:
         reader = csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE)
@@ -159,6 +203,12 @@ def load_junctions(path: Path) -> dict[str, TranscriptJunctions]:
                     "listed more than once"
                 )
             grouped[transcript_id][index] = position
+            length = (row.get("intron_length") or "").strip()
+            if length and (not length.isdecimal() or int(length) < 1):
+                raise EvidenceError(
+                    f"{path}, line {number}: intron_length must be a positive integer or empty"
+                )
+            lengths[(transcript_id, index)] = int(length) if length else None
     table = {}
     for transcript_id, by_index in grouped.items():
         junctions = tuple(sorted(by_index.items()))
@@ -168,7 +218,11 @@ def load_junctions(path: Path) -> dict[str, TranscriptJunctions]:
                 f"{path}: junction positions of transcript {transcript_id} do not increase "
                 "with the junction index"
             )
-        table[transcript_id] = TranscriptJunctions(genes[transcript_id], junctions)
+        table[transcript_id] = TranscriptJunctions(
+            genes[transcript_id],
+            junctions,
+            tuple(lengths[(transcript_id, index)] for index, _ in junctions),
+        )
     return table
 
 
@@ -275,7 +329,10 @@ def direct_evidence(
             raise EvidenceError(f"alignment record {number}: {error}") from None
         alignment_end = position + reference_length(operations) - 1
         supported = False
-        for junction_index, junction_position in transcript.junctions:
+        intron_lengths = transcript.intron_lengths or (None,) * len(transcript.junctions)
+        for (junction_index, junction_position), intron_length in zip(
+            transcript.junctions, intron_lengths, strict=True
+        ):
             if not (
                 position + junction_overhang - 1
                 <= junction_position
@@ -317,6 +374,8 @@ def direct_evidence(
                 window_inserted=window.inserted,
                 window_aligned_left=window.aligned_left,
                 window_aligned_right=window.aligned_right,
+                intron_length="" if intron_length is None else intron_length,
+                junction_informative=junction_informative(intron_length, max_insertions),
             )
     if not header_checked:
         check_header()
@@ -341,6 +400,7 @@ def write_junction_evidence(
     junction_overhang: int = 10,
     max_insertions: int = 10,
     min_support: int = 10,
+    count_uninformative: bool = False,
 ) -> EvidenceSummary:
     """Write the evidence table, the per-junction support table, and a summary.
 
@@ -348,6 +408,12 @@ def write_junction_evidence(
     with at least one record supporting the junction. Records whose read name is missing
     are written to the evidence table and counted in the summary, but cannot be assigned
     to a molecule and do not add to support.
+
+    A junction meets the minimum support when it has that many molecules and is not
+    uninformative (see ``junction_informative``). Uninformative junctions keep their
+    rows and counts in both tables. ``count_uninformative`` lets them meet the minimum
+    too. A junction of unknown intron length is treated as informative, and the summary
+    says how many there are.
     """
     if junction_overhang < 1:
         raise EvidenceError("junction_overhang must be at least 1")
@@ -360,11 +426,18 @@ def write_junction_evidence(
         junction_overhang=junction_overhang,
         max_insertions=max_insertions,
         min_support=min_support,
+        count_uninformative_junctions=count_uninformative,
     )
     support: dict[tuple[str, int], set[tuple[str, str]]] = defaultdict(set)
     molecules: set[tuple[str, str]] = set()
     with OutputSet(outdir, prefix, _OUTPUTS) as handles:
         junctions = load_junctions(Path(junction_table))
+        for transcript in junctions.values():
+            known = transcript.intron_lengths or (None,) * len(transcript.junctions)
+            classes = [junction_informative(length, max_insertions) for length in known]
+            summary.junctions_in_junction_table += len(classes)
+            summary.uninformative_junctions_in_junction_table += classes.count("no")
+            summary.junctions_with_unknown_intron_length += classes.count("unknown")
         handles["evidence"].write("\t".join(EVIDENCE_COLUMNS) + "\n")
         for evidence in direct_evidence(
             sam_lines, junctions, junction_overhang, max_insertions, summary
@@ -381,13 +454,20 @@ def write_junction_evidence(
             transcript = junctions[transcript_id]
             position = dict(transcript.junctions)[junction_index]
             count = len(support[(transcript_id, junction_index)])
+            intron_length = transcript.intron_length(junction_index)
+            informative = junction_informative(intron_length, max_insertions)
             meets = count >= min_support
+            if informative == "no":
+                summary.uninformative_junctions_with_support += 1
+                summary.uninformative_junctions_reaching_min_support += meets
+                meets = meets and count_uninformative
             if meets:
                 summary.junctions_meeting_min_support += 1
                 passing_transcripts.add(transcript_id)
                 passing_genes.add(transcript.gene_id)
             handles["support"].write(
-                f"{transcript.gene_id}\t{transcript_id}\t{junction_index}\t{position}\t{count}\t"
+                f"{transcript.gene_id}\t{transcript_id}\t{junction_index}\t{position}\t"
+                f"{'' if intron_length is None else intron_length}\t{informative}\t{count}\t"
                 f"{'yes' if meets else 'no'}\n"
             )
         summary.supporting_molecules = len(molecules)

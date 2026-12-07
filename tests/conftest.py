@@ -64,16 +64,25 @@ def sam_lines_from_minimap2(aligner, reads) -> list[str]:
 def long_read_run(tmp_path_factory):
     """Return a function that simulates long reads and finds junction support for them.
 
-    The reads are aligned to the spliced transcripts with minimap2, using the preset and
-    the all-chains flag of the workflow, and then passed through the workflow's
+    The reads are aligned to the spliced transcripts with minimap2, keeping all chains
+    as the workflow does, and then passed through the workflow's
     long-read junction script with its default thresholds. Results are cached, since
     several tests look at the same run.
+
+    The default preset is map-ont, which the original workflow used for every long-read
+    technology and with which the parent-read defect was found. The workflow now uses
+    the preset of the technology.
     """
     mappy = pytest.importorskip("mappy", reason="needs minimap2's Python module")
     cache: dict = {}
 
-    def run(seed: int, cdna_fraction: float = 0.0, long_depth: float = 30.0):
-        key = (seed, cdna_fraction, long_depth)
+    def run(
+        seed: int,
+        cdna_fraction: float = 0.0,
+        long_depth: float = 30.0,
+        preset: str = "map-ont",
+    ):
+        key = (seed, cdna_fraction, long_depth, preset)
         if key in cache:
             return cache[key]
         root = tmp_path_factory.mktemp(f"long{seed}")
@@ -86,7 +95,7 @@ def long_read_run(tmp_path_factory):
         )
         aligner = mappy.Aligner(
             str(root / "ref/annotation/annotation.multiexon.fa"),
-            preset="map-ont",
+            preset=preset,
             extra_flags=ALL_CHAINS,
         )
         reads = {read.name: read for read in simulate_long_reads(simulation)}
@@ -110,6 +119,7 @@ def long_read_run(tmp_path_factory):
                     spanning[where][junction.origin].add(read.name)
         cache[key] = SimpleNamespace(
             simulation=simulation,
+            root=root,
             reads=reads,
             sam_lines=lines,
             junction_table=root / "ref/annotation/annotation.legacy.junctions.tsv",

@@ -18,19 +18,23 @@ rule bwa_index_transcriptome:
         "bwa index {input}"
 
 
-# we use more pemissive map-ont when mapping to transcriptome for all long-read technologies
+# The transcriptome is indexed and mapped with the preset of the sequencing technology,
+# like the genome. The original workflow used the more permissive map-ont for every
+# long-read technology. Set transcriptome_minimap_preset in the config to get that back.
 rule minimap_index_transcriptome:
     input:
         "results/Transcriptome/{ref}/{ref}.multiexontranscriptome.fna.gz",
     output:
-        "results/Transcriptome/{ref}/{ref}.multiexontranscriptome.mmi",
+        "results/Transcriptome/{ref}/{ref}.multiexontranscriptome.{tech}.mmi",
+    params:
+        preset=get_transcriptome_minimap_preset,
     threads: 3
     conda:
         "../envs/minimap.yaml"
     log:
-        "logs/minimap_index_transcriptome/{ref}.log",
+        "logs/minimap_index_transcriptome/{ref}.{tech}.log",
     shell:
-        "minimap2 -x map-ont -d {output} {input}"
+        "minimap2 -x {params.preset} -d {output} {input}"
 
 
 # Index genome according to short-read/long-read sequencing technology
@@ -101,7 +105,7 @@ rule bwa_mem_transcriptome_short:
 
 rule minimap_transcriptome_long:
     input:
-        mmi="results/Transcriptome/{ref}/{ref}.multiexontranscriptome.mmi",
+        mmi="results/Transcriptome/{ref}/{ref}.multiexontranscriptome.{tech}.mmi",
         reads=lambda wildcards: config["fastqs"][wildcards.sample][wildcards.tech][
             int(wildcards.i)
         ],
@@ -109,13 +113,15 @@ rule minimap_transcriptome_long:
         temp(
             "results/BAMS/{ref}/{sample}/transcriptome/{tech}/{ref}.{sample}.transcriptome.{tech}.{i,[0-9]+}.sam"
         ),
+    params:
+        preset=get_transcriptome_minimap_preset,
     threads: 31
     conda:
         "../envs/minimap.yaml"
     log:
         "logs/minimap_transcriptome_long/{ref}.{sample}.{tech}.{i}.log",
     shell:
-        "minimap2 -x map-ont --sam-hit-only -P -t {threads} -a {input.mmi} {input.reads} > {output}"
+        "minimap2 -x {params.preset} --sam-hit-only -P -t {threads} -a {input.mmi} {input.reads} > {output}"
 
 
 # Map real short and long reads to genome

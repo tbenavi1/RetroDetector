@@ -234,6 +234,30 @@ def test_reads_from_the_parent_gene_support_its_junction_in_a_live_run(long_read
     assert truly_spanning(run, "tx017", 4) == set()
 
 
+def test_the_hifi_preset_does_not_extend_past_the_junction(long_read_run):
+    """The same reads, aligned with map-hifi instead of map-ont.
+
+    Measured with minimap2 2.31 at 30x. With map-ont, seeds 13, 14, and 15 give 78
+    supporting reads that do not span their junction, at 6 junctions. With map-hifi
+    there are none, in any of seeds 11 to 15. map-hifi charges more for mismatches and
+    gaps relative to a match, so a gapped extension of ten bases does not pay. The cost
+    is small: of 3,693 spanning reads in the five simulations, 32 are not reported with
+    map-hifi and 12 with map-ont.
+    """
+    run = long_read_run(ARTIFACT_SEED, preset="map-hifi")
+    if run.mappy_version != "2.31":
+        pytest.skip(f"measured with minimap2 2.31, this is {run.mappy_version}")
+    assert reported_without_spanning(run) == {}
+    assert reported(run, "tx017", 4) == set()
+    # the copies are still found
+    for label in RETROCOPIES:
+        event = run.events[label]
+        for junction in event.retained_junctions:
+            spanning = truly_spanning(run, event.transcript_id, junction.index, event.event_id)
+            found = reported(run, event.transcript_id, junction.index) & spanning
+            assert len(found) >= 0.8 * len(spanning) > 0, (label, junction.index)
+
+
 def load_saved_artifact() -> tuple[list[str], dict[str, dict]]:
     lines = (ARTIFACT_DATA / "alignments.sam").read_text().splitlines(keepends=True)
     header, *rows = (ARTIFACT_DATA / "reads.tsv").read_text().splitlines()

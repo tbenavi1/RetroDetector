@@ -38,6 +38,15 @@ def get_minimap_preset(wildcards):
         return "map-ont"
 
 
+def get_transcriptome_minimap_preset(wildcards):
+    """Preset for mapping long reads to the spliced transcripts.
+
+    By default the preset of the sequencing technology, as for the genome. The config
+    key transcriptome_minimap_preset overrides it for every long-read technology.
+    """
+    return config.get("transcriptome_minimap_preset") or get_minimap_preset(wildcards)
+
+
 def get_sorted_bam_transcriptome_short(wildcards):
     files = []
     if "short" in config["fastqs"][wildcards.sample]:

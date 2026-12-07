@@ -11,6 +11,15 @@ The example sets three user-configurable thresholds.
 * ``max_insertions`` (10 bp) is the maximum total inserted length inside
   that window.
 
+Long reads are mapped to the genome and to the spliced transcripts with the
+minimap2 preset of their sequencing technology: ``map-hifi`` for
+``pacbio_hifi``, ``map-pb`` for ``pacbio_clr``, and ``map-ont`` for ``ont``.
+The original workflow mapped every long-read technology to the transcripts
+with the more permissive ``map-ont``. In simulations that preset let reads of
+the parent gene count as junction support, and ``map-hifi`` did not (see
+:doc:`simulation`). To use ``map-ont`` for the transcripts regardless of the
+technology, set ``transcriptome_minimap_preset: map-ont`` in the config.
+
 The paired-end branch also uses a transcriptomic fragment range of 215–485 bp
 and at least 30 CIGAR ``M`` bases per mate for between-mate evidence.
 At least one strong read name must support a qualifying junction. A read that

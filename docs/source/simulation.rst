@@ -209,6 +209,15 @@ A *supporting read* is a read the stage reports for a junction.
        - ``tx012`` junction 6
        - 3
 
+  The table is for the ``map-ont`` preset of minimap2, which the original
+  workflow used for every long-read technology. With ``map-hifi`` on the same
+  reads there was no such read in any of the five simulations: ``map-hifi``
+  charges more for mismatches and gaps, so a gapped extension of ten bases
+  does not pay. Of 3,693 spanning reads, 32 were not reported with
+  ``map-hifi`` and 12 with ``map-ont``. The workflow now maps with the preset
+  of the sequencing technology. The defect remains for reads that are mapped
+  with ``map-ont``.
+
   For seed 14, every one of the 33 reads contains the exon end at the parent
   gene with its intron, on the haplotype the read came from. The other seeds
   were not checked read by read. The 23 reads of ``tx017`` are saved with

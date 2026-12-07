@@ -39,6 +39,12 @@ chroms:
 
 #Advanced parameters
 
+#Long reads are mapped to the spliced transcripts with the minimap2 preset
+#of their sequencing technology: map-hifi, map-pb, or map-ont.
+#The original workflow used map-ont for every long-read technology.
+#Uncomment the next line to do that again.
+#transcriptome_minimap_preset: map-ont
+
 #For both short and long reads, we require at least read_support
 #supporting reads/read pairs before we say that there is
 #sufficient evidence that a particular exon-exon junction

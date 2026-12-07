@@ -78,7 +78,8 @@ transcript table say what each model is and whether it is in the reference.
    * - ``gene_type``
      - The biotype of the gene: its ``gene_biotype``, ``gene_type``, or
        ``biotype`` attribute, or else the feature type of the gene in a GFF3
-       file. Empty when the annotation gives none.
+       file. Empty when the annotation gives none, or when a GFF3 transcript
+       has no gene above it.
    * - ``transcript_type``
      - The same for the transcript: ``transcript_biotype``,
        ``transcript_type``, or ``biotype``, or else its GFF3 feature type,
@@ -86,7 +87,10 @@ transcript table say what each model is and whether it is in the reference.
        for the model.
    * - ``model``
      - ``transcript`` when the annotation has a transcript feature.
-       ``gene_exons`` when the exons are attached to the gene itself.
+       ``gene_exons`` when the exons are attached to the gene itself. In
+       GFF3 the feature type of the exons' parent decides: ``gene``,
+       ``pseudogene``, and types ending in ``_gene`` are genes, and anything
+       else is a transcript. A GTF exon always names a transcript.
    * - ``pseudogene``
      - ``yes`` when the annotation marks the gene as a pseudogene, by its
        feature type, its biotype, or ``pseudo=true``.
@@ -112,9 +116,16 @@ release has only a gene line for these pseudogenes, so it never produced a
 model for them, while the GFF3 file did. In the NCBI *Drosophila
 melanogaster* annotation (Release 6 plus ISO1 MT, files dated December 2023),
 the GFF3 file has 311 such models, 139 of them with more than one exon. With
-them left out, the GFF3 and the GTF file give the same reference: 29,234
-multi-exon transcripts and the same 60,237 distinct introns. The summary
-counts these models under ``gene_level_pseudogene_models``.
+them left out, the GFF3 and the GTF file give the same number of multi-exon
+transcripts, 29,234, and the same 60,237 distinct intron coordinates. The
+summary counts these models under ``gene_level_pseudogene_models``.
+
+The two files still name their transcripts differently, so a FASTA made from
+one cannot stand in for a FASTA made from the other. The GFF3 identifiers
+carry a prefix, such as ``rna-``. HPC run 002 also found 332 models, 16 of
+them with more than one exon, that have the same gene and exons in both files
+and an unrelated identifier in the GTF file, such as
+``unassigned_transcript_1``.
 
 Annotation sources differ in what they call a transcript. Ensembl gives
 every pseudogene a transcript feature, so its pseudogenes are in the
@@ -158,7 +169,12 @@ How transcripts are built
   with several parents belongs to each of them. The gene is the top-level
   ancestor of the transcript, found by following ``Parent`` upwards. Exons
   attached directly to a top-level feature give a model that is its own
-  gene, with ``model`` ``gene_exons`` in the transcript table.
+  gene. When that feature is a gene, the model has ``model`` ``gene_exons``
+  in the transcript table. When it is a transcript without a gene, the model
+  is a transcript like any other.
+* In GTF, the types of a gene and of a transcript are looked up by their
+  identifiers, so they are found whether the file states them on the ``gene``
+  and ``transcript`` rows or repeats them on the exons, and in any row order.
 * GFF3 relationships are resolved after the whole file has been read, so the
   order of lines, and of the IDs inside a ``Parent`` attribute, does not
   change the result. A transcript is left out when it or one of its ancestors

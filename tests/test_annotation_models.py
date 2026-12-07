@@ -252,6 +252,81 @@ def test_other_ways_of_writing_types(tmp_path):
     assert raw.pseudogenes == {"ENSG1"} and raw.gene_level == set()
 
 
+def test_a_transcript_feature_without_a_gene_is_still_a_transcript(tmp_path):
+    """The feature type of the exons' parent decides, not whether it has a gene above it."""
+    text = (
+        "##gff-version 3\n"
+        "chr1\tX\ttranscript\t201\t340\t.\t+\t.\tID=lone;pseudo=true\n"
+        + "\n".join(exon_lines("lone", [(201, 250), (301, 340)]))
+        + "\nchr1\tX\tmRNA\t401\t540\t.\t+\t.\tID=lone_mrna\n"
+        + "\n".join(exon_lines("lone_mrna", [(401, 450), (501, 540)]))
+        + "\nchr1\tX\tncRNA_gene\t601\t740\t.\t+\t.\tID=gene_only\n"
+        + "\n".join(exon_lines("gene_only", [(601, 650), (701, 740)]))
+        + "\n"
+    )
+    summary, out = prepare(tmp_path, text, ".gff3", "lone")
+    rows = {row["transcript_id"]: row for row in read_table(out / "annotation.transcripts.tsv")}
+    described = {
+        name: tuple(
+            row[c] for c in ("gene_type", "transcript_type", "model", "pseudogene", "reference")
+        )
+        for name, row in rows.items()
+    }
+    assert described == {
+        # an explicit transcript of a pseudogene stays in the reference
+        "lone": ("", "transcript", "transcript", "yes", "yes"),
+        "lone_mrna": ("", "mRNA", "transcript", "no", "yes"),
+        # exons on a gene of any kind are a model without a transcript
+        "gene_only": ("ncRNA_gene", "", "gene_exons", "no", "yes"),
+    }
+    assert summary.junctions == 3
+    assert summary.gene_level_models == 1 and summary.gene_level_pseudogene_models == 0
+    assert fasta_names(out / "annotation.multiexon.fa") == ["lone", "lone_mrna", "gene_only"]
+
+
+def gtf_row(kind: str, start: int, end: int, attributes: str) -> str:
+    return f"chr1\tX\t{kind}\t{start}\t{end}\t.\t+\t.\t{attributes}\n"
+
+
+@pytest.mark.parametrize("declarations_first", [True, False])
+def test_gtf_types_are_read_from_the_gene_and_transcript_rows(tmp_path, declarations_first):
+    """GENCODE-style files repeat the types on every row. Others state them once."""
+    declarations = gtf_row(
+        "gene", 201, 340, 'gene_id "G1"; gene_type "transcribed_pseudogene";'
+    ) + gtf_row(
+        "transcript",
+        201,
+        340,
+        'gene_id "G1"; transcript_id "T1"; transcript_type "transcribed_pseudogene";',
+    )
+    exons = gtf_row("exon", 201, 250, 'gene_id "G1"; transcript_id "T1";') + gtf_row(
+        "exon", 301, 340, 'gene_id "G1"; transcript_id "T1";'
+    )
+    text = declarations + exons if declarations_first else exons + declarations
+    summary, out = prepare(tmp_path, text, ".gtf", "rows")
+    (row,) = read_table(out / "annotation.transcripts.tsv")
+    assert (row["gene_type"], row["transcript_type"]) == ("transcribed_pseudogene",) * 2
+    assert (row["model"], row["pseudogene"], row["reference"]) == ("transcript", "yes", "yes")
+    assert summary.junctions == 1
+
+
+def test_the_row_that_declares_a_feature_decides_its_type(tmp_path):
+    path = tmp_path / "mixed.gtf"
+    path.write_text(
+        gtf_row("exon", 201, 250, 'gene_id "G1"; transcript_id "T1"; gene_type "from_exon";')
+        + gtf_row(
+            "exon", 301, 340, 'gene_id "G1"; transcript_id "T1"; transcript_type "exon_says";'
+        )
+        + gtf_row("gene", 201, 340, 'gene_id "G1"; transcript_id ""; gene_type "from_gene";')
+        # a gene that is declared and has no exons is not a model
+        + gtf_row("gene", 401, 440, 'gene_id "G2"; transcript_id ""; pseudo "true";')
+    )
+    raw = parse_gtf(path)
+    assert raw.gene_types == {"G1": "from_gene"}
+    assert raw.transcript_types == {"T1": "exon_says"}
+    assert list(raw.exons) == ["T1"]
+
+
 @pytest.mark.parametrize("include", [False, True])
 def test_the_command_line_says_what_happened_to_them(tmp_path, capsys, include):
     annotation = tmp_path / "a.gff3"

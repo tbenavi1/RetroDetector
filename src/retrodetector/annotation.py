@@ -274,17 +274,40 @@ def _coordinates(path: Path, number: int, fields: list[str]) -> Interval:
 
 
 def parse_gtf(path: Path) -> RawAnnotation:
-    """Read exon records from a GTF file."""
+    """Read exon records from a GTF file.
+
+    The type of a gene is its ``gene_biotype`` or ``gene_type`` attribute, and the type
+    of a transcript its ``transcript_biotype`` or ``transcript_type``. They are looked
+    up by ID, so the order of the rows does not matter. The ``gene`` row decides for a
+    gene and the ``transcript`` row for a transcript. A file that puts these attributes
+    only on other rows, such as the exons, is read from those.
+    """
     raw = RawAnnotation()
+    # types by ID, from the row that declares the feature and from any other row
+    declared_types: dict[str, dict[str, str]] = {"gene": {}, "transcript": {}}
+    other_types: dict[str, dict[str, str]] = {"gene": {}, "transcript": {}}
     for number, fields in _feature_lines(path):
-        if fields[2] != "exon":
-            continue
         attributes: dict[str, str] = {}
         for match in _GTF_ATTRIBUTE.finditer(fields[8]):
             value = match.group(2) if match.group(2) is not None else match.group(3)
             attributes.setdefault(match.group(1), value)
         transcript_id = attributes.get("transcript_id", "")
         gene_id = attributes.get("gene_id", "")
+        gene_type = attributes.get("gene_biotype") or attributes.get("gene_type") or ""
+        transcript_type = (
+            attributes.get("transcript_biotype") or attributes.get("transcript_type") or ""
+        )
+        for level, feature_id, feature_type in (
+            ("gene", gene_id, gene_type),
+            ("transcript", transcript_id, transcript_type),
+        ):
+            if feature_id and feature_type:
+                found = declared_types if fields[2] == level else other_types
+                found[level].setdefault(feature_id, feature_type)
+        if gene_id and attributes.get("pseudo", "").lower() == "true":
+            raw.pseudogenes.add(gene_id)
+        if fields[2] != "exon":
+            continue
         if not transcript_id or not gene_id:
             raise AnnotationError(
                 f"{path}, line {number}: exon lacks a gene_id or transcript_id attribute"
@@ -294,17 +317,20 @@ def parse_gtf(path: Path) -> RawAnnotation:
         raw.genes[transcript_id].add(gene_id)
         if attributes.get("gene_name"):
             raw.gene_names.setdefault(gene_id, attributes["gene_name"])
-        gene_type = attributes.get("gene_biotype") or attributes.get("gene_type") or ""
-        transcript_type = (
-            attributes.get("transcript_biotype") or attributes.get("transcript_type") or ""
-        )
-        if gene_type:
-            raw.gene_types.setdefault(gene_id, gene_type)
-        if transcript_type:
-            raw.transcript_types.setdefault(transcript_id, transcript_type)
-        if _is_pseudogene("", gene_type, attributes.get("pseudo", "")):
-            raw.pseudogenes.add(gene_id)
+    raw.gene_types.update({**other_types["gene"], **declared_types["gene"]})
+    raw.transcript_types.update({**other_types["transcript"], **declared_types["transcript"]})
+    raw.pseudogenes.update(
+        gene_id
+        for gene_id, gene_type in raw.gene_types.items()
+        if _is_pseudogene("", gene_type, "")
+    )
     return raw
+
+
+def _is_gene_feature(feature_type: str) -> bool:
+    """Whether a GFF3 feature type names a gene: gene, pseudogene, ncRNA_gene, and so on."""
+    kind = feature_type.lower()
+    return kind in ("gene", "pseudogene") or kind.endswith("_gene")
 
 
 def _is_pseudogene(feature_type: str, gene_type: str, pseudo: str) -> bool:
@@ -354,14 +380,20 @@ def parse_gff3(path: Path) -> RawAnnotation:
     Exons are grouped by their Parent, which is the transcript. An exon with several
     parents belongs to each of them. The gene of a transcript is its top-level ancestor,
     so an exon attached directly to a top-level feature gives a transcript that is its
-    own gene. Such a model is recorded as having no transcript feature. Relationships
-    are resolved after the whole file is read, so the order of lines and of the IDs
-    within a Parent attribute does not affect the result.
+    own gene. Relationships are resolved after the whole file is read, so the order of
+    lines and of the IDs within a Parent attribute does not affect the result.
+
+    The feature type of the exons' parent says whether the model has a transcript
+    feature. When the parent is a gene (``gene``, ``pseudogene``, or a type ending in
+    ``_gene``), the exons hang on the gene and the model has none. Any other parent,
+    such as ``mRNA`` or ``transcript``, is a transcript feature, also when it has no gene
+    above it.
 
     The type of a gene is its ``gene_biotype``, ``gene_type``, or ``biotype`` attribute,
     or else its feature type (column 3). The type of a transcript is its
     ``transcript_biotype``, ``transcript_type``, or ``biotype`` attribute, or else its
-    feature type. A model without a transcript feature has no transcript type.
+    feature type. A model without a transcript feature has no transcript type. A
+    transcript without a gene above it has no gene type unless it states one.
     """
     raw = RawAnnotation()
     declared: set[str] = set()
@@ -419,18 +451,19 @@ def parse_gff3(path: Path) -> RawAnnotation:
         name = names.get(gene_id) or names.get(transcript_id)
         if name:
             raw.gene_names.setdefault(gene_id, name)
+        parent_type, _gene_type, transcript_type, _pseudo = described.get(transcript_id, ("",) * 4)
         feature_type, gene_type, _transcript_type, pseudo = described.get(gene_id, ("",) * 4)
+        if transcript_id == gene_id and not _is_gene_feature(feature_type):
+            # a transcript feature with no gene above it: its feature type is not a gene type
+            feature_type = ""
         raw.gene_types.setdefault(gene_id, gene_type or feature_type)
         if _is_pseudogene(feature_type, gene_type, pseudo):
             raw.pseudogenes.add(gene_id)
-        if transcript_id == gene_id:
-            # the exons hang on the top-level feature: there is no transcript feature
+        if _is_gene_feature(parent_type):
+            # the exons hang on a gene: there is no transcript feature
             raw.gene_level.add(transcript_id)
         else:
-            feature_type, _gene_type, transcript_type, _pseudo = described.get(
-                transcript_id, ("",) * 4
-            )
-            raw.transcript_types.setdefault(transcript_id, transcript_type or feature_type)
+            raw.transcript_types.setdefault(transcript_id, transcript_type or parent_type)
     return raw
 
 

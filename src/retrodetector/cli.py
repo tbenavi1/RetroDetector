@@ -176,6 +176,17 @@ def _build_parser() -> argparse.ArgumentParser:
         default=defaults.cdna_fraction,
         help="extra reads from spliced transcripts, as a fraction of the genomic reads",
     )
+    simulate.add_argument(
+        "--diverged-copies",
+        type=float,
+        nargs="+",
+        default=[],
+        metavar="IDENTITY",
+        help=(
+            "add one full-length copy per value, in the reference and on both haplotypes, "
+            "with that share of its bases unchanged, for example 0.95 0.9 0.85 0.8"
+        ),
+    )
     return parser
 
 
@@ -277,6 +288,7 @@ def _run(args: argparse.Namespace) -> int:
             short_depth=args.short_depth,
             short_error_rate=args.short_error_rate,
             cdna_fraction=args.cdna_fraction,
+            diverged_copies=tuple(args.diverged_copies),
         )
         try:
             simulation = write_simulation(scenario, args.outdir)

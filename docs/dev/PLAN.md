@@ -9,7 +9,7 @@ Baseline: `main` at `cb37dbe` (original code) and `dev` at `a3e3945` (review age
 
 | Topic | Decision | Status |
 |---|---|---|
-| Scope | Organism-independent caller. Validate in fly and human first, and publish which event classes are supported in each. | Both agents agree |
+| Scope | Organism-independent caller. Validate in fly and human first, and publish which event classes are supported in each. Old copies that have diverged from their parent are in scope (Rhyker, 7 December 2026). In the fly example they are most of the final table: 76 of 96 genes are supported by reads at about 82% identity to the parent. | Both agents agree |
 | Claims | Two separate claims, scored separately: (1) detecting the parent gene of a retrocopy from genomic DNA, and (2) placing the copy at a locus. | Both agree |
 | Technology | Long reads are the core. Short reads share the same evidence code and ship as full or "experimental" depending on benchmark results. | Both agree |
 | Priority | Fix the two places where evidence is lost (parent filter and projection) before changing aligners. | Both agree |
@@ -68,7 +68,7 @@ Parent recovery is scored separately, including for truncated and chimeric copie
 - Diploid truth manifests with both alleles and exact junctions.
 - Event classes: reference-present, homozygous and heterozygous non-reference, both strands, 5' and 3' truncation, near-parent, repeat-flanked, multiple copies per parent, paralogs, and chimeras.
 - Negative controls: parent only, intron-bearing DNA duplication, intron deletion at the parent, close paralog, and cDNA contamination.
-- Copies that have diverged from their parent, at several levels of identity. Run 003 showed that a mapping preset can lose them, and the first simulations could not show it, because their copies are identical to their parents.
+- Copies that have diverged from their parent, at several levels of identity. Run 003 showed that a mapping preset can lose them, and the first simulations could not show it, because their copies are identical to their parents. Done for substitutions (`--diverged-copies`). Insertions and deletions inside a copy are still to do.
 - Small cases run in continuous integration. Large cases run on the HPC.
 
 **Phase 3. Fix evidence loss.**

@@ -18,6 +18,7 @@ from retrodetector.simulate import (
     Scenario,
     SimulationError,
     build_simulation,
+    diverged_label,
     reverse_complement,
     simulate_long_reads,
     simulate_short_reads,
@@ -541,6 +542,58 @@ def test_a_simulation_directory_appears_only_when_complete(tmp_path, monkeypatch
     empty.mkdir()
     write_simulation(replace(SMALL, long_depth=1, short_depth=1), empty)
     assert (empty / "truth.json").exists()
+
+
+def test_diverged_copies_are_added_and_leave_the_panel_alone(simulation):
+    """Copies that differ from their parent, for testing what a mapping setting loses."""
+    identities = (0.95, 0.8)
+    diverged = build_simulation(replace(SMALL, diverged_copies=identities))
+    # the events of the panel are where they were, with the same parents
+    assert [replace(event, haplotype_intervals={}) for event in diverged.events[:11]] == [
+        replace(event, haplotype_intervals={}) for event in simulation.events
+    ]
+    assert all(event.identity == 1 for event in simulation.events)
+    transcripts = {t.transcript_id: t for t in diverged.transcripts}
+    used = {event.transcript_id for event in simulation.events}
+    for value, event in zip(identities, diverged.events[11:], strict=True):
+        assert event.label == diverged_label(value)
+        assert (event.kind, event.in_reference, event.haplotypes) == ("retrocopy", True, (1, 2))
+        assert event.transcript_id not in used  # a parent of its own
+        used.add(event.transcript_id)
+        transcript = transcripts[event.transcript_id]
+        assert len(event.retained_junctions) == len(transcript.junctions)
+        spliced = diverged.spliced(transcript)
+        # the copy in the reference, read in the orientation of the transcript
+        copy = diverged.reference[event.contig][event.position - 1 : event.reference_end]
+        if event.orientation == "-":
+            copy = reverse_complement(copy)
+        copy = copy[: len(spliced)]  # without the poly-A tail
+        same = sum(a == b for a, b in zip(copy, spliced, strict=True))
+        assert same / len(spliced) == pytest.approx(event.identity)
+        assert abs(event.identity - value) < 0.04
+        # substitutions only, so every junction lies where it does in an exact copy
+        for haplotype in (1, 2):
+            first, last = event.haplotype_intervals[haplotype]
+            assert last - first + 1 == len(spliced) + event.poly_a
+    assert diverged_label(0.825) == "ref_diverged_82.5"
+
+
+@pytest.mark.parametrize("values", [(0.4,), (1.2,), (float("nan"),), (0.9, 0.9)])
+def test_diverged_copies_that_cannot_be_built_are_errors(values):
+    with pytest.raises(SimulationError, match="diverged_copies"):
+        build_simulation(replace(SMALL, diverged_copies=values))
+
+
+def test_diverged_copies_on_the_command_line(tmp_path, capsys):
+    arguments = ["simulate", "-o", str(tmp_path / "sim"), "--long-depth", "0", "--short-depth", "0"]
+    assert main([*arguments, "--diverged-copies", "0.9", "0.8"]) == 0
+    assert "13 events" in capsys.readouterr().err
+    rows = read_table(tmp_path / "sim/truth.events.tsv")
+    assert [row["label"] for row in rows[11:]] == ["ref_diverged_90", "ref_diverged_80"]
+    assert [row["identity"] for row in rows[:11]] == ["1.0000"] * 11
+    assert all(0.75 < float(row["identity"]) < 0.95 for row in rows[11:])
+    manifest = json.loads((tmp_path / "sim/truth.json").read_text())
+    assert manifest["scenario"]["diverged_copies"] == [0.9, 0.8]
 
 
 def test_scenarios_that_cannot_be_built_are_errors():

@@ -24,7 +24,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from conftest import READ_SUPPORT, junction_support
+from conftest import COPY_COLUMNS, READ_SUPPORT, copy_tally, junction_support
+
+from retrodetector.simulate import diverged_label
 
 CLEAN_SEED = 11  # a simulation in which the parent-read defect below does not occur
 ARTIFACT_SEED = 14  # one in which it does
@@ -256,6 +258,83 @@ def test_the_hifi_preset_does_not_extend_past_the_junction(long_read_run):
             spanning = truly_spanning(run, event.transcript_id, junction.index, event.event_id)
             found = reported(run, event.transcript_id, junction.index) & spanning
             assert len(found) >= 0.8 * len(spanning) > 0, (label, junction.index)
+
+
+DIVERGED = (0.99, 0.95, 0.9, 0.85, 0.8, 0.75)  # as in docs/dev/benchmarks/diverged_copies.py
+PUBLISHED_COPIES = (
+    Path(__file__).resolve().parents[1] / "docs/dev/benchmarks/diverged_copies/copies.tsv"
+)
+
+
+def published_copies() -> list[dict[str, str]]:
+    lines = [line for line in PUBLISHED_COPIES.read_text().splitlines() if line[0] != "#"]
+    header = lines[0].split("\t")
+    return [dict(zip(header, line.split("\t"), strict=True)) for line in lines[1:]]
+
+
+def test_the_hifi_preset_loses_a_copy_that_has_diverged_from_its_parent(long_read_run):
+    """What the stricter preset costs, which exact copies cannot show.
+
+    HPC run 003 mapped real fly HiFi reads with both presets. map-hifi kept 20 of the 96
+    genes of the legacy final table. The reads behind the lost calls matched the parent
+    transcript at about 82% of aligned bases, and most had no map-hifi alignment to the
+    transcript at all.
+
+    Here six more copies differ from their parents by substitutions, from about 99% down
+    to 75% identity. The table for seeds 11 to 15 is in docs/dev/benchmarks, and this
+    test reruns seed 11. In the five seeds together, map-hifi reports 383 of 658 spanning
+    reads of the copies at 85%, and none of the 577 at 80%. map-ont reports 629 and 436.
+
+    The simulated copies have no insertions or deletions, so the identity at which a
+    real copy is lost can differ.
+    """
+    runs = {
+        preset: long_read_run(CLEAN_SEED, preset=preset, diverged_copies=DIVERGED)
+        for preset in ("map-ont", "map-hifi")
+    }
+    if runs["map-ont"].mappy_version != "2.31":
+        pytest.skip(f"measured with minimap2 2.31, this is {runs['map-ont'].mappy_version}")
+    measured = {
+        (preset, diverged_label(identity)): copy_tally(run, diverged_label(identity))
+        for preset, run in runs.items()
+        for identity in DIVERGED
+    }
+    # map-ont finds the copies down to 80% identity, and map-hifi down to 85%
+    for identity in (0.99, 0.95, 0.9, 0.85, 0.8):
+        tally = measured[("map-ont", diverged_label(identity))]
+        assert tally["junctions_called"] == tally["junctions"] > 0
+        assert tally["spanning_reads_reported"] >= 0.9 * tally["spanning_reads"]
+    for identity in (0.99, 0.95, 0.9, 0.85):
+        tally = measured[("map-hifi", diverged_label(identity))]
+        assert tally["junctions_called"] == tally["junctions"]
+    # at 80% map-hifi reports no read at all, and at 75% neither preset does
+    for key in (("map-hifi", "ref_diverged_80"), ("map-hifi", "ref_diverged_75")):
+        assert measured[key]["spanning_reads"] >= READ_SUPPORT
+        assert measured[key]["spanning_reads_reported"] == 0
+    assert measured[("map-ont", "ref_diverged_75")]["spanning_reads_reported"] == 0
+    # the two runs have the same reads, so the difference is in the alignment alone
+    assert runs["map-ont"].spanning == runs["map-hifi"].spanning
+    # and the published table holds this seed
+    published = {
+        (row["preset"], row["label"]): {column: int(row[column]) for column in COPY_COLUMNS}
+        for row in published_copies()
+        if row["seed"] == str(CLEAN_SEED)
+    }
+    assert {key: published[key] for key in measured} == measured
+    for preset, run in runs.items():
+        for label in ("ref_full_forward", "ref_full_reverse"):
+            assert published[(preset, label)] == copy_tally(run, label)
+
+
+def test_the_published_copy_totals_are_the_sums_of_the_seeds():
+    sums: dict = {}
+    totals: dict = {}
+    for row in published_copies():
+        target = totals if row["seed"] == "total" else sums
+        counts = target.setdefault((row["preset"], row["identity_requested"]), {})
+        for column in COPY_COLUMNS:
+            counts[column] = counts.get(column, 0) + int(row[column])
+    assert sums == totals and len(sums) == 14
 
 
 def load_saved_artifact() -> tuple[list[str], dict[str, dict]]:

@@ -36,7 +36,8 @@ longer than ``--max-insertions``, the read fails the second test. That is the
 usual case, and it is not the only one:
 
 * An intron no longer than ``--max-insertions`` passes. Annotations contain
-  such introns, often as a device to mark a frameshift.
+  such introns. The command sets their junctions aside, as described in the
+  next section.
 * The aligner can leave the intron out of the alignment. It aligns the exon on
   one side and extends a few bases past the junction, with a small insertion
   or deletion. If that reaches ``--junction-overhang`` bases, the read passes
@@ -52,6 +53,61 @@ known weakness is kept for now: deleted or skipped reference bases cover the
 window without any read base being aligned there. The evidence table records
 how many bases are aligned on each side, so that the rule can be tightened
 and its effect measured.
+
+Junctions that cannot show a missing intron
+-------------------------------------------
+
+Some annotated introns are only a few bases long. A read that still holds
+such an intron shows it as a few inserted bases at the junction. When the
+intron is no longer than ``--max-insertions``, that read passes the test
+above, exactly like a read from a spliced copy. Support for the junction then
+says nothing about whether a copy exists.
+
+The command therefore gives every junction a class, from the
+``intron_length`` column of the junction table:
+
+.. list-table::
+   :header-rows: 1
+
+   * - ``junction_informative``
+     - When
+     - Effect
+   * - ``yes``
+     - The intron is longer than ``--max-insertions``.
+     - Counted and called as usual.
+   * - ``no``
+     - The intron is ``--max-insertions`` bases or shorter.
+     - Evidence rows and molecule counts are written as usual. The junction
+       does not meet the minimum support, whatever its count.
+   * - ``unknown``
+     - The junction table gives no intron length.
+     - Treated like ``yes``. The summary counts these junctions, and the
+       command prints a warning.
+
+With the default allowance of 10, an intron of 10 bases is set aside and an
+intron of 11 bases is not. Changing ``--max-insertions`` moves that boundary.
+
+Nothing is removed. The annotation step keeps these junctions and their
+coordinates, the evidence table keeps every record, and a gene is still
+called through its other junctions. ``--count-uninformative-junctions`` lets
+junctions of class ``no`` meet the minimum support as well, for comparison
+with the original workflow.
+
+The summary says how many junctions of the table are in each class, how many
+uninformative ones had support, and how many of those reached the minimum.
+
+How common are such introns? In the annotations of HPC run 002, introns of 10
+bases or fewer numbered 37 in GENCODE v50, 243 in the NCBI human annotation,
+28 in the Ensembl Plants *Arabidopsis* annotation, 2 in the NCBI fly GFF3,
+and none in the NCBI fly GTF. In the human annotations nearly all are 1 or 2
+bases. In *Arabidopsis* most are exactly 10. RefSeq annotations use very
+short introns on purpose in one situation: where the coding region of the
+genome has an insertion or deletion relative to the RefSeq product, a
+"micro-intron" splits the exon so that the reading frame is kept (see
+`About NCBI GFF3 files
+<https://www.ncbi.nlm.nih.gov/datasets/docs/v2/reference-docs/file-formats/annotation-files/about-ncbi-gff3/>`_).
+The length alone does not say why a particular gap is there, and the command
+does not try to.
 
 Outputs
 -------
@@ -103,10 +159,17 @@ junction it supports:
    * - ``window_aligned_left``, ``window_aligned_right``
      - Read bases aligned to the overhang on each side of the junction. Less
        than the overhang when the alignment has deletions there.
+   * - ``intron_length``
+     - Annotated length of the intron, from the junction table. Empty when
+       the table does not give it.
+   * - ``junction_informative``
+     - ``yes``, ``no``, or ``unknown``, as described above.
 
 ``<prefix>.junction_support.tsv`` has one row for each junction with any
-support: the number of distinct molecules, and whether that reaches
-``--min-support`` (default 10).
+support: the junction, its ``intron_length`` and ``junction_informative``
+class, the number of distinct molecules (``supporting_molecules``), and
+``meets_min_support``. That last column is ``yes`` when the count reaches
+``--min-support`` (default 10) and the junction is not of class ``no``.
 
 A record whose read name is ``*``, the SAM value for a missing name, cannot be
 matched to other records of the same molecule. Such records are written to the
@@ -114,7 +177,8 @@ evidence table and counted in the summary, but they do not add to the
 molecule count.
 
 ``<prefix>.junction_evidence.summary.json`` records the parameters, the
-schema version, and counts.
+schema version, and counts. The schema version is 2 since the two columns
+above were added.
 
 Coordinates are 1-based and inclusive.
 

@@ -125,6 +125,16 @@ def _build_parser() -> argparse.ArgumentParser:
         default=10,
         help="distinct molecules for a junction to count as supported (default: 10)",
     )
+    evidence.add_argument(
+        "--count-uninformative-junctions",
+        action="store_true",
+        help=(
+            "let a junction meet the minimum support even when its annotated intron is no "
+            "longer than --max-insertions. By default such junctions are reported with "
+            "their evidence and are not called, because a read that still holds the "
+            "intron passes the same test"
+        ),
+    )
 
     simulate = commands.add_parser(
         "simulate",
@@ -266,6 +276,7 @@ def _run(args: argparse.Namespace) -> int:
                     junction_overhang=args.junction_overhang,
                     max_insertions=args.max_insertions,
                     min_support=args.min_support,
+                    count_uninformative=args.count_uninformative_junctions,
                 )
             finally:
                 if stream is not sys.stdin:
@@ -281,6 +292,29 @@ def _run(args: argparse.Namespace) -> int:
             f"{summary.genes_meeting_min_support} genes.",
             file=sys.stderr,
         )
+        if summary.uninformative_junctions_in_junction_table:
+            print(
+                f"{summary.uninformative_junctions_in_junction_table} of "
+                f"{summary.junctions_in_junction_table} junctions have an annotated intron of "
+                f"at most {summary.max_insertions} bases, the insertion allowance. A read that "
+                "still holds such an intron passes the evidence test, so these junctions are "
+                + (
+                    "uninformative. They are counted because of --count-uninformative-junctions. "
+                    if summary.count_uninformative_junctions
+                    else "reported and not called. "
+                )
+                + f"With support: {summary.uninformative_junctions_with_support}. Reaching "
+                f"the minimum support: {summary.uninformative_junctions_reaching_min_support}.",
+                file=sys.stderr,
+            )
+        if summary.junctions_with_unknown_intron_length:
+            print(
+                f"Warning: the junction table gives no intron length for "
+                f"{summary.junctions_with_unknown_intron_length} junctions. They are treated "
+                "as informative. A table from 'retrodetector prepare-annotation' has the "
+                "intron_length column.",
+                file=sys.stderr,
+            )
         return 0
     return 2
 

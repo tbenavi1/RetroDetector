@@ -1,0 +1,68 @@
+# made by docs/dev/benchmarks/short_read_simulation.py --seeds 11 12 13 14 15
+# bwa Version: 0.7.17-r1188. samtools 1.16.1. Using htslib 1.16.
+# group absent_no_reference_copy: junctions of a copy that is absent from the reference, of a parent with no copy in the reference
+# group in_reference: junctions of a copy that is in the reference, of a parent with no other copy
+# group shared_parent: junctions of a parent with one copy in the reference and one absent from it. A call cannot tell the two copies apart.
+# group intron_deletion: the junction of the control whose intron is deleted at the parent
+# group no_copy: every other junction of the annotation. No copy in the sample lacks its intron.
+seed	parent_filter	group	junctions	junctions_called	spanning_pairs	spanning_pairs_reported	spanning_pairs_of_absent_copies	spanning_pairs_of_absent_copies_reported	reported_pairs_not_spanning	reported_pairs_not_spanning_strong
+11	yes	absent_no_reference_copy	10	0	263	0	263	0	0	0
+total	yes	absent_no_reference_copy	74	0	1576	0	1576	0	0	0
+11	yes	in_reference	11	11	323	322	0	0	0	0
+total	yes	in_reference	43	43	1313	1311	0	0	3	0
+11	yes	shared_parent	1	1	56	55	21	20	0	0
+total	yes	shared_parent	20	20	1034	1023	304	296	0	0
+11	yes	intron_deletion	1	0	15	0	15	0	0	0
+total	yes	intron_deletion	5	0	90	0	90	0	0	0
+11	yes	no_copy	60	0	0	0	0	0	0	0
+total	yes	no_copy	285	0	0	0	0	0	0	0
+11	no	absent_no_reference_copy	10	10	263	261	263	261	1	0
+total	no	absent_no_reference_copy	74	72	1576	1567	1576	1567	51	0
+11	no	in_reference	11	11	323	322	0	0	18	0
+total	no	in_reference	43	43	1313	1311	0	0	49	0
+11	no	shared_parent	1	1	56	56	21	21	0	0
+total	no	shared_parent	20	20	1034	1030	304	303	10	0
+11	no	intron_deletion	1	1	15	15	15	15	7	0
+total	no	intron_deletion	5	5	90	90	90	90	7	0
+11	no	no_copy	60	0	0	0	0	0	49	0
+total	no	no_copy	285	1	0	0	0	0	232	6
+12	yes	absent_no_reference_copy	15	0	313	0	313	0	0	0
+12	yes	in_reference	9	9	270	269	0	0	0	0
+12	yes	shared_parent	6	6	313	313	92	92	0	0
+12	yes	intron_deletion	1	0	14	0	14	0	0	0
+12	yes	no_copy	54	0	0	0	0	0	0	0
+12	no	absent_no_reference_copy	15	15	313	312	313	312	1	0
+12	no	in_reference	9	9	270	269	0	0	0	0
+12	no	shared_parent	6	6	313	313	92	92	1	0
+12	no	intron_deletion	1	1	14	14	14	14	0	0
+12	no	no_copy	54	0	0	0	0	0	38	0
+13	yes	absent_no_reference_copy	19	0	378	0	378	0	0	0
+13	yes	in_reference	6	6	200	200	0	0	3	0
+13	yes	shared_parent	3	3	153	145	48	43	0	0
+13	yes	intron_deletion	1	0	17	0	17	0	0	0
+13	yes	no_copy	65	0	0	0	0	0	0	0
+13	no	absent_no_reference_copy	19	18	378	377	378	377	22	0
+13	no	in_reference	6	6	200	200	0	0	22	0
+13	no	shared_parent	3	3	153	149	48	47	0	0
+13	no	intron_deletion	1	1	17	17	17	17	0	0
+13	no	no_copy	65	1	0	0	0	0	19	6
+14	yes	absent_no_reference_copy	14	0	327	0	327	0	0	0
+14	yes	in_reference	8	8	256	256	0	0	0	0
+14	yes	shared_parent	6	6	294	294	83	83	0	0
+14	yes	intron_deletion	1	0	18	0	18	0	0	0
+14	yes	no_copy	42	0	0	0	0	0	0	0
+14	no	absent_no_reference_copy	14	14	327	325	327	325	24	0
+14	no	in_reference	8	8	256	256	0	0	9	0
+14	no	shared_parent	6	6	294	294	83	83	0	0
+14	no	intron_deletion	1	1	18	18	18	18	0	0
+14	no	no_copy	42	0	0	0	0	0	55	0
+15	yes	absent_no_reference_copy	16	0	295	0	295	0	0	0
+15	yes	in_reference	9	9	264	264	0	0	0	0
+15	yes	shared_parent	4	4	218	216	60	58	0	0
+15	yes	intron_deletion	1	0	26	0	26	0	0	0
+15	yes	no_copy	64	0	0	0	0	0	0	0
+15	no	absent_no_reference_copy	16	15	295	292	295	292	3	0
+15	no	in_reference	9	9	264	264	0	0	0	0
+15	no	shared_parent	4	4	218	218	60	60	9	0
+15	no	intron_deletion	1	1	26	26	26	26	0	0
+15	no	no_copy	64	0	0	0	0	0	71	0

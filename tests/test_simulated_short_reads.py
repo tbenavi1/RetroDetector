@@ -21,17 +21,22 @@ How the stage works, in the words used below:
   span of the transcript's gene, before any of the above.
 
 Truth is per pair and per junction. A pair truly spans a junction when its fragment
-covers at least 10 transcript bases on each side of the place where the two exons are
-joined without their intron, on the haplotype the pair came from.
+holds at least 10 transcript bases of a copy on each side of the place where the two
+exons are joined without their intron, on the haplotype the pair came from. Bases of the
+fragment outside the copy do not count.
 
-Measured with bwa 0.7.17-r1188 and samtools 1.16.1, the versions the workflow pins, on
-seeds 11 to 15 at 30x. bwa 0.7.19-r1273 gave the same counts:
+The tests rerun seeds 11 and 13. The numbers for seeds 11 to 15 at 30x are in
+``docs/dev/benchmarks/short_read_simulation/``, written by the script next to that
+directory with bwa 0.7.17-r1188 and samtools 1.16.1, the versions the workflow pins.
+bwa 0.7.19-r1273 gave the same counts. In short:
 
-* With the parent filter, as the workflow runs: none of the 74 junctions of copies
-  absent from the reference is called, and none of their 1,576 truly spanning pairs is
-  reported. All 63 junctions of copies present in the reference are called, with 2,334
-  of 2,347 pairs. Three pairs are reported that do not span, and no junction is called
-  wrongly.
+* With the parent filter, as the workflow runs: for parents with no copy in the
+  reference, none of the 74 junctions of copies absent from the reference is called,
+  and none of their 1,576 truly spanning pairs is reported. All 43 junctions of copies
+  in the reference are called. So are the 20 junctions of parents that have one copy in
+  the reference and a second copy absent from it, with 296 of the 304 pairs of the
+  absent copy reported. Three pairs are reported that do not span, and no junction is
+  called wrongly.
 * Without it: 72 of the 74 are called, with 1,567 of the 1,576 pairs. 349 pairs are
   reported that do not span, all for junctions with an intron of 67 to 213 bases. 348
   of them are parent pairs with that intron inside the fragment, and 1 is such a pair
@@ -45,58 +50,105 @@ these numbers say nothing about what the filter removes in a real genome.
 
 from __future__ import annotations
 
+from pathlib import Path
+from types import SimpleNamespace
+
 import pytest
-from conftest import READ_SUPPORT, STRONG_GENOME_TLEN, STRONG_SUPPORT
+from short_read_stage import (
+    ABSENT_FROM_REFERENCE,
+    IN_REFERENCE,
+    JUNCTION_COLUMNS,
+    READ_SUPPORT,
+    called,
+    is_strong,
+    junction_tally,
+    junctions_of,
+    not_spanning_tally,
+    pair_name,
+    spanning_pairs,
+    strong,
+    supporting,
+    truly_spanning,
+)
+
+from retrodetector.simulate import JunctionSite
 
 SEED = 11
 CLIPPED_MATE_SEED = 13  # the intron deletion lies next to a short intron
-IN_REFERENCE = ("ref_full_forward", "ref_full_reverse")
-ABSENT_FROM_REFERENCE = (
-    "nonref_hom_full",
-    "nonref_het_full",
-    "nonref_het_5prime_truncated",
-    "nonref_het_3prime_truncated",
-    "nonref_het_near_parent",
+PUBLISHED = Path(__file__).resolve().parents[1] / "docs/dev/benchmarks/short_read_simulation"
+
+
+def published_rows(name: str) -> list[dict[str, str]]:
+    lines = [
+        line for line in (PUBLISHED / name).read_text().splitlines() if not line.startswith("#")
+    ]
+    header = lines[0].split("\t")
+    return [dict(zip(header, line.split("\t"), strict=True)) for line in lines[1:]]
+
+
+@pytest.mark.parametrize(
+    ("left", "right", "spans"),
+    [
+        # a copy that starts five bases before the junction: the fragment reaches 25 bases
+        # past the start of the copy, into the genome around it
+        ((100, 104), (105, 140), False),
+        ((95, 104), (105, 140), True),
+        # the same in a copy that lies reversed on the genome
+        ((141, 145), (105, 140), False),
+        ((141, 150), (105, 140), True),
+    ],
 )
-
-
-def junctions_of(run, label: str) -> list[tuple[str, int]]:
-    event = run.events[label]
-    return [(event.transcript_id, junction.index) for junction in event.retained_junctions]
-
-
-def truly_spanning(run, where: tuple[str, int], origin: str | None = None) -> set[str]:
-    """Pairs whose fragment covers the junction on both sides, from one origin or any."""
-    origins = run.spanning.get(where, {})
-    if origin is not None:
-        return origins.get(origin, set())
-    return set().union(*origins.values())
-
-
-def pair_name(reported_name: str) -> str:
-    """The script reports an alternative alignment as ``<read name>_<transcript>``."""
-    return reported_name.split("_")[0]
-
-
-def supporting(run, where: tuple[str, int]) -> set[str]:
-    return {pair_name(name) for name in run.reported.get(where, {})}
-
-
-def is_strong(kinds: set[tuple[str, str]]) -> bool:
-    return any(
-        kind == "overlapping" or int(genome_tlen) >= STRONG_GENOME_TLEN
-        for kind, genome_tlen in kinds
+def test_bases_outside_the_copy_do_not_count_toward_spanning(left, right, spans):
+    site = JunctionSite("event01", "tx001", 1, 1, "chr1", left, right)
+    simulation = SimpleNamespace(junction_sites=(site,), transcripts=[])
+    mate = SimpleNamespace(
+        source="genome", haplotype=1, contig="chr1", fragment=(80, 170), junctions=()
     )
+    _by_mate, by_fragment = spanning_pairs(simulation, {"pair": (mate, mate)})
+    assert by_fragment == ({("tx001", 1): {"event01": {"pair"}}} if spans else {})
 
 
-def strong(run, where: tuple[str, int]) -> set[str]:
-    return {name for name, kinds in run.reported.get(where, {}).items() if is_strong(kinds)}
+@pytest.mark.parametrize("seed", [SEED, CLIPPED_MATE_SEED])
+@pytest.mark.parametrize("parent_filter", [True, False])
+def test_the_published_tables_hold_these_runs(short_read_run, seed, parent_filter):
+    """The tables in docs/dev/benchmarks are five seeds. Two of them are rerun here."""
+    run = short_read_run(seed, parent_filter=parent_filter)
+    setting = "yes" if parent_filter else "no"
+    published = {
+        row["group"]: {column: int(row[column]) for column in JUNCTION_COLUMNS}
+        for row in published_rows("junctions.tsv")
+        if (row["seed"], row["parent_filter"]) == (str(seed), setting)
+    }
+    measured = {
+        group: {column: counts[column] for column in JUNCTION_COLUMNS}
+        for group, counts in junction_tally(run).items()
+    }
+    assert measured == published
+    published_pairs = {
+        (row["strength"], row["intron_in_fragment"], row["clip"], int(row["intron_length"])): int(
+            row["pairs"]
+        )
+        for row in published_rows("pairs_not_spanning.tsv")
+        if (row["seed"], row["parent_filter"]) == (str(seed), setting)
+    }
+    assert dict(not_spanning_tally(run)) == published_pairs
 
 
-def called(run, where: tuple[str, int]) -> bool:
-    """The rule of the summary script, for one junction."""
-    names = run.reported.get(where, {})
-    return len(names) >= READ_SUPPORT and len(strong(run, where)) >= STRONG_SUPPORT
+def test_the_published_totals_are_the_sums_of_the_seeds():
+    for name, keys in (
+        ("junctions.tsv", ("parent_filter", "group")),
+        ("pairs_not_spanning.tsv", ("parent_filter", "strength", "intron_in_fragment", "clip")),
+    ):
+        sums: dict = {}
+        totals: dict = {}
+        for row in published_rows(name):
+            key = tuple(row[column] for column in keys)
+            target = totals if row["seed"] == "total" else sums
+            counts = target.setdefault(key, {})
+            for column, value in row.items():
+                if column not in ("seed", "intron_length", *keys):
+                    counts[column] = counts.get(column, 0) + int(value)
+        assert sums == totals and sums
 
 
 @pytest.mark.parametrize("parent_filter", [True, False])
@@ -124,10 +176,10 @@ def test_a_copy_in_the_reference_is_supported_by_the_pairs_that_span_it(short_re
 
 
 @pytest.mark.parametrize("label", ABSENT_FROM_REFERENCE)
-def test_the_parent_filter_removes_every_pair_of_a_copy_absent_from_the_reference(
+def test_the_parent_filter_removes_every_pair_of_a_copy_when_the_reference_has_none(
     short_read_run, label
 ):
-    """The reference has no copy, so the pairs of the copy map to the parent's exons.
+    """The reference has no copy of this parent, so the pairs map to the parent's exons.
 
     The filter goes by read name and by any alignment in the gene's span. It removes
     all of them, including the pairs that map there clipped at an exon end or with
@@ -145,7 +197,8 @@ def test_the_parent_filter_removes_every_pair_of_a_copy_absent_from_the_referenc
 @pytest.mark.xfail(
     strict=True,
     reason="The parent filter removes every pair whose name has any genome alignment in "
-    "the parent's span, and the pairs of a copy that the reference lacks all map there.",
+    "the parent's span. When the reference has no copy of the parent, the pairs of a copy "
+    "all map there.",
 )
 def test_a_copy_absent_from_the_reference_is_called(short_read_run):
     run = short_read_run(SEED)
@@ -153,7 +206,12 @@ def test_a_copy_absent_from_the_reference_is_called(short_read_run):
 
 
 def test_a_copy_absent_from_the_reference_is_seen_when_the_reference_has_another(short_read_run):
-    """Its pairs map to the copy the reference does have, which lies outside the gene."""
+    """Its pairs map to the copy the reference does have, which lies outside the gene.
+
+    So "the filter removes every copy absent from the reference" holds only for parents
+    with no copy in the reference. The call names the parent. It does not tell the two
+    copies apart, and it would be made from the reference copy alone.
+    """
     run = short_read_run(SEED)
     extra = run.events["two_copies_nonref"]
     (where,) = junctions_of(run, "two_copies_nonref")
@@ -161,6 +219,8 @@ def test_a_copy_absent_from_the_reference_is_seen_when_the_reference_has_another
     assert len(from_extra) >= READ_SUPPORT
     assert len(from_extra & supporting(run, where)) >= 0.9 * len(from_extra)
     assert called(run, where)
+    in_reference = truly_spanning(run, where, run.events["two_copies_ref"].event_id)
+    assert len(in_reference & supporting(run, where)) >= READ_SUPPORT
 
 
 @pytest.mark.parametrize("label", ABSENT_FROM_REFERENCE)

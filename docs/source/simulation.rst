@@ -250,11 +250,27 @@ genome alignment inside the span of the gene.
 The numbers below were measured with bwa 0.7.17 and samtools 1.16.1, the
 versions the workflow pins, on seeds 11 to 15 at 30x, with 150-base reads,
 fragments of 350 bases, and a 0.1% error rate. bwa 0.7.19 gave the same
-counts. A pair *spans* a junction when
-its fragment covers at least 10 transcript bases on each side of it in a
-copy. The same caution applies as for long reads: this is random sequence
+counts. The same caution applies as for long reads: this is random sequence
 with no repeats and no gene families, so the numbers show how the logic
 behaves and are not accuracy estimates.
+
+Units. A *junction* is one junction of one annotated transcript. A pair
+*spans* a junction when its fragment holds at least 10 transcript bases of a
+copy on each side of it. Bases of the fragment outside the copy do not count.
+Pairs are counted per junction, so a pair that spans two junctions counts
+twice. Each simulation has 24 genes, with one transcript each.
+
+The junctions are in five groups, by what the sample and the reference hold
+for the parent gene:
+
+* a copy that is absent from the reference, of a parent with no copy in the
+  reference (five events per simulation: on both haplotypes, on one, cut
+  short at either end, and near the parent)
+* a copy that is in the reference, of a parent with no other copy (two events)
+* a parent with one copy in the reference and a second copy that is absent
+  from it (one such parent)
+* the intron deleted in place at the parent (one control)
+* every other junction, where no copy lacks the intron
 
 .. list-table::
    :header-rows: 1
@@ -262,37 +278,62 @@ behaves and are not accuracy estimates.
    * -
      - With the parent filter (the workflow)
      - Without it
-   * - Junctions of copies absent from the reference that are called
+   * - **Copy absent, no copy in the reference:** junctions called
      - 0 of 74
      - 72 of 74
-   * - Their spanning pairs that are reported
+   * - Spanning pairs reported
      - 0 of 1,576
      - 1,567 of 1,576
-   * - Junctions of copies in the reference that are called
-     - 63 of 63
-     - 63 of 63
-   * - Their spanning pairs that are reported
-     - 2,334 of 2,347
-     - 2,341 of 2,347
-   * - Reported pairs that do not span the junction
+   * - **Copy in the reference:** junctions called
+     - 43 of 43
+     - 43 of 43
+   * - Spanning pairs reported
+     - 1,311 of 1,313
+     - 1,311 of 1,313
+   * - **Parent with a copy in the reference and a copy absent from it:**
+       junctions called
+     - 20 of 20
+     - 20 of 20
+   * - Spanning pairs of the copy in the reference, reported
+     - 727 of 730
+     - 727 of 730
+   * - Spanning pairs of the absent copy, reported
+     - 296 of 304
+     - 303 of 304
+   * - **Intron deleted at the parent:** junctions called
+     - 0 of 5
+     - 5 of 5
+   * - **Every other junction:** called
+     - 0 of 285
+     - 1 of 285
+   * - Reported pairs that do not span their junction, all groups
      - 3
      - 349
-   * - Junctions called that no pair spans
-     - 0
-     - 1
 
-* **The parent filter removes every copy that the reference lacks.** The
-  reference has no place for the pairs of such a copy except the exons of the
-  parent gene, so they map there, and the filter drops them by name. This
-  holds for copies on one haplotype or both, full or truncated, near the
-  parent or far. All 1,576 spanning pairs were in the filter's table. Copies
-  absent from the reference are the ones a short-read caller is asked to
-  find, so this is the defect that matters most for short reads.
+The two tables behind these numbers are in
+``docs/dev/benchmarks/short_read_simulation/``, with one row per seed and a
+total. This command writes them again, in about a minute and a half::
+
+    python docs/dev/benchmarks/short_read_simulation.py \
+        --seeds 11 12 13 14 15 --outdir docs/dev/benchmarks/short_read_simulation
+
+The test suite reruns seeds 11 and 13 and compares them with those tables.
+
+* **The parent filter removes a copy when the reference has no copy of that
+  parent.** The reference then has no place for the pairs of the copy except
+  the exons of the parent gene, so they map there, and the filter drops them
+  by name. This holds for copies on one haplotype or both, full or truncated,
+  near the parent or far. All 1,576 spanning pairs were in the filter's
+  table. This is the usual case for a copy that is absent from the reference,
+  and those are the copies a short-read caller is asked to find.
 * **Copies in the reference are found.** Their pairs map to the copy, which
   lies outside the gene.
-* **A second copy of a gene that already has one in the reference is seen**,
-  because its pairs map to the copy the reference has. Nothing separates the
-  two copies.
+* **A copy that is absent from the reference gets through when the reference
+  has another copy of the same parent.** Its pairs map to the copy the
+  reference has, so the filter does not see them: 296 of 304 were reported.
+  The junctions are called, and they would be called from the reference copy
+  alone. A junction call names the parent and cannot tell the two copies
+  apart or say that there are two.
 * **Without the filter the copies are found, and parent pairs add to the
   counts.** The 349 pairs that do not span are all reported for junctions
   with an intron of 67 to 213 bases. 348 of them come from the parent gene

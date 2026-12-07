@@ -99,10 +99,11 @@ These numbers count rows of the junction table, so one junction of one
 transcript each. An intron that several transcripts share is counted once for
 each of them.
 
-How common are such introns? HPC run 002 counted distinct introns, each
-genomic interval once however many transcripts use it, so its numbers are
-smaller than the row counts above for the same annotation. Distinct introns
-of 10 bases or fewer numbered 37 in GENCODE v50, 243 in the NCBI human annotation,
+How common are such introns? HPC run 002 counted each distinct combination of
+contig, start, end, and strand once. At the same length threshold, that count
+equals the row count above when no such intron is shared by transcripts, and
+is lower when any is shared. Distinct introns of 10 bases or fewer numbered
+37 in GENCODE v50, 243 in the NCBI human annotation,
 28 in the Ensembl Plants *Arabidopsis* annotation, 2 in the NCBI fly GFF3,
 and none in the NCBI fly GTF. In the human annotations nearly all are 1 or 2
 bases. In *Arabidopsis* most are exactly 10. RefSeq annotations use very

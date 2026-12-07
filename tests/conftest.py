@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import os
 import runpy
 import sys
 from collections import defaultdict
@@ -11,20 +12,21 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
+import short_read_stage
 
 from retrodetector.annotation import prepare_annotation
 from retrodetector.simulate import Scenario, simulate_long_reads, write_simulation
 
-LEGACY_LONG_SCRIPT = (
-    Path(__file__).resolve().parents[1] / "workflow/scripts/find_retrogene_alignments_long.py"
-)
+LEGACY_LONG_SCRIPT = short_read_stage.LEGACY_SCRIPTS / "find_retrogene_alignments_long.py"
 # minimap2's "keep all chains" flag, which the workflow sets with -P
 ALL_CHAINS = 0x800000
 # the workflow's defaults: bases an alignment must cover on each side of a junction, the
 # inserted bases it may have there, and the reads a junction needs to be called
-OVERHANG = 10
-MAX_INSERTIONS = 10
-READ_SUPPORT = 10
+OVERHANG = short_read_stage.OVERHANG
+MAX_INSERTIONS = short_read_stage.MAX_INSERTIONS
+READ_SUPPORT = short_read_stage.READ_SUPPORT
+# set in CI, so that a missing aligner fails the run instead of skipping the tests
+REQUIRE_ALIGNERS = "RETRODETECTOR_REQUIRE_ALIGNERS"
 
 
 def junction_support(sam_lines: list[str], junction_table: Path, workdir: Path) -> dict:
@@ -130,6 +132,40 @@ def long_read_run(tmp_path_factory):
             transcripts=transcripts,
             events={event.label: event for event in simulation.events},
         )
+        return cache[key]
+
+    return run
+
+
+@pytest.fixture(scope="session")
+def short_read_run(tmp_path_factory):
+    """Return a function that takes simulated read pairs through the short-read stage.
+
+    The stage is run as the workflow runs it, by ``short_read_stage``: bwa mem to the
+    spliced transcripts with the workflow's options and to the genome with the defaults,
+    ``samtools view -F 4``, sort, and index, and then the three unmodified workflow
+    scripts with the default thresholds. ``parent_filter=False`` gives the junction
+    script an empty table of reads that map to the parent gene, which switches that
+    filter off and changes nothing else. Results are cached.
+
+    The tests need ``bwa`` and ``samtools`` on the PATH and are skipped without them.
+    """
+    missing = short_read_stage.missing_tools()
+    if missing:
+        message = f"needs {' and '.join(missing)} on the PATH"
+        if os.environ.get(REQUIRE_ALIGNERS):
+            pytest.fail(f"{REQUIRE_ALIGNERS} is set, and this {message}")
+        pytest.skip(message)
+    mapped: dict = {}
+    cache: dict = {}
+
+    def run(seed: int, parent_filter: bool = True):
+        key = (seed, parent_filter)
+        if key not in cache:
+            if seed not in mapped:
+                root = tmp_path_factory.mktemp(f"short{seed}")
+                mapped[seed] = short_read_stage.map_reads(root, seed)
+            cache[key] = short_read_stage.junction_evidence(mapped[seed], parent_filter)
         return cache[key]
 
     return run

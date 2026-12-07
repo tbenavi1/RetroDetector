@@ -161,7 +161,21 @@ Checks and comparisons to report:
 
 `map-ont` took 47 minutes on 31 threads in run 001, while sharing the node. Expect about the same for each mapping here.
 
-### F. The same dry run as run 001, with the flag it lacked
+### F. Loading a human-sized junction table
+
+`junction-evidence` reads the whole junction table into memory before it reads any alignment. The fly table has 149,545 rows. GENCODE v50 has 4,441,212. Measure the loading step alone on the GENCODE table that run 002 left on scratch:
+
+```sh
+/usr/bin/time -v python -c "
+from retrodetector.junction_evidence import load_junctions
+table = load_junctions('/scratch/rranallo-benavidez/retrodetector-work/run002/work/out/E/E.junctions.tsv')
+print(len(table), sum(len(t.junctions) for t in table.values()))
+"
+```
+
+Expected output: `617543 4441212`. Report the wall time and the maximum resident set size. On a made-up table of the same size I measured 0.93 GiB and 13 seconds, after a change that brought it down from 1.68 GiB. The real table can differ somewhat.
+
+### G. The same dry run as run 001, with the flag it lacked
 
 Run report 001 found that the repeat dry run of specification 001 planned all 62 jobs again because the command had no `--use-conda`. That specification is now corrected. Nothing to run here. This item only records that the correction came from your report.
 
@@ -180,7 +194,7 @@ Open a pull request against `dev` from a branch named `hpc/003-replay-preset-and
    - the commit, tool versions, and the checksum check of the inputs
    - the exact commands, the Slurm scripts, and every deviation from this specification
    - wall time and peak memory of each `junction-evidence`, `minimap2`, and analysis step
-   - the results of steps A to E, including the tables asked for above
+   - the results of steps A to F, including the tables asked for above
    - the 20 reads of step D
    - anything surprising
 2. The three `junction_evidence.summary.json` files and the three `compare/*.json` files.

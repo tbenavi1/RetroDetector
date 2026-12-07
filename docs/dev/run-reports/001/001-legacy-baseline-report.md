@@ -3,6 +3,7 @@
 Specification: `docs/dev/run-specs/001-legacy-baseline.md`
 Run by: the HPC implementation agent (Claude), 6 December 2026
 Status: complete. **[ran]** The workflow finished all 62 jobs on the first attempt.
+Corrected: 7 December 2026, by Claude, after the review agent's note. In section 1, the statement that the outputs are not affected by the thread sharing was labeled as ran. It is an inference, as section 7 already said. Both places now say so, and say that it is untested. Nothing else is changed.
 
 Every statement carries one of four labels:
 
@@ -19,7 +20,7 @@ Every statement carries one of four labels:
 - **[ran]** Short reads (`ISO1`): `spannedjunctions.tsv` has 31,353 rows (23,730 overlapping, 7,623 non-overlapping). The unfiltered `numspannedjunctions.tsv` lists 219 transcripts from 99 genes.
 - **[ran]** All 186 candidates in `best.AS.diff` have a consensus FASTA with sequence and a `needle` report with a readable identity line. None is missing or empty.
 - **[ran]** The repeat dry run with the specification's command planned all 62 jobs again. The cause is that the command has no `--use-conda`. With `--use-conda` added, Snakemake reports nothing to do (section 5).
-- **[ran]** Snakemake 9.14.3 ran the four mapping jobs at the same time, asking for 126 threads on 32 CPUs. The outputs are not affected, but the per-rule wall times and the peak memory include this sharing (section 7).
+- **[ran]** Snakemake 9.14.3 ran the four mapping jobs at the same time, asking for 126 threads on 32 CPUs, and the run succeeded. The per-rule wall times and the peak memory include this sharing (section 7). **[inferred]** The outputs are not affected. Whether a correctly scheduled run gives the same outputs is untested.
 - **[ran]** `SRR10238607` belongs to BioSample `SAMN12476704` in both the NCBI and the ENA record (section 4).
 
 **[proposed]** Start the review with section 11. It has three things to look at first: three transcripts that are missing from the junction tables, the minimap2 preset used for the transcriptome, and the size of `results/AS/`.
@@ -167,7 +168,7 @@ snakemake --snakefile workflow/Snakefile --use-conda --conda-create-envs-only --
 - **[read]** In Snakemake 9.14.3, `job_scheduler.py` returns early when exactly one job is ready to start, and does not subtract that job's threads from the free cores. The threads are still added back when the job ends.
 - **[inferred]** This is the cause. Most scheduling rounds in this workflow have one ready job, and the log shows "Execute 1 jobs..." 45 times.
 - **[ran]** At the start Snakemake also printed that its ILP solver was not available and that it fell back to the greedy scheduler. **[inferred]** That message is unrelated, because the early return does not depend on which scheduler is in use.
-- **[inferred]** The outputs are not affected. The per-rule wall times below are for jobs that shared CPUs, and the 53.9 GiB memory peak is the sum of jobs that a correct schedule would have run one after another.
+- **[inferred]** The outputs are not affected. Whether a correctly scheduled run gives the same outputs is untested. The per-rule wall times below are for jobs that shared CPUs, and the 53.9 GiB memory peak is the sum of jobs that a correct schedule would have run one after another.
 - **[proposed]** For a clean per-rule baseline, repeat the mapping stage with a Snakemake version that does not have this behaviour. I have not checked which versions are affected, and I know of no command-line option that avoids it in 9.14.3.
 - **[proposed]** Keep the 64 GB request while this Snakemake version is used. The largest single contributors were about 26 GiB each (next section), so a run without overlap may need much less. That is not measured.
 

@@ -37,9 +37,12 @@ on both sides, and for each place on the assembly where it does. Terms:
 
     A row is written when each side has at least ``--min-aligned`` aligned bases (20 by
     default, or the whole flank at a transcript end if that is shorter) and a local
-    identity of at least ``--min-flank-identity`` (0.5 by default). An alignment can run
+    identity of at least ``--min-flank-identity`` (0.6 by default). An alignment can run
     on past the end of a copy into sequence that only resembles the transcript, and the
-    identity keeps such a stretch from being reported as a junction.
+    identity keeps such a stretch from being reported as a junction. For this threshold
+    the flank bases that lie beyond a jump count as differences, so a flank that was
+    cut short needs matching bases for six tenths of its full length. ``left_edits`` and
+    ``right_edits`` do not count them.
 
     A flank that is longer than the exon next to the junction reaches into the exon
     beyond. Each of the two exons that meet at the junction must itself be aligned: of
@@ -47,6 +50,15 @@ on both sides, and for each place on the assembly where it does. Terms:
     (4 of the 5 bases of a 5-base exon by default). Otherwise an alignment that leaves
     a short exon out would show both of its junctions without their introns. A junction
     next to an exon without enough aligned bases gets no row.
+
+*block*
+    ``block_start`` and ``block_end`` give the stretch of the assembly around the
+    junction that the alignment covers without a skip of more than ``--max-gap`` bases.
+    For a junction without its intron in a copy, this is the copy as far as it is
+    aligned. For a junction with its intron, it runs from the start of the exon before
+    the intron to the end of the exon after it. An alignment can join exons of the gene
+    with a copy elsewhere, so the stretch that the whole alignment covers
+    (``alignment_start`` to ``alignment_end``) can be much longer than the copy.
 
 *exon lengths*
     ``left_exon_length`` and ``right_exon_length`` are the lengths of the two exons that
@@ -135,6 +147,8 @@ COLUMNS = (
     "right_edits",
     "left_exon_length",
     "right_exon_length",
+    "block_start",
+    "block_end",
     "alignment",
     "alignment_start",
     "alignment_end",
@@ -330,6 +344,16 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
                 "bases. Do the transcripts and the junction table belong together?"
             )
     breaks = breaks_of(stretches, positions, options)
+    # the stretches of the assembly that the alignment covers without a skip of more
+    # than --max-gap bases: the number of the block that each aligned stretch lies in,
+    # and the first and last assembly base of each block
+    block_of = [0]
+    for (first, last, position, step, _), following in zip(stretches, stretches[1:], strict=False):
+        jump = abs(following[2] - (position + step * (last - first))) - 1 > options.max_gap
+        block_of.append(block_of[-1] + jump)
+    blocks: dict[int, list[int]] = {}
+    for number, (first, last, position, step, _) in zip(block_of, stretches, strict=True):
+        blocks.setdefault(number, []).extend((position, position + step * (last - first)))
     rows = []
     below = 0
     for number, junction in enumerate(junctions):
@@ -352,9 +376,12 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
             min(options.min_aligned, before - flank_low + 1),
             min(options.min_aligned, flank_high - before),
         )
+        whole_flank = (flank_low, flank_high)
         flank_low, flank_high = flank_within_one_place(
             breaks, flank_low, flank_high, before, options.max_gap
         )
+        # flank bases that lie beyond a jump of the alignment, on each side
+        beyond = (flank_low - whole_flank[0], whole_flank[1] - flank_high)
         left_aligned, left_equal = flank_counts(stretches, starts, flank_low, before)
         right_aligned, right_equal = flank_counts(stretches, starts, before + 1, flank_high)
         if left_aligned < needed[0] or right_aligned < needed[1]:
@@ -400,9 +427,12 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
             breaks, before + 1, flank_high
         )
         if marked:
+            # flank bases beyond a jump count against the identity. The stretch before
+            # a jump can be a few tens of bases that only resemble the transcript, and
+            # among so few bases chance alone reaches a fair identity.
             identities = (
-                left_equal / (left_equal + left_edits),
-                right_equal / (right_equal + right_edits),
+                left_equal / (left_equal + left_edits + beyond[0]),
+                right_equal / (right_equal + right_edits + beyond[1]),
             )
             if min(identities) < options.min_flank_identity:
                 below += 1
@@ -437,6 +467,8 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
                 "right_aligned": right_aligned,
                 "right_matches": right_equal if marked else ".",
                 "right_edits": right_edits if marked else ".",
+                "block_start": min(blocks[block_of[left_index]] + blocks[block_of[right_index]]),
+                "block_end": max(blocks[block_of[left_index]] + blocks[block_of[right_index]]),
                 "left_exon_length": before - (positions[number - 1] if number else 0),
                 "right_exon_length": (
                     positions[number + 1] if number + 1 < len(positions) else length
@@ -463,7 +495,7 @@ def main() -> int:
     parser.add_argument(
         "--min-flank-identity",
         type=float,
-        default=0.5,
+        default=0.6,
         help="lowest matches / (matches + edits) of a flank",
     )
     parser.add_argument(

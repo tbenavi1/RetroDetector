@@ -36,7 +36,7 @@ All of these are trial settings, chosen on simulated genomes.
 | `--flank` | 30 | Transcript bases looked at on each side of the junction. |
 | `--min-aligned` | 20 | With 30, most junctions of diverged copies with insertions and deletions are lost. With 10, no more are found than with 20. Each of the two exons at the junction must also be aligned by the same share of its flank bases, so that an alignment that leaves a short exon out does not show its junctions. |
 | `--max-gap` | 10 | With 3, a few junctions next to a deletion are lost. 0 is unusable. |
-| `--min-flank-identity` | 0.5 | Keeps out an alignment that runs on past the end of a copy. With 0.7, junctions of copies at 80% and 75% are lost. |
+| `--min-flank-identity` | 0.6 | Keeps out an alignment that runs on past the end of a copy. With 0.5, such a stretch was reported as one more junction of a truncated copy in 2 of 50 seeds. With 0.7, junctions of copies at 80% and 75% are lost. |
 | `--max-shift` | 10 | An aligner can place an intron a few bases beside the annotated junction, or split it in two. Without this rule such an intron was reported as missing at the gene itself. |
 
 Junctions of diverged copies found, of those the simulation holds, in the reference and both haplotypes of seeds 11 to 15, by the seeds of the alignment and the share of the changes that are insertions or deletions:
@@ -61,10 +61,10 @@ At every one of these settings all 306 junctions of exact copies and all 1,289 j
 
 | Seeds | Role | 99% to 85% | 80% | 75% | Found 4 to 10 bases aside | Exact copies | With intron | Wrong rows | Unresolved rows |
 |---|---|---|---|---|---|---|---|---|---|
-| 21 to 50 | Run while the script was being changed | 3,789 of 3,789 | 891 of 909 | 813 of 855 | 6 | 4,371 of 4,371 | 21,969 of 21,972 | 0 | 3 |
-| 51 to 60 | Held out, run once after the last change | 1,248 of 1,251 | 378 of 378 | 324 of 333 | 3 | 1,512 of 1,512 | 7,764 of 7,764 | 0 | 0 |
+| 21 to 70 | Run while the script was being changed | 6,126 of 6,129 | 1,647 of 1,665 | 1,440 of 1,521 | 9 | 7,152 of 7,152 | 37,230 of 37,233 | 0 | 0 |
+| 71 to 80 | Held out, run once after the last change | 1,197 of 1,197 | 330 of 333 | 294 of 315 | 0 | 1,470 of 1,470 | 7,485 of 7,485 | 0 | 0 |
 
-The held-out misses at 75% are one copy for which the aligner reported no alignment. What the later seeds and the two reviews showed is described in section 9 of the design, with the results of an earlier version on seeds 41 to 50.
+Every held-out miss is at 80% or 75%. What the later seeds and the two reviews showed is described in section 9 of the design, with the results of two earlier versions on the seeds that were held out for them.
 
 The tables per seed are in `docs/dev/benchmarks/truth_alignment_settings/`, written by the script next to that directory: `junctions.tsv` (seeds 11 to 15, every setting), `later_seeds.tsv`, and `held_out_seeds.tsv`.
 
@@ -75,9 +75,46 @@ The tables per seed are in `docs/dev/benchmarks/truth_alignment_settings/`, writ
 - **Short exons and tiny introns.** The simulated exons are 80 to 400 bases long and the introns 60 to 1,500. The rules for a short exon and for an intron no longer than the allowed gap are tested on constructed alignments only.
 - **Position.** In a diverged copy the aligner can place a junction a few bases to the side, since an insertion or deletion next to it can be written on either side. The comparison counts a junction found 4 to 10 bases aside in a column of its own.
 
+## `locus_alleles.py`
+
+Says what another assembly holds at each place where one assembly has junctions without their introns. This is what tells an empty site from a place that was only not found, and an intron lost at the gene from a copy elsewhere.
+
+```
+python docs/dev/truth-sets/locus_alleles.py places A.junctions.tsv A.fa A
+
+minimap2 -a --eqx -x asm20 -s 100 -N 20 A.fa A.flanks.fa > A.flanks.on_A.sam
+minimap2 -a --eqx -x asm20 -s 100 -N 20 B.fa A.flanks.fa > A.flanks.on_B.sam
+
+python docs/dev/truth-sets/locus_alleles.py compare A.places.tsv \
+    A.flanks.on_A.sam A.flanks.on_B.sam A_at_B \
+    --other-places B.places.tsv --annotation JUNCTIONS.tsv
+```
+
+- `A.junctions.tsv` is the table of `assembly_junctions.py` for assembly A.
+- `--other-places` is the places table of assembly B, and `--annotation` the junction table of `prepare-annotation`, given when B is the annotated assembly.
+- The states, the reasons, and every threshold are in the docstring of the script.
+
+| State | What assembly B holds between the flanks |
+|---|---|
+| `occupied` | As many bases as A: the place is there too. |
+| `empty` | Fewer by about the length of the place: nothing where A has it. |
+| `with_introns` | More by the annotated introns: the same exons with their introns. With `--annotation`, `at_annotated_gene` says whether this is the gene itself. |
+| `unresolved` | Both flanks are placed, and the size fits none of these. |
+| `unknown` | A flank is missing, cannot be placed, or can be placed more than once. |
+
+A place that is `unknown` or `unresolved` in B is **not** thereby absent from B. Only `empty` says that, and only for the one site.
+
+Places of one assembly looked up in another, over the six pairs of the simulated reference and haplotypes and two shares of insertions and deletions:
+
+| Seeds | Role | Stated and right | Stated and wrong | Unresolved | Unknown |
+|---|---|---|---|---|---|
+| 11 to 15, 21 to 40, and 61 to 70 | Used while the script was written | 4,110 | 0 | 0 | 754 |
+| 71 to 80 | Held out, run once after the last change | 1,092 | 0 | 0 | 300 |
+
+The unknown places have a flank at the end of a contig or a flank that another simulated event runs into. The simulated contigs are short and crowded, and every flank in them is unique, so neither the share of unknown places nor the absence of wrong ones carries over to a real genome. The tables per seed are in `docs/dev/benchmarks/locus_matching/`.
+
 ## Still to come
 
-- Joining the tables of two assemblies into locus alleles, matched by their flanks: copy in both, in one only, and intron missing at the parent in one. This is also what tells an empty site from a place that was not found.
-- Storing all plausible parents when several transcripts align to one place.
+- The three linked tables of the design (junction, locus allele, and evidence) for more than two assemblies, with one ID for a locus across assemblies.
 - An independent search of the joined exon ends, as a check on this one.
 - The run specification for the real assemblies.

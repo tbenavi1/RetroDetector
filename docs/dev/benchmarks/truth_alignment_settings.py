@@ -14,21 +14,21 @@ mappy 2.31.
         --seeds 11 12 13 14 15 --out docs/dev/benchmarks/truth_alignment_settings/junctions.tsv
 
     python docs/dev/benchmarks/truth_alignment_settings.py --chosen-only \\
-        --seeds $(seq 21 50) \\
+        --seeds $(seq 21 70) \\
         --out docs/dev/benchmarks/truth_alignment_settings/later_seeds.tsv
 
     python docs/dev/benchmarks/truth_alignment_settings.py --chosen-only \\
-        --seeds $(seq 51 60) \\
+        --seeds $(seq 71 80) \\
         --out docs/dev/benchmarks/truth_alignment_settings/held_out_seeds.tsv
 
 The three tables have different roles. Seeds 11 to 15 were used to choose the settings.
-Seeds 21 to 50 were run with the chosen settings while the script and this comparison
-were still being changed, and what went wrong there led to some of the changes. Seeds 51
-to 60 were run once, after the last change, and nothing was changed afterward. All three
+Seeds 21 to 70 were run with the chosen settings while the script and this comparison
+were still being changed, and what went wrong there led to some of the changes. Seeds 71
+to 80 were run once, after the last change, and nothing was changed afterward. All three
 tables are made with the script, the simulator, and the comparison as they are now.
-``docs/dev/truth-sets/DESIGN.md`` has the history, with the results of an earlier
-version on seeds 41 to 50. ``--chosen-only`` runs ``k9_w3`` with the default thresholds
-and nothing else.
+``docs/dev/truth-sets/DESIGN.md`` has the history, with the results of two earlier
+versions on the seeds that were held out for them. ``--chosen-only`` runs ``k9_w3`` with
+the default thresholds and nothing else.
 
 One row per seed, indel share, setting, set of thresholds, and group, and a ``total``
 over the seeds. The unit is one junction at one place on one assembly, and the three
@@ -42,9 +42,9 @@ assemblies of a seed are added up.
 ``min_aligned``, ``max_gap``, and ``min_flank_identity``
     The script's thresholds: aligned bases needed in the 30-base flank on each side, the
     largest gap that still counts as no intron, and the lowest identity of a flank with
-    insertions and deletions counted. Every seed setting is run with 20, 10, and 0.5.
+    insertions and deletions counted. Every seed setting is run with 20, 10, and 0.6.
     The two most sensitive ones are also run with every pair of 10, 20, or 30 aligned
-    bases and a gap of 0, 3, or 10, and with an identity of 0, 0.6, or 0.7.
+    bases and a gap of 0, 3, or 10, and with an identity of 0, 0.5, or 0.7.
 
 Groups:
 
@@ -92,10 +92,10 @@ SETTINGS = {
     "k9_w3": (("k", 9), ("w", 3)),
 }
 CHOSEN = "k9_w3"
-DEFAULT_THRESHOLDS = (20, 10, 0.5)
+DEFAULT_THRESHOLDS = (20, 10, 0.6)
 GRID = (
-    *((aligned, gap, 0.5) for aligned in (10, 20, 30) for gap in (0, 3, 10)),
-    *((20, 10, identity) for identity in (0.0, 0.6, 0.7)),
+    *((aligned, gap, 0.6) for aligned in (10, 20, 30) for gap in (0, 3, 10)),
+    *((20, 10, identity) for identity in (0.0, 0.5, 0.7)),
 )
 GRID_SETTINGS = ("k11_w3", "k9_w3")
 COLUMNS = (

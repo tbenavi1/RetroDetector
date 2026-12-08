@@ -280,3 +280,115 @@ def compare(rows: list, expected: tuple[dict, dict], tolerance: int = 3, nearby:
         if row["state"] == "other_gap"
     ]
     return result
+
+
+# ---- loci: what another assembly holds at the places of one assembly
+
+LOCUS_SCRIPT = SCRIPT.with_name("locus_alleles.py")
+
+
+def read_rows(path: Path) -> list[dict[str, str]]:
+    with open(path, newline="") as handle:
+        lines = (line for line in handle if not line.startswith("#"))
+        return list(csv.DictReader(lines, delimiter="\t", quoting=csv.QUOTE_NONE))
+
+
+def run_locus_script(*arguments) -> subprocess.CompletedProcess:
+    command = [sys.executable, str(LOCUS_SCRIPT), *map(str, arguments)]
+    return subprocess.run(command, capture_output=True, text=True, check=False)
+
+
+def flank_alignments(assembly: Path, flanks: Path) -> str:
+    """Align flanks to an assembly, as minimap2 -a --eqx -x asm20 -s 100 -N 20."""
+    import mappy
+
+    aligner = mappy.Aligner(
+        str(assembly), preset="asm20", best_n=20, min_dp_score=100, extra_flags=EQX
+    )
+    records = []
+    name = None
+    for line in flanks.read_text().splitlines():
+        if line.startswith(">"):
+            name = line[1:]
+        else:
+            records.append(SimpleNamespace(name=name, sequence=line.encode()))
+    return "".join(sam_lines_from_minimap2(aligner, records))
+
+
+def places_of(root: Path, assembly: str, fasta: Path | None = None, options=()) -> list:
+    """Step 1 of the locus script for one assembly, from the junction rows in ``root``.
+
+    ``junction_rows`` must have been run for the assembly. Writes ``root/ASSEMBLY.places.tsv``
+    and the flanks, and returns the places.
+    """
+    fasta = fasta or root / "sim" / ASSEMBLIES[assembly]
+    done = run_locus_script(
+        "places", root / f"truth.{assembly}.junctions.tsv", fasta, root / assembly, *options
+    )
+    assert done.returncode == 0, done.stderr
+    return read_rows(root / f"{assembly}.places.tsv")
+
+
+def alleles_at(
+    root: Path,
+    source: str,
+    other: str,
+    other_fasta: Path | None = None,
+    options=(),
+    annotation: bool = True,
+) -> list:
+    """Step 2: what ``other`` holds at the places of ``source``. Both need ``places_of``."""
+    flanks = root / f"{source}.flanks.fa"
+    own = root / f"{source}.on_{source}.sam"
+    if not own.exists():
+        own.write_text(flank_alignments(root / "sim" / ASSEMBLIES[source], flanks))
+    there = root / f"{source}.on_{other}.sam"
+    there.write_text(flank_alignments(other_fasta or root / "sim" / ASSEMBLIES[other], flanks))
+    prefix = root / f"{source}_at_{other}"
+    extra = ["--other-places", root / f"{other}.places.tsv"]
+    if annotation and other == "reference":
+        extra += ["--annotation", root / "ref/annotation/annotation.junctions.tsv"]
+    done = run_locus_script(
+        "compare", root / f"{source}.places.tsv", own, there, prefix, *extra, *options
+    )
+    assert done.returncode == 0, done.stderr
+    return read_rows(Path(f"{prefix}.alleles.tsv"))
+
+
+def holds(event, assembly: str) -> bool:
+    """Whether an assembly of the simulation holds an event."""
+    if assembly == "reference":
+        return event.in_reference
+    return int(assembly[-1]) in event.haplotypes
+
+
+def expected_alleles(simulation, source: str, other: str, places: list) -> dict[str, tuple]:
+    """place ID to (event label, the state the other assembly should be in).
+
+    A place belongs to the event whose junctions lie in it. A place that holds junctions
+    of no event, or of more than one, maps to ("?", "?").
+    """
+    without, _with = expected_junctions(simulation, source)
+    events = {event.label: event for event in simulation.events}
+    expected = {}
+    for place in places:
+        low, high = int(place["start"]) - 10, int(place["end"]) + 10
+        names = {member.split(":")[0] for member in place["members"].split(";")}
+        labels = {
+            label
+            for (transcript, _index, contig, position), label in without.items()
+            if transcript in names and contig == place["contig"] and low <= position <= high
+        }
+        if len(labels) != 1:
+            expected[place["place_id"]] = ("?", "?")
+            continue
+        (label,) = labels
+        event = events[label]
+        if holds(event, other):
+            state = "occupied"
+        elif event.kind == "intron_deletion":
+            state = "with_introns"
+        else:
+            state = "empty"
+        expected[place["place_id"]] = (label, state)
+    return expected

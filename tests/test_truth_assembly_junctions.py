@@ -161,6 +161,37 @@ def test_the_published_settings_totals_are_the_sums_of_the_seeds():
     assert all(c[0] == c[1] for (setting, _), c in totals.items() if setting == "k11_w3")
 
 
+def test_rows_and_expected_junctions_are_matched_one_to_one():
+    """Found by the review agent: one row counted for two expected junctions."""
+
+    def row(position: int, state: str = "no_intron") -> dict:
+        return {
+            "transcript_id": "t",
+            "junction_index": "1",
+            "contig": "c",
+            "left_position": str(position),
+            "right_position": str(position + 1),
+            "state": state,
+        }
+
+    # one row between two expected junctions is one found and one missed
+    result = compare([row(101)], ({("t", 1, "c", 100): "a", ("t", 1, "c", 103): "b"}, {}))
+    assert sorted(map(len, result["found"].values())) == [1]
+    assert sorted(map(len, result["missed"].values())) == [1]
+    assert result["unexpected"] == []
+    # the nearer pair is made first, so the row at 101 goes to 100 and the one at 104 to 103
+    result = compare([row(104), row(101)], ({("t", 1, "c", 100): "a", ("t", 1, "c", 103): "b"}, {}))
+    assert result["missed"] == {} and result["unexpected"] == []
+    # two rows at one expected junction are one found and one unexpected
+    result = compare([row(99), row(101)], ({("t", 1, "c", 100): "a"}, {}))
+    assert result["found"] == {"a": [("t", 1, "c", 100)]}
+    assert len(result["unexpected"]) == 1
+    # a row in the other state, or farther away than the tolerance, matches nothing
+    result = compare([row(100, "intron_like"), row(104)], ({("t", 1, "c", 100): "a"}, {}))
+    assert result["missed"] == {"a": [("t", 1, "c", 100)]}
+    assert len(result["unexpected"]) == 2
+
+
 # ---- the alignment arithmetic, on hand-written alignments
 
 OPTIONS = SimpleNamespace(flank=30, min_aligned=20, max_gap=10)
@@ -225,6 +256,25 @@ def test_a_junction_needs_aligned_bases_on_both_sides():
     # near a transcript end the flank is as long as the transcript allows
     (row,) = rows_for("12=500N88=", 1001, False, [junction(12)])
     assert (row["left_aligned"], row["state"]) == (12, "intron_like")
+
+
+def test_an_exon_that_is_left_out_shows_neither_of_its_junctions():
+    """Found by the review agent: exons of 50, 5, and 50 bases, the middle one not aligned."""
+    junctions = [junction(50, 500, 1), junction(55, 300, 2)]
+    # the 5 bases of the middle exon are left out, and the outer exons lie side by side.
+    # Both flanks of both junctions are aligned across the short exon, and neither
+    # junction is shown: the exon between them is not there.
+    assert rows_for("50=5I50=", 1001, False, junctions) == []
+    assert rows_for("50=5I50=", 1001, True, junctions) == []
+    # the control: the short exon is there, with its introns and without them
+    first, second = rows_for("50=500N5=300N50=", 1001, False, junctions)
+    assert (first["state"], second["state"]) == ("intron_like", "intron_like")
+    first, second = rows_for("105=", 1001, False, junctions)
+    assert (first["state"], second["state"]) == ("no_intron", "no_intron")
+    assert (first["left_position"], second["left_position"]) == (1050, 1055)
+    # 4 of the 5 bases are enough, as 20 of 30 are for a whole flank, and 3 are not
+    assert len(rows_for("50=1I54=", 1001, False, junctions)) == 2
+    assert rows_for("50=2I53=", 1001, False, junctions) == []
 
 
 def test_an_intron_no_longer_than_the_allowed_gap_is_marked():

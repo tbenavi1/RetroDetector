@@ -389,8 +389,14 @@ def build_simulation(scenario: Scenario) -> Simulation:
     for identity in scenario.diverged_copies:
         if not 0.5 <= identity <= 1:  # also false for a value that is not a number
             raise SimulationError("each value of diverged_copies must be from 0.5 to 1")
-    if len(set(scenario.diverged_copies)) != len(scenario.diverged_copies):
-        raise SimulationError("the values of diverged_copies must differ from each other")
+    labels = [diverged_label(identity) for identity in scenario.diverged_copies]
+    if len(set(labels)) != len(labels):
+        # two values can differ and still be written alike, 0.8500001 and 0.8500002
+        twice = sorted({label for label in labels if labels.count(label) > 1})
+        raise SimulationError(
+            "the values of diverged_copies must differ in their first six digits. "
+            f"More than one copy would be named {', '.join(twice)}."
+        )
     for name in ("long_error_rate", "short_error_rate"):
         if not 0 <= getattr(scenario, name) < 1:  # also false for a value that is not a number
             raise SimulationError(f"{name} must be at least 0 and less than 1")

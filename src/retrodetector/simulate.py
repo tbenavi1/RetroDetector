@@ -79,9 +79,11 @@ class Scenario:
     # each on a parent gene of its own. The value is the share of copied transcript bases
     # left unchanged, so 0.85 gives a copy with about 15% of its bases substituted.
     diverged_copies: tuple[float, ...] = ()
-    # The share of the differences in a diverged copy that are insertions or deletions
-    # of one to three bases, half of each. 0 gives substitutions only. The identity asked
-    # for then counts every inserted or deleted base as a difference.
+    # The share of the changes in a diverged copy that are insertions or deletions of
+    # one to three bases, half of each. A change is counted once whatever its length,
+    # so the share of differing bases that are inserted or deleted is larger (about 29%
+    # for 0.2). 0 gives substitutions only. The identity asked for then counts every
+    # inserted or deleted base as a difference.
     diverged_indels: float = 0.0
 
 
@@ -406,14 +408,22 @@ def _diverge(
 
     Returns the new sequence, a list that gives for each number of original bases the
     number of new bases they turned into, and (substitutions, inserted bases, deleted
-    bases). An insertion follows the base it is drawn at. The chance of a change at a
-    base is set so that the expected identity, with every inserted or deleted base
-    counted as a difference, is the one asked for.
+    bases). An insertion follows the base it is drawn at. ``indel_share`` is the share
+    of the changes that are insertions or deletions, each counted once whatever its
+    length. The chance of a change at a draw is set so that the expected identity, with
+    every inserted or deleted base counted as a difference, is the one asked for.
+
+    With p the chance of a change, s the share of insertions and deletions, and L their
+    mean length, one draw gives p * ((1 - s) + s * L) differing bases on average. It
+    gives 1 + p * s * (L - 1/2) columns of the alignment of the copy with its source:
+    one for the base, L more for an insertion, and L - 1 more for a deletion, which
+    also takes up the next L - 1 bases of the source. The share of differing columns
+    is 1 - identity, which gives p.
     """
     mean_length = sum(_INDEL_LENGTHS) / len(_INDEL_LENGTHS)
     differing = 1 - identity
     per_change = (1 - indel_share) + indel_share * mean_length
-    rate = min(1.0, differing / (per_change - differing * indel_share * mean_length / 2))
+    rate = min(1.0, differing / (per_change - differing * indel_share * (mean_length - 0.5)))
     changed = bytearray()
     produced = [0] * (len(sequence) + 1)
     substitutions = inserted = deleted = 0

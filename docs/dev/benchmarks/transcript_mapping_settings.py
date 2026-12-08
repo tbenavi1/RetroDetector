@@ -23,9 +23,9 @@ that identity.
 these simulations are reads of the parent gene. ``junctions_called_only_by_them`` counts
 junctions with 10 reported reads and fewer than 10 that span.
 
-``indel_share`` is the share of the differences in a diverged copy that are insertions or
-deletions of one to three bases. The identity of a copy counts each such base as a
-difference. One row per seed, indel share, setting, and group, and a ``total`` over the
+``indel_share`` is the share of the changes in a diverged copy that are insertions or
+deletions of one to three bases, each counted once whatever its length. The identity of
+a copy counts each inserted or deleted base as a difference. One row per seed, indel share, setting, and group, and a ``total`` over the
 seeds. A setting is named by its minimap2 options.
 """
 

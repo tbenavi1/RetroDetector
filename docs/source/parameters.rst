@@ -25,10 +25,15 @@ cost on the public fly HiFi example (run reports 001 and 003 under
   the junction. 598 of 1,501 called junctions looked like this. The later
   steps of the workflow discard them, because their reads cluster at the
   parent gene.
-* With ``map-hifi``, nearly all of those are gone, and so are most real
-  calls: 20 of the 96 genes in the final table kept a called junction.
-  ``map-hifi`` does not align most reads of copies that have diverged from
-  their parent to the transcript at all.
+* With ``map-hifi``, nearly all of those are gone, and so are most of the
+  other calls: 20 of the 96 genes in the final table of the legacy workflow
+  kept a called junction. The reads behind the lost calls match the
+  transcript less well. For the 370 lost junctions with a distant read
+  cluster, the median identity is 0.82 at aligned bases, with insertions and
+  deletions not counted, and ``map-hifi`` does not align most of those reads
+  to the transcript at all. These calls are candidates for old copies that
+  have diverged from their parent. That has not been checked against a truth
+  set, and the cause of the mismatches is open.
 
 To map to the transcripts with another preset, set
 ``transcriptome_minimap_preset`` in the config to its name, or to

@@ -276,9 +276,11 @@ def test_the_hifi_preset_loses_a_copy_that_has_diverged_from_its_parent(long_rea
     """What the stricter preset costs, which exact copies cannot show.
 
     HPC run 003 mapped real fly HiFi reads with both presets. map-hifi kept 20 of the 96
-    genes of the legacy final table. The reads behind the lost calls matched the parent
-    transcript at about 82% of aligned bases, and most had no map-hifi alignment to the
-    transcript at all.
+    genes of the legacy final table. For the 370 junctions with a distant cluster that
+    lost all support, the reads matched the parent transcript at a median of 0.82 of
+    aligned bases, with insertions and deletions not counted, and most had no map-hifi
+    alignment to the transcript at all. Those junctions are candidates for diverged
+    copies, not confirmed ones.
 
     Here six more copies differ from their parents by substitutions, from about 99% down
     to 75% identity. The table for seeds 11 to 15 is in docs/dev/benchmarks, and this

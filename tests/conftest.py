@@ -62,49 +62,28 @@ def sam_lines_from_minimap2(aligner, reads) -> list[str]:
     return lines
 
 
-def map_long_reads(
+def simulate_long(
     root: Path,
     seed: int,
     cdna_fraction: float = 0.0,
     long_depth: float = 30.0,
-    preset: str = "map-ont",
     diverged_copies: tuple[float, ...] = (),
+    diverged_indels: float = 0.0,
 ) -> SimpleNamespace:
-    """Simulate long reads in ``root`` and find junction support for them.
-
-    The reads are aligned to the spliced transcripts with minimap2, keeping all chains
-    as the workflow does, and then passed through the workflow's long-read junction
-    script with its default thresholds.
-    """
-    import mappy
-
+    """Simulate a sample with long reads in ``root``, and work out which reads span what."""
     scenario = Scenario(
         seed=seed,
         long_depth=long_depth,
         short_depth=0,
         cdna_fraction=cdna_fraction,
         diverged_copies=diverged_copies,
+        diverged_indels=diverged_indels,
     )
     simulation = write_simulation(scenario, root / "sim")
     prepare_annotation(
         root / "sim/reference.fa", root / "sim/annotation.gtf", root / "ref", legacy_tables=True
     )
-    aligner = mappy.Aligner(
-        str(root / "ref/annotation/annotation.multiexon.fa"),
-        preset=preset,
-        extra_flags=ALL_CHAINS,
-    )
     reads = {read.name: read for read in simulate_long_reads(simulation)}
-    lines = sam_lines_from_minimap2(aligner, reads.values())
-    by_position = junction_support(
-        lines, root / "ref/annotation/annotation.legacy.junctions.tsv", root
-    )
-    transcripts = {t.transcript_id: t for t in simulation.transcripts}
-    index_at = {
-        (t.transcript_id, junction.position): junction.index
-        for t in simulation.transcripts
-        for junction in t.junctions
-    }
     # reads that truly cover enough bases on both sides of a junction without its
     # intron, per (transcript, junction index) and origin (an event ID or "cdna")
     spanning: dict[tuple[str, int], dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
@@ -115,19 +94,60 @@ def map_long_reads(
                 spanning[where][junction.origin].add(read.name)
     return SimpleNamespace(
         seed=seed,
-        preset=preset,
         simulation=simulation,
         root=root,
         reads=reads,
-        sam_lines=lines,
         junction_table=root / "ref/annotation/annotation.legacy.junctions.tsv",
+        spanning={where: dict(origins) for where, origins in spanning.items()},
+        transcripts={t.transcript_id: t for t in simulation.transcripts},
+        events={event.label: event for event in simulation.events},
+    )
+
+
+def long_read_junctions(
+    base: SimpleNamespace, preset: str = "map-ont", mapping: tuple = (), workdir: Path | None = None
+) -> SimpleNamespace:
+    """Align the reads of ``simulate_long`` to the transcripts and find junction support.
+
+    minimap2 keeps all chains, as the workflow does, and the alignments go through the
+    workflow's long-read junction script with its default thresholds. ``mapping`` holds
+    further keyword options of mappy.Aligner as (name, value) pairs, for example
+    (("k", 11), ("w", 3)). ``workdir`` is where the junction script writes, and must
+    differ between calls on the same reads.
+    """
+    import mappy
+
+    aligner = mappy.Aligner(
+        str(base.root / "ref/annotation/annotation.multiexon.fa"),
+        preset=preset,
+        extra_flags=ALL_CHAINS,
+        **dict(mapping),
+    )
+    lines = sam_lines_from_minimap2(aligner, base.reads.values())
+    workdir = workdir or base.root
+    workdir.mkdir(exist_ok=True)
+    by_position = junction_support(lines, base.junction_table, workdir)
+    index_at = {
+        (t.transcript_id, junction.position): junction.index
+        for t in base.simulation.transcripts
+        for junction in t.junctions
+    }
+    return SimpleNamespace(
+        **vars(base),
+        preset=preset,
+        mapping=mapping,
+        sam_lines=lines,
         mappy_version=mappy.__version__,
         # reads the junction stage reports, per (transcript, junction index)
         reported={(t, index_at[(t, p)]): names for (t, p), names in by_position.items()},
-        spanning={where: dict(origins) for where, origins in spanning.items()},
-        transcripts=transcripts,
-        events={event.label: event for event in simulation.events},
     )
+
+
+def map_long_reads(
+    root: Path, seed: int, preset: str = "map-ont", mapping: tuple = (), **scenario
+) -> SimpleNamespace:
+    """``simulate_long`` and ``long_read_junctions`` in one step."""
+    return long_read_junctions(simulate_long(root, seed, **scenario), preset, mapping)
 
 
 COPY_COLUMNS = ("junctions", "junctions_called", "spanning_reads", "spanning_reads_reported")
@@ -151,6 +171,22 @@ def copy_tally(run, label: str) -> dict[str, int]:
         tally["spanning_reads"] += len(spanning)
         tally["spanning_reads_reported"] += len(spanning & found)
     return tally
+
+
+def not_spanning_tally(run) -> dict[str, int]:
+    """Reads that are reported for a junction they do not span, over all junctions.
+
+    ``reads_not_spanning`` counts (read, junction). ``junctions_called_only_by_them``
+    counts junctions with READ_SUPPORT reported reads and fewer than that many reported
+    reads that span.
+    """
+    reads = junctions = 0
+    for where, names in run.reported.items():
+        spanning = set().union(*run.spanning.get(where, {}).values())
+        wrong = names - spanning
+        reads += len(wrong)
+        junctions += len(names) >= READ_SUPPORT > len(names - wrong)
+    return {"reads_not_spanning": reads, "junctions_called_only_by_them": junctions}
 
 
 @pytest.fixture(scope="session")

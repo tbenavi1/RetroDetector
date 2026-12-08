@@ -1,0 +1,1587 @@
+# made by docs/dev/benchmarks/transcript_mapping_settings.py --seeds 11 12 13 14 15
+# mappy 2.31, every chain kept
+seed	indel_share	setting	group	spanning_reads	spanning_reads_reported	reads_not_spanning	junctions_called_only_by_them
+11	0	-x map-ont	all_junctions	.	.	0	0
+11	0	-x map-ont	diverged_75	94	0	.	.
+11	0	-x map-ont	diverged_80	193	182	.	.
+11	0	-x map-ont	diverged_85	201	197	.	.
+11	0	-x map-ont	diverged_90	179	177	.	.
+11	0	-x map-ont	diverged_95	129	129	.	.
+11	0	-x map-ont	diverged_99	26	26	.	.
+11	0	-x map-ont	exact_copies	683	683	.	.
+11	0	-x map-ont -k 13 -w 7	all_junctions	.	.	0	0
+11	0	-x map-ont -k 13 -w 7	diverged_75	94	0	.	.
+11	0	-x map-ont -k 13 -w 7	diverged_80	193	190	.	.
+11	0	-x map-ont -k 13 -w 7	diverged_85	201	200	.	.
+11	0	-x map-ont -k 13 -w 7	diverged_90	179	177	.	.
+11	0	-x map-ont -k 13 -w 7	diverged_95	129	129	.	.
+11	0	-x map-ont -k 13 -w 7	diverged_99	26	26	.	.
+11	0	-x map-ont -k 13 -w 7	exact_copies	683	683	.	.
+11	0	-x map-ont -k 11 -w 3	all_junctions	.	.	0	0
+11	0	-x map-ont -k 11 -w 3	diverged_75	94	78	.	.
+11	0	-x map-ont -k 11 -w 3	diverged_80	193	192	.	.
+11	0	-x map-ont -k 11 -w 3	diverged_85	201	201	.	.
+11	0	-x map-ont -k 11 -w 3	diverged_90	179	178	.	.
+11	0	-x map-ont -k 11 -w 3	diverged_95	129	129	.	.
+11	0	-x map-ont -k 11 -w 3	diverged_99	26	26	.	.
+11	0	-x map-ont -k 11 -w 3	exact_copies	683	683	.	.
+11	0	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	0	0
+11	0	-x map-ont -k 11 -w 3 -B 5	diverged_75	94	78	.	.
+11	0	-x map-ont -k 11 -w 3 -B 5	diverged_80	193	192	.	.
+11	0	-x map-ont -k 11 -w 3 -B 5	diverged_85	201	201	.	.
+11	0	-x map-ont -k 11 -w 3 -B 5	diverged_90	179	178	.	.
+11	0	-x map-ont -k 11 -w 3 -B 5	diverged_95	129	129	.	.
+11	0	-x map-ont -k 11 -w 3 -B 5	diverged_99	26	26	.	.
+11	0	-x map-ont -k 11 -w 3 -B 5	exact_copies	683	683	.	.
+11	0	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	0	0
+11	0	-x map-ont -k 11 -w 3 -B 6	diverged_75	94	54	.	.
+11	0	-x map-ont -k 11 -w 3 -B 6	diverged_80	193	192	.	.
+11	0	-x map-ont -k 11 -w 3 -B 6	diverged_85	201	200	.	.
+11	0	-x map-ont -k 11 -w 3 -B 6	diverged_90	179	178	.	.
+11	0	-x map-ont -k 11 -w 3 -B 6	diverged_95	129	129	.	.
+11	0	-x map-ont -k 11 -w 3 -B 6	diverged_99	26	26	.	.
+11	0	-x map-ont -k 11 -w 3 -B 6	exact_copies	683	683	.	.
+11	0	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	0	0
+11	0	-x map-ont -k 11 -w 3 -B 8	diverged_75	94	0	.	.
+11	0	-x map-ont -k 11 -w 3 -B 8	diverged_80	193	189	.	.
+11	0	-x map-ont -k 11 -w 3 -B 8	diverged_85	201	199	.	.
+11	0	-x map-ont -k 11 -w 3 -B 8	diverged_90	179	178	.	.
+11	0	-x map-ont -k 11 -w 3 -B 8	diverged_95	129	129	.	.
+11	0	-x map-ont -k 11 -w 3 -B 8	diverged_99	26	26	.	.
+11	0	-x map-ont -k 11 -w 3 -B 8	exact_copies	683	683	.	.
+11	0	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	0	0
+11	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	94	78	.	.
+11	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	193	192	.	.
+11	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	201	201	.	.
+11	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	179	178	.	.
+11	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	129	129	.	.
+11	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	26	26	.	.
+11	0	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	683	683	.	.
+11	0	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	0	0
+11	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	94	78	.	.
+11	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	193	192	.	.
+11	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	201	201	.	.
+11	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	179	178	.	.
+11	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	129	129	.	.
+11	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	26	26	.	.
+11	0	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	683	683	.	.
+11	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+11	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	94	78	.	.
+11	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	193	192	.	.
+11	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	201	201	.	.
+11	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	179	178	.	.
+11	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	129	129	.	.
+11	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	26	26	.	.
+11	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	683	683	.	.
+11	0	-x map-hifi	all_junctions	.	.	0	0
+11	0	-x map-hifi	diverged_75	94	0	.	.
+11	0	-x map-hifi	diverged_80	193	0	.	.
+11	0	-x map-hifi	diverged_85	201	116	.	.
+11	0	-x map-hifi	diverged_90	179	148	.	.
+11	0	-x map-hifi	diverged_95	129	128	.	.
+11	0	-x map-hifi	diverged_99	26	26	.	.
+11	0	-x map-hifi	exact_copies	683	679	.	.
+11	0	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+11	0	-x map-hifi -k 11 -w 3	diverged_75	94	0	.	.
+11	0	-x map-hifi -k 11 -w 3	diverged_80	193	0	.	.
+11	0	-x map-hifi -k 11 -w 3	diverged_85	201	187	.	.
+11	0	-x map-hifi -k 11 -w 3	diverged_90	179	166	.	.
+11	0	-x map-hifi -k 11 -w 3	diverged_95	129	128	.	.
+11	0	-x map-hifi -k 11 -w 3	diverged_99	26	26	.	.
+11	0	-x map-hifi -k 11 -w 3	exact_copies	683	679	.	.
+11	0.2	-x map-ont	all_junctions	.	.	0	0
+11	0.2	-x map-ont	diverged_75	92	0	.	.
+11	0.2	-x map-ont	diverged_80	157	151	.	.
+11	0.2	-x map-ont	diverged_85	145	145	.	.
+11	0.2	-x map-ont	diverged_90	167	167	.	.
+11	0.2	-x map-ont	diverged_95	119	119	.	.
+11	0.2	-x map-ont	diverged_99	34	33	.	.
+11	0.2	-x map-ont	exact_copies	683	683	.	.
+11	0.2	-x map-ont -k 13 -w 7	all_junctions	.	.	0	0
+11	0.2	-x map-ont -k 13 -w 7	diverged_75	92	83	.	.
+11	0.2	-x map-ont -k 13 -w 7	diverged_80	157	152	.	.
+11	0.2	-x map-ont -k 13 -w 7	diverged_85	145	145	.	.
+11	0.2	-x map-ont -k 13 -w 7	diverged_90	167	167	.	.
+11	0.2	-x map-ont -k 13 -w 7	diverged_95	119	119	.	.
+11	0.2	-x map-ont -k 13 -w 7	diverged_99	34	33	.	.
+11	0.2	-x map-ont -k 13 -w 7	exact_copies	683	683	.	.
+11	0.2	-x map-ont -k 11 -w 3	all_junctions	.	.	0	0
+11	0.2	-x map-ont -k 11 -w 3	diverged_75	92	92	.	.
+11	0.2	-x map-ont -k 11 -w 3	diverged_80	157	157	.	.
+11	0.2	-x map-ont -k 11 -w 3	diverged_85	145	145	.	.
+11	0.2	-x map-ont -k 11 -w 3	diverged_90	167	167	.	.
+11	0.2	-x map-ont -k 11 -w 3	diverged_95	119	119	.	.
+11	0.2	-x map-ont -k 11 -w 3	diverged_99	34	33	.	.
+11	0.2	-x map-ont -k 11 -w 3	exact_copies	683	683	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	0	0
+11	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_75	92	92	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_80	157	157	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_85	145	145	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_90	167	167	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_95	119	119	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_99	34	33	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 5	exact_copies	683	683	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	0	0
+11	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_75	92	90	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_80	157	157	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_85	145	145	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_90	167	167	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_95	119	119	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_99	34	33	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 6	exact_copies	683	683	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	0	0
+11	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_75	92	86	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_80	157	154	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_85	145	145	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_90	167	167	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_95	119	119	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_99	34	33	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 8	exact_copies	683	683	.	.
+11	0.2	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	0	0
+11	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	92	92	.	.
+11	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	157	157	.	.
+11	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	145	145	.	.
+11	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	167	167	.	.
+11	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	119	119	.	.
+11	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	34	33	.	.
+11	0.2	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	683	683	.	.
+11	0.2	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	0	0
+11	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	92	92	.	.
+11	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	157	157	.	.
+11	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	145	145	.	.
+11	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	167	167	.	.
+11	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	119	119	.	.
+11	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	34	33	.	.
+11	0.2	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	683	683	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+11	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	92	90	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	157	157	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	145	145	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	167	167	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	119	119	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	34	33	.	.
+11	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	683	683	.	.
+11	0.2	-x map-hifi	all_junctions	.	.	0	0
+11	0.2	-x map-hifi	diverged_75	92	0	.	.
+11	0.2	-x map-hifi	diverged_80	157	0	.	.
+11	0.2	-x map-hifi	diverged_85	145	129	.	.
+11	0.2	-x map-hifi	diverged_90	167	159	.	.
+11	0.2	-x map-hifi	diverged_95	119	112	.	.
+11	0.2	-x map-hifi	diverged_99	34	33	.	.
+11	0.2	-x map-hifi	exact_copies	683	679	.	.
+11	0.2	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+11	0.2	-x map-hifi -k 11 -w 3	diverged_75	92	0	.	.
+11	0.2	-x map-hifi -k 11 -w 3	diverged_80	157	0	.	.
+11	0.2	-x map-hifi -k 11 -w 3	diverged_85	145	141	.	.
+11	0.2	-x map-hifi -k 11 -w 3	diverged_90	167	160	.	.
+11	0.2	-x map-hifi -k 11 -w 3	diverged_95	119	113	.	.
+11	0.2	-x map-hifi -k 11 -w 3	diverged_99	34	33	.	.
+11	0.2	-x map-hifi -k 11 -w 3	exact_copies	683	679	.	.
+11	0.4	-x map-ont	all_junctions	.	.	0	0
+11	0.4	-x map-ont	diverged_75	81	63	.	.
+11	0.4	-x map-ont	diverged_80	207	204	.	.
+11	0.4	-x map-ont	diverged_85	164	164	.	.
+11	0.4	-x map-ont	diverged_90	120	120	.	.
+11	0.4	-x map-ont	diverged_95	156	156	.	.
+11	0.4	-x map-ont	diverged_99	29	29	.	.
+11	0.4	-x map-ont	exact_copies	683	683	.	.
+11	0.4	-x map-ont -k 13 -w 7	all_junctions	.	.	0	0
+11	0.4	-x map-ont -k 13 -w 7	diverged_75	81	81	.	.
+11	0.4	-x map-ont -k 13 -w 7	diverged_80	207	206	.	.
+11	0.4	-x map-ont -k 13 -w 7	diverged_85	164	164	.	.
+11	0.4	-x map-ont -k 13 -w 7	diverged_90	120	120	.	.
+11	0.4	-x map-ont -k 13 -w 7	diverged_95	156	156	.	.
+11	0.4	-x map-ont -k 13 -w 7	diverged_99	29	29	.	.
+11	0.4	-x map-ont -k 13 -w 7	exact_copies	683	683	.	.
+11	0.4	-x map-ont -k 11 -w 3	all_junctions	.	.	0	0
+11	0.4	-x map-ont -k 11 -w 3	diverged_75	81	81	.	.
+11	0.4	-x map-ont -k 11 -w 3	diverged_80	207	206	.	.
+11	0.4	-x map-ont -k 11 -w 3	diverged_85	164	164	.	.
+11	0.4	-x map-ont -k 11 -w 3	diverged_90	120	120	.	.
+11	0.4	-x map-ont -k 11 -w 3	diverged_95	156	156	.	.
+11	0.4	-x map-ont -k 11 -w 3	diverged_99	29	29	.	.
+11	0.4	-x map-ont -k 11 -w 3	exact_copies	683	683	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	0	0
+11	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_75	81	81	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_80	207	206	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_85	164	163	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_90	120	120	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_95	156	156	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_99	29	29	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 5	exact_copies	683	683	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	0	0
+11	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_75	81	81	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_80	207	204	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_85	164	163	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_90	120	120	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_95	156	156	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_99	29	29	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 6	exact_copies	683	683	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	0	0
+11	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_75	81	81	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_80	207	202	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_85	164	163	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_90	120	120	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_95	156	156	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_99	29	29	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 8	exact_copies	683	683	.	.
+11	0.4	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	0	0
+11	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	81	81	.	.
+11	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	207	206	.	.
+11	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	164	163	.	.
+11	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	120	120	.	.
+11	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	156	156	.	.
+11	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	29	29	.	.
+11	0.4	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	683	683	.	.
+11	0.4	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	0	0
+11	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	81	81	.	.
+11	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	207	205	.	.
+11	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	164	163	.	.
+11	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	120	120	.	.
+11	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	156	156	.	.
+11	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	29	29	.	.
+11	0.4	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	683	683	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+11	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	81	81	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	207	205	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	164	163	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	120	120	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	156	156	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	29	29	.	.
+11	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	683	683	.	.
+11	0.4	-x map-hifi	all_junctions	.	.	0	0
+11	0.4	-x map-hifi	diverged_75	81	0	.	.
+11	0.4	-x map-hifi	diverged_80	207	0	.	.
+11	0.4	-x map-hifi	diverged_85	164	146	.	.
+11	0.4	-x map-hifi	diverged_90	120	111	.	.
+11	0.4	-x map-hifi	diverged_95	156	155	.	.
+11	0.4	-x map-hifi	diverged_99	29	29	.	.
+11	0.4	-x map-hifi	exact_copies	683	679	.	.
+11	0.4	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+11	0.4	-x map-hifi -k 11 -w 3	diverged_75	81	0	.	.
+11	0.4	-x map-hifi -k 11 -w 3	diverged_80	207	0	.	.
+11	0.4	-x map-hifi -k 11 -w 3	diverged_85	164	147	.	.
+11	0.4	-x map-hifi -k 11 -w 3	diverged_90	120	112	.	.
+11	0.4	-x map-hifi -k 11 -w 3	diverged_95	156	155	.	.
+11	0.4	-x map-hifi -k 11 -w 3	diverged_99	29	29	.	.
+11	0.4	-x map-hifi -k 11 -w 3	exact_copies	683	679	.	.
+12	0	-x map-ont	all_junctions	.	.	0	0
+12	0	-x map-ont	diverged_75	54	0	.	.
+12	0	-x map-ont	diverged_80	88	0	.	.
+12	0	-x map-ont	diverged_85	128	125	.	.
+12	0	-x map-ont	diverged_90	21	21	.	.
+12	0	-x map-ont	diverged_95	35	35	.	.
+12	0	-x map-ont	diverged_99	84	84	.	.
+12	0	-x map-ont	exact_copies	774	774	.	.
+12	0	-x map-ont -k 13 -w 7	all_junctions	.	.	0	0
+12	0	-x map-ont -k 13 -w 7	diverged_75	54	46	.	.
+12	0	-x map-ont -k 13 -w 7	diverged_80	88	67	.	.
+12	0	-x map-ont -k 13 -w 7	diverged_85	128	127	.	.
+12	0	-x map-ont -k 13 -w 7	diverged_90	21	21	.	.
+12	0	-x map-ont -k 13 -w 7	diverged_95	35	35	.	.
+12	0	-x map-ont -k 13 -w 7	diverged_99	84	84	.	.
+12	0	-x map-ont -k 13 -w 7	exact_copies	774	774	.	.
+12	0	-x map-ont -k 11 -w 3	all_junctions	.	.	0	0
+12	0	-x map-ont -k 11 -w 3	diverged_75	54	52	.	.
+12	0	-x map-ont -k 11 -w 3	diverged_80	88	84	.	.
+12	0	-x map-ont -k 11 -w 3	diverged_85	128	128	.	.
+12	0	-x map-ont -k 11 -w 3	diverged_90	21	21	.	.
+12	0	-x map-ont -k 11 -w 3	diverged_95	35	35	.	.
+12	0	-x map-ont -k 11 -w 3	diverged_99	84	84	.	.
+12	0	-x map-ont -k 11 -w 3	exact_copies	774	774	.	.
+12	0	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	0	0
+12	0	-x map-ont -k 11 -w 3 -B 5	diverged_75	54	52	.	.
+12	0	-x map-ont -k 11 -w 3 -B 5	diverged_80	88	84	.	.
+12	0	-x map-ont -k 11 -w 3 -B 5	diverged_85	128	128	.	.
+12	0	-x map-ont -k 11 -w 3 -B 5	diverged_90	21	21	.	.
+12	0	-x map-ont -k 11 -w 3 -B 5	diverged_95	35	35	.	.
+12	0	-x map-ont -k 11 -w 3 -B 5	diverged_99	84	84	.	.
+12	0	-x map-ont -k 11 -w 3 -B 5	exact_copies	774	774	.	.
+12	0	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	0	0
+12	0	-x map-ont -k 11 -w 3 -B 6	diverged_75	54	52	.	.
+12	0	-x map-ont -k 11 -w 3 -B 6	diverged_80	88	84	.	.
+12	0	-x map-ont -k 11 -w 3 -B 6	diverged_85	128	128	.	.
+12	0	-x map-ont -k 11 -w 3 -B 6	diverged_90	21	21	.	.
+12	0	-x map-ont -k 11 -w 3 -B 6	diverged_95	35	35	.	.
+12	0	-x map-ont -k 11 -w 3 -B 6	diverged_99	84	84	.	.
+12	0	-x map-ont -k 11 -w 3 -B 6	exact_copies	774	774	.	.
+12	0	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	0	0
+12	0	-x map-ont -k 11 -w 3 -B 8	diverged_75	54	46	.	.
+12	0	-x map-ont -k 11 -w 3 -B 8	diverged_80	88	84	.	.
+12	0	-x map-ont -k 11 -w 3 -B 8	diverged_85	128	127	.	.
+12	0	-x map-ont -k 11 -w 3 -B 8	diverged_90	21	21	.	.
+12	0	-x map-ont -k 11 -w 3 -B 8	diverged_95	35	35	.	.
+12	0	-x map-ont -k 11 -w 3 -B 8	diverged_99	84	84	.	.
+12	0	-x map-ont -k 11 -w 3 -B 8	exact_copies	774	774	.	.
+12	0	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	0	0
+12	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	54	52	.	.
+12	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	88	84	.	.
+12	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	128	128	.	.
+12	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	21	21	.	.
+12	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	35	35	.	.
+12	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	84	84	.	.
+12	0	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	774	774	.	.
+12	0	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	0	0
+12	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	54	52	.	.
+12	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	88	84	.	.
+12	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	128	128	.	.
+12	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	21	21	.	.
+12	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	35	35	.	.
+12	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	84	84	.	.
+12	0	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	774	774	.	.
+12	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+12	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	54	52	.	.
+12	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	88	84	.	.
+12	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	128	128	.	.
+12	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	21	21	.	.
+12	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	35	35	.	.
+12	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	84	84	.	.
+12	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	774	774	.	.
+12	0	-x map-hifi	all_junctions	.	.	0	0
+12	0	-x map-hifi	diverged_75	54	0	.	.
+12	0	-x map-hifi	diverged_80	88	0	.	.
+12	0	-x map-hifi	diverged_85	128	122	.	.
+12	0	-x map-hifi	diverged_90	21	0	.	.
+12	0	-x map-hifi	diverged_95	35	35	.	.
+12	0	-x map-hifi	diverged_99	84	84	.	.
+12	0	-x map-hifi	exact_copies	774	770	.	.
+12	0	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+12	0	-x map-hifi -k 11 -w 3	diverged_75	54	0	.	.
+12	0	-x map-hifi -k 11 -w 3	diverged_80	88	0	.	.
+12	0	-x map-hifi -k 11 -w 3	diverged_85	128	124	.	.
+12	0	-x map-hifi -k 11 -w 3	diverged_90	21	21	.	.
+12	0	-x map-hifi -k 11 -w 3	diverged_95	35	35	.	.
+12	0	-x map-hifi -k 11 -w 3	diverged_99	84	84	.	.
+12	0	-x map-hifi -k 11 -w 3	exact_copies	774	770	.	.
+12	0.2	-x map-ont	all_junctions	.	.	0	0
+12	0.2	-x map-ont	diverged_75	45	0	.	.
+12	0.2	-x map-ont	diverged_80	86	0	.	.
+12	0.2	-x map-ont	diverged_85	108	108	.	.
+12	0.2	-x map-ont	diverged_90	25	25	.	.
+12	0.2	-x map-ont	diverged_95	27	27	.	.
+12	0.2	-x map-ont	diverged_99	80	80	.	.
+12	0.2	-x map-ont	exact_copies	774	774	.	.
+12	0.2	-x map-ont -k 13 -w 7	all_junctions	.	.	0	0
+12	0.2	-x map-ont -k 13 -w 7	diverged_75	45	0	.	.
+12	0.2	-x map-ont -k 13 -w 7	diverged_80	86	73	.	.
+12	0.2	-x map-ont -k 13 -w 7	diverged_85	108	108	.	.
+12	0.2	-x map-ont -k 13 -w 7	diverged_90	25	25	.	.
+12	0.2	-x map-ont -k 13 -w 7	diverged_95	27	27	.	.
+12	0.2	-x map-ont -k 13 -w 7	diverged_99	80	80	.	.
+12	0.2	-x map-ont -k 13 -w 7	exact_copies	774	774	.	.
+12	0.2	-x map-ont -k 11 -w 3	all_junctions	.	.	0	0
+12	0.2	-x map-ont -k 11 -w 3	diverged_75	45	42	.	.
+12	0.2	-x map-ont -k 11 -w 3	diverged_80	86	80	.	.
+12	0.2	-x map-ont -k 11 -w 3	diverged_85	108	108	.	.
+12	0.2	-x map-ont -k 11 -w 3	diverged_90	25	25	.	.
+12	0.2	-x map-ont -k 11 -w 3	diverged_95	27	27	.	.
+12	0.2	-x map-ont -k 11 -w 3	diverged_99	80	80	.	.
+12	0.2	-x map-ont -k 11 -w 3	exact_copies	774	774	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	0	0
+12	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_75	45	42	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_80	86	79	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_85	108	108	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_90	25	25	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_95	27	27	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_99	80	80	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 5	exact_copies	774	774	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	0	0
+12	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_75	45	42	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_80	86	78	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_85	108	108	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_90	25	25	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_95	27	27	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_99	80	80	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 6	exact_copies	774	774	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	0	0
+12	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_75	45	40	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_80	86	53	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_85	108	107	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_90	25	25	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_95	27	27	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_99	80	80	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 8	exact_copies	774	774	.	.
+12	0.2	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	0	0
+12	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	45	42	.	.
+12	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	86	79	.	.
+12	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	108	108	.	.
+12	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	25	25	.	.
+12	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	27	27	.	.
+12	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	80	80	.	.
+12	0.2	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	774	774	.	.
+12	0.2	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	0	0
+12	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	45	42	.	.
+12	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	86	78	.	.
+12	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	108	108	.	.
+12	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	25	25	.	.
+12	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	27	27	.	.
+12	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	80	80	.	.
+12	0.2	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	774	774	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+12	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	45	42	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	86	78	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	108	108	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	25	25	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	27	27	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	80	80	.	.
+12	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	774	774	.	.
+12	0.2	-x map-hifi	all_junctions	.	.	0	0
+12	0.2	-x map-hifi	diverged_75	45	0	.	.
+12	0.2	-x map-hifi	diverged_80	86	0	.	.
+12	0.2	-x map-hifi	diverged_85	108	72	.	.
+12	0.2	-x map-hifi	diverged_90	25	24	.	.
+12	0.2	-x map-hifi	diverged_95	27	27	.	.
+12	0.2	-x map-hifi	diverged_99	80	80	.	.
+12	0.2	-x map-hifi	exact_copies	774	770	.	.
+12	0.2	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+12	0.2	-x map-hifi -k 11 -w 3	diverged_75	45	0	.	.
+12	0.2	-x map-hifi -k 11 -w 3	diverged_80	86	0	.	.
+12	0.2	-x map-hifi -k 11 -w 3	diverged_85	108	76	.	.
+12	0.2	-x map-hifi -k 11 -w 3	diverged_90	25	24	.	.
+12	0.2	-x map-hifi -k 11 -w 3	diverged_95	27	27	.	.
+12	0.2	-x map-hifi -k 11 -w 3	diverged_99	80	80	.	.
+12	0.2	-x map-hifi -k 11 -w 3	exact_copies	774	770	.	.
+12	0.4	-x map-ont	all_junctions	.	.	0	0
+12	0.4	-x map-ont	diverged_75	43	31	.	.
+12	0.4	-x map-ont	diverged_80	92	88	.	.
+12	0.4	-x map-ont	diverged_85	104	104	.	.
+12	0.4	-x map-ont	diverged_90	37	37	.	.
+12	0.4	-x map-ont	diverged_95	38	38	.	.
+12	0.4	-x map-ont	diverged_99	84	84	.	.
+12	0.4	-x map-ont	exact_copies	774	774	.	.
+12	0.4	-x map-ont -k 13 -w 7	all_junctions	.	.	0	0
+12	0.4	-x map-ont -k 13 -w 7	diverged_75	43	43	.	.
+12	0.4	-x map-ont -k 13 -w 7	diverged_80	92	88	.	.
+12	0.4	-x map-ont -k 13 -w 7	diverged_85	104	104	.	.
+12	0.4	-x map-ont -k 13 -w 7	diverged_90	37	37	.	.
+12	0.4	-x map-ont -k 13 -w 7	diverged_95	38	38	.	.
+12	0.4	-x map-ont -k 13 -w 7	diverged_99	84	84	.	.
+12	0.4	-x map-ont -k 13 -w 7	exact_copies	774	774	.	.
+12	0.4	-x map-ont -k 11 -w 3	all_junctions	.	.	0	0
+12	0.4	-x map-ont -k 11 -w 3	diverged_75	43	43	.	.
+12	0.4	-x map-ont -k 11 -w 3	diverged_80	92	91	.	.
+12	0.4	-x map-ont -k 11 -w 3	diverged_85	104	104	.	.
+12	0.4	-x map-ont -k 11 -w 3	diverged_90	37	37	.	.
+12	0.4	-x map-ont -k 11 -w 3	diverged_95	38	38	.	.
+12	0.4	-x map-ont -k 11 -w 3	diverged_99	84	84	.	.
+12	0.4	-x map-ont -k 11 -w 3	exact_copies	774	774	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	0	0
+12	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_75	43	43	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_80	92	91	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_85	104	104	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_90	37	37	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_95	38	38	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_99	84	84	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 5	exact_copies	774	774	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	0	0
+12	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_75	43	43	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_80	92	91	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_85	104	104	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_90	37	37	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_95	38	38	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_99	84	84	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 6	exact_copies	774	774	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	0	0
+12	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_75	43	43	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_80	92	91	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_85	104	104	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_90	37	37	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_95	38	38	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_99	84	84	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 8	exact_copies	774	774	.	.
+12	0.4	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	0	0
+12	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	43	43	.	.
+12	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	92	91	.	.
+12	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	104	104	.	.
+12	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	37	37	.	.
+12	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	38	38	.	.
+12	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	84	84	.	.
+12	0.4	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	774	774	.	.
+12	0.4	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	0	0
+12	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	43	43	.	.
+12	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	92	91	.	.
+12	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	104	104	.	.
+12	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	37	37	.	.
+12	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	38	38	.	.
+12	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	84	84	.	.
+12	0.4	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	774	774	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+12	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	43	43	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	92	91	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	104	104	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	37	37	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	38	38	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	84	84	.	.
+12	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	774	774	.	.
+12	0.4	-x map-hifi	all_junctions	.	.	0	0
+12	0.4	-x map-hifi	diverged_75	43	0	.	.
+12	0.4	-x map-hifi	diverged_80	92	0	.	.
+12	0.4	-x map-hifi	diverged_85	104	81	.	.
+12	0.4	-x map-hifi	diverged_90	37	35	.	.
+12	0.4	-x map-hifi	diverged_95	38	38	.	.
+12	0.4	-x map-hifi	diverged_99	84	84	.	.
+12	0.4	-x map-hifi	exact_copies	774	770	.	.
+12	0.4	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+12	0.4	-x map-hifi -k 11 -w 3	diverged_75	43	0	.	.
+12	0.4	-x map-hifi -k 11 -w 3	diverged_80	92	0	.	.
+12	0.4	-x map-hifi -k 11 -w 3	diverged_85	104	81	.	.
+12	0.4	-x map-hifi -k 11 -w 3	diverged_90	37	35	.	.
+12	0.4	-x map-hifi -k 11 -w 3	diverged_95	38	38	.	.
+12	0.4	-x map-hifi -k 11 -w 3	diverged_99	84	84	.	.
+12	0.4	-x map-hifi -k 11 -w 3	exact_copies	774	770	.	.
+13	0	-x map-ont	all_junctions	.	.	42	1
+13	0	-x map-ont	diverged_75	118	0	.	.
+13	0	-x map-ont	diverged_80	30	1	.	.
+13	0	-x map-ont	diverged_85	124	120	.	.
+13	0	-x map-ont	diverged_90	62	62	.	.
+13	0	-x map-ont	diverged_95	62	62	.	.
+13	0	-x map-ont	diverged_99	85	85	.	.
+13	0	-x map-ont	exact_copies	746	746	.	.
+13	0	-x map-ont -k 13 -w 7	all_junctions	.	.	42	1
+13	0	-x map-ont -k 13 -w 7	diverged_75	118	81	.	.
+13	0	-x map-ont -k 13 -w 7	diverged_80	30	1	.	.
+13	0	-x map-ont -k 13 -w 7	diverged_85	124	121	.	.
+13	0	-x map-ont -k 13 -w 7	diverged_90	62	62	.	.
+13	0	-x map-ont -k 13 -w 7	diverged_95	62	62	.	.
+13	0	-x map-ont -k 13 -w 7	diverged_99	85	85	.	.
+13	0	-x map-ont -k 13 -w 7	exact_copies	746	746	.	.
+13	0	-x map-ont -k 11 -w 3	all_junctions	.	.	62	1
+13	0	-x map-ont -k 11 -w 3	diverged_75	118	110	.	.
+13	0	-x map-ont -k 11 -w 3	diverged_80	30	29	.	.
+13	0	-x map-ont -k 11 -w 3	diverged_85	124	123	.	.
+13	0	-x map-ont -k 11 -w 3	diverged_90	62	62	.	.
+13	0	-x map-ont -k 11 -w 3	diverged_95	62	62	.	.
+13	0	-x map-ont -k 11 -w 3	diverged_99	85	85	.	.
+13	0	-x map-ont -k 11 -w 3	exact_copies	746	746	.	.
+13	0	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	3	0
+13	0	-x map-ont -k 11 -w 3 -B 5	diverged_75	118	110	.	.
+13	0	-x map-ont -k 11 -w 3 -B 5	diverged_80	30	29	.	.
+13	0	-x map-ont -k 11 -w 3 -B 5	diverged_85	124	123	.	.
+13	0	-x map-ont -k 11 -w 3 -B 5	diverged_90	62	62	.	.
+13	0	-x map-ont -k 11 -w 3 -B 5	diverged_95	62	62	.	.
+13	0	-x map-ont -k 11 -w 3 -B 5	diverged_99	85	85	.	.
+13	0	-x map-ont -k 11 -w 3 -B 5	exact_copies	746	746	.	.
+13	0	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	1	0
+13	0	-x map-ont -k 11 -w 3 -B 6	diverged_75	118	110	.	.
+13	0	-x map-ont -k 11 -w 3 -B 6	diverged_80	30	29	.	.
+13	0	-x map-ont -k 11 -w 3 -B 6	diverged_85	124	123	.	.
+13	0	-x map-ont -k 11 -w 3 -B 6	diverged_90	62	62	.	.
+13	0	-x map-ont -k 11 -w 3 -B 6	diverged_95	62	62	.	.
+13	0	-x map-ont -k 11 -w 3 -B 6	diverged_99	85	85	.	.
+13	0	-x map-ont -k 11 -w 3 -B 6	exact_copies	746	746	.	.
+13	0	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	1	0
+13	0	-x map-ont -k 11 -w 3 -B 8	diverged_75	118	83	.	.
+13	0	-x map-ont -k 11 -w 3 -B 8	diverged_80	30	28	.	.
+13	0	-x map-ont -k 11 -w 3 -B 8	diverged_85	124	123	.	.
+13	0	-x map-ont -k 11 -w 3 -B 8	diverged_90	62	62	.	.
+13	0	-x map-ont -k 11 -w 3 -B 8	diverged_95	62	62	.	.
+13	0	-x map-ont -k 11 -w 3 -B 8	diverged_99	85	85	.	.
+13	0	-x map-ont -k 11 -w 3 -B 8	exact_copies	746	746	.	.
+13	0	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	1	0
+13	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	118	110	.	.
+13	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	30	29	.	.
+13	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	124	123	.	.
+13	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	62	62	.	.
+13	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	62	62	.	.
+13	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	85	85	.	.
+13	0	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	746	746	.	.
+13	0	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	1	0
+13	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	118	110	.	.
+13	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	30	29	.	.
+13	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	124	123	.	.
+13	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	62	62	.	.
+13	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	62	62	.	.
+13	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	85	85	.	.
+13	0	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	746	746	.	.
+13	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+13	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	118	110	.	.
+13	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	30	29	.	.
+13	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	124	123	.	.
+13	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	62	62	.	.
+13	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	62	62	.	.
+13	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	85	85	.	.
+13	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	746	746	.	.
+13	0	-x map-hifi	all_junctions	.	.	0	0
+13	0	-x map-hifi	diverged_75	118	0	.	.
+13	0	-x map-hifi	diverged_80	30	0	.	.
+13	0	-x map-hifi	diverged_85	124	93	.	.
+13	0	-x map-hifi	diverged_90	62	59	.	.
+13	0	-x map-hifi	diverged_95	62	62	.	.
+13	0	-x map-hifi	diverged_99	85	85	.	.
+13	0	-x map-hifi	exact_copies	746	743	.	.
+13	0	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+13	0	-x map-hifi -k 11 -w 3	diverged_75	118	0	.	.
+13	0	-x map-hifi -k 11 -w 3	diverged_80	30	0	.	.
+13	0	-x map-hifi -k 11 -w 3	diverged_85	124	110	.	.
+13	0	-x map-hifi -k 11 -w 3	diverged_90	62	60	.	.
+13	0	-x map-hifi -k 11 -w 3	diverged_95	62	62	.	.
+13	0	-x map-hifi -k 11 -w 3	diverged_99	85	85	.	.
+13	0	-x map-hifi -k 11 -w 3	exact_copies	746	743	.	.
+13	0.2	-x map-ont	all_junctions	.	.	42	1
+13	0.2	-x map-ont	diverged_75	109	93	.	.
+13	0.2	-x map-ont	diverged_80	31	0	.	.
+13	0.2	-x map-ont	diverged_85	114	114	.	.
+13	0.2	-x map-ont	diverged_90	72	72	.	.
+13	0.2	-x map-ont	diverged_95	59	59	.	.
+13	0.2	-x map-ont	diverged_99	129	129	.	.
+13	0.2	-x map-ont	exact_copies	746	746	.	.
+13	0.2	-x map-ont -k 13 -w 7	all_junctions	.	.	42	1
+13	0.2	-x map-ont -k 13 -w 7	diverged_75	109	93	.	.
+13	0.2	-x map-ont -k 13 -w 7	diverged_80	31	24	.	.
+13	0.2	-x map-ont -k 13 -w 7	diverged_85	114	114	.	.
+13	0.2	-x map-ont -k 13 -w 7	diverged_90	72	72	.	.
+13	0.2	-x map-ont -k 13 -w 7	diverged_95	59	59	.	.
+13	0.2	-x map-ont -k 13 -w 7	diverged_99	129	129	.	.
+13	0.2	-x map-ont -k 13 -w 7	exact_copies	746	746	.	.
+13	0.2	-x map-ont -k 11 -w 3	all_junctions	.	.	62	1
+13	0.2	-x map-ont -k 11 -w 3	diverged_75	109	104	.	.
+13	0.2	-x map-ont -k 11 -w 3	diverged_80	31	30	.	.
+13	0.2	-x map-ont -k 11 -w 3	diverged_85	114	114	.	.
+13	0.2	-x map-ont -k 11 -w 3	diverged_90	72	72	.	.
+13	0.2	-x map-ont -k 11 -w 3	diverged_95	59	59	.	.
+13	0.2	-x map-ont -k 11 -w 3	diverged_99	129	129	.	.
+13	0.2	-x map-ont -k 11 -w 3	exact_copies	746	746	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	3	0
+13	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_75	109	104	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_80	31	30	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_85	114	114	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_90	72	72	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_95	59	59	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_99	129	129	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 5	exact_copies	746	746	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	1	0
+13	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_75	109	55	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_80	31	30	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_85	114	114	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_90	72	72	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_95	59	59	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_99	129	129	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 6	exact_copies	746	746	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	1	0
+13	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_75	109	54	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_80	31	30	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_85	114	114	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_90	72	72	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_95	59	59	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_99	129	129	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 8	exact_copies	746	746	.	.
+13	0.2	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	1	0
+13	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	109	103	.	.
+13	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	31	30	.	.
+13	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	114	114	.	.
+13	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	72	72	.	.
+13	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	59	59	.	.
+13	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	129	129	.	.
+13	0.2	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	746	746	.	.
+13	0.2	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	1	0
+13	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	109	103	.	.
+13	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	31	30	.	.
+13	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	114	114	.	.
+13	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	72	72	.	.
+13	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	59	59	.	.
+13	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	129	129	.	.
+13	0.2	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	746	746	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+13	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	109	81	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	31	30	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	114	114	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	72	72	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	59	59	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	129	129	.	.
+13	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	746	746	.	.
+13	0.2	-x map-hifi	all_junctions	.	.	0	0
+13	0.2	-x map-hifi	diverged_75	109	0	.	.
+13	0.2	-x map-hifi	diverged_80	31	0	.	.
+13	0.2	-x map-hifi	diverged_85	114	103	.	.
+13	0.2	-x map-hifi	diverged_90	72	62	.	.
+13	0.2	-x map-hifi	diverged_95	59	59	.	.
+13	0.2	-x map-hifi	diverged_99	129	129	.	.
+13	0.2	-x map-hifi	exact_copies	746	743	.	.
+13	0.2	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+13	0.2	-x map-hifi -k 11 -w 3	diverged_75	109	0	.	.
+13	0.2	-x map-hifi -k 11 -w 3	diverged_80	31	0	.	.
+13	0.2	-x map-hifi -k 11 -w 3	diverged_85	114	105	.	.
+13	0.2	-x map-hifi -k 11 -w 3	diverged_90	72	62	.	.
+13	0.2	-x map-hifi -k 11 -w 3	diverged_95	59	59	.	.
+13	0.2	-x map-hifi -k 11 -w 3	diverged_99	129	129	.	.
+13	0.2	-x map-hifi -k 11 -w 3	exact_copies	746	743	.	.
+13	0.4	-x map-ont	all_junctions	.	.	42	1
+13	0.4	-x map-ont	diverged_75	120	108	.	.
+13	0.4	-x map-ont	diverged_80	43	41	.	.
+13	0.4	-x map-ont	diverged_85	136	136	.	.
+13	0.4	-x map-ont	diverged_90	39	39	.	.
+13	0.4	-x map-ont	diverged_95	64	64	.	.
+13	0.4	-x map-ont	diverged_99	103	103	.	.
+13	0.4	-x map-ont	exact_copies	746	746	.	.
+13	0.4	-x map-ont -k 13 -w 7	all_junctions	.	.	42	1
+13	0.4	-x map-ont -k 13 -w 7	diverged_75	120	114	.	.
+13	0.4	-x map-ont -k 13 -w 7	diverged_80	43	41	.	.
+13	0.4	-x map-ont -k 13 -w 7	diverged_85	136	136	.	.
+13	0.4	-x map-ont -k 13 -w 7	diverged_90	39	39	.	.
+13	0.4	-x map-ont -k 13 -w 7	diverged_95	64	64	.	.
+13	0.4	-x map-ont -k 13 -w 7	diverged_99	103	103	.	.
+13	0.4	-x map-ont -k 13 -w 7	exact_copies	746	746	.	.
+13	0.4	-x map-ont -k 11 -w 3	all_junctions	.	.	62	1
+13	0.4	-x map-ont -k 11 -w 3	diverged_75	120	118	.	.
+13	0.4	-x map-ont -k 11 -w 3	diverged_80	43	43	.	.
+13	0.4	-x map-ont -k 11 -w 3	diverged_85	136	136	.	.
+13	0.4	-x map-ont -k 11 -w 3	diverged_90	39	39	.	.
+13	0.4	-x map-ont -k 11 -w 3	diverged_95	64	64	.	.
+13	0.4	-x map-ont -k 11 -w 3	diverged_99	103	103	.	.
+13	0.4	-x map-ont -k 11 -w 3	exact_copies	746	746	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	3	0
+13	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_75	120	118	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_80	43	43	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_85	136	136	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_90	39	39	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_95	64	64	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_99	103	103	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 5	exact_copies	746	746	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	1	0
+13	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_75	120	118	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_80	43	43	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_85	136	136	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_90	39	39	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_95	64	64	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_99	103	103	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 6	exact_copies	746	746	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	1	0
+13	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_75	120	116	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_80	43	43	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_85	136	136	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_90	39	39	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_95	64	64	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_99	103	103	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 8	exact_copies	746	746	.	.
+13	0.4	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	1	0
+13	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	120	118	.	.
+13	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	43	43	.	.
+13	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	136	136	.	.
+13	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	39	39	.	.
+13	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	64	64	.	.
+13	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	103	103	.	.
+13	0.4	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	746	746	.	.
+13	0.4	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	1	0
+13	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	120	118	.	.
+13	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	43	43	.	.
+13	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	136	136	.	.
+13	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	39	39	.	.
+13	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	64	64	.	.
+13	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	103	103	.	.
+13	0.4	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	746	746	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+13	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	120	118	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	43	43	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	136	136	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	39	39	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	64	64	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	103	103	.	.
+13	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	746	746	.	.
+13	0.4	-x map-hifi	all_junctions	.	.	0	0
+13	0.4	-x map-hifi	diverged_75	120	0	.	.
+13	0.4	-x map-hifi	diverged_80	43	0	.	.
+13	0.4	-x map-hifi	diverged_85	136	111	.	.
+13	0.4	-x map-hifi	diverged_90	39	37	.	.
+13	0.4	-x map-hifi	diverged_95	64	62	.	.
+13	0.4	-x map-hifi	diverged_99	103	103	.	.
+13	0.4	-x map-hifi	exact_copies	746	743	.	.
+13	0.4	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+13	0.4	-x map-hifi -k 11 -w 3	diverged_75	120	0	.	.
+13	0.4	-x map-hifi -k 11 -w 3	diverged_80	43	0	.	.
+13	0.4	-x map-hifi -k 11 -w 3	diverged_85	136	113	.	.
+13	0.4	-x map-hifi -k 11 -w 3	diverged_90	39	37	.	.
+13	0.4	-x map-hifi -k 11 -w 3	diverged_95	64	62	.	.
+13	0.4	-x map-hifi -k 11 -w 3	diverged_99	103	103	.	.
+13	0.4	-x map-hifi -k 11 -w 3	exact_copies	746	743	.	.
+14	0	-x map-ont	all_junctions	.	.	33	0
+14	0	-x map-ont	diverged_75	111	88	.	.
+14	0	-x map-ont	diverged_80	50	40	.	.
+14	0	-x map-ont	diverged_85	120	111	.	.
+14	0	-x map-ont	diverged_90	30	30	.	.
+14	0	-x map-ont	diverged_95	25	25	.	.
+14	0	-x map-ont	diverged_99	83	83	.	.
+14	0	-x map-ont	exact_copies	773	773	.	.
+14	0	-x map-ont -k 13 -w 7	all_junctions	.	.	33	0
+14	0	-x map-ont -k 13 -w 7	diverged_75	111	110	.	.
+14	0	-x map-ont -k 13 -w 7	diverged_80	50	49	.	.
+14	0	-x map-ont -k 13 -w 7	diverged_85	120	115	.	.
+14	0	-x map-ont -k 13 -w 7	diverged_90	30	30	.	.
+14	0	-x map-ont -k 13 -w 7	diverged_95	25	25	.	.
+14	0	-x map-ont -k 13 -w 7	diverged_99	83	83	.	.
+14	0	-x map-ont -k 13 -w 7	exact_copies	773	773	.	.
+14	0	-x map-ont -k 11 -w 3	all_junctions	.	.	32	0
+14	0	-x map-ont -k 11 -w 3	diverged_75	111	110	.	.
+14	0	-x map-ont -k 11 -w 3	diverged_80	50	50	.	.
+14	0	-x map-ont -k 11 -w 3	diverged_85	120	120	.	.
+14	0	-x map-ont -k 11 -w 3	diverged_90	30	30	.	.
+14	0	-x map-ont -k 11 -w 3	diverged_95	25	25	.	.
+14	0	-x map-ont -k 11 -w 3	diverged_99	83	83	.	.
+14	0	-x map-ont -k 11 -w 3	exact_copies	773	773	.	.
+14	0	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	32	0
+14	0	-x map-ont -k 11 -w 3 -B 5	diverged_75	111	110	.	.
+14	0	-x map-ont -k 11 -w 3 -B 5	diverged_80	50	50	.	.
+14	0	-x map-ont -k 11 -w 3 -B 5	diverged_85	120	120	.	.
+14	0	-x map-ont -k 11 -w 3 -B 5	diverged_90	30	30	.	.
+14	0	-x map-ont -k 11 -w 3 -B 5	diverged_95	25	25	.	.
+14	0	-x map-ont -k 11 -w 3 -B 5	diverged_99	83	83	.	.
+14	0	-x map-ont -k 11 -w 3 -B 5	exact_copies	773	773	.	.
+14	0	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	9	0
+14	0	-x map-ont -k 11 -w 3 -B 6	diverged_75	111	108	.	.
+14	0	-x map-ont -k 11 -w 3 -B 6	diverged_80	50	50	.	.
+14	0	-x map-ont -k 11 -w 3 -B 6	diverged_85	120	118	.	.
+14	0	-x map-ont -k 11 -w 3 -B 6	diverged_90	30	30	.	.
+14	0	-x map-ont -k 11 -w 3 -B 6	diverged_95	25	25	.	.
+14	0	-x map-ont -k 11 -w 3 -B 6	diverged_99	83	83	.	.
+14	0	-x map-ont -k 11 -w 3 -B 6	exact_copies	773	773	.	.
+14	0	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	0	0
+14	0	-x map-ont -k 11 -w 3 -B 8	diverged_75	111	105	.	.
+14	0	-x map-ont -k 11 -w 3 -B 8	diverged_80	50	49	.	.
+14	0	-x map-ont -k 11 -w 3 -B 8	diverged_85	120	118	.	.
+14	0	-x map-ont -k 11 -w 3 -B 8	diverged_90	30	30	.	.
+14	0	-x map-ont -k 11 -w 3 -B 8	diverged_95	25	25	.	.
+14	0	-x map-ont -k 11 -w 3 -B 8	diverged_99	83	83	.	.
+14	0	-x map-ont -k 11 -w 3 -B 8	exact_copies	773	773	.	.
+14	0	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	0	0
+14	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	111	109	.	.
+14	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	50	50	.	.
+14	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	120	120	.	.
+14	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	30	30	.	.
+14	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	25	25	.	.
+14	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	83	83	.	.
+14	0	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	773	773	.	.
+14	0	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	0	0
+14	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	111	109	.	.
+14	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	50	50	.	.
+14	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	120	120	.	.
+14	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	30	30	.	.
+14	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	25	25	.	.
+14	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	83	83	.	.
+14	0	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	773	773	.	.
+14	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+14	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	111	109	.	.
+14	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	50	50	.	.
+14	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	120	119	.	.
+14	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	30	30	.	.
+14	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	25	25	.	.
+14	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	83	83	.	.
+14	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	773	773	.	.
+14	0	-x map-hifi	all_junctions	.	.	0	0
+14	0	-x map-hifi	diverged_75	111	0	.	.
+14	0	-x map-hifi	diverged_80	50	0	.	.
+14	0	-x map-hifi	diverged_85	120	52	.	.
+14	0	-x map-hifi	diverged_90	30	27	.	.
+14	0	-x map-hifi	diverged_95	25	0	.	.
+14	0	-x map-hifi	diverged_99	83	83	.	.
+14	0	-x map-hifi	exact_copies	773	770	.	.
+14	0	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+14	0	-x map-hifi -k 11 -w 3	diverged_75	111	0	.	.
+14	0	-x map-hifi -k 11 -w 3	diverged_80	50	0	.	.
+14	0	-x map-hifi -k 11 -w 3	diverged_85	120	56	.	.
+14	0	-x map-hifi -k 11 -w 3	diverged_90	30	27	.	.
+14	0	-x map-hifi -k 11 -w 3	diverged_95	25	0	.	.
+14	0	-x map-hifi -k 11 -w 3	diverged_99	83	83	.	.
+14	0	-x map-hifi -k 11 -w 3	exact_copies	773	770	.	.
+14	0.2	-x map-ont	all_junctions	.	.	33	1
+14	0.2	-x map-ont	diverged_75	139	0	.	.
+14	0.2	-x map-ont	diverged_80	65	63	.	.
+14	0.2	-x map-ont	diverged_85	138	135	.	.
+14	0.2	-x map-ont	diverged_90	23	23	.	.
+14	0.2	-x map-ont	diverged_95	31	31	.	.
+14	0.2	-x map-ont	diverged_99	86	86	.	.
+14	0.2	-x map-ont	exact_copies	773	773	.	.
+14	0.2	-x map-ont -k 13 -w 7	all_junctions	.	.	33	1
+14	0.2	-x map-ont -k 13 -w 7	diverged_75	139	3	.	.
+14	0.2	-x map-ont -k 13 -w 7	diverged_80	65	64	.	.
+14	0.2	-x map-ont -k 13 -w 7	diverged_85	138	138	.	.
+14	0.2	-x map-ont -k 13 -w 7	diverged_90	23	23	.	.
+14	0.2	-x map-ont -k 13 -w 7	diverged_95	31	31	.	.
+14	0.2	-x map-ont -k 13 -w 7	diverged_99	86	86	.	.
+14	0.2	-x map-ont -k 13 -w 7	exact_copies	773	773	.	.
+14	0.2	-x map-ont -k 11 -w 3	all_junctions	.	.	32	0
+14	0.2	-x map-ont -k 11 -w 3	diverged_75	139	132	.	.
+14	0.2	-x map-ont -k 11 -w 3	diverged_80	65	65	.	.
+14	0.2	-x map-ont -k 11 -w 3	diverged_85	138	138	.	.
+14	0.2	-x map-ont -k 11 -w 3	diverged_90	23	23	.	.
+14	0.2	-x map-ont -k 11 -w 3	diverged_95	31	31	.	.
+14	0.2	-x map-ont -k 11 -w 3	diverged_99	86	86	.	.
+14	0.2	-x map-ont -k 11 -w 3	exact_copies	773	773	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	32	0
+14	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_75	139	132	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_80	65	65	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_85	138	138	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_90	23	23	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_95	31	31	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_99	86	86	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 5	exact_copies	773	773	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	9	0
+14	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_75	139	131	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_80	65	65	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_85	138	138	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_90	23	23	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_95	31	31	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_99	86	86	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 6	exact_copies	773	773	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	0	0
+14	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_75	139	97	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_80	65	65	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_85	138	138	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_90	23	23	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_95	31	31	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_99	86	86	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 8	exact_copies	773	773	.	.
+14	0.2	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	0	0
+14	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	139	131	.	.
+14	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	65	65	.	.
+14	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	138	138	.	.
+14	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	23	23	.	.
+14	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	31	31	.	.
+14	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	86	86	.	.
+14	0.2	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	773	773	.	.
+14	0.2	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	0	0
+14	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	139	131	.	.
+14	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	65	65	.	.
+14	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	138	138	.	.
+14	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	23	23	.	.
+14	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	31	31	.	.
+14	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	86	86	.	.
+14	0.2	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	773	773	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+14	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	139	131	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	65	65	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	138	138	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	23	23	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	31	31	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	86	86	.	.
+14	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	773	773	.	.
+14	0.2	-x map-hifi	all_junctions	.	.	0	0
+14	0.2	-x map-hifi	diverged_75	139	0	.	.
+14	0.2	-x map-hifi	diverged_80	65	0	.	.
+14	0.2	-x map-hifi	diverged_85	138	128	.	.
+14	0.2	-x map-hifi	diverged_90	23	23	.	.
+14	0.2	-x map-hifi	diverged_95	31	0	.	.
+14	0.2	-x map-hifi	diverged_99	86	84	.	.
+14	0.2	-x map-hifi	exact_copies	773	770	.	.
+14	0.2	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+14	0.2	-x map-hifi -k 11 -w 3	diverged_75	139	0	.	.
+14	0.2	-x map-hifi -k 11 -w 3	diverged_80	65	0	.	.
+14	0.2	-x map-hifi -k 11 -w 3	diverged_85	138	128	.	.
+14	0.2	-x map-hifi -k 11 -w 3	diverged_90	23	23	.	.
+14	0.2	-x map-hifi -k 11 -w 3	diverged_95	31	0	.	.
+14	0.2	-x map-hifi -k 11 -w 3	diverged_99	86	84	.	.
+14	0.2	-x map-hifi -k 11 -w 3	exact_copies	773	770	.	.
+14	0.4	-x map-ont	all_junctions	.	.	33	1
+14	0.4	-x map-ont	diverged_75	97	4	.	.
+14	0.4	-x map-ont	diverged_80	44	42	.	.
+14	0.4	-x map-ont	diverged_85	120	118	.	.
+14	0.4	-x map-ont	diverged_90	34	34	.	.
+14	0.4	-x map-ont	diverged_95	28	27	.	.
+14	0.4	-x map-ont	diverged_99	117	117	.	.
+14	0.4	-x map-ont	exact_copies	773	773	.	.
+14	0.4	-x map-ont -k 13 -w 7	all_junctions	.	.	33	1
+14	0.4	-x map-ont -k 13 -w 7	diverged_75	97	4	.	.
+14	0.4	-x map-ont -k 13 -w 7	diverged_80	44	44	.	.
+14	0.4	-x map-ont -k 13 -w 7	diverged_85	120	120	.	.
+14	0.4	-x map-ont -k 13 -w 7	diverged_90	34	34	.	.
+14	0.4	-x map-ont -k 13 -w 7	diverged_95	28	28	.	.
+14	0.4	-x map-ont -k 13 -w 7	diverged_99	117	117	.	.
+14	0.4	-x map-ont -k 13 -w 7	exact_copies	773	773	.	.
+14	0.4	-x map-ont -k 11 -w 3	all_junctions	.	.	32	0
+14	0.4	-x map-ont -k 11 -w 3	diverged_75	97	93	.	.
+14	0.4	-x map-ont -k 11 -w 3	diverged_80	44	44	.	.
+14	0.4	-x map-ont -k 11 -w 3	diverged_85	120	120	.	.
+14	0.4	-x map-ont -k 11 -w 3	diverged_90	34	34	.	.
+14	0.4	-x map-ont -k 11 -w 3	diverged_95	28	28	.	.
+14	0.4	-x map-ont -k 11 -w 3	diverged_99	117	117	.	.
+14	0.4	-x map-ont -k 11 -w 3	exact_copies	773	773	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	32	0
+14	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_75	97	92	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_80	44	44	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_85	120	120	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_90	34	34	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_95	28	28	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_99	117	117	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 5	exact_copies	773	773	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	9	0
+14	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_75	97	92	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_80	44	44	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_85	120	120	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_90	34	34	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_95	28	28	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_99	117	117	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 6	exact_copies	773	773	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	0	0
+14	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_75	97	90	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_80	44	44	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_85	120	120	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_90	34	34	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_95	28	28	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_99	117	117	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 8	exact_copies	773	773	.	.
+14	0.4	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	0	0
+14	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	97	91	.	.
+14	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	44	44	.	.
+14	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	120	120	.	.
+14	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	34	34	.	.
+14	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	28	28	.	.
+14	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	117	117	.	.
+14	0.4	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	773	773	.	.
+14	0.4	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	0	0
+14	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	97	91	.	.
+14	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	44	44	.	.
+14	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	120	120	.	.
+14	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	34	34	.	.
+14	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	28	28	.	.
+14	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	117	117	.	.
+14	0.4	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	773	773	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+14	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	97	91	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	44	44	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	120	120	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	34	34	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	28	28	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	117	117	.	.
+14	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	773	773	.	.
+14	0.4	-x map-hifi	all_junctions	.	.	0	0
+14	0.4	-x map-hifi	diverged_75	97	0	.	.
+14	0.4	-x map-hifi	diverged_80	44	0	.	.
+14	0.4	-x map-hifi	diverged_85	120	100	.	.
+14	0.4	-x map-hifi	diverged_90	34	31	.	.
+14	0.4	-x map-hifi	diverged_95	28	0	.	.
+14	0.4	-x map-hifi	diverged_99	117	117	.	.
+14	0.4	-x map-hifi	exact_copies	773	770	.	.
+14	0.4	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+14	0.4	-x map-hifi -k 11 -w 3	diverged_75	97	0	.	.
+14	0.4	-x map-hifi -k 11 -w 3	diverged_80	44	0	.	.
+14	0.4	-x map-hifi -k 11 -w 3	diverged_85	120	100	.	.
+14	0.4	-x map-hifi -k 11 -w 3	diverged_90	34	31	.	.
+14	0.4	-x map-hifi -k 11 -w 3	diverged_95	28	0	.	.
+14	0.4	-x map-hifi -k 11 -w 3	diverged_99	117	117	.	.
+14	0.4	-x map-hifi -k 11 -w 3	exact_copies	773	770	.	.
+15	0	-x map-ont	all_junctions	.	.	3	0
+15	0	-x map-ont	diverged_75	148	104	.	.
+15	0	-x map-ont	diverged_80	216	213	.	.
+15	0	-x map-ont	diverged_85	85	76	.	.
+15	0	-x map-ont	diverged_90	31	30	.	.
+15	0	-x map-ont	diverged_95	210	210	.	.
+15	0	-x map-ont	diverged_99	133	133	.	.
+15	0	-x map-ont	exact_copies	648	648	.	.
+15	0	-x map-ont -k 13 -w 7	all_junctions	.	.	3	0
+15	0	-x map-ont -k 13 -w 7	diverged_75	148	140	.	.
+15	0	-x map-ont -k 13 -w 7	diverged_80	216	216	.	.
+15	0	-x map-ont -k 13 -w 7	diverged_85	85	83	.	.
+15	0	-x map-ont -k 13 -w 7	diverged_90	31	31	.	.
+15	0	-x map-ont -k 13 -w 7	diverged_95	210	210	.	.
+15	0	-x map-ont -k 13 -w 7	diverged_99	133	133	.	.
+15	0	-x map-ont -k 13 -w 7	exact_copies	648	648	.	.
+15	0	-x map-ont -k 11 -w 3	all_junctions	.	.	3	0
+15	0	-x map-ont -k 11 -w 3	diverged_75	148	147	.	.
+15	0	-x map-ont -k 11 -w 3	diverged_80	216	216	.	.
+15	0	-x map-ont -k 11 -w 3	diverged_85	85	85	.	.
+15	0	-x map-ont -k 11 -w 3	diverged_90	31	31	.	.
+15	0	-x map-ont -k 11 -w 3	diverged_95	210	210	.	.
+15	0	-x map-ont -k 11 -w 3	diverged_99	133	133	.	.
+15	0	-x map-ont -k 11 -w 3	exact_copies	648	648	.	.
+15	0	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	3	0
+15	0	-x map-ont -k 11 -w 3 -B 5	diverged_75	148	146	.	.
+15	0	-x map-ont -k 11 -w 3 -B 5	diverged_80	216	215	.	.
+15	0	-x map-ont -k 11 -w 3 -B 5	diverged_85	85	85	.	.
+15	0	-x map-ont -k 11 -w 3 -B 5	diverged_90	31	31	.	.
+15	0	-x map-ont -k 11 -w 3 -B 5	diverged_95	210	210	.	.
+15	0	-x map-ont -k 11 -w 3 -B 5	diverged_99	133	133	.	.
+15	0	-x map-ont -k 11 -w 3 -B 5	exact_copies	648	648	.	.
+15	0	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	0	0
+15	0	-x map-ont -k 11 -w 3 -B 6	diverged_75	148	145	.	.
+15	0	-x map-ont -k 11 -w 3 -B 6	diverged_80	216	213	.	.
+15	0	-x map-ont -k 11 -w 3 -B 6	diverged_85	85	85	.	.
+15	0	-x map-ont -k 11 -w 3 -B 6	diverged_90	31	31	.	.
+15	0	-x map-ont -k 11 -w 3 -B 6	diverged_95	210	210	.	.
+15	0	-x map-ont -k 11 -w 3 -B 6	diverged_99	133	133	.	.
+15	0	-x map-ont -k 11 -w 3 -B 6	exact_copies	648	648	.	.
+15	0	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	0	0
+15	0	-x map-ont -k 11 -w 3 -B 8	diverged_75	148	10	.	.
+15	0	-x map-ont -k 11 -w 3 -B 8	diverged_80	216	211	.	.
+15	0	-x map-ont -k 11 -w 3 -B 8	diverged_85	85	85	.	.
+15	0	-x map-ont -k 11 -w 3 -B 8	diverged_90	31	31	.	.
+15	0	-x map-ont -k 11 -w 3 -B 8	diverged_95	210	210	.	.
+15	0	-x map-ont -k 11 -w 3 -B 8	diverged_99	133	133	.	.
+15	0	-x map-ont -k 11 -w 3 -B 8	exact_copies	648	648	.	.
+15	0	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	0	0
+15	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	148	147	.	.
+15	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	216	216	.	.
+15	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	85	85	.	.
+15	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	31	31	.	.
+15	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	210	210	.	.
+15	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	133	133	.	.
+15	0	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	648	648	.	.
+15	0	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	0	0
+15	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	148	147	.	.
+15	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	216	216	.	.
+15	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	85	85	.	.
+15	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	31	31	.	.
+15	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	210	210	.	.
+15	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	133	133	.	.
+15	0	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	648	648	.	.
+15	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+15	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	148	146	.	.
+15	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	216	215	.	.
+15	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	85	85	.	.
+15	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	31	31	.	.
+15	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	210	210	.	.
+15	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	133	133	.	.
+15	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	648	648	.	.
+15	0	-x map-hifi	all_junctions	.	.	0	0
+15	0	-x map-hifi	diverged_75	148	0	.	.
+15	0	-x map-hifi	diverged_80	216	0	.	.
+15	0	-x map-hifi	diverged_85	85	0	.	.
+15	0	-x map-hifi	diverged_90	31	23	.	.
+15	0	-x map-hifi	diverged_95	210	210	.	.
+15	0	-x map-hifi	diverged_99	133	133	.	.
+15	0	-x map-hifi	exact_copies	648	643	.	.
+15	0	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+15	0	-x map-hifi -k 11 -w 3	diverged_75	148	0	.	.
+15	0	-x map-hifi -k 11 -w 3	diverged_80	216	0	.	.
+15	0	-x map-hifi -k 11 -w 3	diverged_85	85	73	.	.
+15	0	-x map-hifi -k 11 -w 3	diverged_90	31	27	.	.
+15	0	-x map-hifi -k 11 -w 3	diverged_95	210	210	.	.
+15	0	-x map-hifi -k 11 -w 3	diverged_99	133	133	.	.
+15	0	-x map-hifi -k 11 -w 3	exact_copies	648	643	.	.
+15	0.2	-x map-ont	all_junctions	.	.	3	0
+15	0.2	-x map-ont	diverged_75	124	101	.	.
+15	0.2	-x map-ont	diverged_80	172	162	.	.
+15	0.2	-x map-ont	diverged_85	73	73	.	.
+15	0.2	-x map-ont	diverged_90	24	24	.	.
+15	0.2	-x map-ont	diverged_95	150	150	.	.
+15	0.2	-x map-ont	diverged_99	111	110	.	.
+15	0.2	-x map-ont	exact_copies	648	648	.	.
+15	0.2	-x map-ont -k 13 -w 7	all_junctions	.	.	3	0
+15	0.2	-x map-ont -k 13 -w 7	diverged_75	124	121	.	.
+15	0.2	-x map-ont -k 13 -w 7	diverged_80	172	172	.	.
+15	0.2	-x map-ont -k 13 -w 7	diverged_85	73	73	.	.
+15	0.2	-x map-ont -k 13 -w 7	diverged_90	24	24	.	.
+15	0.2	-x map-ont -k 13 -w 7	diverged_95	150	150	.	.
+15	0.2	-x map-ont -k 13 -w 7	diverged_99	111	110	.	.
+15	0.2	-x map-ont -k 13 -w 7	exact_copies	648	648	.	.
+15	0.2	-x map-ont -k 11 -w 3	all_junctions	.	.	3	0
+15	0.2	-x map-ont -k 11 -w 3	diverged_75	124	122	.	.
+15	0.2	-x map-ont -k 11 -w 3	diverged_80	172	172	.	.
+15	0.2	-x map-ont -k 11 -w 3	diverged_85	73	73	.	.
+15	0.2	-x map-ont -k 11 -w 3	diverged_90	24	24	.	.
+15	0.2	-x map-ont -k 11 -w 3	diverged_95	150	150	.	.
+15	0.2	-x map-ont -k 11 -w 3	diverged_99	111	110	.	.
+15	0.2	-x map-ont -k 11 -w 3	exact_copies	648	648	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	3	0
+15	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_75	124	122	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_80	172	172	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_85	73	73	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_90	24	24	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_95	150	150	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_99	111	110	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 5	exact_copies	648	648	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	0	0
+15	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_75	124	121	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_80	172	171	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_85	73	73	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_90	24	24	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_95	150	150	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_99	111	110	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 6	exact_copies	648	648	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	0	0
+15	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_75	124	118	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_80	172	170	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_85	73	73	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_90	24	24	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_95	150	150	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_99	111	110	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 8	exact_copies	648	648	.	.
+15	0.2	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	0	0
+15	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	124	122	.	.
+15	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	172	172	.	.
+15	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	73	73	.	.
+15	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	24	24	.	.
+15	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	150	150	.	.
+15	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	111	110	.	.
+15	0.2	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	648	648	.	.
+15	0.2	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	0	0
+15	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	124	121	.	.
+15	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	172	172	.	.
+15	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	73	73	.	.
+15	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	24	24	.	.
+15	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	150	150	.	.
+15	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	111	110	.	.
+15	0.2	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	648	648	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+15	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	124	121	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	172	172	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	73	73	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	24	24	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	150	150	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	111	110	.	.
+15	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	648	648	.	.
+15	0.2	-x map-hifi	all_junctions	.	.	0	0
+15	0.2	-x map-hifi	diverged_75	124	0	.	.
+15	0.2	-x map-hifi	diverged_80	172	0	.	.
+15	0.2	-x map-hifi	diverged_85	73	18	.	.
+15	0.2	-x map-hifi	diverged_90	24	0	.	.
+15	0.2	-x map-hifi	diverged_95	150	146	.	.
+15	0.2	-x map-hifi	diverged_99	111	110	.	.
+15	0.2	-x map-hifi	exact_copies	648	643	.	.
+15	0.2	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+15	0.2	-x map-hifi -k 11 -w 3	diverged_75	124	0	.	.
+15	0.2	-x map-hifi -k 11 -w 3	diverged_80	172	0	.	.
+15	0.2	-x map-hifi -k 11 -w 3	diverged_85	73	18	.	.
+15	0.2	-x map-hifi -k 11 -w 3	diverged_90	24	0	.	.
+15	0.2	-x map-hifi -k 11 -w 3	diverged_95	150	146	.	.
+15	0.2	-x map-hifi -k 11 -w 3	diverged_99	111	110	.	.
+15	0.2	-x map-hifi -k 11 -w 3	exact_copies	648	643	.	.
+15	0.4	-x map-ont	all_junctions	.	.	3	0
+15	0.4	-x map-ont	diverged_75	134	119	.	.
+15	0.4	-x map-ont	diverged_80	215	213	.	.
+15	0.4	-x map-ont	diverged_85	98	98	.	.
+15	0.4	-x map-ont	diverged_90	35	35	.	.
+15	0.4	-x map-ont	diverged_95	155	155	.	.
+15	0.4	-x map-ont	diverged_99	134	134	.	.
+15	0.4	-x map-ont	exact_copies	648	648	.	.
+15	0.4	-x map-ont -k 13 -w 7	all_junctions	.	.	3	0
+15	0.4	-x map-ont -k 13 -w 7	diverged_75	134	132	.	.
+15	0.4	-x map-ont -k 13 -w 7	diverged_80	215	214	.	.
+15	0.4	-x map-ont -k 13 -w 7	diverged_85	98	98	.	.
+15	0.4	-x map-ont -k 13 -w 7	diverged_90	35	35	.	.
+15	0.4	-x map-ont -k 13 -w 7	diverged_95	155	155	.	.
+15	0.4	-x map-ont -k 13 -w 7	diverged_99	134	134	.	.
+15	0.4	-x map-ont -k 13 -w 7	exact_copies	648	648	.	.
+15	0.4	-x map-ont -k 11 -w 3	all_junctions	.	.	3	0
+15	0.4	-x map-ont -k 11 -w 3	diverged_75	134	132	.	.
+15	0.4	-x map-ont -k 11 -w 3	diverged_80	215	215	.	.
+15	0.4	-x map-ont -k 11 -w 3	diverged_85	98	98	.	.
+15	0.4	-x map-ont -k 11 -w 3	diverged_90	35	35	.	.
+15	0.4	-x map-ont -k 11 -w 3	diverged_95	155	155	.	.
+15	0.4	-x map-ont -k 11 -w 3	diverged_99	134	134	.	.
+15	0.4	-x map-ont -k 11 -w 3	exact_copies	648	648	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	3	0
+15	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_75	134	129	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_80	215	215	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_85	98	98	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_90	35	35	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_95	155	155	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_99	134	134	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 5	exact_copies	648	648	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	0	0
+15	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_75	134	129	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_80	215	215	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_85	98	98	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_90	35	35	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_95	155	155	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_99	134	134	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 6	exact_copies	648	648	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	0	0
+15	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_75	134	129	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_80	215	214	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_85	98	98	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_90	35	35	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_95	155	155	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_99	134	134	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 8	exact_copies	648	648	.	.
+15	0.4	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	0	0
+15	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	134	131	.	.
+15	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	215	215	.	.
+15	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	98	98	.	.
+15	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	35	35	.	.
+15	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	155	155	.	.
+15	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	134	134	.	.
+15	0.4	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	648	648	.	.
+15	0.4	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	0	0
+15	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	134	129	.	.
+15	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	215	214	.	.
+15	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	98	98	.	.
+15	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	35	35	.	.
+15	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	155	154	.	.
+15	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	134	134	.	.
+15	0.4	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	648	648	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+15	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	134	129	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	215	215	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	98	98	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	35	35	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	155	155	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	134	134	.	.
+15	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	648	648	.	.
+15	0.4	-x map-hifi	all_junctions	.	.	0	0
+15	0.4	-x map-hifi	diverged_75	134	0	.	.
+15	0.4	-x map-hifi	diverged_80	215	0	.	.
+15	0.4	-x map-hifi	diverged_85	98	18	.	.
+15	0.4	-x map-hifi	diverged_90	35	0	.	.
+15	0.4	-x map-hifi	diverged_95	155	151	.	.
+15	0.4	-x map-hifi	diverged_99	134	134	.	.
+15	0.4	-x map-hifi	exact_copies	648	643	.	.
+15	0.4	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+15	0.4	-x map-hifi -k 11 -w 3	diverged_75	134	0	.	.
+15	0.4	-x map-hifi -k 11 -w 3	diverged_80	215	0	.	.
+15	0.4	-x map-hifi -k 11 -w 3	diverged_85	98	18	.	.
+15	0.4	-x map-hifi -k 11 -w 3	diverged_90	35	0	.	.
+15	0.4	-x map-hifi -k 11 -w 3	diverged_95	155	151	.	.
+15	0.4	-x map-hifi -k 11 -w 3	diverged_99	134	134	.	.
+15	0.4	-x map-hifi -k 11 -w 3	exact_copies	648	643	.	.
+total	0	-x map-ont	all_junctions	.	.	78	1
+total	0	-x map-ont	diverged_75	525	192	.	.
+total	0	-x map-ont	diverged_80	577	436	.	.
+total	0	-x map-ont	diverged_85	658	629	.	.
+total	0	-x map-ont	diverged_90	323	320	.	.
+total	0	-x map-ont	diverged_95	461	461	.	.
+total	0	-x map-ont	diverged_99	411	411	.	.
+total	0	-x map-ont	exact_copies	3624	3624	.	.
+total	0	-x map-ont -k 13 -w 7	all_junctions	.	.	78	1
+total	0	-x map-ont -k 13 -w 7	diverged_75	525	377	.	.
+total	0	-x map-ont -k 13 -w 7	diverged_80	577	523	.	.
+total	0	-x map-ont -k 13 -w 7	diverged_85	658	646	.	.
+total	0	-x map-ont -k 13 -w 7	diverged_90	323	321	.	.
+total	0	-x map-ont -k 13 -w 7	diverged_95	461	461	.	.
+total	0	-x map-ont -k 13 -w 7	diverged_99	411	411	.	.
+total	0	-x map-ont -k 13 -w 7	exact_copies	3624	3624	.	.
+total	0	-x map-ont -k 11 -w 3	all_junctions	.	.	97	1
+total	0	-x map-ont -k 11 -w 3	diverged_75	525	497	.	.
+total	0	-x map-ont -k 11 -w 3	diverged_80	577	571	.	.
+total	0	-x map-ont -k 11 -w 3	diverged_85	658	657	.	.
+total	0	-x map-ont -k 11 -w 3	diverged_90	323	322	.	.
+total	0	-x map-ont -k 11 -w 3	diverged_95	461	461	.	.
+total	0	-x map-ont -k 11 -w 3	diverged_99	411	411	.	.
+total	0	-x map-ont -k 11 -w 3	exact_copies	3624	3624	.	.
+total	0	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	38	0
+total	0	-x map-ont -k 11 -w 3 -B 5	diverged_75	525	496	.	.
+total	0	-x map-ont -k 11 -w 3 -B 5	diverged_80	577	570	.	.
+total	0	-x map-ont -k 11 -w 3 -B 5	diverged_85	658	657	.	.
+total	0	-x map-ont -k 11 -w 3 -B 5	diverged_90	323	322	.	.
+total	0	-x map-ont -k 11 -w 3 -B 5	diverged_95	461	461	.	.
+total	0	-x map-ont -k 11 -w 3 -B 5	diverged_99	411	411	.	.
+total	0	-x map-ont -k 11 -w 3 -B 5	exact_copies	3624	3624	.	.
+total	0	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	10	0
+total	0	-x map-ont -k 11 -w 3 -B 6	diverged_75	525	469	.	.
+total	0	-x map-ont -k 11 -w 3 -B 6	diverged_80	577	568	.	.
+total	0	-x map-ont -k 11 -w 3 -B 6	diverged_85	658	654	.	.
+total	0	-x map-ont -k 11 -w 3 -B 6	diverged_90	323	322	.	.
+total	0	-x map-ont -k 11 -w 3 -B 6	diverged_95	461	461	.	.
+total	0	-x map-ont -k 11 -w 3 -B 6	diverged_99	411	411	.	.
+total	0	-x map-ont -k 11 -w 3 -B 6	exact_copies	3624	3624	.	.
+total	0	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	1	0
+total	0	-x map-ont -k 11 -w 3 -B 8	diverged_75	525	244	.	.
+total	0	-x map-ont -k 11 -w 3 -B 8	diverged_80	577	561	.	.
+total	0	-x map-ont -k 11 -w 3 -B 8	diverged_85	658	652	.	.
+total	0	-x map-ont -k 11 -w 3 -B 8	diverged_90	323	322	.	.
+total	0	-x map-ont -k 11 -w 3 -B 8	diverged_95	461	461	.	.
+total	0	-x map-ont -k 11 -w 3 -B 8	diverged_99	411	411	.	.
+total	0	-x map-ont -k 11 -w 3 -B 8	exact_copies	3624	3624	.	.
+total	0	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	1	0
+total	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	525	496	.	.
+total	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	577	571	.	.
+total	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	658	657	.	.
+total	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	323	322	.	.
+total	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	461	461	.	.
+total	0	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	411	411	.	.
+total	0	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	3624	3624	.	.
+total	0	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	1	0
+total	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	525	496	.	.
+total	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	577	571	.	.
+total	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	658	657	.	.
+total	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	323	322	.	.
+total	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	461	461	.	.
+total	0	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	411	411	.	.
+total	0	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	3624	3624	.	.
+total	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+total	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	525	495	.	.
+total	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	577	570	.	.
+total	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	658	656	.	.
+total	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	323	322	.	.
+total	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	461	461	.	.
+total	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	411	411	.	.
+total	0	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	3624	3624	.	.
+total	0	-x map-hifi	all_junctions	.	.	0	0
+total	0	-x map-hifi	diverged_75	525	0	.	.
+total	0	-x map-hifi	diverged_80	577	0	.	.
+total	0	-x map-hifi	diverged_85	658	383	.	.
+total	0	-x map-hifi	diverged_90	323	257	.	.
+total	0	-x map-hifi	diverged_95	461	435	.	.
+total	0	-x map-hifi	diverged_99	411	411	.	.
+total	0	-x map-hifi	exact_copies	3624	3605	.	.
+total	0	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+total	0	-x map-hifi -k 11 -w 3	diverged_75	525	0	.	.
+total	0	-x map-hifi -k 11 -w 3	diverged_80	577	0	.	.
+total	0	-x map-hifi -k 11 -w 3	diverged_85	658	550	.	.
+total	0	-x map-hifi -k 11 -w 3	diverged_90	323	301	.	.
+total	0	-x map-hifi -k 11 -w 3	diverged_95	461	435	.	.
+total	0	-x map-hifi -k 11 -w 3	diverged_99	411	411	.	.
+total	0	-x map-hifi -k 11 -w 3	exact_copies	3624	3605	.	.
+total	0.2	-x map-ont	all_junctions	.	.	78	2
+total	0.2	-x map-ont	diverged_75	509	194	.	.
+total	0.2	-x map-ont	diverged_80	511	376	.	.
+total	0.2	-x map-ont	diverged_85	578	575	.	.
+total	0.2	-x map-ont	diverged_90	311	311	.	.
+total	0.2	-x map-ont	diverged_95	386	386	.	.
+total	0.2	-x map-ont	diverged_99	440	438	.	.
+total	0.2	-x map-ont	exact_copies	3624	3624	.	.
+total	0.2	-x map-ont -k 13 -w 7	all_junctions	.	.	78	2
+total	0.2	-x map-ont -k 13 -w 7	diverged_75	509	300	.	.
+total	0.2	-x map-ont -k 13 -w 7	diverged_80	511	485	.	.
+total	0.2	-x map-ont -k 13 -w 7	diverged_85	578	578	.	.
+total	0.2	-x map-ont -k 13 -w 7	diverged_90	311	311	.	.
+total	0.2	-x map-ont -k 13 -w 7	diverged_95	386	386	.	.
+total	0.2	-x map-ont -k 13 -w 7	diverged_99	440	438	.	.
+total	0.2	-x map-ont -k 13 -w 7	exact_copies	3624	3624	.	.
+total	0.2	-x map-ont -k 11 -w 3	all_junctions	.	.	97	1
+total	0.2	-x map-ont -k 11 -w 3	diverged_75	509	492	.	.
+total	0.2	-x map-ont -k 11 -w 3	diverged_80	511	504	.	.
+total	0.2	-x map-ont -k 11 -w 3	diverged_85	578	578	.	.
+total	0.2	-x map-ont -k 11 -w 3	diverged_90	311	311	.	.
+total	0.2	-x map-ont -k 11 -w 3	diverged_95	386	386	.	.
+total	0.2	-x map-ont -k 11 -w 3	diverged_99	440	438	.	.
+total	0.2	-x map-ont -k 11 -w 3	exact_copies	3624	3624	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	38	0
+total	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_75	509	492	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_80	511	503	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_85	578	578	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_90	311	311	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_95	386	386	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 5	diverged_99	440	438	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 5	exact_copies	3624	3624	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	10	0
+total	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_75	509	439	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_80	511	501	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_85	578	578	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_90	311	311	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_95	386	386	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 6	diverged_99	440	438	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 6	exact_copies	3624	3624	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	1	0
+total	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_75	509	395	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_80	511	472	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_85	578	577	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_90	311	311	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_95	386	386	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 8	diverged_99	440	438	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 8	exact_copies	3624	3624	.	.
+total	0.2	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	1	0
+total	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	509	490	.	.
+total	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	511	503	.	.
+total	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	578	578	.	.
+total	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	311	311	.	.
+total	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	386	386	.	.
+total	0.2	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	440	438	.	.
+total	0.2	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	3624	3624	.	.
+total	0.2	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	1	0
+total	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	509	489	.	.
+total	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	511	502	.	.
+total	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	578	578	.	.
+total	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	311	311	.	.
+total	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	386	386	.	.
+total	0.2	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	440	438	.	.
+total	0.2	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	3624	3624	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+total	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	509	465	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	511	502	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	578	578	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	311	311	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	386	386	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	440	438	.	.
+total	0.2	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	3624	3624	.	.
+total	0.2	-x map-hifi	all_junctions	.	.	0	0
+total	0.2	-x map-hifi	diverged_75	509	0	.	.
+total	0.2	-x map-hifi	diverged_80	511	0	.	.
+total	0.2	-x map-hifi	diverged_85	578	450	.	.
+total	0.2	-x map-hifi	diverged_90	311	268	.	.
+total	0.2	-x map-hifi	diverged_95	386	344	.	.
+total	0.2	-x map-hifi	diverged_99	440	436	.	.
+total	0.2	-x map-hifi	exact_copies	3624	3605	.	.
+total	0.2	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+total	0.2	-x map-hifi -k 11 -w 3	diverged_75	509	0	.	.
+total	0.2	-x map-hifi -k 11 -w 3	diverged_80	511	0	.	.
+total	0.2	-x map-hifi -k 11 -w 3	diverged_85	578	468	.	.
+total	0.2	-x map-hifi -k 11 -w 3	diverged_90	311	269	.	.
+total	0.2	-x map-hifi -k 11 -w 3	diverged_95	386	345	.	.
+total	0.2	-x map-hifi -k 11 -w 3	diverged_99	440	436	.	.
+total	0.2	-x map-hifi -k 11 -w 3	exact_copies	3624	3605	.	.
+total	0.4	-x map-ont	all_junctions	.	.	78	2
+total	0.4	-x map-ont	diverged_75	475	325	.	.
+total	0.4	-x map-ont	diverged_80	601	588	.	.
+total	0.4	-x map-ont	diverged_85	622	620	.	.
+total	0.4	-x map-ont	diverged_90	265	265	.	.
+total	0.4	-x map-ont	diverged_95	441	440	.	.
+total	0.4	-x map-ont	diverged_99	467	467	.	.
+total	0.4	-x map-ont	exact_copies	3624	3624	.	.
+total	0.4	-x map-ont -k 13 -w 7	all_junctions	.	.	78	2
+total	0.4	-x map-ont -k 13 -w 7	diverged_75	475	374	.	.
+total	0.4	-x map-ont -k 13 -w 7	diverged_80	601	593	.	.
+total	0.4	-x map-ont -k 13 -w 7	diverged_85	622	622	.	.
+total	0.4	-x map-ont -k 13 -w 7	diverged_90	265	265	.	.
+total	0.4	-x map-ont -k 13 -w 7	diverged_95	441	441	.	.
+total	0.4	-x map-ont -k 13 -w 7	diverged_99	467	467	.	.
+total	0.4	-x map-ont -k 13 -w 7	exact_copies	3624	3624	.	.
+total	0.4	-x map-ont -k 11 -w 3	all_junctions	.	.	97	1
+total	0.4	-x map-ont -k 11 -w 3	diverged_75	475	467	.	.
+total	0.4	-x map-ont -k 11 -w 3	diverged_80	601	599	.	.
+total	0.4	-x map-ont -k 11 -w 3	diverged_85	622	622	.	.
+total	0.4	-x map-ont -k 11 -w 3	diverged_90	265	265	.	.
+total	0.4	-x map-ont -k 11 -w 3	diverged_95	441	441	.	.
+total	0.4	-x map-ont -k 11 -w 3	diverged_99	467	467	.	.
+total	0.4	-x map-ont -k 11 -w 3	exact_copies	3624	3624	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 5	all_junctions	.	.	38	0
+total	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_75	475	463	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_80	601	599	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_85	622	621	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_90	265	265	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_95	441	441	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 5	diverged_99	467	467	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 5	exact_copies	3624	3624	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 6	all_junctions	.	.	10	0
+total	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_75	475	463	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_80	601	597	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_85	622	621	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_90	265	265	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_95	441	441	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 6	diverged_99	467	467	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 6	exact_copies	3624	3624	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 8	all_junctions	.	.	1	0
+total	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_75	475	459	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_80	601	594	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_85	622	621	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_90	265	265	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_95	441	441	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 8	diverged_99	467	467	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 8	exact_copies	3624	3624	.	.
+total	0.4	-x map-ont -k 11 -w 3 -O 6,24	all_junctions	.	.	1	0
+total	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_75	475	464	.	.
+total	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_80	601	599	.	.
+total	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_85	622	621	.	.
+total	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_90	265	265	.	.
+total	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_95	441	441	.	.
+total	0.4	-x map-ont -k 11 -w 3 -O 6,24	diverged_99	467	467	.	.
+total	0.4	-x map-ont -k 11 -w 3 -O 6,24	exact_copies	3624	3624	.	.
+total	0.4	-x map-ont -k 11 -w 3 -O 8,24	all_junctions	.	.	1	0
+total	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_75	475	462	.	.
+total	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_80	601	597	.	.
+total	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_85	622	621	.	.
+total	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_90	265	265	.	.
+total	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_95	441	440	.	.
+total	0.4	-x map-ont -k 11 -w 3 -O 8,24	diverged_99	467	467	.	.
+total	0.4	-x map-ont -k 11 -w 3 -O 8,24	exact_copies	3624	3624	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	all_junctions	.	.	0	0
+total	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_75	475	462	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_80	601	598	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_85	622	621	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_90	265	265	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_95	441	441	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	diverged_99	467	467	.	.
+total	0.4	-x map-ont -k 11 -w 3 -B 5 -O 6,24	exact_copies	3624	3624	.	.
+total	0.4	-x map-hifi	all_junctions	.	.	0	0
+total	0.4	-x map-hifi	diverged_75	475	0	.	.
+total	0.4	-x map-hifi	diverged_80	601	0	.	.
+total	0.4	-x map-hifi	diverged_85	622	456	.	.
+total	0.4	-x map-hifi	diverged_90	265	214	.	.
+total	0.4	-x map-hifi	diverged_95	441	406	.	.
+total	0.4	-x map-hifi	diverged_99	467	467	.	.
+total	0.4	-x map-hifi	exact_copies	3624	3605	.	.
+total	0.4	-x map-hifi -k 11 -w 3	all_junctions	.	.	0	0
+total	0.4	-x map-hifi -k 11 -w 3	diverged_75	475	0	.	.
+total	0.4	-x map-hifi -k 11 -w 3	diverged_80	601	0	.	.
+total	0.4	-x map-hifi -k 11 -w 3	diverged_85	622	459	.	.
+total	0.4	-x map-hifi -k 11 -w 3	diverged_90	265	215	.	.
+total	0.4	-x map-hifi -k 11 -w 3	diverged_95	441	406	.	.
+total	0.4	-x map-hifi -k 11 -w 3	diverged_99	467	467	.	.
+total	0.4	-x map-hifi -k 11 -w 3	exact_copies	3624	3605	.	.

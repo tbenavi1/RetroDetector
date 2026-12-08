@@ -187,6 +187,16 @@ def _build_parser() -> argparse.ArgumentParser:
             "with that share of its bases unchanged, for example 0.95 0.9 0.85 0.8"
         ),
     )
+    simulate.add_argument(
+        "--diverged-indels",
+        type=float,
+        default=0.0,
+        metavar="SHARE",
+        help=(
+            "share of the differences in a diverged copy that are insertions or deletions "
+            "of one to three bases (default: 0, substitutions only)"
+        ),
+    )
     return parser
 
 
@@ -289,6 +299,7 @@ def _run(args: argparse.Namespace) -> int:
             short_error_rate=args.short_error_rate,
             cdna_fraction=args.cdna_fraction,
             diverged_copies=tuple(args.diverged_copies),
+            diverged_indels=args.diverged_indels,
         )
         try:
             simulation = write_simulation(scenario, args.outdir)

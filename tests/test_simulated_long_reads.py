@@ -21,10 +21,18 @@ given. Another minimap2 version can move them.
 
 from __future__ import annotations
 
+import importlib.util
 from pathlib import Path
 
 import pytest
-from conftest import COPY_COLUMNS, READ_SUPPORT, copy_tally, junction_support
+from conftest import (
+    COPY_COLUMNS,
+    READ_SUPPORT,
+    copy_tally,
+    junction_support,
+    long_read_junctions,
+    simulate_long,
+)
 
 from retrodetector.simulate import diverged_label
 
@@ -261,9 +269,15 @@ def test_the_hifi_preset_does_not_extend_past_the_junction(long_read_run):
 
 
 DIVERGED = (0.99, 0.95, 0.9, 0.85, 0.8, 0.75)  # as in docs/dev/benchmarks/diverged_copies.py
-PUBLISHED_COPIES = (
-    Path(__file__).resolve().parents[1] / "docs/dev/benchmarks/diverged_copies/copies.tsv"
-)
+BENCHMARKS = Path(__file__).resolve().parents[1] / "docs/dev/benchmarks"
+PUBLISHED_COPIES = BENCHMARKS / "diverged_copies/copies.tsv"
+
+
+def load_benchmark(name: str):
+    spec = importlib.util.spec_from_file_location(name, BENCHMARKS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def published_copies() -> list[dict[str, str]]:
@@ -337,6 +351,69 @@ def test_the_published_copy_totals_are_the_sums_of_the_seeds():
         for column in COPY_COLUMNS:
             counts[column] = counts.get(column, 0) + int(row[column])
     assert sums == totals and len(sums) == 14
+
+
+def published_settings() -> list[dict[str, str]]:
+    path = BENCHMARKS / "transcript_mapping_settings/reads.tsv"
+    lines = [line for line in path.read_text().splitlines() if line[0] != "#"]
+    header = lines[0].split("\t")
+    return [dict(zip(header, line.split("\t"), strict=True)) for line in lines[1:]]
+
+
+def test_small_seeds_keep_diverged_copies_and_a_gap_penalty_keeps_parent_reads_out(tmp_path):
+    """Three of the published mapping settings, rerun for the seed with the artifact.
+
+    The copies here differ from their parents by substitutions and by short insertions
+    and deletions (a fifth of the differences). With the seeds of map-ont, reads of the
+    copies at 75% identity are lost. With -k 11 -w 3 nearly all are kept, and reads of a
+    parent gene are still reported for a junction they do not span. A higher gap-open
+    penalty, -O 6,24, removes those reads and keeps the copies.
+
+    These are simulations of random sequence. The settings have not been run on real
+    reads.
+    """
+    mappy = pytest.importorskip("mappy", reason="needs minimap2's Python module")
+    if mappy.__version__ != "2.31":
+        pytest.skip(f"measured with minimap2 2.31, this is {mappy.__version__}")
+    benchmark = load_benchmark("transcript_mapping_settings")
+    share = 0.2
+    base = simulate_long(
+        tmp_path, ARTIFACT_SEED, diverged_copies=benchmark.IDENTITIES, diverged_indels=share
+    )
+    names = ("-x map-ont", "-x map-ont -k 11 -w 3", "-x map-ont -k 11 -w 3 -O 6,24")
+    measured = {}
+    for number, name in enumerate(names):
+        preset, mapping = benchmark.SETTINGS[name]
+        run = long_read_junctions(base, preset, mapping, tmp_path / f"setting{number}")
+        for group, counts in benchmark.tally(run).items():
+            measured[(name, group)] = benchmark.line(("", "", name, group), counts).split("\t")[4:]
+    published = {
+        (row["setting"], row["group"]): [row[column] for column in benchmark.COLUMNS[4:]]
+        for row in published_settings()
+        if (row["seed"], row["indel_share"]) == (str(ARTIFACT_SEED), f"{share:g}")
+    }
+    assert measured == {key: published[key] for key in measured}
+
+    def kept(name: str, group: str) -> float:
+        spanning, reported_reads = (int(value) for value in measured[(name, group)][:2])
+        return reported_reads / spanning
+
+    default, small, penalized = names
+    assert kept(default, "diverged_75") < 0.5 < 0.9 < kept(small, "diverged_75")
+    assert kept(penalized, "diverged_75") > 0.9 and kept(penalized, "diverged_80") > 0.9
+    wrong = {name: int(measured[(name, "all_junctions")][2]) for name in names}
+    assert wrong[default] > 0 and wrong[small] > 0 and wrong[penalized] == 0
+
+
+def test_the_published_setting_totals_are_the_sums_of_the_seeds():
+    sums: dict = {}
+    totals: dict = {}
+    for row in published_settings():
+        target = totals if row["seed"] == "total" else sums
+        counts = target.setdefault((row["indel_share"], row["setting"], row["group"]), [0] * 4)
+        for index, column in enumerate(list(row)[4:]):
+            counts[index] += 0 if row[column] == "." else int(row[column])
+    assert sums == totals and len(sums) == 3 * 11 * 8
 
 
 def load_saved_artifact() -> tuple[list[str], dict[str, dict]]:

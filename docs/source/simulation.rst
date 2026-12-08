@@ -57,8 +57,14 @@ full-length copies, labeled ``ref_diverged_95``, ``ref_diverged_85``, and
 substituted. Each is in the reference and on both haplotypes, as an old copy
 would be, and each has a parent gene of its own. The share of bases actually
 left unchanged is in the ``identity`` column of the event table. The events
-of the panel stay exactly where they are without the option. The copies
-differ by substitutions only, with no insertions or deletions.
+of the panel stay exactly where they are without the option.
+
+By default the copies differ by substitutions only. ``--diverged-indels 0.2``
+makes a fifth of the differences short insertions or deletions, of one to
+three bases, half of each. The identity asked for then counts every inserted
+or deleted base as a difference, and the event table gives the numbers of
+substituted, inserted, and deleted bases. The share is a setting to vary. It
+is not an estimate for any organism.
 
 **Reads.** Long reads and read pairs sampled from both haplotypes, with
 substitutions, insertions, and deletions at a chosen rate. A molecule that
@@ -71,8 +77,7 @@ against 3,000 for a base in the middle. The read model is simple and is meant
 for testing logic. Realistic error profiles need an external read simulator.
 
 Not simulated yet: insertions flanked by repeats, paralogs, chimeric copies,
-genes with several isoforms, and insertions or deletions inside a diverged
-copy.
+and genes with several isoforms.
 
 Files
 -----
@@ -299,6 +304,100 @@ junctions with a distant read cluster that lost all support under
 ``map-hifi`` had a median identity of 0.82 at aligned bases, and the 146 that
 stayed called 0.92. Insertions and deletions are not counted in those
 figures, and the junctions are candidates, not confirmed copies.
+
+Other settings for mapping to the transcripts
+---------------------------------------------
+
+The two presets differ in their seeds and in their scores, and the two can be
+set apart. The table shows ``map-ont`` with smaller seeds and with higher
+penalties, on seeds 11 to 15 at 30x, with minimap2 2.31. Here a fifth of the
+differences in each diverged copy are insertions or deletions. "Kept" is
+spanning reads that are reported. "Let through" is reads reported for a
+junction they do not span, which in these simulations are reads of a parent
+gene.
+
+.. list-table::
+   :header-rows: 1
+
+   * - minimap2 options
+     - Kept, copies at 85%
+     - Kept, 80%
+     - Kept, 75%
+     - Let through
+   * - ``-x map-ont`` (``-k 15 -w 10 -B 4 -O 4,24``)
+     - 575 of 578
+     - 376 of 511
+     - 194 of 509
+     - 78
+   * - ``-x map-ont -k 13 -w 7``
+     - 578 of 578
+     - 485 of 511
+     - 300 of 509
+     - 78
+   * - ``-x map-ont -k 11 -w 3``
+     - 578 of 578
+     - 504 of 511
+     - 492 of 509
+     - 97
+   * - ``-x map-ont -k 11 -w 3 -B 6``
+     - 578 of 578
+     - 501 of 511
+     - 439 of 509
+     - 10
+   * - ``-x map-ont -k 11 -w 3 -B 8``
+     - 577 of 578
+     - 472 of 511
+     - 395 of 509
+     - 1
+   * - ``-x map-ont -k 11 -w 3 -O 6,24``
+     - 578 of 578
+     - 503 of 511
+     - 490 of 509
+     - 1
+   * - ``-x map-ont -k 11 -w 3 -B 5 -O 6,24``
+     - 578 of 578
+     - 502 of 511
+     - 465 of 509
+     - 0
+   * - ``-x map-hifi``
+     - 450 of 578
+     - 0 of 511
+     - 0 of 509
+     - 0
+   * - ``-x map-hifi -k 11 -w 3``
+     - 468 of 578
+     - 0 of 511
+     - 0 of 509
+     - 0
+
+* **Smaller seeds keep the diverged copies.** With ``-k 11 -w 3``, nearly all
+  spanning reads of the copies at 80% and 75% are reported. All 3,624
+  spanning reads of the exact copies are reported at every ``map-ont``
+  setting.
+* **Smaller seeds do not rescue** ``map-hifi``. Its scores, not its seeds,
+  lose the copies at 80% and below.
+* **A higher gap-open penalty keeps the parent reads out and costs little.**
+  In these simulations the reads that are let through get past the junction
+  by a short stretch with an insertion or deletion in it, which a higher
+  gap-open penalty makes too costly. A diverged copy pays the same penalty
+  for each of its own insertions and deletions, in the middle of a long
+  alignment that can afford it. With two fifths of the differences as
+  insertions or deletions, ``-O 6,24`` still reports 464 of 475 spanning
+  reads at 75%.
+* **A higher mismatch penalty also works, and costs more** at 75% identity.
+
+These are simulations of random sequence, with one copy per identity and
+sample. In the real reads of HPC run 003, the typical read at 146 of the 598
+suspect junctions got past the junction with mismatches only, with a median
+of no inserted or deleted base in the stretch. So a gap penalty alone will
+not remove all of them there. No setting in this table has been run on real
+reads. The whole table, with insertions and deletions at
+none, a fifth, and two fifths of the differences, is
+``docs/dev/benchmarks/transcript_mapping_settings/reads.tsv``, and this
+command writes it again in about five minutes::
+
+    python docs/dev/benchmarks/transcript_mapping_settings.py --seeds 11 12 13 14 15 \
+        --out docs/dev/benchmarks/transcript_mapping_settings/reads.tsv
 
 What the short-read tests show
 ------------------------------

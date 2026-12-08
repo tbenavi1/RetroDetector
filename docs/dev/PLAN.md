@@ -68,7 +68,7 @@ Parent recovery is scored separately, including for truncated and chimeric copie
 - Diploid truth manifests with both alleles and exact junctions.
 - Event classes: reference-present, homozygous and heterozygous non-reference, both strands, 5' and 3' truncation, near-parent, repeat-flanked, multiple copies per parent, paralogs, and chimeras.
 - Negative controls: parent only, intron-bearing DNA duplication, intron deletion at the parent, close paralog, and cDNA contamination.
-- Copies that have diverged from their parent, at several levels of identity. Run 003 showed that a mapping preset can lose reads that differ from the transcript, and the first simulations could not show it, because their copies are identical to their parents. Done for substitutions (`--diverged-copies`). Insertions and deletions inside a copy are still to do.
+- Copies that have diverged from their parent, at several levels of identity. Run 003 showed that a mapping preset can lose reads that differ from the transcript, and the first simulations could not show it, because their copies are identical to their parents. Done (`--diverged-copies`, and `--diverged-indels` for insertions and deletions inside a copy).
 - Small cases run in continuous integration. Large cases run on the HPC.
 
 **Phase 3. Fix evidence loss.**

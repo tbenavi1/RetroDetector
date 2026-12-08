@@ -12,10 +12,14 @@ Writes ``OUT_PREFIX.summary.json`` and, for the annotated assembly, also
 the truth is known for every junction: at its own gene it lies with its intron, at the
 annotated coordinates. So that table (made with ``--annotated-assembly``) shows how often
 the script and the aligner get a real splice site right. Every junction of the junction
-table gets one outcome, from its rows at the annotated gene:
+table gets one outcome, from its rows at the annotated gene. A row is at the gene when
+the junction script says so for that row (``at_annotated_locus``): its own block lies at
+the annotated intron of its junction, on the annotated contig and strand. Another row of
+the same alignment can lie in a copy far away, and is then a candidate:
 
 ``exact``
-    A row with the intron at the annotated coordinates.
+    A row with the intron at the annotated coordinates, on the annotated contig and
+    strand.
 ``exact_after_shift``
     The same, where the aligner had placed the intron beside the junction or split it,
     and the script moved it back (``gap_shift`` is not 0).
@@ -44,7 +48,9 @@ assembly without annotation: all rows without the intron). The summary counts th
 junctions, transcripts, and genes they belong to, and the stretches of the assembly they
 lie in (``block_start`` to ``block_end``, with stretches that overlap counted as one),
 and gives the stretches by the best identity of an alignment in them, and the rows by the
-identity of their weaker flank. These are counts of
+identity of their weaker flank, as the junction script measured it for its threshold
+(``left_identity`` and ``right_identity``, with flank bases beyond a jump of the alignment
+counted as differences). These are counts of
 what the search reports. Nothing here says that a candidate is a retrocopy.
 """
 
@@ -84,15 +90,14 @@ ROW_COLUMNS = {
     "transcript_id",
     "junction_index",
     "contig",
+    "strand",
     "left_position",
     "right_position",
     "gap",
     "gap_shift",
     "state",
-    "left_matches",
-    "left_edits",
-    "right_matches",
-    "right_edits",
+    "left_identity",
+    "right_identity",
     "block_start",
     "block_end",
     "alignment_identity",
@@ -126,6 +131,8 @@ def outcome_of(junction: dict, rows: list[dict]) -> str:
         row
         for row in rows
         if row["state"] == "intron_like"
+        and row["contig"] == junction["contig"]
+        and row["strand"] == junction["strand"]
         and {int(row["left_position"]), int(row["right_position"])} == wanted
     ]
     if any(row["gap_shift"] == "0" for row in exact):
@@ -198,13 +205,10 @@ def main() -> int:
         candidate_keys["genes"].add(row["gene_id"])
         identity = float(row["alignment_identity"]) if row["alignment_identity"] != "." else -1.0
         blocks.append((row["contig"], int(row["block_start"]), int(row["block_end"]), identity))
-        if row["left_matches"] != ".":
-            sides = [
-                int(row[f"{side}_matches"])
-                / max(1, int(row[f"{side}_matches"]) + int(row[f"{side}_edits"]))
-                for side in ("left", "right")
-            ]
-            weaker_flank[f"{int(min(sides) * 10) / 10:.1f}"] += 1
+        if row["left_identity"] != ".":
+            # the two values that the junction script applied its threshold to
+            weaker = min(float(row["left_identity"]), float(row["right_identity"]))
+            weaker_flank[f"{int(weaker * 10 + 1e-9) / 10:.1f}"] += 1
     if not counts["rows"]:
         raise SystemExit(f"{options.rows}: no rows")
     if len(answers - {"."}) and "." in answers:

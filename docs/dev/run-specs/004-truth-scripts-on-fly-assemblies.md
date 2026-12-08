@@ -33,18 +33,20 @@ This run builds no truth set and measures no accuracy. Its tables are candidates
 - **minimap2 2.31**, the version whose Python module made the simulation tables. If you can only get another version, use the closest one, say so, and expect step 0 to differ.
 - samtools 1.16.1 and bwa 0.7.17, the versions used so far. bwa is needed by the test suite only.
 
-Below, `T` is `docs/dev/truth-sets` and `S` is `docs/dev/run-specs/004` in the checkout, both as absolute paths. All other paths are relative to the run directory.
+Below, `C` is the checkout, `T` is `docs/dev/truth-sets` in it, and `S` is `docs/dev/run-specs/004` in it, all as absolute paths. All other paths are relative to the run directory.
 
 ## Inputs
 
-I could not reach NCBI from where I work. The three GenBank accessions are **read** from the review agent's check of NCBI metadata and from the truth-set design, and I have not seen their assembly reports. Step A makes you check them before anything else.
+I could not reach NCBI from where I work. The review agent checked the four accessions in NCBI Datasets on 8 December 2026 (**read** from its review): all four are the current versions, and what it found is in the last column. Step A makes you check them again before anything else.
 
-| Name below | Role | Accession | What I expect |
+| Name below | Role | Accession | What the review agent found |
 |---|---|---|---|
-| `ref` | ISO1 Release 6, the assembly the annotation belongs to | `GCF_000001215.4` | Already on scratch, under `/scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/`. Checksums are in run report 002, section 3. |
-| `iso1` | ISO1, HiFi assembly of Shukla and others | `GCA_042606445.1` | Strain ISO1 (also written iso-1). |
-| `a4` | A4, HiFi assembly of the same study | `GCA_042606465.1` | Strain A4. |
-| `a4old` | A4, the older assembly of Chakraborty and others | `GCA_002300595.1` | Assembly name `Dmel_A4_1.0`, strain A4, 144,125,362 bases (**read** from an NCBI listing). |
+| `ref` | ISO1 Release 6, the assembly the annotation belongs to | `GCF_000001215.4` | Current. Already on scratch, under `/scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/`. Checksums are in run report 002, section 3. |
+| `iso1` | ISO1, HiFi assembly of Shukla and others | `GCA_042606445.1` | Strain ISO-1, male. |
+| `a4` | A4, HiFi assembly of the same study | `GCA_042606465.1` | Strain A4, male. |
+| `a4old` | A4, the older assembly of Chakraborty and others | `GCA_002300595.1` | Strain A4, **female**, 144,107,024 bases in total. |
+
+An earlier version of this table gave another length for `a4old` and said that all assemblies came from males. Both were wrong.
 
 The annotation is the RefSeq GTF of run 002, run B: `GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz`, SHA-256 `3eb27f65bb48208006ffc4e5d556dfb6a5e4df37b6e340985bb476d75b57f8aa`. The genome is `GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz`, SHA-256 `e69e907b5e87ce756236dcef93e82001cfd08f1a0ed5f22e36cbbd3a87ebc57d`.
 
@@ -64,24 +66,39 @@ Most steps are pipelines. With `pipefail`, a failed `minimap2` or `samtools` sto
 
 ### 0. The code gives the published simulation results on the cluster
 
+Run the tests in the checkout, and everything else from the run directory, with `C` set to the checkout. Nothing here writes into the checkout.
+
 ```sh
-RETRODETECTOR_REQUIRE_ALIGNERS=1 python -m pytest -q
-B=docs/dev/benchmarks
+(cd $C && RETRODETECTOR_REQUIRE_ALIGNERS=1 python -m pytest -q)
+mkdir -p step0
+B=$C/docs/dev/benchmarks
 python $B/truth_alignment_settings.py --seeds 11 12 13 14 15 \
-    --out $B/truth_alignment_settings/junctions.tsv
+    --out step0/truth_alignment_settings.junctions.tsv
 python $B/truth_alignment_settings.py --chosen-only --seeds $(seq 21 70) \
-    --out $B/truth_alignment_settings/later_seeds.tsv
+    --out step0/truth_alignment_settings.later_seeds.tsv
 python $B/truth_alignment_settings.py --chosen-only --seeds $(seq 71 80) \
-    --out $B/truth_alignment_settings/held_out_seeds.tsv
-python $B/locus_matching.py --seeds 11 12 13 14 15 $(seq 21 40) $(seq 61 80) \
-    --out $B/locus_matching/places.tsv
-python $B/locus_matching.py --seeds $(seq 81 90) --out $B/locus_matching/held_out_seeds.tsv
-git status --porcelain docs/dev/benchmarks
+    --out step0/truth_alignment_settings.held_out_seeds.tsv
+python $B/locus_matching.py --seeds 11 12 13 14 15 $(seq 21 40) $(seq 61 90) \
+    --out step0/locus_matching.places.tsv
+python $B/locus_matching.py --seeds $(seq 91 100) --out step0/locus_matching.held_out_seeds.tsv
+for table in truth_alignment_settings.junctions truth_alignment_settings.later_seeds \
+    truth_alignment_settings.held_out_seeds locus_matching.places locus_matching.held_out_seeds; do
+    if cmp -s step0/$table.tsv $B/${table%%.*}/${table#*.}.tsv; then
+        echo "$table same"
+    else
+        echo "$table DIFFERS"
+    fi
+done
+python $S/flank_rival_check.py step0/flank_rival
 ```
 
-Run this in the checkout. Expected: 326 passed and 3 xfailed, and no output from `git status`, which means that the five tables came out byte for byte as committed. They took about seven minutes together on two cores when I made them.
+Expected:
 
-If a table differs, keep the output of `git diff --stat docs/dev/benchmarks` and the differing totals for the report, restore the files with `git checkout -- docs/dev/benchmarks`, and go on. A different mappy version is the likely cause. Say which version you have.
+- 336 passed and 3 xfailed. With the `minimap2` program on the PATH, no test is skipped.
+- `same` for all five tables, which means that they came out byte for byte as committed. They took about eight minutes together on two cores when I made them.
+- From `flank_rival_check.py`: two alignments with every chain kept, and one without. The locus script judges a place only when each flank lies once, and it can see a second copy only if the aligner writes it. This checks, with the program you will use, that the options of step G write a second copy of half a flank. I got that with minimap2 2.31. **Stop and report if the script exits with an error.**
+
+If a table differs, keep both files, put the totals of both (the rows that begin with `total`) in the report, and go on. A different mappy version is the likely cause. Say which version you have.
 
 ### A. The assemblies
 
@@ -111,14 +128,17 @@ for seeds in "15 5" "13 5" "11 3" "9 3"; do
         minimap2 -a -x splice -k $1 -w $2 --eqx -P -t $THREADS fa/ref.fa pilot/tx.fa \
         | samtools view -b -o pilot/$name.bam -
     samtools view -h pilot/$name.bam \
-        | python $T/assembly_junctions.py $J pilot/$name --annotated-assembly
-    python $S/junction_table_summary.py $J pilot/$name.junctions.tsv pilot/$name
+        | /usr/bin/time -v -o logs/pilot.$name.junctions.time \
+            python $T/assembly_junctions.py $J pilot/rows.$name --annotated-assembly
+    python $S/junction_table_summary.py $J pilot/rows.$name.junctions.tsv pilot/summary.$name
 done
 ```
 
+The two scripts each write a `summary.json`, so they get two prefixes: `pilot/rows.NAME` for the junction script and `pilot/summary.NAME` for the summary script.
+
 Expected: 293 transcripts in `pilot/tx.fa`. The summary script reports a control outcome for every junction of the table, so in a pilot most junctions are `no_row_at_gene`. That is expected here. Only the junctions of the 293 transcripts can have rows.
 
-Report one row per setting: wall time, CPU time, maximum resident set size, records in the BAM, size of the BAM, rows of the junction table, and from `pilot/NAME.summary.json` the control outcomes and the number of candidate rows, junctions, and stretches. Then work out, for each setting, the predicted wall time and BAM size of the whole transcript set on one assembly: the pilot value times the ratio of the bases in `$TX` to the bases in `pilot/tx.fa`.
+Report one row per setting: wall time, CPU time, maximum resident set size, records in the BAM, size of the BAM, rows of the junction table, wall time and maximum resident set size of the junction script, and from `pilot/summary.NAME.summary.json` the control outcomes and the number of candidate rows, junctions, and stretches. Then work out, for each setting, the predicted wall time and BAM size of the whole transcript set on one assembly: the pilot value times the ratio of the bases in `$TX` to the bases in `pilot/tx.fa`.
 
 What I measured, on a made-up random genome of 140 million bases with no repeats and no gene families, on 2 threads: `-k 11 -w 3` aligned 40 transcripts in under a second, and `-k 9 -w 3` took 32 seconds for the same 40. A real genome will cost more, and I cannot say how much. That is what this step is for.
 
@@ -126,6 +146,7 @@ What I measured, on a made-up random genome of 140 million bases with no repeats
 
 - `k11_w3` always, on all four assemblies. **Stop and report if** its predicted wall time is over 24 hours for one assembly, or its predicted BAM over 200 GB.
 - `k9_w3` on all four assemblies as well, if its predicted wall time is at most 24 hours for one assembly and its predicted BAM at most 200 GB. Otherwise leave it out and say so.
+- If the Slurm allocation or the free space on scratch allows less than these two limits, use what it allows, and say which limits you used.
 - `k15_w5` and `k13_w5` are in the pilot for comparison only.
 
 `SETTINGS` below is `"11 3"` and, if it qualifies, `"9 3"`.
@@ -173,7 +194,7 @@ I expect nearly all junctions to be `exact` or `exact_after_shift`, with `uninfo
 
 Whatever the control shows, finish the run. If fewer than 95% of the junctions are `exact`, `exact_after_shift`, or `uninformative` with `k11_w3`, say at the top of the report that the tables of steps F to H should not be relied on until that is understood.
 
-For the candidates, report per assembly and setting, from the same summaries: rows without the intron away from the annotated gene (for the three assemblies without annotation: all rows without the intron), the junctions, transcripts, and genes they belong to, the stretches of the assembly they lie in, the stretches by identity band, and the rows by the identity of their weaker flank. On an assembly without annotation these counts include introns lost at the gene. Step G tells those apart.
+For the candidates, report per assembly and setting, from the same summaries: rows without the intron away from the annotated gene (for the three assemblies without annotation: all rows without the intron), the junctions, transcripts, and genes they belong to, the stretches of the assembly they lie in, the stretches by identity band, and the rows by the identity of their weaker flank. A row is at the gene or away from it for itself, by its own block, contig, and strand, so one alignment can give a row of each kind. On an assembly without annotation these counts include introns lost at the gene. Step G tells those apart.
 
 ### F. Places, and the two seed settings against each other
 
@@ -209,7 +230,7 @@ Everything from here on uses the places of `k11_w3`.
 name=k11_w3
 for a in $ASSEMBLIES; do
     for b in $ASSEMBLIES; do
-        minimap2 -a --eqx -x asm20 -s 100 -N 20 -t $THREADS fa/$b.fa places/$name.$a.flanks.fa \
+        minimap2 -a --eqx -x asm20 -s 100 -P -t $THREADS fa/$b.fa places/$name.$a.flanks.fa \
             > flanks/$a.on_$b.sam
     done
 done
@@ -234,7 +255,7 @@ That is 16 small alignments and 12 comparisons. Each comparison writes `alleles/
 Report:
 
 1. One table with a row per comparison: places, and the number in each state (`occupied`, `empty`, `with_introns`, `unresolved`, and `unknown`).
-2. One table of the reasons, per comparison, for `unresolved` and `unknown`. This is the answer to question 4. I expect far more `unknown` places than in the simulation, where every flank is unique, and I have no number to offer.
+2. One table of the reasons, per comparison, for `unresolved` and `unknown`. This is the answer to question 4. In the simulation about a third of the places are `unknown`, mostly for a flank at the end of a short contig or a flank that does not lie once. A real genome has longer contigs and many more repeats, and I have no number to offer.
 3. **The two ISO1 assemblies against each other** (`ref.at_iso1` and `iso1.at_ref`). They are the same strain, so a place of one should be `occupied` in the other. List every place that is `empty` or `with_introns` there, up to 50 of each, with the row of the alleles table. Each is an assembly difference, a difference between two stocks of one strain, or an error of the scripts, and this run cannot tell which.
 4. For the places of `a4`: the cross table of the state in `ref` against the state in `iso1`. The places that are `empty` in both are candidates for copies that A4 has and ISO1 lacks. Give their number. They are candidates, not truth.
 5. `at_annotated_gene` for the comparisons with `ref` as the other assembly: the number of `yes`, `no`, and `.` by state. A `with_introns` place with `yes` is a candidate for an intron lost at the gene in the source assembly, or for a difference between annotation and assembly.
@@ -254,15 +275,16 @@ Report `panel/a4.panel.json` and `panel/a4.panel_report.json` as they are. Every
 
 ### I. Resources
 
-One table with a row per `minimap2` and `assembly_junctions.py` command of steps C to E: setting, assembly, threads, wall time, CPU time, maximum resident set size, records, and output size. Add the wall time of step G as a whole.
+One table with a row per `minimap2` and `assembly_junctions.py` command of steps C to E, from the files in `logs/`: setting, assembly, threads, wall time, CPU time, maximum resident set size, records, and output size. Add the wall time of step G as a whole.
 
 ## Known limits of this run
 
 - **No truth.** The control of step E is the only part with a known answer, and it covers junctions with their introns at the gene. Nothing in this run shows that a junction reported without its intron is real.
 - **Thresholds are trial settings from simulation.** The simulated genomes have no repeats, no gene families, no gaps, and two haplotypes that differ by the simulated events only.
-- **The sequence check has not met real differences between strains.** A place counts as present in the other assembly when half of its 15-base words are found between the flanks. Where two assemblies differ by more than about 4% of bases, a place comes out `unresolved`.
+- **The rules about sequence have not met real differences between strains.** A place counts as present in the other assembly when half of its 15-base words are found where the flanks put it, together with its junctions. A site counts as empty only when no word of the place is found, the junction script has no row for it there, and the other assembly is the first one with the place left out, at a score of 0.8 or more. A copy that differs between the two assemblies by more than about 4% of bases fits neither and comes out `unresolved`. So do sites where the margins differ much. Neither case is in the simulation, and how many places end there is a result of this run.
+- **A flank lies "once" among the alignments that minimap2 writes.** With `-P` it writes every chain. It still does not write a second copy of fewer than about 250 bases, or below about 85% identity, and a place is then judged as if the flank lay once. Step 0 checks the first half of this with the program itself.
 - **One annotation.** RefSeq GTF only. The Ensembl annotation and the GFF3 files of run 002 are not used.
-- **Y, unplaced sequences, and heterochromatin are not masked.** The assemblies come from males and the evaluated F1 is female. Masks come later, with the freeze.
+- **Y, unplaced sequences, and heterochromatin are not masked.** The two HiFi assemblies come from males, the older A4 assembly from a female, and the evaluated F1 is female (**read**, from the review agent's check of NCBI). A place on a Y-linked sequence of `a4` or `iso1` therefore has no counterpart in `a4old`. Masks come later, with the freeze.
 - **The newer A4 assembly was scaffolded against the newer ISO1 assembly** (**read**, from the design). The locus script matches by flanks on one continuous sequence and treats an N as missing, so a scaffold join does not match two places. It can still put two flanks on one sequence that the reads would not.
 - **One aligner version, one species.**
 
@@ -276,7 +298,7 @@ Open a pull request against `dev` from a branch named `hpc/004-truth-scripts-on-
    - the exact commands, the Slurm scripts, and every deviation from this specification
    - the results of steps 0 to I, including the tables asked for above
    - anything surprising
-2. From step C: the four `pilot/*.summary.json` files.
+2. From step 0: the lines that the comparison of the five tables printed, the output of `flank_rival_check.py`, and both files of any table that differs. From step C: the four `pilot/summary.*.summary.json` and the four `pilot/rows.*.summary.json` files.
 3. From step E: every `summary/*.summary.json`, every `rows/*.summary.json`, and the `summary/*.ref.control.tsv` files.
 4. From step F: every `places/*.places.tsv`, and the `places/k11_w3_vs_k9_w3.*` files if both settings ran.
 5. From step G: the twelve `alleles/*.alleles.tsv` and twelve `alleles/*.summary.json` files.

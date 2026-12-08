@@ -8,6 +8,7 @@ and the candidates elsewhere. ``compare_places.py`` compares the places of two r
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -110,8 +111,8 @@ ANNOTATION = (
     "h\tu\t1\t80\tc\t-\t9001\t9300\t300\n"
 )
 COLUMNS = (
-    "gene_id transcript_id junction_index contig left_position right_position gap gap_shift "
-    "state left_matches left_edits right_matches right_edits block_start block_end "
+    "gene_id transcript_id junction_index contig strand left_position right_position gap "
+    "gap_shift state left_identity right_identity block_start block_end "
     "alignment_identity at_annotated_locus"
 ).split()
 
@@ -122,15 +123,14 @@ def row(transcript, index, left, right, state, **changes) -> str:
         "transcript_id": transcript,
         "junction_index": index,
         "contig": "c",
+        "strand": "-" if transcript == "u" else "+",
         "left_position": left,
         "right_position": right,
         "gap": abs(right - left) - 1,
         "gap_shift": 0,
         "state": state,
-        "left_matches": 30,
-        "left_edits": 0,
-        "right_matches": 30,
-        "right_edits": 0,
+        "left_identity": "1.0000",
+        "right_identity": "1.0000",
         "block_start": min(left, right) - 100,
         "block_end": max(left, right) + 100,
         "alignment_identity": "1.0000",
@@ -158,8 +158,7 @@ def test_the_outcomes_of_the_control(tmp_path):
             "no_intron",
             at_annotated_locus="no",
             alignment_identity="0.8200",
-            left_matches=20,
-            left_edits=10,
+            left_identity="0.6667",
         )
         + row(
             "t",
@@ -454,3 +453,102 @@ def test_panel_tables_that_do_not_belong_together_are_refused(tmp_path):
         "panel.py", "report", tmp_path / "out.panel.tsv", tmp_path / "old.tsv", tmp_path / "r"
     )
     assert done.returncode != 0 and "not in" in done.stderr
+
+
+# ---- the control, through both scripts
+
+JUNCTION_SCRIPT = SCRIPTS.parents[1] / "truth-sets/assembly_junctions.py"
+HEADER = (
+    "gene_id\ttranscript_id\tjunction_index\tjunction_position\tcontig\tstrand\t"
+    "intron_start\tintron_end\tintron_length\n"
+)
+GENE = HEADER + "g\tt\t1\t50\tc\t+\t1051\t1150\t100\ng\tt\t2\t150\tc\t+\t1251\t1350\t100\n"
+
+
+def control_summary(tmp_path, table: str, sam: str) -> dict:
+    """The summary of the rows that the junction script writes for the alignments."""
+    (tmp_path / "annotation.tsv").write_text(table)
+    command = [sys.executable, str(JUNCTION_SCRIPT), tmp_path / "annotation.tsv", tmp_path / "rows"]
+    done = subprocess.run(
+        [*map(str, command), "--annotated-assembly"], input=sam, capture_output=True, text=True
+    )
+    assert done.returncode == 0, done.stderr
+    done = run(
+        "junction_table_summary.py",
+        tmp_path / "annotation.tsv",
+        tmp_path / "rows.junctions.tsv",
+        tmp_path / "out",
+    )
+    assert done.returncode == 0, done.stderr
+    return json.loads((tmp_path / "out.summary.json").read_text())
+
+
+def sam_line(flag: int, position: int, cigar: str) -> str:
+    return f"t\t{flag}\tc\t{position}\t60\t{cigar}\t*\t0\t0\t*\t*\n"
+
+
+def test_a_junction_far_from_the_gene_is_a_candidate_and_not_the_gene(tmp_path):
+    """Found by the review agent. One alignment holds the first junction at the gene and
+    the second one without its intron, 9,000 bases away. The second was counted as an
+    intron missing at the gene, and not as a candidate."""
+    summary = control_summary(tmp_path, GENE, sam_line(0, 1001, "50=100N50=9000N100="))
+    control = summary["control_at_annotated_genes"]
+    assert {name: n for name, n in control["junctions"].items() if n} == {
+        "exact": 1,
+        "no_row_at_gene": 1,
+    }
+    assert summary["candidates"]["rows"] == 1 and summary["candidates"]["stretches"] == 1
+    # the gene as annotated: both junctions exact, and no candidate
+    summary = control_summary(tmp_path, GENE, sam_line(0, 1001, "50=100N100=100N50="))
+    assert summary["control_at_annotated_genes"]["junctions"]["exact"] == 2
+    assert summary["candidates"]["rows"] == 0
+
+
+def test_a_row_on_the_other_strand_is_not_the_annotated_intron(tmp_path):
+    """Found by the review agent. The two bases beside an intron are the same two on
+    either strand, so the strand has to be compared as well."""
+    summary = control_summary(tmp_path, GENE, sam_line(16, 1001, "50=100N100=100N50="))
+    control = summary["control_at_annotated_genes"]["junctions"]
+    assert (control["exact"], control["no_row_at_gene"]) == (0, 2)
+    assert summary["candidates"]["rows_in_other_states_that_are_not_at_the_annotated_gene"] == {
+        "intron_like": 2
+    }
+    # and in a table that says "at the gene" for such a row, the summary still looks
+    table = HEADER.replace("\tjunction_position", "") + "g\tt\t1\tc\t+\t1101\t1600\t500\n"
+    (tmp_path / "annotation.tsv").write_text(table)
+    for strand, contig, outcome in (
+        ("+", "c", "exact"),
+        ("-", "c", "intron_elsewhere_in_gene"),
+        ("+", "d", "intron_elsewhere_in_gene"),
+    ):
+        rows = row("t", 1, 1100, 1601, "intron_like", strand=strand, contig=contig)
+        (tmp_path / "rows.tsv").write_text("\t".join(COLUMNS) + "\n" + rows)
+        done = run(
+            "junction_table_summary.py",
+            tmp_path / "annotation.tsv",
+            tmp_path / "rows.tsv",
+            tmp_path / "out",
+        )
+        assert done.returncode == 0, done.stderr
+        control = json.loads((tmp_path / "out.summary.json").read_text())
+        assert control["control_at_annotated_genes"]["junctions"][outcome] == 1, (strand, contig)
+
+
+def test_the_weaker_flank_is_reported_as_the_junction_script_measured_it(tmp_path):
+    """Found by the review agent. Ten of the 30 bases of a flank lie beyond a jump of the
+    alignment. The script's threshold saw 20 of 30, and the summary said 1.0."""
+    table = HEADER + "g\tt\t1\t40\tc\t+\t9041\t9540\t500\n"
+    summary = control_summary(tmp_path, table, sam_line(0, 1001, "20=500N80="))
+    assert summary["candidates"]["rows"] == 1
+    assert summary["candidates"]["rows_by_identity_of_the_weaker_flank"] == {"0.6": 1}
+
+
+def test_the_aligner_itself_shows_a_second_copy_of_half_a_flank(tmp_path):
+    """The same check as in the locus tests, with the minimap2 program in place of its
+    Python module. It runs where the program is installed."""
+    if shutil.which("minimap2") is None:
+        pytest.skip("needs the minimap2 program")
+    done = run("flank_rival_check.py", tmp_path)
+    assert done.returncode == 0, done.stderr
+    result = json.loads(done.stdout)
+    assert len(result["with_every_chain"]) == 2 and len(result["without"]) == 1

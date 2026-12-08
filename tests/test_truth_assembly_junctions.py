@@ -186,7 +186,7 @@ def test_the_published_settings_table_holds_this_seed(assemblies):
     # copies, and the smallest seeds miss none
     missed = Counter()
     for (setting, *thresholds, _group), (expected, found, *_) in measured.items():
-        if thresholds == ["20", "10", "0.5"]:
+        if thresholds == ["20", "10", "0.6"]:
             missed[setting] += expected - found
     assert missed["k15_w5"] > 0 and missed["k9_w3"] == 0
     # an alignment can run on past the end of the truncated copy, into sequence that
@@ -198,10 +198,10 @@ def test_the_published_settings_table_holds_this_seed(assemblies):
     )
     expected = expected_junctions(assemblies.simulation, "haplotype1")
     assert len(compare(rows, expected)["unexpected"]) == 1
-    assert measured[("k9_w3", "10", "10", "0.5", "with_intron")][2] == 0
+    assert measured[("k9_w3", "10", "10", "0.6", "with_intron")][2] == 0
 
 
-@pytest.mark.parametrize(("name", "seed"), [("later_seeds.tsv", 27), ("held_out_seeds.tsv", 56)])
+@pytest.mark.parametrize(("name", "seed"), [("later_seeds.tsv", 27), ("held_out_seeds.tsv", 78)])
 def test_the_tables_of_later_seeds_hold_one_of_their_seeds(tmp_path, name, seed):
     pytest.importorskip("mappy", reason="needs minimap2's Python module")
     scenario = Scenario(
@@ -263,62 +263,66 @@ SHARES = ("0", "0.2", "0.4")
 def test_the_published_settings_support_the_recommended_ones():
     totals = published_totals()
     kinds = ("diverged", "exact_copies", "with_intron")
-    # k9 and w3 with 20 aligned bases, a gap of up to 10, and an identity of 0.5:
+    # k9 and w3 with 20 aligned bases, a gap of up to 10, and an identity of 0.6:
     # everything, and nothing else. One junction of a copy at 80% lies 4 bases to the
     # side in each of the three assemblies.
     for share in SHARES:
-        counts = totals[(share, "k9_w3", "20", "10", "0.5")]
+        counts = totals[(share, "k9_w3", "20", "10", "0.6")]
         for kind in kinds:
             assert counts[f"{kind}_found"] + counts[f"{kind}_nearby"] == counts[f"{kind}_expected"]
             assert counts[f"{kind}_expected"] > 0
         assert counts["unexpected"] == counts["unresolved"] == 0
         assert counts["nearby"] == (3 if share == "0.2" else 0)
         # on these five seeds k11 and w3 does as well
-        assert totals[(share, "k11_w3", "20", "10", "0.5")] == counts
+        assert totals[(share, "k11_w3", "20", "10", "0.6")] == counts
     # with no gap allowed, copies with insertions and deletions are left unresolved
-    strict = totals[("0.4", "k9_w3", "20", "0", "0.5")]
+    strict = totals[("0.4", "k9_w3", "20", "0", "0.6")]
     assert strict["diverged_found"] < 0.6 * strict["diverged_expected"]
     assert strict["unresolved"] > 50
     # 30 aligned bases, the whole flank, loses most diverged junctions once there are indels
-    whole = totals[("0.4", "k9_w3", "30", "10", "0.5")]
+    whole = totals[("0.4", "k9_w3", "30", "10", "0.6")]
     assert whole["diverged_found"] < whole["diverged_expected"] / 2
-    # an identity of 0.7 loses junctions of the most diverged copies, and 0.6 none
+    # an identity of 0.7 loses junctions of the most diverged copies. On these seeds an
+    # identity of 0.5, or none, finds no more than 0.6 does.
     for share in SHARES:
         high = totals[(share, "k9_w3", "20", "10", "0.7")]
         assert high["diverged_80_missed"] > 0 and high["diverged_75_missed"] > 0
         assert high["diverged_99_missed"] == high["diverged_95_missed"] == 0
-        lower = totals[(share, "k9_w3", "20", "10", "0.6")]
-        assert lower == totals[(share, "k9_w3", "20", "10", "0.5")]
+        for lower in ("0.5", "0"):
+            assert (
+                totals[(share, "k9_w3", "20", "10", lower)]
+                == totals[(share, "k9_w3", "20", "10", "0.6")]
+            )
     # the default seeds of the splice preset miss diverged junctions at every share of indels
     for share in SHARES:
-        default = totals[(share, "k15_w5", "20", "10", "0.5")]
+        default = totals[(share, "k15_w5", "20", "10", "0.6")]
         assert default["diverged_found"] + default["diverged_nearby"] < default["diverged_expected"]
         assert default["exact_copies_found"] == default["exact_copies_expected"]
 
 
 def test_the_seeds_that_were_not_used_for_any_choice():
-    """Seeds 51 to 60: nothing wrong is reported, and one copy at 75% is not found."""
+    """Seeds 71 to 80: nothing wrong is reported, and the misses are at 80% and 75%."""
     totals = published_totals("held_out_seeds.tsv")
     assert len(totals) == 3
     missed = {}
     for (share, *_), counts in totals.items():
-        assert counts["unexpected"] == counts["unresolved"] == 0
-        assert counts["exact_copies_found"] == counts["exact_copies_expected"] == 504
-        assert counts["with_intron_found"] == counts["with_intron_expected"] == 2588
-        for identity in (99, 95, 90, 85, 80):
+        assert counts["unexpected"] == counts["unresolved"] == counts["nearby"] == 0
+        assert counts["exact_copies_found"] == counts["exact_copies_expected"] == 490
+        assert counts["with_intron_found"] == counts["with_intron_expected"] == 2495
+        for identity in (99, 95, 90, 85):
             assert counts[f"diverged_{identity}_missed"] == 0
-        missed[share] = (counts["diverged_75_missed"], counts["nearby"])
-    # (junctions of the copy at 75% that are missed, junctions found 4 to 10 bases aside)
-    assert missed == {"0": (9, 0), "0.2": (0, 3), "0.4": (0, 0)}
-    # seeds 21 to 50, which were run while the script was still being changed
+        missed[share] = (counts["diverged_80_missed"], counts["diverged_75_missed"])
+    # junctions of the copies at 80% and at 75% that are not found
+    assert missed == {"0": (0, 9), "0.2": (0, 9), "0.4": (3, 3)}
+    # seeds 21 to 70, which were run while the script was still being changed
     later = published_totals("later_seeds.tsv")
     assert sum(counts["unexpected"] for counts in later.values()) == 0
-    assert sum(counts["unresolved"] for counts in later.values()) == 3
-    assert sum(counts["nearby"] for counts in later.values()) == 6
+    assert sum(counts["unresolved"] for counts in later.values()) == 0
+    assert sum(counts["nearby"] for counts in later.values()) == 9
     for counts in later.values():
         assert counts["exact_copies_found"] == counts["exact_copies_expected"]
         assert counts["with_intron_expected"] - counts["with_intron_found"] == 1
-        for identity in (99, 95, 90, 85):
+        for identity in (99, 95, 90):
             assert counts[f"diverged_{identity}_missed"] == 0
 
 
@@ -531,7 +535,7 @@ DEFAULTS = {
     "min_aligned": 20,
     "max_gap": 10,
     "max_shift": 10,
-    "min_flank_identity": 0.5,
+    "min_flank_identity": 0.6,
 }
 
 
@@ -663,17 +667,24 @@ def test_a_flank_ends_where_the_alignment_jumps_to_another_place():
     # the same on the left side
     (row,) = rows_for("20=8000N80=", 1001, False, [junction(40)])
     assert (row["state"], row["left_aligned"], row["left_edits"]) == ("no_intron", 20, 0)
+    # 23 bases before the junction that only resemble the transcript, between two jumps:
+    # 13 of them match, which is more than half of the 23 and less than half of the 30
+    # bases of a whole flank. Found in a seed that was held out: an alignment of a
+    # truncated copy went on, 10,000 bases away, in 49 such bases.
+    assert rows_for("17=8000N13=10X60=", 1001, False, [junction(40)]) == []
+    (row,) = rows_for("17=8000N20=3X60=", 1001, False, [junction(40)])
+    assert (row["left_aligned"], row["left_matches"], row["left_edits"]) == (23, 20, 3)
 
 
 def test_a_flank_needs_a_minimum_identity():
-    # 15 of the 30 bases before the junction are mismatches: an identity of 0.5
-    assert len(rows_for("25=15X60=", 1001, False, [junction(40)])) == 1
-    assert rows_for("24=16X60=", 1001, False, [junction(40)]) == []
-    assert len(rows_for("24=16X60=", 1001, False, [junction(40)], min_flank_identity=0.4)) == 1
-    # skipped assembly bases count: 24 matches with 6 + 8 + 8 edits are 0.52, and 22
-    # matches with 8 + 8 + 8 edits are 0.48
-    assert len(rows_for("24=6X8D3=8D7=50=", 1001, False, [junction(40)])) == 1
-    assert rows_for("24=8X8D1=8D7=50=", 1001, False, [junction(40)]) == []
+    # 12 of the 30 bases before the junction are mismatches: an identity of 0.6
+    assert len(rows_for("28=12X60=", 1001, False, [junction(40)])) == 1
+    assert rows_for("27=13X60=", 1001, False, [junction(40)]) == []
+    assert len(rows_for("27=13X60=", 1001, False, [junction(40)], min_flank_identity=0.5)) == 1
+    # skipped assembly bases count: 25 matches with 5 + 6 edits are 0.69, and 20
+    # matches with 10 + 8 edits are 0.53
+    assert len(rows_for("25=5X6D10=50=", 1001, False, [junction(40)])) == 1
+    assert rows_for("20=10X8D10=50=", 1001, False, [junction(40)]) == []
     stretches, length = assembly_junctions.segments("24=16X60=", 1001, False)
     options = SimpleNamespace(**DEFAULTS)
     assert assembly_junctions.junction_rows(stretches, length, [junction(40)], options) == ([], 1)
@@ -776,7 +787,7 @@ def test_input_that_does_not_fit_is_refused(tmp_path):
     done = run_script(tmp_path, ONE_JUNCTION, good + sam_record("t", 256, 5001, "24=16X60="))
     summary = json.loads((tmp_path / "out.summary.json").read_text())
     assert summary["rows"] == 1 and summary["places_left_out_for_the_identity_of_a_flank"] == 1
-    assert (summary["max_shift"], summary["min_flank_identity"]) == (10, 0.5)
+    assert (summary["max_shift"], summary["min_flank_identity"]) == (10, 0.6)
 
 
 def test_a_tiny_intron_is_set_apart_in_all_three_outputs(tmp_path):
@@ -819,3 +830,127 @@ def test_a_tiny_intron_is_set_apart_in_all_three_outputs(tmp_path):
     assert summary["junctions"] == 2 and summary["junctions_uninformative"] == 1
     assert summary["junctions_with_a_place_without_the_intron"] == 1
     assert summary["junctions_without_a_row"] == 0
+
+
+def script_rows(tmp_path, table: str, sam: str, *options) -> list[dict[str, str]]:
+    done = run_script(tmp_path, table, sam, *options)
+    assert done.returncode == 0, done.stderr
+    with open(tmp_path / "out.junctions.tsv", newline="") as handle:
+        return list(csv.DictReader(handle, delimiter="\t"))
+
+
+TWO_JUNCTIONS = (
+    HEADER + "g\tt\t1\t50\tchr1\t+\t1051\t1150\t100\n" + "g\tt\t2\t150\tchr1\t+\t1251\t1350\t100\n"
+)
+
+
+def test_each_row_is_at_the_annotated_locus_for_itself(tmp_path):
+    """Found by the review agent: one alignment held the first junction at the gene and
+    the second one, without its intron, 9,000 bases away. Both rows were said to lie at
+    the annotated locus, because the alignment as a whole overlaps the gene."""
+    sam = sam_record("t", 0, 1001, "50=100N50=9000N100=")
+    rows = script_rows(tmp_path, TWO_JUNCTIONS, sam, "--annotated-assembly")
+    found = [
+        (row["junction_index"], row["state"], row["block_start"], row["at_annotated_locus"])
+        for row in rows
+    ]
+    assert found == [("1", "intron_like", "1001", "yes"), ("2", "no_intron", "10201", "no")]
+    assert (rows[1]["left_position"], rows[1]["block_end"]) == ("10250", "10300")
+    # the gene itself, and a copy on the same contig
+    sam = sam_record("t", 0, 1001, "50=100N100=100N50=") + sam_record("t", 256, 5001, "200=")
+    rows = script_rows(tmp_path, TWO_JUNCTIONS, sam, "--annotated-assembly")
+    assert [row["at_annotated_locus"] for row in rows] == ["yes", "yes", "no", "no"]
+    # an alignment on the other strand at the same coordinates is not the gene
+    rows = script_rows(
+        tmp_path,
+        TWO_JUNCTIONS,
+        sam_record("t", 16, 1001, "50=100N100=100N50="),
+        "--annotated-assembly",
+    )
+    assert [(row["state"], row["at_annotated_locus"]) for row in rows] == [
+        ("intron_like", "no"),
+        ("intron_like", "no"),
+    ]
+    # nor is one on another contig
+    other = sam_record("t", 0, 1001, "50=100N100=100N50=").replace("chr1", "chr2")
+    rows = script_rows(tmp_path, TWO_JUNCTIONS, other, "--annotated-assembly")
+    assert {row["at_annotated_locus"] for row in rows} == {"no"}
+    # an intron lost at the gene lies at the annotated locus
+    rows = script_rows(
+        tmp_path, TWO_JUNCTIONS, sam_record("t", 0, 1001, "150=100N50="), "--annotated-assembly"
+    )
+    assert [(row["state"], row["at_annotated_locus"]) for row in rows] == [
+        ("no_intron", "yes"),
+        ("intron_like", "yes"),
+    ]
+    # and without the option nothing is said
+    rows = script_rows(tmp_path, TWO_JUNCTIONS, sam_record("t", 0, 1001, "150=100N50="))
+    assert {row["at_annotated_locus"] for row in rows} == {"."}
+
+
+def test_the_identity_that_the_threshold_was_applied_to_is_in_the_table(tmp_path):
+    """Found by the review agent: the edits of a flank leave out the bases beyond a jump,
+    so a flank that the filter saw at 20 of 30 looked like one without a difference."""
+    # the left flank is transcript bases 11 to 40. The alignment jumps 500 bases after
+    # base 20, so 10 of the 30 bases lie at another place.
+    sam = sam_record("t", 0, 1001, "20=500N80=")
+    (row,) = script_rows(tmp_path, ONE_JUNCTION, sam)
+    assert (row["left_matches"], row["left_edits"]) == ("20", "0")
+    assert (row["left_identity"], row["right_identity"]) == ("0.6667", "1.0000")
+    # without = and X there is no identity
+    sam = sam_record("t", 0, 1001, "100M")
+    (row,) = script_rows(tmp_path, ONE_JUNCTION, sam)
+    assert (row["left_identity"], row["right_identity"]) == (".", ".")
+    # mismatches and a skipped base in the flank
+    sam = sam_record("t", 0, 1001, "30=3X7=2D60=")
+    (row,) = script_rows(tmp_path, ONE_JUNCTION, sam)
+    assert (row["left_matches"], row["left_edits"], row["left_identity"]) == ("27", "3", "0.9000")
+
+
+ONE_INTRON = HEADER + "g\tt\t1\t50\tchr1\t+\t1051\t1150\t100\n"
+
+
+@pytest.mark.parametrize("gene_first", [True, False])
+def test_the_same_positions_on_the_other_strand_are_another_row(tmp_path, gene_first):
+    """Found by the review agent. An alignment on the reverse strand had the same first
+    position and the same gap as the gene, and whichever record came second was dropped
+    as a row already seen. The control then depended on the order of the records."""
+    gene = sam_record("t", 0, 1001, "50=100N50=")
+    reverse = sam_record("t", 272, 900, "50=100N1X49=")
+    sam = gene + reverse if gene_first else reverse + gene
+    rows = script_rows(tmp_path, ONE_INTRON, sam, "--annotated-assembly")
+    found = {
+        (row["strand"], row["left_position"], row["right_position"], row["at_annotated_locus"])
+        for row in rows
+    }
+    assert found == {("+", "1050", "1151", "yes"), ("-", "1050", "949", "no")}
+    assert len(rows) == 2 and {row["state"] for row in rows} == {"intron_like"}
+    summary = json.loads((tmp_path / "out.summary.json").read_text())
+    assert summary["rows_by_state"] == {"intron_like": 2}
+
+
+@pytest.mark.parametrize("direct_first", [True, False])
+def test_of_two_alignments_of_one_junction_the_kept_row_does_not_depend_on_order(
+    tmp_path, direct_first
+):
+    """Found by the review agent. Both alignments put the junction at the same two
+    bases. In one the intron lies at the junction, in the other two bases beside it,
+    and the script moved it back. The row that was kept was the one that came first."""
+    direct = sam_record("t", 0, 1001, "50=100N50=")
+    moved = sam_record("t", 256, 1001, "50=2X100N48=")
+    sam = direct + moved if direct_first else moved + direct
+    (row,) = script_rows(tmp_path, ONE_INTRON, sam, "--annotated-assembly")
+    assert (row["left_position"], row["right_position"]) == ("1050", "1151")
+    assert row["gap_shift"] == "0"
+    assert (row["left_identity"], row["right_identity"]) == ("1.0000", "1.0000")
+    summary = json.loads((tmp_path / "out.summary.json").read_text())
+    assert summary["rows_already_seen_in_another_alignment"] == 1
+    # two shifted ones: the better flanks stay, whichever comes first
+    worse = sam_record("t", 256, 1001, "45=3X2=2X100N48=")
+    sam = moved + worse if direct_first else worse + moved
+    (row,) = script_rows(tmp_path, ONE_INTRON, sam, "--annotated-assembly")
+    assert (row["gap_shift"], row["left_identity"]) == ("2", "1.0000")
+    # and two records that differ in nothing: one row, with the same values
+    sam = direct + direct.replace("\t0\t", "\t256\t", 1)
+    (row,) = script_rows(tmp_path, ONE_INTRON, sam, "--annotated-assembly")
+    assert row["gap_shift"] == "0"

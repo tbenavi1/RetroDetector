@@ -552,3 +552,22 @@ def test_the_aligner_itself_shows_a_second_copy_of_half_a_flank(tmp_path):
     assert done.returncode == 0, done.stderr
     result = json.loads(done.stdout)
     assert len(result["with_every_chain"]) == 2 and len(result["without"]) == 1
+
+
+@pytest.mark.parametrize("gene_first", [True, False])
+def test_the_control_does_not_depend_on_the_order_of_the_records(tmp_path, gene_first):
+    """Found by the review agent. With a reverse alignment that has the same first
+    position and gap before the gene's own, the junction script dropped the gene's row,
+    and the control counted no row at the gene."""
+    table = HEADER + "g\tt\t1\t50\tc\t+\t1051\t1150\t100\n"
+    gene, reverse = sam_line(0, 1001, "50=100N50="), sam_line(272, 900, "50=100N1X49=")
+    summary = control_summary(tmp_path, table, gene + reverse if gene_first else reverse + gene)
+    control = summary["control_at_annotated_genes"]["junctions"]
+    assert {name: n for name, n in control.items() if n} == {"exact": 1}
+    assert summary["rows"] == 2
+    # the intron at the junction, and the same junction with the intron two bases aside
+    moved = sam_line(256, 1001, "50=2X100N48=")
+    summary = control_summary(tmp_path, table, gene + moved if gene_first else moved + gene)
+    control = summary["control_at_annotated_genes"]["junctions"]
+    assert {name: n for name, n in control.items() if n} == {"exact": 1}
+    assert summary["rows"] == 1

@@ -78,9 +78,9 @@ python $B/truth_alignment_settings.py --chosen-only --seeds $(seq 21 70) \
     --out step0/truth_alignment_settings.later_seeds.tsv
 python $B/truth_alignment_settings.py --chosen-only --seeds $(seq 71 80) \
     --out step0/truth_alignment_settings.held_out_seeds.tsv
-python $B/locus_matching.py --seeds 11 12 13 14 15 $(seq 21 40) $(seq 61 90) \
+python $B/locus_matching.py --seeds 11 12 13 14 15 $(seq 21 40) $(seq 61 100) \
     --out step0/locus_matching.places.tsv
-python $B/locus_matching.py --seeds $(seq 91 100) --out step0/locus_matching.held_out_seeds.tsv
+python $B/locus_matching.py --seeds $(seq 101 110) --out step0/locus_matching.held_out_seeds.tsv
 for table in truth_alignment_settings.junctions truth_alignment_settings.later_seeds \
     truth_alignment_settings.held_out_seeds locus_matching.places locus_matching.held_out_seeds; do
     if cmp -s step0/$table.tsv $B/${table%%.*}/${table#*.}.tsv; then
@@ -94,7 +94,7 @@ python $S/flank_rival_check.py step0/flank_rival
 
 Expected:
 
-- 336 passed and 3 xfailed. With the `minimap2` program on the PATH, no test is skipped.
+- 343 passed and 3 xfailed. With the `minimap2` program on the PATH, no test is skipped.
 - `same` for all five tables, which means that they came out byte for byte as committed. They took about eight minutes together on two cores when I made them.
 - From `flank_rival_check.py`: two alignments with every chain kept, and one without. The locus script judges a place only when each flank lies once, and it can see a second copy only if the aligner writes it. This checks, with the program you will use, that the options of step G write a second copy of half a flank. I got that with minimap2 2.31. **Stop and report if the script exits with an error.**
 
@@ -282,6 +282,7 @@ One table with a row per `minimap2` and `assembly_junctions.py` command of steps
 - **No truth.** The control of step E is the only part with a known answer, and it covers junctions with their introns at the gene. Nothing in this run shows that a junction reported without its intron is real.
 - **Thresholds are trial settings from simulation.** The simulated genomes have no repeats, no gene families, no gaps, and two haplotypes that differ by the simulated events only.
 - **The rules about sequence have not met real differences between strains.** A place counts as present in the other assembly when half of its 15-base words are found where the flanks put it, together with its junctions. A site counts as empty only when no word of the place is found, the junction script has no row for it there, and the other assembly is the first one with the place left out, at a score of 0.8 or more. A copy that differs between the two assemblies by more than about 4% of bases fits neither and comes out `unresolved`. So do sites where the margins differ much. Neither case is in the simulation, and how many places end there is a result of this run.
+- **Repeats beside a place leave it open.** Where an assembly holds the same sequence twice side by side and the other holds it once, either copy can be the missing one, and each of the two places is `unresolved` (`the_place_or_the_same_sequence_beside_it`). The same holds for any place whose left-out stretch can be laid beside it for about the same score. Tandem copies are not in the simulation. They are in real genomes, and the count of this reason in step G is the first measure of how often.
 - **A flank lies "once" among the alignments that minimap2 writes.** With `-P` it writes every chain. It still does not write a second copy of fewer than about 250 bases, or below about 85% identity, and a place is then judged as if the flank lay once. Step 0 checks the first half of this with the program itself.
 - **One annotation.** RefSeq GTF only. The Ensembl annotation and the GFF3 files of run 002 are not used.
 - **Y, unplaced sequences, and heterochromatin are not masked.** The two HiFi assemblies come from males, the older A4 assembly from a female, and the evaluated F1 is female (**read**, from the review agent's check of NCBI). A place on a Y-linked sequence of `a4` or `iso1` therefore has no counterpart in `a4old`. Masks come later, with the freeze.

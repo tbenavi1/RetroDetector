@@ -11,13 +11,21 @@ from __future__ import annotations
 import csv
 import importlib.util
 import json
+import random
 import subprocess
 import sys
 from collections import Counter
 from types import SimpleNamespace
 
 import pytest
-from assembly_truth import ASSEMBLIES, SCRIPT, compare, expected_junctions, junction_rows
+from assembly_truth import (
+    ASSEMBLIES,
+    SCRIPT,
+    compare,
+    expected_junctions,
+    junction_rows,
+    match_one_to_one,
+)
 
 from retrodetector.annotation import prepare_annotation
 from retrodetector.simulate import Scenario, diverged_label, write_simulation
@@ -422,7 +430,7 @@ def test_rows_and_expected_junctions_are_matched_one_to_one():
     assert sorted(map(len, result["found"].values())) == [1]
     assert sorted(map(len, result["missed"].values())) == [1]
     assert result["unexpected"] == []
-    # the nearer pair is made first, so the row at 101 goes to 100 and the one at 104 to 103
+    # two rows for two expected junctions, in either order
     result = compare([row(104), row(101)], ({("t", 1, "c", 100): "a", ("t", 1, "c", 103): "b"}, {}))
     assert result["missed"] == {} and result["unexpected"] == []
     # two rows at one expected junction are one found and one unexpected
@@ -441,6 +449,79 @@ def test_rows_and_expected_junctions_are_matched_one_to_one():
     result = compare([row(106), row(101)], ({("t", 1, "c", 100): "a"}, {}))
     assert result["found"] == {"a": [("t", 1, "c", 100)]} and result["nearby"] == {}
     assert result["unexpected"] == [("no_intron", "t", 1, "c", 106)]
+
+
+@pytest.mark.parametrize("positions", [(98, 102), (102, 98), (97, 101), (101, 97)])
+def test_a_near_pair_is_not_made_at_the_price_of_another_pair(positions):
+    """Found by the review agent, with expected junctions at 100 and 104 and 3 bases allowed.
+
+    Making the nearest pairs first gave one found, one missed, and one unexpected row
+    for (102, 98), where it depended on the order of the rows, and for (97, 101), where
+    the nearest pair is 100 with 101 and that leaves 104 without a partner.
+    """
+
+    def row(position: int) -> dict:
+        return {
+            "transcript_id": "t",
+            "junction_index": "1",
+            "contig": "c",
+            "left_position": str(position),
+            "right_position": str(position + 1),
+            "state": "no_intron",
+        }
+
+    expected = ({("t", 1, "c", 100): "a", ("t", 1, "c", 104): "b"}, {})
+    result = compare([row(position) for position in positions], expected)
+    assert result["found"] == {"a": [("t", 1, "c", 100)], "b": [("t", 1, "c", 104)]}
+    assert result["missed"] == result["nearby"] == {} and result["unexpected"] == []
+
+
+def best_by_trying_everything(wanted, observed, limits):
+    """(pairs of each kind..., minus the sum of distances) of the best pairing."""
+
+    def kind_of(distance):
+        return next((k for k, limit in enumerate(limits) if distance <= limit), None)
+
+    def pairings(i, free):
+        if i == len(wanted):
+            yield ()
+            return
+        yield from pairings(i + 1, free)
+        for j in sorted(free):
+            if kind_of(abs(wanted[i] - observed[j])) is not None:
+                for rest in pairings(i + 1, free - {j}):
+                    yield ((i, j), *rest)
+
+    def value(pairs):
+        distances = [abs(wanted[i] - observed[j]) for i, j in pairs]
+        kinds = [kind_of(distance) for distance in distances]
+        return (*(kinds.count(k) for k in range(len(limits))), -sum(distances))
+
+    return max(value(pairs) for pairs in pairings(0, frozenset(range(len(observed)))))
+
+
+@pytest.mark.parametrize("limits", [(3,), (3, 10)])
+def test_the_matching_is_the_best_one(limits):
+    rng = random.Random(f"matching/{limits}")
+    for _ in range(400):
+        wanted = [rng.randrange(40) for _ in range(rng.randrange(5))]
+        observed = [rng.randrange(40) for _ in range(rng.randrange(5))]
+        pairs = match_one_to_one(wanted, observed, limits)
+        # every position is used once at most, and every pair is of the kind it claims
+        assert len({i for i, _j, _k in pairs}) == len({j for _i, j, _k in pairs}) == len(pairs)
+        distances = [abs(wanted[i] - observed[j]) for i, j, _kind in pairs]
+        for distance, (_i, _j, kind) in zip(distances, pairs, strict=True):
+            assert distance <= limits[kind] and (kind == 0 or distance > limits[kind - 1])
+        kinds = [kind for _i, _j, kind in pairs]
+        found = (*(kinds.count(k) for k in range(len(limits))), -sum(distances))
+        assert found == best_by_trying_everything(wanted, observed, limits)
+        # the same pairs whatever the order of the input
+        turned = match_one_to_one(wanted[::-1], observed[::-1], limits)
+        positions = sorted((wanted[i], observed[j], kind) for i, j, kind in pairs)
+        assert positions == sorted((wanted[::-1][i], observed[::-1][j], k) for i, j, k in turned)
+    # a pair within 3 bases and a pair 4 to 10 bases apart are better than two of the
+    # second kind, although those keep the order of the positions
+    assert sorted(match_one_to_one([10, 11], [2, 7], (3, 10))) == [(0, 1, 0), (1, 0, 1)]
 
 
 # ---- the alignment arithmetic, on hand-written alignments

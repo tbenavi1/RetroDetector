@@ -334,3 +334,123 @@ def test_the_simulated_places_are_the_same_with_either_seed_setting(simulated, t
     summary = json.loads((tmp_path / "out.json").read_text())
     assert summary["only_first"] == summary["only_second"] == 0
     assert summary["places_first"] == summary["places_second"] == len(first)
+
+
+# ---- the panel for the older assembly
+
+
+def alleles_table(path, states: dict[str, str]) -> None:
+    lines = ["place_id\tstate\treason\tother_contig"]
+    for place, state in states.items():
+        reason = "." if state in ("occupied", "empty", "with_introns") else f"why_{state}"
+        lines.append(f"{place}\t{state}\t{reason}\tc")
+    path.write_text("\n".join(lines) + "\n")
+
+
+def test_the_panel_is_chosen_from_two_comparisons_by_rule(tmp_path):
+    first = {f"p{n:02d}": "occupied" for n in range(40)}
+    second = dict(first)
+    # two places with different states, three unresolved, four that cannot be assessed
+    first.update(d1="occupied", d2="empty", u1="unresolved", u2="occupied", u3="unknown")
+    second.update(d1="empty", d2="with_introns", u1="occupied", u2="unresolved", u3="unresolved")
+    first.update(
+        n1="unknown", n2="occupied", n3="unknown", n4="empty", e1="empty", i1="with_introns"
+    )
+    second.update(n1="occupied", n2="unknown", n3="unknown", n4="unknown", e1="empty")
+    second.update(i1="with_introns")
+    alleles_table(tmp_path / "ref.tsv", first)
+    alleles_table(tmp_path / "iso1.tsv", second)
+    arguments = ["choose", tmp_path / "ref.tsv", tmp_path / "iso1.tsv"]
+    done = run("panel.py", *arguments, tmp_path / "out", "--sample", 10)
+    assert done.returncode == 0, done.stderr
+    summary = json.loads((tmp_path / "out.panel.json").read_text())
+    assert summary["places_by_group"] == {
+        "concordant_empty": 1,
+        "concordant_occupied": 40,
+        "concordant_with_introns": 1,
+        "discordant": 2,
+        "not_assessed": 4,
+        "unresolved": 3,
+    }
+    assert summary["in_panel_by_group"] == {
+        "concordant_empty": 1,
+        "concordant_occupied": 10,
+        "concordant_with_introns": 1,
+        "discordant": 2,
+        "unresolved": 3,
+    }
+    assert summary["in_panel"] == 17 and summary["places"] == 51
+    panel = read_rows(tmp_path / "out.panel.tsv")
+    groups = Counter(row["group"] for row in panel)
+    assert groups == summary["in_panel_by_group"]
+    by_place = {row["place_id"]: row for row in panel}
+    assert by_place["u3"]["reason_at_first"] == "why_unknown"
+    assert (by_place["d2"]["state_at_first"], by_place["d2"]["state_at_second"]) == (
+        "empty",
+        "with_introns",
+    )
+    assert not {"n1", "n2", "n3", "n4"} & set(by_place)
+    # the same seed draws the same sample, whatever the order of the rows, and another
+    # seed draws another
+    sample = sorted(place for place in by_place if place.startswith("p"))
+    alleles_table(tmp_path / "ref.tsv", dict(reversed(first.items())))
+    for seed, same in ((4, True), (5, False)):
+        done = run("panel.py", *arguments, tmp_path / "again", "--sample", 10, "--seed", seed)
+        assert done.returncode == 0, done.stderr
+        again = sorted(
+            row["place_id"]
+            for row in read_rows(tmp_path / "again.panel.tsv")
+            if row["place_id"].startswith("p")
+        )
+        assert (again == sample) is same
+
+    # what the older assembly says about the panel
+    older = dict.fromkeys(first, "occupied")
+    older.update(d1="empty", u1="unknown", u2="unresolved", e1="with_introns")
+    alleles_table(tmp_path / "old.tsv", older)
+    done = run(
+        "panel.py", "report", tmp_path / "out.panel.tsv", tmp_path / "old.tsv", tmp_path / "r"
+    )
+    assert done.returncode == 0, done.stderr
+    report = json.loads((tmp_path / "r.panel_report.json").read_text())
+    counts = report["state_at_older_by_group"]
+    assert report["places"] == 17
+    assert counts["discordant"] == {
+        "occupied": 1,
+        "empty": 1,
+        "with_introns": 0,
+        "unresolved": 0,
+        "unknown": 0,
+    }
+    assert (counts["unresolved"]["occupied"], counts["unresolved"]["unknown"]) == (1, 1)
+    assert counts["unresolved"]["unresolved"] == 1
+    assert counts["concordant_occupied"]["occupied"] == 10
+    assert counts["concordant_empty"]["with_introns"] == 1
+    rows = {row["place_id"]: row for row in read_rows(tmp_path / "r.panel_report.tsv")}
+    assert len(rows) == 17
+    assert (rows["u1"]["state_at_older"], rows["u1"]["reason_at_older"]) == (
+        "unknown",
+        "why_unknown",
+    )
+
+
+def test_panel_tables_that_do_not_belong_together_are_refused(tmp_path):
+    alleles_table(tmp_path / "a.tsv", {"p1": "occupied", "p2": "empty"})
+    alleles_table(tmp_path / "b.tsv", {"p1": "occupied", "p3": "empty"})
+    done = run("panel.py", "choose", tmp_path / "a.tsv", tmp_path / "b.tsv", tmp_path / "out")
+    assert done.returncode != 0 and "same places" in done.stderr
+    alleles_table(tmp_path / "b.tsv", {"p1": "occupied", "p2": "gone"})
+    done = run("panel.py", "choose", tmp_path / "a.tsv", tmp_path / "b.tsv", tmp_path / "out")
+    assert done.returncode != 0 and "unknown state gone" in done.stderr
+    (tmp_path / "b.tsv").write_text("place_id\tstate\n")
+    done = run("panel.py", "choose", tmp_path / "a.tsv", tmp_path / "b.tsv", tmp_path / "out")
+    assert done.returncode != 0 and "missing columns reason" in done.stderr
+    alleles_table(tmp_path / "b.tsv", {"p1": "occupied", "p2": "occupied"})
+    done = run("panel.py", "choose", tmp_path / "a.tsv", tmp_path / "b.tsv", tmp_path / "out")
+    assert done.returncode == 0, done.stderr
+    # the older assembly was asked about other places
+    alleles_table(tmp_path / "old.tsv", {"p1": "occupied"})
+    done = run(
+        "panel.py", "report", tmp_path / "out.panel.tsv", tmp_path / "old.tsv", tmp_path / "r"
+    )
+    assert done.returncode != 0 and "not in" in done.stderr

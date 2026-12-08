@@ -121,4 +121,4 @@ Places of one assembly looked up in another, over the six pairs of the simulated
 
 - The three linked tables of the design (junction, locus allele, and evidence) for more than two assemblies, with one ID for a locus across assemblies.
 - An independent search of the joined exon ends, as a check on this one.
-- The run specification for the real assemblies.
+- The first run on real assemblies. Its specification is `docs/dev/run-specs/004-truth-scripts-on-fly-assemblies.md`.

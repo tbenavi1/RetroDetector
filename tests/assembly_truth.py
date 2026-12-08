@@ -145,26 +145,95 @@ def found_positions(rows: list, state: str) -> dict[tuple, list[int]]:
     return found
 
 
-def match_one_to_one(wanted: list[int], observed: list[int], tolerance: int) -> list[tuple]:
-    """Pair expected positions with observed ones, each used once, nearest pairs first.
+def cheapest_assignment(cost: list[list[int]]) -> list[int]:
+    """For a square table of costs, the column of each row in the assignment that costs
+    the least in total (the Hungarian method)."""
+    size = len(cost)
+    infinite = float("inf")
+    row_potential = [0] * (size + 1)
+    column_potential = [0] * (size + 1)
+    row_of = [0] * (size + 1)  # the row assigned to each column, 1-based, 0 for none
+    way = [0] * (size + 1)
+    for row in range(1, size + 1):
+        row_of[0] = row
+        column = 0
+        least = [infinite] * (size + 1)
+        used = [False] * (size + 1)
+        while True:
+            used[column] = True
+            current, delta, following = row_of[column], infinite, 0
+            for other in range(1, size + 1):
+                if used[other]:
+                    continue
+                reduced = (
+                    cost[current - 1][other - 1] - row_potential[current] - column_potential[other]
+                )
+                if reduced < least[other]:
+                    least[other], way[other] = reduced, column
+                if least[other] < delta:
+                    delta, following = least[other], other
+            for other in range(size + 1):
+                if used[other]:
+                    row_potential[row_of[other]] += delta
+                    column_potential[other] -= delta
+                else:
+                    least[other] -= delta
+            column = following
+            if row_of[column] == 0:
+                break
+        while column:
+            row_of[column] = row_of[way[column]]
+            column = way[column]
+    columns = [0] * size
+    for column in range(1, size + 1):
+        columns[row_of[column] - 1] = column - 1
+    return columns
 
-    Returns (index in wanted, index in observed) for the pairs within ``tolerance``.
+
+def match_one_to_one(wanted: list[int], observed: list[int], limits: tuple[int, ...]) -> list:
+    """Pair expected positions with observed ones, each used once, in the best way.
+
+    ``limits`` holds distances in rising order, one for each kind of match: (3,) for
+    pairs within 3 bases, and (3, 10) to tell pairs within 3 bases from pairs 4 to 10
+    bases apart. The pairing has as many pairs of the first kind as any pairing can
+    have. Among those it has as many of the second kind as possible, and so on. Among
+    those it has the smallest sum of distances, and among those it keeps the expected
+    and the observed positions in the same order where it can. So the result does not
+    depend on the order of the input, and a near pair is not made at the price of
+    another pair, as it is when the nearest pairs are simply made first.
+
+    Returns (index in wanted, index in observed, kind) with the kind counted from 0.
     """
-    pairs = sorted(
-        (abs(position - target), i, j)
-        for i, target in enumerate(wanted)
-        for j, position in enumerate(observed)
-        if abs(position - target) <= tolerance
-    )
-    used_wanted: set[int] = set()
-    used_observed: set[int] = set()
-    matched = []
-    for _distance, i, j in pairs:
-        if i not in used_wanted and j not in used_observed:
-            used_wanted.add(i)
-            used_observed.add(j)
-            matched.append((i, j))
-    return matched
+    if not wanted or not observed:
+        return []
+    by_place = sorted(range(len(wanted)), key=lambda i: (wanted[i], i))
+    by_position = sorted(range(len(observed)), key=lambda j: (observed[j], j))
+    size = len(wanted) + len(observed)
+    # one pair of a kind must weigh more than every pair of the next kind together,
+    # and one pair of the last kind more than every distance together
+    weights = [limits[-1] * size + 1]
+    for _ in limits[1:]:
+        weights.insert(0, weights[0] * size + limits[-1] * size + 1)
+    order = size**3 + 1  # the cost of a pair, against the squares of the rank differences
+    forbidden = (weights[0] + 1) * size * order
+    cost = [[0] * size for _ in range(size)]
+    kinds = {}
+    for row, i in enumerate(by_place):
+        for column, j in enumerate(by_position):
+            distance = abs(wanted[i] - observed[j])
+            kind = next((k for k, limit in enumerate(limits) if distance <= limit), None)
+            if kind is None:
+                cost[row][column] = forbidden
+            else:
+                cost[row][column] = (distance - weights[kind]) * order + (row - column) ** 2
+                kinds[(row, column)] = kind
+    # the other rows and columns stand for "no partner", at no cost
+    columns = cheapest_assignment(cost)
+    return [
+        (by_place[row], by_position[column], kinds[(row, column)])
+        for row, column in enumerate(columns[: len(wanted)])
+        if (row, column) in kinds
+    ]
 
 
 def compare(rows: list, expected: tuple[dict, dict], tolerance: int = 3, nearby: int = 10) -> dict:
@@ -180,6 +249,9 @@ def compare(rows: list, expected: tuple[dict, dict], tolerance: int = 3, nearby:
     expected junction with no row within ``tolerance`` and one within ``nearby`` bases
     is ``nearby``: found at the copy, and not where the simulation holds it.
 
+    The matching is the one with the most pairs within ``tolerance``, and among those
+    the one with the most pairs within ``nearby`` (see ``match_one_to_one``).
+
     ``unexpected`` holds rows that state something the simulation does not hold: a
     junction with or without its intron where there is none within ``nearby`` bases.
     ``unresolved`` holds the rows in the state ``other_gap``, with which the script says
@@ -194,21 +266,11 @@ def compare(rows: list, expected: tuple[dict, dict], tolerance: int = 3, nearby:
         for place in sorted(set(by_place) | set(found)):
             targets = by_place.get(place, [])
             observed = found.get(place, [])
-            outcome = ["missed"] * len(targets)
-            used: set[int] = set()
-            for name, distance in (("found", tolerance), ("nearby", nearby)):
-                open_targets = [i for i, value in enumerate(outcome) if value == "missed"]
-                open_rows = [j for j in range(len(observed)) if j not in used]
-                pairs = match_one_to_one(
-                    [targets[i][0][3] for i in open_targets],
-                    [observed[j] for j in open_rows],
-                    distance,
-                )
-                for i, j in pairs:
-                    outcome[open_targets[i]] = name
-                    used.add(open_rows[j])
-            for (key, label), name in zip(targets, outcome, strict=True):
-                result[name].setdefault(label, []).append(key)
+            pairs = match_one_to_one([key[3] for key, _ in targets], observed, (tolerance, nearby))
+            outcome = {i: ("found", "nearby")[kind] for i, _j, kind in pairs}
+            for i, (key, label) in enumerate(targets):
+                result[outcome.get(i, "missed")].setdefault(label, []).append(key)
+            used = {j for _i, j, _kind in pairs}
             result["unexpected"] += [
                 (state, *place, position) for j, position in enumerate(observed) if j not in used
             ]

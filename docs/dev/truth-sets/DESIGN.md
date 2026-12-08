@@ -145,7 +145,7 @@ What the second review found, on constructed cases:
 
 - **A short exon that the alignment leaves out.** With exons of 50, 5, and 50 bases and the middle one not aligned, both junctions were reported without their introns. Each exon at a junction must now itself be aligned.
 - **A tiny intron counted as missing.** An intact intron of 6 bases was `no_intron` in the table per junction and in the summary. It is `uninformative` everywhere now.
-- **The comparison let one row count twice.** It is one to one now. The table of pull request 17 came out the same with it.
+- **The comparison let one row count twice.** It is one to one now. The first one-to-one version made the nearest pairs first, which could leave a junction without a partner that a better pairing would have given it, as the review agent showed in its second review. The comparison now takes the pairing with the most pairs within 3 bases, then the most pairs 4 to 10 bases apart, then the smallest sum of distances. All published tables came out the same with each of the three versions of the matching.
 - **The identity of copies with insertions and deletions was higher than asked for**, by 0.6 of a percentage point at 75% with a share of 0.4. The simulator is corrected, and every table with insertions and deletions is made again.
 
 What the simulation cannot show: the simulated genome is random sequence with no repeats and no gene families. Its exons are 80 to 400 bases long and its introns 60 to 1,500, so the rules for short exons and tiny introns are tested on constructed alignments only. Time, memory, the number of chains with `-k 9 -w 3 -P`, and the number of paralogous hits have to be measured on the real assemblies.

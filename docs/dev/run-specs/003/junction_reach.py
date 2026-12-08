@@ -166,7 +166,10 @@ def main() -> None:
 
     # the best record of each molecule at each junction: the longest reach. Records of
     # equal reach are told apart by a fixed rule (the lower start, then the lower end,
-    # then the lower flag), so that the result does not depend on the order of the input.
+    # then the lower flag, and with SAM input the fewer indel bases, the fewer mismatches,
+    # and last the CIGAR string as text), so that the result does not depend on the order
+    # of the input. Two secondary records of one molecule can share all of start, end,
+    # and flag.
     best: dict[tuple, dict[tuple, tuple]] = defaultdict(dict)
     rank: dict[tuple, dict[tuple, tuple]] = defaultdict(dict)
     for number, rows in by_record.items():
@@ -181,7 +184,15 @@ def main() -> None:
                 indel, mismatch = stretch_counts(cigars[number], start, low, high)
             key = (row["gene_id"], row["transcript_id"], int(row["junction_index"]), junction)
             molecule = (row["read_group"], row["read_name"])
-            order = (reach, -start, -end, -int(row["flag"]))
+            order = (
+                reach,
+                -start,
+                -end,
+                -int(row["flag"]),
+                -(indel or 0),
+                -(mismatch or 0),
+                cigars.get(number, ""),
+            )
             if molecule not in best[key] or order > rank[key][molecule]:
                 best[key][molecule] = (reach, indel, mismatch)
                 rank[key][molecule] = order

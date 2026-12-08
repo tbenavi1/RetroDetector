@@ -37,7 +37,7 @@ All accessions in this section are **read** from the review, which checked NCBI 
 Facts that shape the rules (**read**):
 
 - The F1 is female, with an A4 mother and an ISO1 father. The exact parents were not sequenced. Y is masked for this sample.
-- Both HiFi assemblies and the A4 short reads came from males.
+- Both HiFi assemblies and the A4 short reads came from males. The older A4 assembly came from a female, so it has no counterpart for a Y-linked place (**read**, from the review agent's check of NCBI on 8 December 2026).
 - The newer A4 assembly was scaffolded against the newer ISO1 assembly. So a scaffold join is not evidence that two places are the same locus.
 - The F1 BioSample has PacBio runs only. There are no short reads of the F1.
 - The A4 short reads were also used by their study to assess the A4 assembly. This goes into the provenance.

@@ -50,6 +50,16 @@ tail when its 3' end is present, and flanked by a target-site duplication.
 Genes without an event are parent-only controls. ``--cdna-fraction`` adds
 reads from spliced transcripts, as contamination of the genomic library.
 
+``--diverged-copies`` adds copies that have diverged from their parent, one
+for each value given. ``--diverged-copies 0.95 0.85 0.8`` adds three
+full-length copies, labeled ``ref_diverged_95``, ``ref_diverged_85``, and
+``ref_diverged_80``, in which about 5%, 15%, and 20% of the copied bases are
+substituted. Each is in the reference and on both haplotypes, as an old copy
+would be, and each has a parent gene of its own. The share of bases actually
+left unchanged is in the ``identity`` column of the event table. The events
+of the panel stay exactly where they are without the option. The copies
+differ by substitutions only, with no insertions or deletions.
+
 **Reads.** Long reads and read pairs sampled from both haplotypes, with
 substitutions, insertions, and deletions at a chosen rate. A molecule that
 runs past a contig end is cut there, so that contig ends are covered almost
@@ -61,7 +71,8 @@ against 3,000 for a base in the middle. The read model is simple and is meant
 for testing logic. Realistic error profiles need an external read simulator.
 
 Not simulated yet: insertions flanked by repeats, paralogs, chimeric copies,
-and genes with several isoforms.
+genes with several isoforms, and insertions or deletions inside a diverged
+copy.
 
 Files
 -----
@@ -229,6 +240,65 @@ A *supporting read* is a read the stage reports for a junction.
   were not checked read by read. The 23 reads of ``tx017`` are saved with
   their alignments in ``tests/data/parent_read_artifact``, and a test on them
   is marked as a known defect until the rule is tightened.
+
+What a stricter preset costs
+----------------------------
+
+The simulations above use copies that are identical to their parents, so they
+show what ``map-hifi`` removes and not what it loses. On real fly HiFi reads
+it lost most calls (see :doc:`parameters`). With diverged copies the
+simulation shows the same thing. Measured with minimap2 2.31 on seeds 11 to
+15 at 30x, with one copy at each identity per simulation, as spanning reads
+that are reported:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Identity of the copy
+     - ``map-ont``
+     - ``map-hifi``
+   * - 100% (the two reference copies of the panel)
+     - 1,448 of 1,448
+     - 1,447 of 1,448
+   * - 99%
+     - 411 of 411
+     - 411 of 411
+   * - 95%
+     - 461 of 461
+     - 435 of 461
+   * - 90%
+     - 320 of 323
+     - 257 of 323
+   * - 85%
+     - 629 of 658
+     - 383 of 658
+   * - 80%
+     - 436 of 577
+     - 0 of 577
+   * - 75%
+     - 192 of 525
+     - 0 of 525
+
+With ``map-hifi`` no junction of a copy at 80% or 75% is called. With
+``map-ont``, 14 of the 18 junctions at 80% and 9 of 18 at 75% are called. So
+``map-ont`` also loses reads of the most diverged copies, only later.
+
+The rows per seed and copy are in
+``docs/dev/benchmarks/diverged_copies/copies.tsv``, and this command writes
+them again in about a minute::
+
+    python docs/dev/benchmarks/diverged_copies.py \
+        --seeds 11 12 13 14 15 --out docs/dev/benchmarks/diverged_copies/copies.tsv
+
+The test suite reruns seed 11 and compares it with that table.
+
+These copies differ by substitutions only, and each identity is one copy per
+simulation, so the table shows the shape of the loss and not the identity at
+which a real copy disappears. In the real reads of HPC run 003, the 370
+junctions with a distant read cluster that lost all support under
+``map-hifi`` had a median identity of 0.82 at aligned bases, and the 146 that
+stayed called 0.92. Insertions and deletions are not counted in those
+figures, and the junctions are candidates, not confirmed copies.
 
 What the short-read tests show
 ------------------------------

@@ -16,8 +16,11 @@ between reference bases ``position`` and ``position + 1``. The two haplotypes of
 sample are numbered 1 and 2 everywhere: in these objects, in every file, and in the
 names of the haplotype FASTA files.
 
-Not simulated yet: repeat-flanked insertions, paralogs, chimeric copies, and genes with
-several isoforms.
+Copies that have diverged from their parent are an option (``Scenario.diverged_copies``).
+They differ from the transcript by substitutions only.
+
+Not simulated yet: repeat-flanked insertions, paralogs, chimeric copies, genes with
+several isoforms, and insertions and deletions inside a diverged copy.
 """
 
 from __future__ import annotations
@@ -71,6 +74,10 @@ class Scenario:
     short_fragment_length: tuple[int, int] = (350, 35)  # mean and standard deviation
     short_error_rate: float = 0.001
     cdna_fraction: float = 0.0  # extra reads from spliced transcripts, as contamination
+    # One more full-length copy for each value, in the reference and on both haplotypes,
+    # each on a parent gene of its own. The value is the share of copied transcript bases
+    # left unchanged, so 0.85 gives a copy with about 15% of its bases substituted.
+    diverged_copies: tuple[float, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -106,6 +113,8 @@ class Event:
     distance_to_parent: int | None  # None when the parent is on another contig
     retained_junctions: tuple[RetainedJunction, ...]
     haplotype_intervals: dict[int, tuple[int, int]] = field(default_factory=dict)
+    # the share of copied transcript bases that equal the transcript. 1 unless diverged.
+    identity: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -359,8 +368,35 @@ _PANEL = (
 )
 
 
+def diverged_label(identity: float) -> str:
+    """The label of the diverged copy asked for with this identity: ref_diverged_85."""
+    return f"ref_diverged_{identity * 100:g}"
+
+
+def _substitute(sequence: bytes, identity: float, rng: random.Random) -> tuple[bytes, int]:
+    """Replace each base by another with probability 1 - identity. Returns the changes too."""
+    changed = bytearray(sequence)
+    count = 0
+    for index, base in enumerate(sequence):
+        if rng.random() >= identity:
+            changed[index] = rng.choice([other for other in b"ACGT" if other != base])
+            count += 1
+    return bytes(changed), count
+
+
 def build_simulation(scenario: Scenario) -> Simulation:
     """Build the reference, the events of the panel, and the two sample haplotypes."""
+    for identity in scenario.diverged_copies:
+        if not 0.5 <= identity <= 1:  # also false for a value that is not a number
+            raise SimulationError("each value of diverged_copies must be from 0.5 to 1")
+    labels = [diverged_label(identity) for identity in scenario.diverged_copies]
+    if len(set(labels)) != len(labels):
+        # two values can differ and still be written alike, 0.8500001 and 0.8500002
+        twice = sorted({label for label in labels if labels.count(label) > 1})
+        raise SimulationError(
+            "the values of diverged_copies must differ in their first six digits. "
+            f"More than one copy would be named {', '.join(twice)}."
+        )
     for name in ("long_error_rate", "short_error_rate"):
         if not 0 <= getattr(scenario, name) < 1:  # also false for a value that is not a number
             raise SimulationError(f"{name} must be at least 0 and less than 1")
@@ -391,10 +427,19 @@ def build_simulation(scenario: Scenario) -> Simulation:
             f"{label!r}. Use more genes."
         )
 
-    # Events next to their parent are placed first, while that gap is still free.
-    for label, kind, in_reference, haplotypes, orientation, part, near in sorted(
-        _PANEL, key=lambda item: not item[6]
-    ):
+    # Events next to their parent are placed first, while that gap is still free. The
+    # diverged copies come last and draw from their own random stream, so that asking
+    # for them leaves the events of the panel as they are.
+    panel = [(*entry, None) for entry in sorted(_PANEL, key=lambda item: not item[6])]
+    panel += [
+        (diverged_label(value), "retrocopy", True, (1, 2), "+-"[number % 2], "full", False, value)
+        for number, value in enumerate(scenario.diverged_copies)
+    ]
+    panel_rng = rng
+    diverged_rng = random.Random(f"{scenario.seed}/diverged")
+    for label, kind, in_reference, haplotypes, orientation, part, near, diverged in panel:
+        rng = panel_rng if diverged is None else diverged_rng
+        identity = 1.0
         gene_index = choose_parent(label, part)
         parent_of[label] = gene_index
         transcript = transcripts[gene_index]
@@ -411,7 +456,11 @@ def build_simulation(scenario: Scenario) -> Simulation:
                 end = junctions[lost - 1].position - rng.randint(20, 40)
             if end == transcript.length:
                 poly_a = scenario.poly_a
-            insert = spliced[start - 1 : end] + b"A" * poly_a
+            copied = spliced[start - 1 : end]
+            if diverged is not None:
+                copied, substitutions = _substitute(copied, diverged, rng)
+                identity = 1 - substitutions / len(copied)
+            insert = copied + b"A" * poly_a
             if orientation == "-":
                 insert = reverse_complement(insert)
         elif kind == "dna_duplication":
@@ -492,6 +541,7 @@ def build_simulation(scenario: Scenario) -> Simulation:
                 target_site_duplication=tsd,
                 distance_to_parent=_distance(transcript, contig, position, reference_end),
                 retained_junctions=retained,
+                identity=identity,
             )
         )
 
@@ -944,6 +994,7 @@ def write_simulation(scenario: Scenario, outdir: Path) -> Simulation:
             "target_site_duplication",
             "distance_to_parent",
             "retained_junctions",
+            "identity",
         )
         with open(staging / "truth.events.tsv", "w") as handle:
             handle.write("\t".join(columns) + "\n")
@@ -964,6 +1015,7 @@ def write_simulation(scenario: Scenario, outdir: Path) -> Simulation:
                     ),
                     "retained_junctions": ",".join(str(j.index) for j in event.retained_junctions)
                     or ".",
+                    "identity": f"{event.identity:.4f}",
                 }
                 handle.write("\t".join(str(values[column]) for column in columns) + "\n")
     return simulation

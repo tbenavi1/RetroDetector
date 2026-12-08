@@ -17,10 +17,11 @@ sample are numbered 1 and 2 everywhere: in these objects, in every file, and in 
 names of the haplotype FASTA files.
 
 Copies that have diverged from their parent are an option (``Scenario.diverged_copies``).
-They differ from the transcript by substitutions only.
+They differ from the transcript by substitutions and, with
+``Scenario.diverged_indels``, by short insertions and deletions.
 
-Not simulated yet: repeat-flanked insertions, paralogs, chimeric copies, genes with
-several isoforms, and insertions and deletions inside a diverged copy.
+Not simulated yet: repeat-flanked insertions, paralogs, chimeric copies, and genes with
+several isoforms.
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ import json
 import math
 import random
 from collections.abc import Iterator
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from functools import cached_property
 from pathlib import Path
 
@@ -78,6 +79,12 @@ class Scenario:
     # each on a parent gene of its own. The value is the share of copied transcript bases
     # left unchanged, so 0.85 gives a copy with about 15% of its bases substituted.
     diverged_copies: tuple[float, ...] = ()
+    # The share of the changes in a diverged copy that are insertions or deletions of
+    # one to three bases, half of each. A change is counted once whatever its length,
+    # so the share of differing bases that are inserted or deleted is larger (about 29%
+    # for 0.2). 0 gives substitutions only. The identity asked for then counts every
+    # inserted or deleted base as a difference.
+    diverged_indels: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -86,8 +93,11 @@ class RetainedJunction:
 
     index: int
     position: int  # transcript coordinate of the last base before the junction
-    left_flank: int  # copied transcript bases up to and including ``position``
-    right_flank: int  # copied transcript bases after ``position``
+    # Bases of the copy before and after the junction, without the poly-A tail. These
+    # are the copied transcript bases up to and including ``position`` and after it,
+    # unless the copy has insertions or deletions.
+    left_flank: int
+    right_flank: int
 
 
 @dataclass(frozen=True)
@@ -113,8 +123,12 @@ class Event:
     distance_to_parent: int | None  # None when the parent is on another contig
     retained_junctions: tuple[RetainedJunction, ...]
     haplotype_intervals: dict[int, tuple[int, int]] = field(default_factory=dict)
-    # the share of copied transcript bases that equal the transcript. 1 unless diverged.
+    # How the copy compares with the copied part of the transcript: bases that are
+    # equal, over those plus the substituted, inserted, and deleted bases. 1 unless diverged.
     identity: float = 1.0
+    substitutions: int = 0
+    inserted_bases: int = 0
+    deleted_bases: int = 0
 
 
 @dataclass(frozen=True)
@@ -384,8 +398,65 @@ def _substitute(sequence: bytes, identity: float, rng: random.Random) -> tuple[b
     return bytes(changed), count
 
 
+_INDEL_LENGTHS = (1, 1, 1, 2, 2, 3)
+
+
+def _diverge(
+    sequence: bytes, identity: float, indel_share: float, rng: random.Random
+) -> tuple[bytes, list[int], tuple[int, int, int]]:
+    """Change a copy by substitutions, insertions, and deletions.
+
+    Returns the new sequence, a list that gives for each number of original bases the
+    number of new bases they turned into, and (substitutions, inserted bases, deleted
+    bases). An insertion follows the base it is drawn at. ``indel_share`` is the share
+    of the changes that are insertions or deletions, each counted once whatever its
+    length. The chance of a change at a draw is set so that the expected identity, with
+    every inserted or deleted base counted as a difference, is the one asked for.
+
+    With p the chance of a change, s the share of insertions and deletions, and L their
+    mean length, one draw gives p * ((1 - s) + s * L) differing bases on average. It
+    gives 1 + p * s * (L - 1/2) columns of the alignment of the copy with its source:
+    one for the base, L more for an insertion, and L - 1 more for a deletion, which
+    also takes up the next L - 1 bases of the source. The share of differing columns
+    is 1 - identity, which gives p.
+    """
+    mean_length = sum(_INDEL_LENGTHS) / len(_INDEL_LENGTHS)
+    differing = 1 - identity
+    per_change = (1 - indel_share) + indel_share * mean_length
+    rate = min(1.0, differing / (per_change - differing * indel_share * (mean_length - 0.5)))
+    changed = bytearray()
+    produced = [0] * (len(sequence) + 1)
+    substitutions = inserted = deleted = 0
+    index = 0
+    while index < len(sequence):
+        base = sequence[index]
+        if rng.random() < rate:
+            if rng.random() < indel_share:
+                length = rng.choice(_INDEL_LENGTHS)
+                if rng.random() < 0.5:
+                    length = min(length, len(sequence) - index)
+                    deleted += length
+                    for _ in range(length):
+                        index += 1
+                        produced[index] = len(changed)
+                    continue
+                changed.append(base)
+                changed.extend(rng.choice(b"ACGT") for _ in range(length))
+                inserted += length
+            else:
+                changed.append(rng.choice([other for other in b"ACGT" if other != base]))
+                substitutions += 1
+        else:
+            changed.append(base)
+        index += 1
+        produced[index] = len(changed)
+    return bytes(changed), produced, (substitutions, inserted, deleted)
+
+
 def build_simulation(scenario: Scenario) -> Simulation:
     """Build the reference, the events of the panel, and the two sample haplotypes."""
+    if not 0 <= scenario.diverged_indels <= 1:
+        raise SimulationError("diverged_indels must be from 0 to 1")
     for identity in scenario.diverged_copies:
         if not 0.5 <= identity <= 1:  # also false for a value that is not a number
             raise SimulationError("each value of diverged_copies must be from 0.5 to 1")
@@ -440,6 +511,8 @@ def build_simulation(scenario: Scenario) -> Simulation:
     for label, kind, in_reference, haplotypes, orientation, part, near, diverged in panel:
         rng = panel_rng if diverged is None else diverged_rng
         identity = 1.0
+        changes = (0, 0, 0)  # substitutions, inserted bases, deleted bases
+        produced = None  # copy bases per number of copied transcript bases, with indels
         gene_index = choose_parent(label, part)
         parent_of[label] = gene_index
         transcript = transcripts[gene_index]
@@ -457,8 +530,16 @@ def build_simulation(scenario: Scenario) -> Simulation:
             if end == transcript.length:
                 poly_a = scenario.poly_a
             copied = spliced[start - 1 : end]
-            if diverged is not None:
+            if diverged is not None and scenario.diverged_indels:
+                original = len(copied)
+                copied, produced, changes = _diverge(
+                    copied, diverged, scenario.diverged_indels, rng
+                )
+                equal = original - changes[0] - changes[2]
+                identity = equal / (equal + sum(changes))
+            elif diverged is not None:
                 copied, substitutions = _substitute(copied, diverged, rng)
+                changes = (substitutions, 0, 0)
                 identity = 1 - substitutions / len(copied)
             insert = copied + b"A" * poly_a
             if orientation == "-":
@@ -505,6 +586,17 @@ def build_simulation(scenario: Scenario) -> Simulation:
                 )
             continue
         retained = _retained(transcript, start, end) if kind == "retrocopy" else ()
+        if produced is not None:
+            # with insertions and deletions, the copy holds another number of bases on
+            # each side of a junction than the transcript does
+            retained = tuple(
+                replace(
+                    junction,
+                    left_flank=produced[junction.left_flank],
+                    right_flank=produced[-1] - produced[junction.left_flank],
+                )
+                for junction in retained
+            )
         after_gene = gene_index if near else None
         if in_reference:
             # Overwrite intergenic sequence, so that no annotated coordinate moves.
@@ -542,6 +634,9 @@ def build_simulation(scenario: Scenario) -> Simulation:
                 distance_to_parent=_distance(transcript, contig, position, reference_end),
                 retained_junctions=retained,
                 identity=identity,
+                substitutions=changes[0],
+                inserted_bases=changes[1],
+                deleted_bases=changes[2],
             )
         )
 
@@ -995,6 +1090,9 @@ def write_simulation(scenario: Scenario, outdir: Path) -> Simulation:
             "distance_to_parent",
             "retained_junctions",
             "identity",
+            "substitutions",
+            "inserted_bases",
+            "deleted_bases",
         )
         with open(staging / "truth.events.tsv", "w") as handle:
             handle.write("\t".join(columns) + "\n")
@@ -1016,6 +1114,9 @@ def write_simulation(scenario: Scenario, outdir: Path) -> Simulation:
                     "retained_junctions": ",".join(str(j.index) for j in event.retained_junctions)
                     or ".",
                     "identity": f"{event.identity:.4f}",
+                    "substitutions": str(event.substitutions),
+                    "inserted_bases": str(event.inserted_bases),
+                    "deleted_bases": str(event.deleted_bases),
                 }
                 handle.write("\t".join(str(values[column]) for column in columns) + "\n")
     return simulation

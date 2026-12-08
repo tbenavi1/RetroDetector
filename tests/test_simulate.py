@@ -578,6 +578,72 @@ def test_diverged_copies_are_added_and_leave_the_panel_alone(simulation):
     assert diverged_label(0.825) == "ref_diverged_82.5"
 
 
+def test_diverged_copies_can_have_insertions_and_deletions(simulation):
+    identities = (0.95, 0.8)
+    plain = build_simulation(replace(SMALL, diverged_copies=identities))
+    diverged = build_simulation(replace(SMALL, diverged_copies=identities, diverged_indels=0.3))
+    # the panel does not move, and without the option nothing is inserted or deleted
+    assert [event.position for event in diverged.events[:11]] == [
+        event.position for event in simulation.events
+    ]
+    assert all(event.inserted_bases == event.deleted_bases == 0 for event in plain.events)
+    transcripts = {t.transcript_id: t for t in diverged.transcripts}
+    for value, event in zip(identities, diverged.events[11:], strict=True):
+        transcript = transcripts[event.transcript_id]
+        assert event.inserted_bases > 0 and event.deleted_bases > 0 and event.substitutions > 0
+        # the copy is as long as the transcript, plus what was inserted, minus what was deleted
+        copied = transcript.length + event.inserted_bases - event.deleted_bases
+        assert event.length == copied + event.poly_a
+        # identity counts every substituted, inserted, and deleted base as a difference
+        equal = transcript.length - event.substitutions - event.deleted_bases
+        differing = event.substitutions + event.inserted_bases + event.deleted_bases
+        assert event.identity == pytest.approx(equal / (equal + differing))
+        assert abs(event.identity - value) < 0.04
+        # the flanks are bases of the copy, so they add up to its length at every junction
+        for junction in event.retained_junctions:
+            assert junction.left_flank + junction.right_flank == copied
+        flanks = [junction.left_flank for junction in event.retained_junctions]
+        assert flanks == sorted(flanks) and len(set(flanks)) == len(flanks)
+        # and they differ from the transcript's own, by no more than what changed
+        shifts = [junction.left_flank - junction.position for junction in event.retained_junctions]
+        assert any(shifts)
+        assert all(-event.deleted_bases <= shift <= event.inserted_bases for shift in shifts)
+    # the junction sites of the truth follow the flanks
+    for site in diverged.junction_sites:
+        assert site.left[1] - site.left[0] >= 0 and site.right[1] - site.right[0] >= 0
+        assert min(site.left[1], site.right[1]) + 1 == max(site.left[0], site.right[0])
+
+
+@pytest.mark.parametrize(
+    ("identity", "share"),
+    [(0.5, 1.0), (0.5, 0.4), (0.75, 0.4), (0.75, 0.2), (0.8, 1.0), (0.9, 0.0), (0.95, 0.2)],
+)
+def test_the_identity_asked_for_is_the_one_expected(identity, share):
+    """Found by the review agent: a deletion of 2 or 3 bases takes up bases of the source
+    that then get no draw of their own, and the first formula left that out. At an
+    identity of 0.5 with insertions and deletions only, it gave 0.545."""
+    rng = random.Random(f"calibration/{identity}/{share}")
+    source = bytes(rng.choices(b"ACGT", k=300_000))
+    changed, produced, (substitutions, inserted, deleted) = simulate_module._diverge(
+        source, identity, share, rng
+    )
+    equal = len(source) - substitutions - deleted
+    differing = substitutions + inserted + deleted
+    assert equal / (equal + differing) == pytest.approx(identity, abs=0.004)
+    assert len(changed) == len(source) + inserted - deleted == produced[-1]
+    if 0 < share < 1:
+        # the share counts changes, and an insertion or deletion is 5/3 bases long
+        events = substitutions + (inserted + deleted) / (5 / 3)
+        assert (inserted + deleted) / (5 / 3) / events == pytest.approx(share, abs=0.01)
+        assert inserted == pytest.approx(deleted, rel=0.05)
+
+
+def test_the_share_of_insertions_and_deletions_is_checked():
+    for share in (-0.1, 1.5):
+        with pytest.raises(SimulationError, match="diverged_indels"):
+            build_simulation(replace(SMALL, diverged_copies=(0.9,), diverged_indels=share))
+
+
 @pytest.mark.parametrize("values", [(0.4,), (1.2,), (float("nan"),), (0.9, 0.9)])
 def test_diverged_copies_that_cannot_be_built_are_errors(values):
     with pytest.raises(SimulationError, match="diverged_copies"):
@@ -602,8 +668,18 @@ def test_diverged_copies_on_the_command_line(tmp_path, capsys):
     assert [row["label"] for row in rows[11:]] == ["ref_diverged_90", "ref_diverged_80"]
     assert [row["identity"] for row in rows[:11]] == ["1.0000"] * 11
     assert all(0.75 < float(row["identity"]) < 0.95 for row in rows[11:])
+    assert {row["inserted_bases"] for row in rows} == {"0"}
     manifest = json.loads((tmp_path / "sim/truth.json").read_text())
     assert manifest["scenario"]["diverged_copies"] == [0.9, 0.8]
+    assert (
+        main(
+            [*arguments[:2], str(tmp_path / "indels"), *arguments[3:]]
+            + ["--diverged-copies", "0.9", "--diverged-indels", "0.25"]
+        )
+        == 0
+    )
+    (row,) = read_table(tmp_path / "indels/truth.events.tsv")[11:]
+    assert int(row["inserted_bases"]) > 0 and int(row["deleted_bases"]) > 0
 
 
 def test_scenarios_that_cannot_be_built_are_errors():

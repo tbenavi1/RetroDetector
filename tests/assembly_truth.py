@@ -336,20 +336,40 @@ def alleles_at(
     other_fasta: Path | None = None,
     options=(),
     annotation: bool = True,
+    other_junctions: Path | None = None,
 ) -> list:
-    """Step 2: what ``other`` holds at the places of ``source``. Both need ``places_of``."""
+    """Step 2: what ``other`` holds at the places of ``source``. Both need ``places_of``.
+
+    ``other_fasta`` and ``other_junctions`` stand in for the assembly of ``other`` and
+    for its junction rows, as when a test edits that assembly.
+    """
     flanks = root / f"{source}.flanks.fa"
     own = root / f"{source}.on_{source}.sam"
     if not own.exists():
         own.write_text(flank_alignments(root / "sim" / ASSEMBLIES[source], flanks))
+    other_fasta = other_fasta or root / "sim" / ASSEMBLIES[other]
     there = root / f"{source}.on_{other}.sam"
-    there.write_text(flank_alignments(other_fasta or root / "sim" / ASSEMBLIES[other], flanks))
+    there.write_text(flank_alignments(other_fasta, flanks))
     prefix = root / f"{source}_at_{other}"
     extra = ["--other-places", root / f"{other}.places.tsv"]
     if annotation and other == "reference":
         extra += ["--annotation", root / "ref/annotation/annotation.junctions.tsv"]
     done = run_locus_script(
-        "compare", root / f"{source}.places.tsv", own, there, prefix, *extra, *options
+        "compare",
+        root / f"{source}.places.tsv",
+        prefix,
+        "--own-sam",
+        own,
+        "--other-sam",
+        there,
+        "--source-assembly",
+        root / "sim" / ASSEMBLIES[source],
+        "--other-assembly",
+        other_fasta,
+        "--other-junctions",
+        other_junctions or root / f"truth.{other}.junctions.tsv",
+        *extra,
+        *options,
     )
     assert done.returncode == 0, done.stderr
     return read_rows(Path(f"{prefix}.alleles.tsv"))
@@ -362,25 +382,70 @@ def holds(event, assembly: str) -> bool:
     return int(assembly[-1]) in event.haplotypes
 
 
+def expected_stretch(simulation, event, other: str) -> tuple[str, int, int]:
+    """Where the other assembly holds an event, or the site where it would be.
+
+    Returns contig, first base, and last base in the other assembly: the copy when the
+    assembly holds the event, the introns when it holds what the source lost, and the
+    two bases on either side of the insertion point when it lacks a copy.
+    """
+    haplotype = None if other == "reference" else int(other[-1])
+    if holds(event, other):
+        if haplotype is None:
+            return event.contig, event.position, event.reference_end
+        return (event.contig, *event.haplotype_intervals[haplotype])
+    if event.kind == "intron_deletion":
+        transcript = next(
+            t for t in simulation.transcripts if t.transcript_id == event.transcript_id
+        )
+        introns = [transcript.junctions[j.index - 1] for j in event.retained_junctions]
+        first = min(intron.intron_start for intron in introns)
+        last = max(intron.intron_end for intron in introns)
+    else:
+        first, last = event.position, event.position + 1
+    if haplotype is not None:
+        first = simulation.haplotype_position(haplotype, event.contig, first)
+        last = simulation.haplotype_position(haplotype, event.contig, last)
+        assert first is not None and last is not None, event.label
+    return event.contig, first, last
+
+
+def destination(row: dict, stretch: tuple | None) -> str:
+    """Whether the stretch that the script reports in the other assembly is the right one.
+
+    ``right`` when it lies on the contig of the stretch of ``expected_stretch`` and holds
+    at least half of it, ``wrong`` when it does not, and ``.`` when the script reports
+    no stretch or the place is no single event. Half, since the alignment of a diverged
+    copy can cover a part of the copy only, and a flank then lies in the rest of it.
+    """
+    if row["other_contig"] == "." or stretch is None:
+        return "."
+    contig, first, last = stretch
+    shared = min(last, int(row["other_end"])) - max(first, int(row["other_start"])) + 1
+    return "right" if row["other_contig"] == contig and 2 * shared >= last - first + 1 else "wrong"
+
+
 def expected_alleles(simulation, source: str, other: str, places: list) -> dict[str, tuple]:
-    """place ID to (event label, the state the other assembly should be in).
+    """place ID to (event label, the state the other assembly should be in, and where).
 
     A place belongs to the event whose junctions lie in it. A place that holds junctions
-    of no event, or of more than one, maps to ("?", "?").
+    of no event, or of more than one, maps to ("?", "?", None). The third value is the
+    stretch of ``expected_stretch``.
     """
     without, _with = expected_junctions(simulation, source)
     events = {event.label: event for event in simulation.events}
     expected = {}
     for place in places:
         low, high = int(place["start"]) - 10, int(place["end"]) + 10
-        names = {member.split(":")[0] for member in place["members"].split(";")}
+        # a transcript name can hold a colon: the junction numbers follow the last one
+        names = {member.rpartition(":")[0] for member in place["members"].split(";")}
         labels = {
             label
             for (transcript, _index, contig, position), label in without.items()
             if transcript in names and contig == place["contig"] and low <= position <= high
         }
         if len(labels) != 1:
-            expected[place["place_id"]] = ("?", "?")
+            expected[place["place_id"]] = ("?", "?", None)
             continue
         (label,) = labels
         event = events[label]
@@ -390,5 +455,5 @@ def expected_alleles(simulation, source: str, other: str, places: list) -> dict[
             state = "with_introns"
         else:
             state = "empty"
-        expected[place["place_id"]] = (label, state)
+        expected[place["place_id"]] = (label, state, expected_stretch(simulation, event, other))
     return expected

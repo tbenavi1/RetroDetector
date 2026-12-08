@@ -145,12 +145,36 @@ def found_positions(rows: list, state: str) -> dict[tuple, list[int]]:
     return found
 
 
+def match_one_to_one(wanted: list[int], observed: list[int], tolerance: int) -> list[tuple]:
+    """Pair expected positions with observed ones, each used once, nearest pairs first.
+
+    Returns (index in wanted, index in observed) for the pairs within ``tolerance``.
+    """
+    pairs = sorted(
+        (abs(position - target), i, j)
+        for i, target in enumerate(wanted)
+        for j, position in enumerate(observed)
+        if abs(position - target) <= tolerance
+    )
+    used_wanted: set[int] = set()
+    used_observed: set[int] = set()
+    matched = []
+    for _distance, i, j in pairs:
+        if i not in used_wanted and j not in used_observed:
+            used_wanted.add(i)
+            used_observed.add(j)
+            matched.append((i, j))
+    return matched
+
+
 def compare(rows: list, expected: tuple[dict, dict], tolerance: int = 3) -> dict:
     """Score the rows of one assembly against ``expected_junctions``.
 
     A row matches an expected junction when it has the right state and lies within
     ``tolerance`` bases of it. In a diverged copy the aligner can place the junction a
-    base or two to the side. ``unexpected`` holds rows that state something the
+    base or two to the side. Rows and expected junctions are matched one to one: a row
+    counts for one expected junction only, and a second row at the same expected
+    junction is unexpected. ``unexpected`` holds rows that state something the
     simulation does not hold: a junction with or without its intron at a place where
     there is none. ``unresolved`` holds the rows in the state ``other_gap``, with which
     the script says that it cannot tell.
@@ -158,14 +182,19 @@ def compare(rows: list, expected: tuple[dict, dict], tolerance: int = 3) -> dict
     result = {"found": {}, "missed": {}, "unexpected": [], "unresolved": []}
     for state, wanted in zip(("no_intron", "intron_like"), expected, strict=True):
         found = found_positions(rows, state)
-        matched = set()
+        by_place: dict[tuple, list[tuple]] = {}
         for key, label in wanted.items():
-            near = [p for p in found.get(key[:3], []) if abs(p - key[3]) <= tolerance]
-            result["found" if near else "missed"].setdefault(label, []).append(key)
-            matched.update((*key[:3], position) for position in near)
-        for key, positions in found.items():
+            by_place.setdefault(key[:3], []).append((key, label))
+        for place in sorted(set(by_place) | set(found)):
+            targets = by_place.get(place, [])
+            observed = found.get(place, [])
+            pairs = match_one_to_one([key[3] for key, _ in targets], observed, tolerance)
+            hit = {i for i, _ in pairs}
+            for i, (key, label) in enumerate(targets):
+                result["found" if i in hit else "missed"].setdefault(label, []).append(key)
+            used = {j for _, j in pairs}
             result["unexpected"] += [
-                (state, *key, p) for p in positions if (*key, p) not in matched
+                (state, *place, position) for j, position in enumerate(observed) if j not in used
             ]
     result["unresolved"] = [
         ("other_gap", row["transcript_id"], int(row["junction_index"]), row["contig"])

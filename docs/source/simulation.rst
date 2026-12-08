@@ -60,11 +60,14 @@ left unchanged is in the ``identity`` column of the event table. The events
 of the panel stay exactly where they are without the option.
 
 By default the copies differ by substitutions only. ``--diverged-indels 0.2``
-makes a fifth of the differences short insertions or deletions, of one to
-three bases, half of each. The identity asked for then counts every inserted
-or deleted base as a difference, and the event table gives the numbers of
-substituted, inserted, and deleted bases. The share is a setting to vary. It
-is not an estimate for any organism.
+makes a fifth of the changes short insertions or deletions, of one to three
+bases, half of each. The share counts changes, each once whatever its
+length. An insertion or deletion is 1.67 bases long on average, so with 0.2
+about 29% of the differing bases are inserted or deleted, and with 0.4 about
+53%. The identity asked for counts every inserted or deleted base as a
+difference, and the event table gives the numbers of substituted, inserted,
+and deleted bases. The share is a setting to vary. It is not an estimate for
+any organism.
 
 **Reads.** Long reads and read pairs sampled from both haplotypes, with
 substitutions, insertions, and deletions at a chosen rate. A molecule that
@@ -311,7 +314,7 @@ Other settings for mapping to the transcripts
 The two presets differ in their seeds and in their scores, and the two can be
 set apart. The table shows ``map-ont`` with smaller seeds and with higher
 penalties, on seeds 11 to 15 at 30x, with minimap2 2.31. Here a fifth of the
-differences in each diverged copy are insertions or deletions. "Kept" is
+changes in each diverged copy are insertions or deletions. "Kept" is
 spanning reads that are reported. "Let through" is reads reported for a
 junction they do not span, which in these simulations are reads of a parent
 gene.
@@ -325,49 +328,49 @@ gene.
      - Kept, 75%
      - Let through
    * - ``-x map-ont`` (``-k 15 -w 10 -B 4 -O 4,24``)
-     - 575 of 578
-     - 376 of 511
-     - 194 of 509
+     - 625 of 628
+     - 399 of 577
+     - 185 of 496
      - 78
    * - ``-x map-ont -k 13 -w 7``
-     - 578 of 578
-     - 485 of 511
-     - 300 of 509
+     - 628 of 628
+     - 540 of 577
+     - 358 of 496
      - 78
    * - ``-x map-ont -k 11 -w 3``
-     - 578 of 578
-     - 504 of 511
-     - 492 of 509
+     - 628 of 628
+     - 573 of 577
+     - 473 of 496
      - 97
    * - ``-x map-ont -k 11 -w 3 -B 6``
-     - 578 of 578
-     - 501 of 511
-     - 439 of 509
+     - 627 of 628
+     - 571 of 577
+     - 427 of 496
      - 10
    * - ``-x map-ont -k 11 -w 3 -B 8``
-     - 577 of 578
-     - 472 of 511
-     - 395 of 509
+     - 627 of 628
+     - 532 of 577
+     - 375 of 496
      - 1
    * - ``-x map-ont -k 11 -w 3 -O 6,24``
-     - 578 of 578
-     - 503 of 511
-     - 490 of 509
+     - 628 of 628
+     - 573 of 577
+     - 471 of 496
      - 1
    * - ``-x map-ont -k 11 -w 3 -B 5 -O 6,24``
-     - 578 of 578
-     - 502 of 511
-     - 465 of 509
+     - 628 of 628
+     - 573 of 577
+     - 427 of 496
      - 0
    * - ``-x map-hifi``
-     - 450 of 578
-     - 0 of 511
-     - 0 of 509
+     - 512 of 628
+     - 0 of 577
+     - 0 of 496
      - 0
    * - ``-x map-hifi -k 11 -w 3``
-     - 468 of 578
-     - 0 of 511
-     - 0 of 509
+     - 519 of 628
+     - 0 of 577
+     - 0 of 496
      - 0
 
 * **Smaller seeds keep the diverged copies.** With ``-k 11 -w 3``, nearly all
@@ -381,10 +384,12 @@ gene.
   by a short stretch with an insertion or deletion in it, which a higher
   gap-open penalty makes too costly. A diverged copy pays the same penalty
   for each of its own insertions and deletions, in the middle of a long
-  alignment that can afford it. With two fifths of the differences as
-  insertions or deletions, ``-O 6,24`` still reports 464 of 475 spanning
+  alignment that can afford it. With two fifths of the changes as
+  insertions or deletions, ``-O 6,24`` still reports 529 of 541 spanning
   reads at 75%.
 * **A higher mismatch penalty also works, and costs more** at 75% identity.
+  Combining the two penalties cost more than the gap-open penalty alone
+  here (427 against 471 of 496).
 
 These are simulations of random sequence, with one copy per identity and
 sample. In the real reads of HPC run 003, the typical read at 146 of the 598
@@ -392,7 +397,7 @@ suspect junctions got past the junction with mismatches only, with a median
 of no inserted or deleted base in the stretch. So a gap penalty alone will
 not remove all of them there. No setting in this table has been run on real
 reads. The whole table, with insertions and deletions at
-none, a fifth, and two fifths of the differences, is
+none, a fifth, and two fifths of the changes, is
 ``docs/dev/benchmarks/transcript_mapping_settings/reads.tsv``, and this
 command writes it again in about five minutes::
 

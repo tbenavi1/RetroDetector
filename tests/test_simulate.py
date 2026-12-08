@@ -614,6 +614,30 @@ def test_diverged_copies_can_have_insertions_and_deletions(simulation):
         assert min(site.left[1], site.right[1]) + 1 == max(site.left[0], site.right[0])
 
 
+@pytest.mark.parametrize(
+    ("identity", "share"),
+    [(0.5, 1.0), (0.5, 0.4), (0.75, 0.4), (0.75, 0.2), (0.8, 1.0), (0.9, 0.0), (0.95, 0.2)],
+)
+def test_the_identity_asked_for_is_the_one_expected(identity, share):
+    """Found by the review agent: a deletion of 2 or 3 bases takes up bases of the source
+    that then get no draw of their own, and the first formula left that out. At an
+    identity of 0.5 with insertions and deletions only, it gave 0.545."""
+    rng = random.Random(f"calibration/{identity}/{share}")
+    source = bytes(rng.choices(b"ACGT", k=300_000))
+    changed, produced, (substitutions, inserted, deleted) = simulate_module._diverge(
+        source, identity, share, rng
+    )
+    equal = len(source) - substitutions - deleted
+    differing = substitutions + inserted + deleted
+    assert equal / (equal + differing) == pytest.approx(identity, abs=0.004)
+    assert len(changed) == len(source) + inserted - deleted == produced[-1]
+    if 0 < share < 1:
+        # the share counts changes, and an insertion or deletion is 5/3 bases long
+        events = substitutions + (inserted + deleted) / (5 / 3)
+        assert (inserted + deleted) / (5 / 3) / events == pytest.approx(share, abs=0.01)
+        assert inserted == pytest.approx(deleted, rel=0.05)
+
+
 def test_the_share_of_insertions_and_deletions_is_checked():
     for share in (-0.1, 1.5):
         with pytest.raises(SimulationError, match="diverged_indels"):
@@ -624,6 +648,16 @@ def test_the_share_of_insertions_and_deletions_is_checked():
 def test_diverged_copies_that_cannot_be_built_are_errors(values):
     with pytest.raises(SimulationError, match="diverged_copies"):
         build_simulation(replace(SMALL, diverged_copies=values))
+
+
+def test_diverged_copies_that_would_share_a_name_are_an_error():
+    """Two values that differ and are written alike would give two events one label."""
+    assert diverged_label(0.8500001) == diverged_label(0.8500002) == "ref_diverged_85"
+    with pytest.raises(SimulationError, match="named ref_diverged_85"):
+        build_simulation(replace(SMALL, diverged_copies=(0.8500001, 0.8500002)))
+    # values that are written differently are fine, however close
+    close = build_simulation(replace(SMALL, diverged_copies=(0.85, 0.8501)))
+    assert {event.label for event in close.events} >= {"ref_diverged_85", "ref_diverged_85.01"}
 
 
 def test_diverged_copies_on_the_command_line(tmp_path, capsys):

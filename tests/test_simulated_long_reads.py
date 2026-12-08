@@ -364,7 +364,7 @@ def test_small_seeds_keep_diverged_copies_and_a_gap_penalty_keeps_parent_reads_o
     """Three of the published mapping settings, rerun for the seed with the artifact.
 
     The copies here differ from their parents by substitutions and by short insertions
-    and deletions (a fifth of the differences). With the seeds of map-ont, reads of the
+    and deletions (a fifth of the changes). With the seeds of map-ont, reads of the
     copies at 75% identity are lost. With -k 11 -w 3 nearly all are kept, and reads of a
     parent gene are still reported for a junction they do not span. A higher gap-open
     penalty, -O 6,24, removes those reads and keeps the copies.

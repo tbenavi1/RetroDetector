@@ -41,6 +41,13 @@ on both sides, and for each place on the assembly where it does. Terms:
     on past the end of a copy into sequence that only resembles the transcript, and the
     identity keeps such a stretch from being reported as a junction.
 
+    A flank that is longer than the exon next to the junction reaches into the exon
+    beyond. Each of the two exons that meet at the junction must itself be aligned: of
+    the flank bases that lie in it, the share that ``--min-aligned`` is of ``--flank``
+    (4 of the 5 bases of a 5-base exon by default). Otherwise an alignment that leaves
+    a short exon out would show both of its junctions without their introns. A junction
+    next to an exon without enough aligned bases gets no row.
+
 *exon lengths*
     ``left_exon_length`` and ``right_exon_length`` are the lengths of the two exons that
     meet at the junction. A flank that is longer than its exon reaches across the next
@@ -296,6 +303,12 @@ def flank_within_one_place(breaks: list[dict], low: int, high: int, before: int,
     return low, high
 
 
+def exon_share(bases: int, options) -> int:
+    """Aligned bases needed among the flank bases that lie in the exon at the junction:
+    the share that --min-aligned is of --flank, rounded up."""
+    return -(-bases * options.min_aligned // options.flank)
+
+
 def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], options) -> list:
     """What one alignment shows at each junction of its transcript that it covers.
 
@@ -341,6 +354,19 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
         left_aligned, left_equal = flank_counts(stretches, starts, flank_low, before)
         right_aligned, right_equal = flank_counts(stretches, starts, before + 1, flank_high)
         if left_aligned < needed[0] or right_aligned < needed[1]:
+            continue
+        # each of the two exons that meet here must itself be aligned. A flank reaches
+        # across a short exon into the next one, and an alignment that leaves the short
+        # exon out would otherwise show both of its junctions without their introns.
+        exon_low = max(flank_low, positions[number - 1] + 1 if number else 1)
+        exon_high = min(
+            flank_high, positions[number + 1] if number + 1 < len(positions) else length
+        )
+        if flank_counts(stretches, starts, exon_low, before)[0] < exon_share(
+            before - exon_low + 1, options
+        ) or flank_counts(stretches, starts, before + 1, exon_high)[0] < exon_share(
+            exon_high - before, options
+        ):
             continue
         gap = abs(right_position - left_position) - 1
         shift = 0

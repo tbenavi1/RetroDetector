@@ -193,8 +193,8 @@ def _build_parser() -> argparse.ArgumentParser:
         default=0.0,
         metavar="SHARE",
         help=(
-            "share of the differences in a diverged copy that are insertions or deletions "
-            "of one to three bases (default: 0, substitutions only)"
+            "share of the changes in a diverged copy that are insertions or deletions "
+            "of one to three bases, each counted once (default: 0, substitutions only)"
         ),
     )
     return parser

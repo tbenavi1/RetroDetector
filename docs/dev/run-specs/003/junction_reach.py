@@ -26,7 +26,9 @@ Anything else is an error, so that a truncated or wrong stream cannot give a res
 With ``--reach-only`` no SAM input is read, and the indel and mismatch columns are
 dots. Reach comes from the evidence table alone.
 
-Each molecule is represented by its record with the longest reach. Output:
+Each molecule is represented by its record with the longest reach. When two records of
+a molecule reach equally far, the one that starts first on the transcript is used, so the
+result does not depend on the order of the records. Output:
 
 ``OUT_PREFIX.junctions.tsv``
     One row per junction with support: molecules, whether it is called, the median
@@ -162,8 +164,14 @@ def main() -> None:
                 f"which has {number} records. Is the input complete?"
             )
 
-    # the best record of each molecule at each junction
+    # the best record of each molecule at each junction: the longest reach. Records of
+    # equal reach are told apart by a fixed rule (the lower start, then the lower end,
+    # then the lower flag, and with SAM input the fewer indel bases, the fewer mismatches,
+    # and last the CIGAR string as text), so that the result does not depend on the order
+    # of the input. Two secondary records of one molecule can share all of start, end,
+    # and flag.
     best: dict[tuple, dict[tuple, tuple]] = defaultdict(dict)
+    rank: dict[tuple, dict[tuple, tuple]] = defaultdict(dict)
     for number, rows in by_record.items():
         for row in rows:
             junction = int(row["junction_position"])
@@ -176,8 +184,18 @@ def main() -> None:
                 indel, mismatch = stretch_counts(cigars[number], start, low, high)
             key = (row["gene_id"], row["transcript_id"], int(row["junction_index"]), junction)
             molecule = (row["read_group"], row["read_name"])
-            if molecule not in best[key] or reach > best[key][molecule][0]:
+            order = (
+                reach,
+                -start,
+                -end,
+                -int(row["flag"]),
+                -(indel or 0),
+                -(mismatch or 0),
+                cigars.get(number, ""),
+            )
+            if molecule not in best[key] or order > rank[key][molecule]:
                 best[key][molecule] = (reach, indel, mismatch)
+                rank[key][molecule] = order
 
     called = {}
     with open(args.support, newline="") as handle:

@@ -71,9 +71,8 @@ def long_read_run(tmp_path_factory):
     long-read junction script with its default thresholds. Results are cached, since
     several tests look at the same run.
 
-    The default preset is map-ont, which the original workflow used for every long-read
-    technology and with which the parent-read defect was found. The workflow now uses
-    the preset of the technology.
+    The default preset is map-ont, which the workflow uses for every long-read
+    technology and with which the parent-read defect was found.
     """
     mappy = pytest.importorskip("mappy", reason="needs minimap2's Python module")
     cache: dict = {}

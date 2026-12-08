@@ -253,6 +253,71 @@ def test_reach_counts_mismatches_when_the_cigar_marks_them(tmp_path):
     assert (row["median_indel_bases"], row["median_mismatches"]) == ("1.0", "1.5")
 
 
+@pytest.mark.parametrize("first", ["ends_at_the_junction", "starts_at_the_junction"])
+def test_records_of_equal_reach_give_the_same_result_in_either_order(tmp_path, first):
+    """HPC run 003: a sorted and an unsorted BAM gave different indel medians at 12 junctions."""
+    columns = (
+        "record_number read_group read_name flag gene_id transcript_id junction_index "
+        "junction_position alignment_start alignment_end"
+    ).split()
+    # two records of one molecule, each reaching 10 bases past the junction at base 50.
+    # One has 2 indel bases in its short stretch, and the other has none.
+    records = {
+        "starts_at_the_junction": (
+            ("", "r1", 0, "g", "t", 1, 50, 41, 200),
+            "r1\t0\tt\t41\t60\t3=1X2=1I2=1D1=150=\t*\t0\t0\t*\t*\n",
+        ),
+        "ends_at_the_junction": (
+            ("", "r1", 256, "g", "t", 1, 50, 1, 60),
+            "r1\t256\tt\t1\t60\t60=\t*\t0\t0\t*\t*\n",
+        ),
+    }
+    order = [first, *(name for name in records if name != first)]
+    evidence = tmp_path / "e.tsv"
+    evidence.write_text(
+        "\t".join(columns)
+        + "\n"
+        + "".join(
+            "\t".join(map(str, (number, *records[name][0]))) + "\n"
+            for number, name in enumerate(order, 1)
+        )
+    )
+    support = tmp_path / "s.tsv"
+    support.write_text("transcript_id\tjunction_index\tmeets_min_support\nt\t1\tno\n")
+    sam = "".join(records[name][1] for name in order)
+    script("junction_reach.py", evidence, support, tmp_path / "out", stdin=sam)
+    (row,) = read_table(tmp_path / "out.junctions.tsv")
+    assert (row["molecules"], row["median_reach"]) == ("1", "10")
+    # the record that starts first on the transcript is used, whichever came first
+    assert (row["median_indel_bases"], row["median_mismatches"]) == ("0", "0")
+
+
+@pytest.mark.parametrize("first", ["clean", "with_indels"])
+def test_records_at_the_same_place_give_the_same_result_in_either_order(tmp_path, first):
+    """Two secondary records of one molecule can share start, end, and flag."""
+    columns = (
+        "record_number read_group read_name flag gene_id transcript_id junction_index "
+        "junction_position alignment_start alignment_end"
+    ).split()
+    row = ("", "r1", 256, "g", "t", 1, 50, 41, 200)
+    cigars = {"clean": "160=", "with_indels": "3=1I1D156="}
+    order = [first, *(name for name in cigars if name != first)]
+    evidence = tmp_path / "e.tsv"
+    evidence.write_text(
+        "\t".join(columns)
+        + "\n"
+        + "".join("\t".join(map(str, (number, *row))) + "\n" for number in (1, 2))
+    )
+    support = tmp_path / "s.tsv"
+    support.write_text("transcript_id\tjunction_index\tmeets_min_support\nt\t1\tno\n")
+    sam = "".join(f"r1\t256\tt\t41\t60\t{cigars[name]}\t*\t0\t0\t*\t*\n" for name in order)
+    script("junction_reach.py", evidence, support, tmp_path / "out", stdin=sam)
+    (found,) = read_table(tmp_path / "out.junctions.tsv")
+    assert (found["molecules"], found["median_reach"]) == ("1", "10")
+    # the record with fewer indel bases in its short stretch is used, whichever came first
+    assert found["median_indel_bases"] == "0"
+
+
 @pytest.fixture(scope="module")
 def genome_alignments(replay, tmp_path_factory):
     """Genome alignments of the reads chosen for the read-level check."""

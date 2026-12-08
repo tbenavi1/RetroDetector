@@ -214,9 +214,15 @@ A *supporting read* is a read the stage reports for a junction.
   reads there was no such read in any of the five simulations: ``map-hifi``
   charges more for mismatches and gaps, so a gapped extension of ten bases
   does not pay. Of 3,693 spanning reads, 32 were not reported with
-  ``map-hifi`` and 12 with ``map-ont``. The workflow now maps with the preset
-  of the sequencing technology. The defect remains for reads that are mapped
-  with ``map-ont``.
+  ``map-hifi`` and 12 with ``map-ont``.
+
+  The simulated copies are identical to their parents, so these simulations
+  cannot show what a stricter preset costs. On real fly HiFi reads,
+  ``map-hifi`` removed the artifact and also most of the other calls. It does
+  not align reads that match the transcript at about 80% of aligned bases to
+  the transcript at all, and such reads may come from old, diverged copies
+  (see :doc:`parameters`). The workflow therefore maps to the transcripts
+  with ``map-ont``, and the defect remains to be fixed in the junction rule.
 
   For seed 14, every one of the 33 reads contains the exon end at the parent
   gene with its intron, on the haplotype the read came from. The other seeds

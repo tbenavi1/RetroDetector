@@ -41,10 +41,19 @@ def get_minimap_preset(wildcards):
 def get_transcriptome_minimap_preset(wildcards):
     """Preset for mapping long reads to the spliced transcripts.
 
-    By default the preset of the sequencing technology, as for the genome. The config
-    key transcriptome_minimap_preset overrides it for every long-read technology.
+    map-ont for every long-read technology, unless the config key
+    transcriptome_minimap_preset says otherwise. Its value is a minimap2 preset, or
+    "technology" for the preset of the sequencing technology, as used for the genome.
+
+    map-ont is the more permissive preset. On the public fly HiFi example, map-hifi kept
+    20 of the 96 genes of the final table: it does not align most reads that match the
+    transcript at about 80% of aligned bases, which may come from copies that have
+    diverged from their parent (docs/dev/run-reports/003).
     """
-    return config.get("transcriptome_minimap_preset") or get_minimap_preset(wildcards)
+    preset = config.get("transcriptome_minimap_preset") or "map-ont"
+    if preset == "technology":
+        return get_minimap_preset(wildcards)
+    return preset
 
 
 def get_sorted_bam_transcriptome_short(wildcards):

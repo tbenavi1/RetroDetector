@@ -23,8 +23,9 @@ ASSEMBLIES = {
     "haplotype1": "sample.haplotype1.fa",
     "haplotype2": "sample.haplotype2.fa",
 }
-# the seed settings with which every simulated junction was found, down to 75% identity
-SENSITIVE = (("k", 11), ("w", 3))
+# the seed settings with which every simulated junction was found, down to 75% identity,
+# also when the diverged copies have insertions and deletions
+SENSITIVE = (("k", 9), ("w", 3))
 
 
 def expected_junctions(simulation, assembly: str) -> tuple[dict, dict]:
@@ -79,12 +80,11 @@ def expected_junctions(simulation, assembly: str) -> tuple[dict, dict]:
     return without, with_intron
 
 
-def junction_rows(simulation, root: Path, assembly: str, mapping=SENSITIVE, options=()) -> list:
-    """Align the transcripts to one assembly and return the rows the script writes.
+def transcript_alignments(simulation, root: Path, assembly: str, mapping=SENSITIVE) -> str:
+    """Align the spliced transcripts to one assembly, and return the alignments as SAM text.
 
-    ``root`` holds the simulation in ``sim`` and the output of prepare-annotation in
-    ``ref``. ``mapping`` holds keyword options of mappy.Aligner on top of the splice
-    preset, and ``options`` further command-line options of the script.
+    ``root`` holds the simulation in ``sim``. ``mapping`` holds keyword options of
+    mappy.Aligner on top of the splice preset. Every chain is kept, as with minimap2 -P.
     """
     import mappy
 
@@ -99,7 +99,28 @@ def junction_rows(simulation, root: Path, assembly: str, mapping=SENSITIVE, opti
         SimpleNamespace(name=t.transcript_id, sequence=simulation.spliced(t))
         for t in simulation.transcripts
     ]
-    prefix = root / f"truth.{assembly}"
+    return "".join(sam_lines_from_minimap2(aligner, transcripts))
+
+
+def junction_rows(
+    simulation,
+    root: Path,
+    assembly: str,
+    mapping=SENSITIVE,
+    options=(),
+    sam: str | None = None,
+    name: str = "truth",
+) -> list:
+    """Run the script on the alignments to one assembly and return the rows it writes.
+
+    The script is given the junction table of prepare-annotation in ``root/ref`` and the
+    alignments, and nothing of the simulation's truth. ``options`` holds further
+    command-line options of the script. ``sam`` reuses alignments made before. The
+    output files are ``root/NAME.ASSEMBLY.*``.
+    """
+    if sam is None:
+        sam = transcript_alignments(simulation, root, assembly, mapping)
+    prefix = root / f"{name}.{assembly}"
     command = [
         sys.executable,
         str(SCRIPT),
@@ -108,7 +129,6 @@ def junction_rows(simulation, root: Path, assembly: str, mapping=SENSITIVE, opti
         *(["--annotated-assembly"] if assembly == "reference" else []),
         *options,
     ]
-    sam = "".join(sam_lines_from_minimap2(aligner, transcripts))
     subprocess.run(command, input=sam, text=True, check=True)
     with open(f"{prefix}.junctions.tsv", newline="") as handle:
         return list(csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
@@ -130,9 +150,12 @@ def compare(rows: list, expected: tuple[dict, dict], tolerance: int = 3) -> dict
 
     A row matches an expected junction when it has the right state and lies within
     ``tolerance`` bases of it. In a diverged copy the aligner can place the junction a
-    base or two to the side.
+    base or two to the side. ``unexpected`` holds rows that state something the
+    simulation does not hold: a junction with or without its intron at a place where
+    there is none. ``unresolved`` holds the rows in the state ``other_gap``, with which
+    the script says that it cannot tell.
     """
-    result = {"found": {}, "missed": {}, "unexpected": []}
+    result = {"found": {}, "missed": {}, "unexpected": [], "unresolved": []}
     for state, wanted in zip(("no_intron", "intron_like"), expected, strict=True):
         found = found_positions(rows, state)
         matched = set()
@@ -144,7 +167,7 @@ def compare(rows: list, expected: tuple[dict, dict], tolerance: int = 3) -> dict
             result["unexpected"] += [
                 (state, *key, p) for p in positions if (*key, p) not in matched
             ]
-    result["unexpected"] += [
+    result["unresolved"] = [
         ("other_gap", row["transcript_id"], int(row["junction_index"]), row["contig"])
         for row in rows
         if row["state"] == "other_gap"

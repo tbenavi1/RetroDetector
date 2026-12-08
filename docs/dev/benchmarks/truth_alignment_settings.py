@@ -1,31 +1,64 @@
 #!/usr/bin/env python3
-"""How well does the truth-set script find simulated junctions, by minimap2 seed setting?
+"""How well does the truth-set script find simulated junctions, by setting?
 
-For each seed this simulates one genome and sample with six diverged copies, aligns the
-spliced transcripts to the reference and to both haplotypes with ``minimap2 -x splice``
-at several seed settings, runs ``docs/dev/truth-sets/assembly_junctions.py``, and
-compares the result with what the simulation holds. It uses the same code as the test
-suite (``tests/assembly_truth.py``) and needs mappy. The published table was made with
+For each seed and each share of insertions and deletions, this simulates one genome and
+sample with six diverged copies, aligns the spliced transcripts to the reference and to
+both haplotypes with ``minimap2 -x splice`` at several seed settings, runs
+``docs/dev/truth-sets/assembly_junctions.py``, and compares the result with what the
+simulation holds. The script is given the annotation and the alignments only. The
+comparison opens the simulation's own truth afterward. It uses the same code as the test
+suite (``tests/assembly_truth.py``) and needs mappy. The published tables were made with
 mappy 2.31.
 
     python docs/dev/benchmarks/truth_alignment_settings.py \\
         --seeds 11 12 13 14 15 --out docs/dev/benchmarks/truth_alignment_settings/junctions.tsv
 
-One row per seed, setting, and group, and a ``total`` over the seeds. The unit is one
-junction at one place on one assembly, and the three assemblies of a seed are added up.
+    python docs/dev/benchmarks/truth_alignment_settings.py --chosen-only \\
+        --seeds $(seq 21 40) \\
+        --out docs/dev/benchmarks/truth_alignment_settings/later_seeds.tsv
+
+    python docs/dev/benchmarks/truth_alignment_settings.py --chosen-only \\
+        --seeds $(seq 41 50) \\
+        --out docs/dev/benchmarks/truth_alignment_settings/held_out_seeds.tsv
+
+The three tables have different roles. Seeds 11 to 15 were used to choose the settings.
+Seeds 21 to 40 were then run with the chosen settings, in two rounds, and what went wrong
+there led to three changes of the script: a gap beside the junction or split in two, the
+identity of a flank, and a flank that ends where the alignment jumps to another place.
+Seeds 41 to 50 were run once, after those changes, and nothing was changed afterward.
+All three tables are made with the script as it is now. ``--chosen-only`` runs ``k9_w3``
+with the default thresholds and nothing else.
+
+One row per seed, indel share, setting, set of thresholds, and group, and a ``total``
+over the seeds. The unit is one junction at one place on one assembly, and the three
+assemblies of a seed are added up.
+
+``indel_share``
+    The share of the differences in a diverged copy that are insertions or deletions.
+``setting``
+    The seeds of the alignment: ``k15_w5`` is the default of the splice preset.
+``min_aligned``, ``max_gap``, and ``min_flank_identity``
+    The script's thresholds: aligned bases needed in the 30-base flank on each side, the
+    largest gap that still counts as no intron, and the lowest identity of a flank with
+    insertions and deletions counted. Every seed setting is run with 20, 10, and 0.5.
+    The two most sensitive ones are also run with every pair of 10, 20, or 30 aligned
+    bases and a gap of 0, 3, or 10, and with an identity of 0, 0.6, or 0.7.
+
 Groups:
 
 ``exact_copies``
     Junctions without their intron in a copy that is identical to its parent, and at the
     parent where the control deleted an intron.
 ``diverged_99`` to ``diverged_75``
-    The same in the copy at that identity. Substitutions only.
+    The same in the copy at that identity.
 ``with_intron``
     Junctions with their intron: every gene, and the duplicated gene of the control.
 
 ``expected`` counts what the simulation holds and ``found`` what the script reports in
-the right state within 3 bases. ``unexpected_rows`` is filled on the ``with_intron`` row
-and counts every row of the setting that matches nothing.
+the right state within 3 bases. The last two columns are filled on the ``with_intron``
+row and count over the whole run: ``unexpected_rows`` are rows that state a junction
+with or without its intron where the simulation holds none, and ``unresolved_rows`` are
+rows in the state ``other_gap``.
 """
 
 from __future__ import annotations
@@ -44,14 +77,34 @@ from retrodetector.annotation import prepare_annotation  # noqa: E402
 from retrodetector.simulate import Scenario, write_simulation  # noqa: E402
 
 IDENTITIES = (0.99, 0.95, 0.9, 0.85, 0.8, 0.75)
+INDEL_SHARES = (0.0, 0.2, 0.4)
 SETTINGS = {
-    "k15_w5_default": (),
+    "k15_w5": (),
     "k13_w5": (("k", 13),),
     "k11_w5": (("k", 11),),
     "k11_w3": (("k", 11), ("w", 3)),
     "k9_w3": (("k", 9), ("w", 3)),
 }
-COLUMNS = ("seed", "setting", "group", "expected", "found", "unexpected_rows")
+CHOSEN = "k9_w3"
+DEFAULT_THRESHOLDS = (20, 10, 0.5)
+GRID = (
+    *((aligned, gap, 0.5) for aligned in (10, 20, 30) for gap in (0, 3, 10)),
+    *((20, 10, identity) for identity in (0.0, 0.6, 0.7)),
+)
+GRID_SETTINGS = ("k11_w3", "k9_w3")
+COLUMNS = (
+    "seed",
+    "indel_share",
+    "setting",
+    "min_aligned",
+    "max_gap",
+    "min_flank_identity",
+    "group",
+    "expected",
+    "found",
+    "unexpected_rows",
+    "unresolved_rows",
+)
 
 
 def group_of(label: str) -> str:
@@ -62,11 +115,25 @@ def group_of(label: str) -> str:
     return "exact_copies"
 
 
-def tally(simulation, root: Path, mapping) -> dict[str, Counter]:
-    """Counts per group for one simulation and one setting, over the three assemblies."""
+def tally(simulation, root: Path, alignments: dict, thresholds=DEFAULT_THRESHOLDS) -> dict:
+    """Counts per group for one simulation, over the three assemblies.
+
+    ``alignments`` holds the SAM text of ``assembly_truth.transcript_alignments`` per
+    assembly, and ``thresholds`` is (min_aligned, max_gap, min_flank_identity).
+    """
+    options = (
+        "--min-aligned",
+        str(thresholds[0]),
+        "--max-gap",
+        str(thresholds[1]),
+        "--min-flank-identity",
+        str(thresholds[2]),
+    )
     counts: dict[str, Counter] = {}
-    for assembly in assembly_truth.ASSEMBLIES:
-        rows = assembly_truth.junction_rows(simulation, root, assembly, mapping)
+    for assembly, sam in alignments.items():
+        rows = assembly_truth.junction_rows(
+            simulation, root, assembly, options=options, sam=sam, name="settings"
+        )
         expected = assembly_truth.expected_junctions(simulation, assembly)
         result = assembly_truth.compare(rows, expected)
         for outcome in ("found", "missed"):
@@ -74,43 +141,89 @@ def tally(simulation, root: Path, mapping) -> dict[str, Counter]:
                 group = counts.setdefault(group_of(label), Counter())
                 group["expected"] += len(keys)
                 group["found"] += len(keys) if outcome == "found" else 0
-        counts.setdefault("with_intron", Counter())["unexpected_rows"] += len(result["unexpected"])
+        whole = counts.setdefault("with_intron", Counter())
+        whole["unexpected_rows"] += len(result["unexpected"])
+        whole["unresolved_rows"] += len(result["unresolved"])
     return counts
+
+
+def thresholds_of(setting: str, chosen_only: bool = False) -> tuple:
+    """The sets of thresholds that one seed setting is run with."""
+    if chosen_only:
+        return (DEFAULT_THRESHOLDS,) if setting == CHOSEN else ()
+    return GRID if setting in GRID_SETTINGS else (DEFAULT_THRESHOLDS,)
+
+
+def align(simulation, root: Path, mapping) -> dict[str, str]:
+    return {
+        assembly: assembly_truth.transcript_alignments(simulation, root, assembly, mapping)
+        for assembly in assembly_truth.ASSEMBLIES
+    }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seeds", type=int, nargs="+", required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--chosen-only",
+        action="store_true",
+        help=f"run {CHOSEN} with the default thresholds and nothing else",
+    )
     arguments = parser.parse_args()
     import mappy
 
     rows: dict[tuple, Counter] = {}
     with tempfile.TemporaryDirectory() as workdir:
         for seed in arguments.seeds:
-            root = Path(workdir).resolve() / f"seed{seed}"
-            scenario = Scenario(seed=seed, long_depth=0, short_depth=0, diverged_copies=IDENTITIES)
-            simulation = write_simulation(scenario, root / "sim")
-            prepare_annotation(root / "sim/reference.fa", root / "sim/annotation.gtf", root / "ref")
-            for setting, mapping in SETTINGS.items():
-                for group, counts in tally(simulation, root, mapping).items():
-                    rows[(str(seed), setting, group)] = counts
-                    rows.setdefault(("total", setting, group), Counter()).update(counts)
+            for share in INDEL_SHARES:
+                root = Path(workdir).resolve() / f"seed{seed}.indels{share:g}"
+                scenario = Scenario(
+                    seed=seed,
+                    long_depth=0,
+                    short_depth=0,
+                    diverged_copies=IDENTITIES,
+                    diverged_indels=share,
+                )
+                simulation = write_simulation(scenario, root / "sim")
+                prepare_annotation(
+                    root / "sim/reference.fa", root / "sim/annotation.gtf", root / "ref"
+                )
+                for setting, mapping in SETTINGS.items():
+                    grid = thresholds_of(setting, arguments.chosen_only)
+                    if not grid:
+                        continue
+                    alignments = align(simulation, root, mapping)
+                    for thresholds in grid:
+                        counts = tally(simulation, root, alignments, thresholds)
+                        for group, values in counts.items():
+                            key = (f"{share:g}", setting, *(f"{t:g}" for t in thresholds), group)
+                            rows[(str(seed), *key)] = values
+                            rows.setdefault(("total", *key), Counter()).update(values)
     lines = [
-        "# made by docs/dev/benchmarks/truth_alignment_settings.py --seeds "
+        "# made by docs/dev/benchmarks/truth_alignment_settings.py"
+        + (" --chosen-only" if arguments.chosen_only else "")
+        + " --seeds "
         + " ".join(str(seed) for seed in arguments.seeds),
-        f"# mappy {mappy.__version__}, preset splice, every chain kept",
+        f"# mappy {mappy.__version__}, preset splice, every chain kept, flank 30",
         "\t".join(COLUMNS),
     ]
 
     def order(key):
-        seed, setting, group = key
-        return (seed == "total", seed, list(SETTINGS).index(setting), group)
+        seed, share, setting, aligned, gap, identity, group = key
+        place = (list(SETTINGS).index(setting), int(aligned), int(gap), float(identity), group)
+        return (seed == "total", seed, share, *place)
 
     for key in sorted(rows, key=order):
         counts = rows[key]
-        unexpected = str(counts["unexpected_rows"]) if key[2] == "with_intron" else "."
-        lines.append("\t".join((*key, str(counts["expected"]), str(counts["found"]), unexpected)))
+        whole = key[-1] == "with_intron"
+        values = (
+            counts["expected"],
+            counts["found"],
+            counts["unexpected_rows"] if whole else ".",
+            counts["unresolved_rows"] if whole else ".",
+        )
+        lines.append("\t".join((*key, *map(str, values))))
     arguments.out.parent.mkdir(parents=True, exist_ok=True)
     arguments.out.write_text("\n".join(lines) + "\n")
     return 0

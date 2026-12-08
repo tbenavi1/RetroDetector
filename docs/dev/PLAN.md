@@ -93,6 +93,8 @@ Parent recovery is scored separately, including for truncated and chimeric copie
 **Phase 6. Truth sets and accuracy.**
 - **Fly, parent detection.** PCR-confirmed line and gene pairs from Tan et al. 2016, matched to public DGRP short reads.
 - **Fly, non-reference placement.** A4-specific copies in the A4 x ISO1 F1 HiFi run, with truth built from the published A4 assembly by a method independent of RetroDetector.
+- **Design of the first truth set.** Fly first (Rhyker, 7 December 2026). The design after the review agent's review is `docs/dev/truth-sets/DESIGN.md`, and it waits for Rhyker's confirmation. Its two main rules: a copy in a strain assembly predicts that the F1 inherited it and does not show it, and a search that finds nothing leaves a junction unknown.
+- **Status.** The first script, `docs/dev/truth-sets/assembly_junctions.py`, reports where an assembly holds each junction with and without its intron. It has been run on simulated genomes only. On ten held-out seeds it found every junction of copies at 85% identity and above, 252 of 261 at 80%, and 207 of 216 at 75%, and reported nothing wrong. Matching loci between assemblies by their flanks is not built, and no real assembly has been run.
 - **Human.** HG002, with the processed-pseudogene catalogue from Feng and Li 2021.
 - Freeze each truth table before looking at calls, hold out samples, and report denominators and the unresolved fraction.
 - The Rech et al. Raleigh strains are set aside as truth for now. The review agent found only one of the eight in Tan's discovery set and none among the PCR-confirmed pairs.
@@ -120,3 +122,4 @@ Parent recovery is scored separately, including for truncated and chimeric copie
 2. **Claims not yet independently verified by Claude.** All come from the review agent with sources cited: the meaning of the four legacy `bwa mem` options, minibwa v0.7 not being flag-compatible with that command, the ten Tan et al. PCR pairs and their line numbers, HG002 being among Feng and Li's samples, and the `SRR10238607` to BioSample link.
 3. **Reference-present copies.** These could be annotated once per reference by aligning spliced transcripts to the genome, with reads used only to confirm presence and genotype. This is a proposal to evaluate in Phase 4.
 4. **Co-authors.** Scope and authorship to be confirmed by Rhyker.
+5. **Truth set design.** Rhyker to confirm `docs/dev/truth-sets/DESIGN.md`, and to decide the three points in its last section, before a run on real assemblies is specified.

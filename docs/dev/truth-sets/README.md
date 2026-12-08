@@ -2,45 +2,81 @@
 
 Scripts for building truth tables without reads. Status: developed and tested on simulated genomes only. Nothing here has been run on a real assembly yet.
 
+The design of the first truth set, with the changes of the review agent's review, is in [`DESIGN.md`](DESIGN.md). It is proposed and waits for Rhyker.
+
 ## `assembly_junctions.py`
 
 Reports where an assembly holds each annotated junction, with and without its intron.
 
 ```
-minimap2 -a -x splice -k 11 -w 3 --eqx -P ASSEMBLY.fa TRANSCRIPTS.fa \
+minimap2 -a -x splice -k 9 -w 3 --eqx -P ASSEMBLY.fa TRANSCRIPTS.fa \
     | python docs/dev/truth-sets/assembly_junctions.py JUNCTIONS.tsv OUT_PREFIX
 ```
 
 - `TRANSCRIPTS.fa` and `JUNCTIONS.tsv` are the spliced FASTA and the junction table of `retrodetector prepare-annotation`.
 - Add `--annotated-assembly` when the assembly is the one the annotation belongs to. The script then says which alignments lie at the gene itself.
-- The output columns and the meaning of each state are in the docstring of the script.
+- The output columns, the rules, and the meaning of each state are in the docstring of the script.
 
-A retrocopy shows up as an alignment whose junctions are all `no_intron`. The parent gene, and a duplicate that kept its introns, show up as `intron_like`. An intron that is deleted at the parent gene is a single `no_intron` junction in an alignment that is otherwise `intron_like`.
+Three files are written:
 
-### Why `-k 11 -w 3` and `-P`
+- `OUT_PREFIX.junctions.tsv` has one row per junction and place.
+- `OUT_PREFIX.per_junction.tsv` has one row for every junction of the junction table, with the number of places found in each state. A junction with no place without its intron is **not** thereby known to have none. The search can miss a copy, and an assembly can lack it.
+- `OUT_PREFIX.summary.json` has the settings and counts.
 
-- `-P` keeps every chain. Without it minimap2 drops alignments that score much less than the best one, and a diverged copy scores much less than the parent gene.
-- The default seeds of the splice preset (`-k 15 -w 5`) miss diverged copies. In simulation, with copies that differ from their parent by substitutions:
+A retrocopy shows up as an alignment whose junctions are all `no_intron`. The parent gene, and a duplicate that kept its introns, show up as `intron_like`. An intron that is deleted at the parent gene is a single `no_intron` junction in an alignment that is otherwise `intron_like`. A row in the state `other_gap` says that the alignment cannot tell.
 
-| Seeds | 99% | 95% | 90% | 85% | 80% | 75% |
-|---|---|---|---|---|---|---|
-| `-k 15 -w 5` (default) | 42 of 42 | 42 of 42 | 27 of 30 | 54 of 63 | 27 of 54 | 45 of 54 |
-| `-k 13 -w 5` | 42 of 42 | 42 of 42 | 27 of 30 | 54 of 63 | 36 of 54 | 45 of 54 |
-| `-k 11 -w 5` | 42 of 42 | 42 of 42 | 30 of 30 | 54 of 63 | 54 of 54 | 45 of 54 |
-| `-k 11 -w 3` | 42 of 42 | 42 of 42 | 30 of 30 | 63 of 63 | 54 of 54 | 54 of 54 |
-| `-k 9 -w 3` | 42 of 42 | 42 of 42 | 30 of 30 | 63 of 63 | 54 of 54 | 54 of 54 |
+### Settings
 
-Junctions of diverged copies found, of those the simulation holds, in the reference and both haplotypes of seeds 11 to 15. At every setting all 306 junctions of exact copies and all 1,289 junctions with their intron were found, and no row was reported that the simulation does not hold. A copy is counted once per assembly it is in, so each count is a multiple of three. The table per seed is `docs/dev/benchmarks/truth_alignment_settings/junctions.tsv`, written by the script next to that directory.
+All of these are trial settings, chosen on simulated genomes.
+
+| Setting | Value | Why |
+|---|---|---|
+| `-P` | on | Keeps every chain. Without it minimap2 drops alignments that score much less than the best one, and a diverged copy scores much less than the parent gene. |
+| `-k 9 -w 3` | | The default seeds of the splice preset (`-k 15 -w 5`) miss diverged copies. See the table below. |
+| `--flank` | 30 | Transcript bases looked at on each side of the junction. |
+| `--min-aligned` | 20 | With 30, most junctions of diverged copies with insertions and deletions are lost. With 10, no more are found than with 20. |
+| `--max-gap` | 10 | With 3, a few junctions next to a deletion are lost. 0 is unusable. |
+| `--min-flank-identity` | 0.5 | Keeps out an alignment that runs on past the end of a copy. Every true junction had at least 0.55. With 0.7, junctions of copies at 80% and 75% are lost. |
+| `--max-shift` | 10 | An aligner can place an intron a few bases beside the annotated junction, or split it in two. Without this rule such an intron was reported as missing at the gene itself. |
+
+Junctions of diverged copies found, of those the simulation holds, in the reference and both haplotypes of seeds 11 to 15, by the seeds of the alignment and the share of the differences that are insertions or deletions:
+
+| Seeds | Indel share | 99% | 95% | 90% | 85% | 80% | 75% |
+|---|---|---|---|---|---|---|---|
+| `-k 15 -w 5` (default) | 0 | 42 of 42 | 42 of 42 | 27 of 30 | 54 of 63 | 27 of 54 | 45 of 54 |
+| `-k 11 -w 3` | 0 | 42 of 42 | 42 of 42 | 30 of 30 | 63 of 63 | 54 of 54 | 54 of 54 |
+| `-k 9 -w 3` | 0 | 42 of 42 | 42 of 42 | 30 of 30 | 63 of 63 | 54 of 54 | 54 of 54 |
+| `-k 15 -w 5` (default) | 0.2 | 42 of 42 | 42 of 42 | 30 of 30 | 63 of 63 | 42 of 54 | 27 of 54 |
+| `-k 11 -w 3` | 0.2 | 42 of 42 | 42 of 42 | 30 of 30 | 63 of 63 | 51 of 54 | 54 of 54 |
+| `-k 9 -w 3` | 0.2 | 42 of 42 | 42 of 42 | 30 of 30 | 63 of 63 | 54 of 54 | 54 of 54 |
+| `-k 15 -w 5` (default) | 0.4 | 42 of 42 | 42 of 42 | 30 of 30 | 63 of 63 | 45 of 54 | 42 of 54 |
+| `-k 11 -w 3` | 0.4 | 42 of 42 | 42 of 42 | 30 of 30 | 63 of 63 | 45 of 54 | 54 of 54 |
+| `-k 9 -w 3` | 0.4 | 42 of 42 | 42 of 42 | 30 of 30 | 63 of 63 | 54 of 54 | 54 of 54 |
+
+At every one of these settings all 306 junctions of exact copies and all 1,289 junctions with their intron were found, and no row was wrong or unresolved. A copy is counted once per assembly it is in, so each count is a multiple of three.
+
+### Seeds that were not used to choose the settings
+
+`-k 9 -w 3` with the default thresholds, summed over the three shares of insertions and deletions:
+
+| Seeds | Role | 99% to 85% | 80% | 75% | Exact copies | With intron | Wrong rows | Unresolved rows |
+|---|---|---|---|---|---|---|---|---|
+| 21 to 40 | Led to three changes of the script | 2,547 of 2,547 | 642 of 648 | 624 of 639 | 2,907 of 2,907 | 14,700 of 14,703 | 3 | 3 |
+| 41 to 50 | Held out, run once after the last change | 1,242 of 1,242 | 252 of 261 | 207 of 216 | 1,464 of 1,464 | 7,269 of 7,269 | 0 | 0 |
+
+The held-out misses are whole copies for which the aligner reported no alignment: short transcripts at 80% and 75%. What the later seeds showed is described in section 9 of the design.
+
+The tables per seed are in `docs/dev/benchmarks/truth_alignment_settings/`, written by the script next to that directory: `junctions.tsv` (seeds 11 to 15, every setting), `later_seeds.tsv`, and `held_out_seeds.tsv`.
 
 ### What the simulation does not tell us
 
-- **Repeats and gene families.** The simulated genome is random sequence. On a real genome, `-k 11 -w 3 -P` will produce many more chains, and some will be paralogs. Time, memory, and the number of unexpected rows have to be measured on the real assemblies.
-- **Insertions and deletions.** The diverged copies differ by substitutions only.
-- **Position.** In a diverged copy the aligner can place a junction a base or two to the side. The comparison with the simulation allows 3 bases.
-- **Thresholds.** `--flank 30 --min-aligned 20 --max-gap 10` are first choices. They are not tuned.
+- **Repeats and gene families.** The simulated genome is random sequence. On a real genome, `-k 9 -w 3 -P` will produce many more chains, and some will be paralogs. Time, memory, and the number of wrong rows have to be measured on the real assemblies.
+- **Real splice sites.** The simulated introns start with GT and end with AG, and nothing else about them resembles a splice site. How often an aligner places a real intron beside the annotated junction is not known.
+- **Position.** In a diverged copy the aligner can place a junction a few bases to the side. The comparison with the simulation allows 3 bases, and one junction in seeds 21 to 40 lay 4 away.
 
 ## Still to come
 
-- Joining the tables of two assemblies into classes: copy in both, in one only, and intron missing at the parent in one.
-- A best-parent assignment when several transcripts align to one place.
-- The run specification for the real assemblies. It waits for the design review.
+- Joining the tables of two assemblies into locus alleles, matched by their flanks: copy in both, in one only, and intron missing at the parent in one. This is also what tells an empty site from a place that was not found.
+- Storing all plausible parents when several transcripts align to one place.
+- An independent search of the joined exon ends, as a check on this one.
+- The run specification for the real assemblies. It waits for Rhyker's decision on the design.

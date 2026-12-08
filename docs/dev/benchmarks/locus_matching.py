@@ -9,19 +9,22 @@ alignments. The comparison opens the simulation's own truth afterward. It uses t
 code as the test suite (``tests/assembly_truth.py``) and needs mappy. The published
 tables were made with mappy 2.31.
 
-    python docs/dev/benchmarks/locus_matching.py --seeds 11 12 13 14 15 $(seq 21 40) \\
+    python docs/dev/benchmarks/locus_matching.py \\
+        --seeds 11 12 13 14 15 $(seq 21 40) $(seq 61 80) \\
         --out docs/dev/benchmarks/locus_matching/places.tsv
 
-    python docs/dev/benchmarks/locus_matching.py --seeds $(seq 61 70) \\
+    python docs/dev/benchmarks/locus_matching.py --seeds $(seq 81 90) \\
         --out docs/dev/benchmarks/locus_matching/held_out_seeds.tsv
 
-Seeds 11 to 15 and 21 to 40 were used while the script was written and its thresholds
-were set. Seeds 61 to 70 were run once, after the last change, and nothing was changed
-afterward.
+Seeds 11 to 15, 21 to 40, and 61 to 80 were used while the script was written and
+changed. Seeds 81 to 90 were run once, after the last change, and nothing was changed
+afterward. Seeds 61 to 70 and 71 to 80 were held out for two earlier versions of the
+script, which looked only at the number of bases between the flanks. Their results are
+in ``docs/dev/truth-sets/DESIGN.md``.
 
-One row per seed, indel share, pair of assemblies, expected state, reported state, and
-reason, and a ``total`` over the seeds and pairs. The unit is one place of the source
-assembly, looked up in one other assembly.
+One row per seed, indel share, pair of assemblies, expected state, reported state,
+reason, and destination, and a ``total`` over the seeds and pairs. The unit is one place
+of the source assembly, looked up in one other assembly.
 
 ``expected``
     What the other assembly holds, from the simulation: ``occupied`` when it has the
@@ -31,6 +34,14 @@ assembly, looked up in one other assembly.
 ``reported`` and ``reason``
     The state and reason of the script. ``unknown`` and ``unresolved`` say that the
     script cannot tell. Any other state that differs from ``expected`` is wrong.
+``destination``
+    Whether the stretch of the other assembly that the script names is the right one:
+    ``right`` when it lies on the same contig as the event in that assembly and holds at
+    least half of it (the copy, the introns, or the two bases on either side of the
+    point where the copy would be), ``wrong`` when it does not, and ``.`` when the
+    script names no stretch. A state can
+    agree with ``expected`` at the wrong place, for example at another copy of the same
+    gene. Such a row is wrong.
 
 The simulated contigs are about 70,000 bases long and hold some twenty events each
 sample, so flanks often run into the end of a contig or into another event. The share
@@ -55,11 +66,22 @@ from retrodetector.simulate import Scenario, write_simulation  # noqa: E402
 
 IDENTITIES = (0.99, 0.95, 0.9, 0.85, 0.8, 0.75)
 INDEL_SHARES = (0.0, 0.2)
-COLUMNS = ("seed", "indel_share", "source", "other", "expected", "reported", "reason", "places")
+COLUMNS = (
+    "seed",
+    "indel_share",
+    "source",
+    "other",
+    "expected",
+    "reported",
+    "reason",
+    "destination",
+    "places",
+)
 
 
 def tally(simulation, root: Path) -> Counter:
-    """(source, other, expected, reported, reason) to a number of places, for one simulation."""
+    """(source, other, expected, reported, reason, destination) to a number of places,
+    for one simulation."""
     places = {}
     for assembly in assembly_truth.ASSEMBLIES:
         assembly_truth.junction_rows(simulation, root, assembly)
@@ -68,8 +90,9 @@ def tally(simulation, root: Path) -> Counter:
     for source, other in itertools.permutations(assembly_truth.ASSEMBLIES, 2):
         expected = assembly_truth.expected_alleles(simulation, source, other, places[source])
         for row in assembly_truth.alleles_at(root, source, other):
-            wanted = expected[row["place_id"]][1]
-            counts[(source, other, wanted, row["state"], row["reason"])] += 1
+            _label, wanted, where = expected[row["place_id"]]
+            found = assembly_truth.destination(row, where)
+            counts[(source, other, wanted, row["state"], row["reason"], found)] += 1
     return counts
 
 

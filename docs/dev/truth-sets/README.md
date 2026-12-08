@@ -85,33 +85,37 @@ python docs/dev/truth-sets/locus_alleles.py places A.junctions.tsv A.fa A
 minimap2 -a --eqx -x asm20 -s 100 -N 20 A.fa A.flanks.fa > A.flanks.on_A.sam
 minimap2 -a --eqx -x asm20 -s 100 -N 20 B.fa A.flanks.fa > A.flanks.on_B.sam
 
-python docs/dev/truth-sets/locus_alleles.py compare A.places.tsv \
-    A.flanks.on_A.sam A.flanks.on_B.sam A_at_B \
+python docs/dev/truth-sets/locus_alleles.py compare A.places.tsv A_at_B \
+    --own-sam A.flanks.on_A.sam --other-sam A.flanks.on_B.sam \
+    --source-assembly A.fa --other-assembly B.fa \
+    --other-junctions B.junctions.tsv \
     --other-places B.places.tsv --annotation JUNCTIONS.tsv
 ```
 
-- `A.junctions.tsv` is the table of `assembly_junctions.py` for assembly A.
+- `A.junctions.tsv` and `B.junctions.tsv` are the tables of `assembly_junctions.py` for the two assemblies, made with the same annotation and settings.
 - `--other-places` is the places table of assembly B, and `--annotation` the junction table of `prepare-annotation`, given when B is the annotated assembly.
 - The states, the reasons, and every threshold are in the docstring of the script.
 
+A state is given when three things agree: the number of bases between the flanks (`size_fits` lists the states it fits, and it can fit two), whether the place's sequence lies between them in B (`shared_sequence`), and what `assembly_junctions.py` found there in B for the junctions of the place.
+
 | State | What assembly B holds between the flanks |
 |---|---|
-| `occupied` | As many bases as A: the place is there too. |
-| `empty` | Fewer by about the length of the place: nothing where A has it. |
-| `with_introns` | More by the annotated introns: the same exons with their introns. With `--annotation`, `at_annotated_gene` says whether this is the gene itself. |
-| `unresolved` | Both flanks are placed, and the size fits none of these. |
-| `unknown` | A flank is missing, cannot be placed, or can be placed more than once. |
+| `occupied` | As many bases as A, the place's sequence, and its junctions without their introns: the place is there too. |
+| `empty` | Fewer bases by about the length of the place, none of its sequence, none of its junctions, and no gap: nothing where A has it. |
+| `with_introns` | More bases by the annotated introns, the place's sequence, and its junctions with their introns: the same exons with their introns. With `--annotation`, `at_annotated_gene` says whether one of those introns lies exactly where it is annotated, which is the gene itself. |
+| `unresolved` | Both flanks are placed, and the three do not agree. The reason says how. |
+| `unknown` | A flank is missing, cannot be placed, or can be placed more than once, or an N lies between the flanks. |
 
 A place that is `unknown` or `unresolved` in B is **not** thereby absent from B. Only `empty` says that, and only for the one site.
 
 Places of one assembly looked up in another, over the six pairs of the simulated reference and haplotypes and two shares of insertions and deletions:
 
-| Seeds | Role | Stated and right | Stated and wrong | Unresolved | Unknown |
+| Seeds | Role | Stated, and right in state and place | Stated and wrong | Unresolved | Unknown |
 |---|---|---|---|---|---|
-| 11 to 15, 21 to 40, and 61 to 70 | Used while the script was written | 4,110 | 0 | 0 | 754 |
-| 71 to 80 | Held out, run once after the last change | 1,092 | 0 | 0 | 300 |
+| 11 to 15, 21 to 40, and 61 to 80 | Used while the script was written and changed | 5,202 | 0 | 0 | 1,056 |
+| 81 to 90 | Held out, run once after the last change | 1,148 | 0 | 0 | 240 |
 
-The unknown places have a flank at the end of a contig or a flank that another simulated event runs into. The simulated contigs are short and crowded, and every flank in them is unique, so neither the share of unknown places nor the absence of wrong ones carries over to a real genome. The tables per seed are in `docs/dev/benchmarks/locus_matching/`.
+"Right in place" means that the stretch of B that the script names is where the simulation put the event in B, or where the copy would be. The unknown places have a flank at the end of a contig (142 of the 240) or a flank that another simulated event runs into (98). The simulated contigs are short and crowded, every flank in them is unique, and the two haplotypes differ by the events only. So neither the share of unknown places nor the absence of wrong ones carries over to a real genome. Gaps, a deletion beside a copy, and other sequence in place of a copy are covered by constructed tests, not by the simulation. The tables per seed are in `docs/dev/benchmarks/locus_matching/`.
 
 ## Still to come
 

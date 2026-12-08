@@ -1,6 +1,6 @@
 # Design of the first truth set
 
-**Status: proposed, 7 December 2026. The review agent supports it. Rhyker has not confirmed it yet.** No run on a real assembly is specified until he has.
+**Status: confirmed by Rhyker on 8 December 2026**, with the review agent's answers to the three points of section 11. The run specification for the real assemblies follows once loci can be matched between assemblies (section 10).
 
 This records the design after two reviews by the review agent, both on Rhyker's computer under `Claude outputs/`: the review of the proposal (`RetroDetector truth set proposal review 2026-12-07.md`), and the review of pull requests 15 to 19 (`RetroDetector PR15 through PR19 review and truth set decisions.md`), which supports the design and answers the three open points of section 11. Rhyker chose the fly as the first truth set on 7 December 2026. Everything else here is the proposal with the reviews' changes.
 
@@ -157,10 +157,10 @@ What the simulation cannot show: the simulated genome is random sequence with no
 3. The independent nucleotide search of section 7.
 4. The run specification for the real assemblies. It follows this design once Rhyker has confirmed it.
 
-## 11. For Rhyker to decide
+## 11. Decisions
 
-The review agent's answers are given with each point. They are recommendations until Rhyker confirms them.
+Rhyker decided these three points on 8 December 2026, as the review agent recommended.
 
-1. **Whether this design stands**, with the two rule changes of the first review: a strain assembly predicts the F1, and a no-hit is unknown. *Review agent: yes. Keep confirmation in the sample in its own evidence column, and freeze rules, masks, candidate list, and the whole-family holdout before tuning.*
-2. **Whether the older A4 assembly and the older A4 short reads are in the first run.** *Review agent: the older assembly in the first run, as a cross-check on a panel chosen in advance. The older short reads in a second run, for robustness across stocks and library preparations. The first short-read comparison uses the newer A4 library and its ISO1 control.*
-3. **Whether the Bai et al. retrogenes are added as external positives in the first version.** *Review agent: all 97 as a frozen panel of candidates, each scored only after it is verified, and kept out of the choice of mapping settings.*
+1. **The design stands**, with the two rule changes of the first review: a strain assembly predicts the F1, and a no-hit is unknown. Confirmation in the sample is kept in its own evidence column. Rules, masks, candidate list, and the whole-family holdout are frozen before tuning.
+2. **The older A4 assembly is in the first run**, as a cross-check on a panel chosen in advance. **The older A4 short reads are in a second run**, for robustness across stocks and library preparations. The first short-read comparison uses the newer A4 library and its ISO1 control.
+3. **All 97 Bai et al. retrogenes are a frozen panel of candidates.** Each is scored only after it is verified, and the panel is kept out of the choice of mapping settings.

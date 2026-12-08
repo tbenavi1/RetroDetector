@@ -2,7 +2,7 @@
 
 Scripts for building truth tables without reads. Status: developed and tested on simulated genomes only. Nothing here has been run on a real assembly yet.
 
-The design of the first truth set, with the changes of the review agent's review, is in [`DESIGN.md`](DESIGN.md). It is proposed and waits for Rhyker.
+The design of the first truth set, with the changes of the review agent's review, is in [`DESIGN.md`](DESIGN.md). Rhyker confirmed it on 8 December 2026.
 
 ## `assembly_junctions.py`
 
@@ -80,4 +80,4 @@ The tables per seed are in `docs/dev/benchmarks/truth_alignment_settings/`, writ
 - Joining the tables of two assemblies into locus alleles, matched by their flanks: copy in both, in one only, and intron missing at the parent in one. This is also what tells an empty site from a place that was not found.
 - Storing all plausible parents when several transcripts align to one place.
 - An independent search of the joined exon ends, as a check on this one.
-- The run specification for the real assemblies. It waits for Rhyker's decision on the design.
+- The run specification for the real assemblies.

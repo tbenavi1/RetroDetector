@@ -584,6 +584,16 @@ def test_diverged_copies_that_cannot_be_built_are_errors(values):
         build_simulation(replace(SMALL, diverged_copies=values))
 
 
+def test_diverged_copies_that_would_share_a_name_are_an_error():
+    """Two values that differ and are written alike would give two events one label."""
+    assert diverged_label(0.8500001) == diverged_label(0.8500002) == "ref_diverged_85"
+    with pytest.raises(SimulationError, match="named ref_diverged_85"):
+        build_simulation(replace(SMALL, diverged_copies=(0.8500001, 0.8500002)))
+    # values that are written differently are fine, however close
+    close = build_simulation(replace(SMALL, diverged_copies=(0.85, 0.8501)))
+    assert {event.label for event in close.events} >= {"ref_diverged_85", "ref_diverged_85.01"}
+
+
 def test_diverged_copies_on_the_command_line(tmp_path, capsys):
     arguments = ["simulate", "-o", str(tmp_path / "sim"), "--long-depth", "0", "--short-depth", "0"]
     assert main([*arguments, "--diverged-copies", "0.9", "0.8"]) == 0

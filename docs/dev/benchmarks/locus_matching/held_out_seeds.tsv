@@ -1,492 +1,454 @@
-# made by docs/dev/benchmarks/locus_matching.py --seeds 71 72 73 74 75 76 77 78 79 80
-seed	indel_share	source	other	expected	reported	reason	places
-71	0	haplotype1	haplotype2	empty	empty	.	3
-71	0	haplotype1	haplotype2	occupied	occupied	.	6
-71	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	2
-71	0	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	2
-71	0	haplotype1	haplotype2	with_introns	with_introns	.	1
-71	0	haplotype1	reference	empty	empty	.	4
-71	0	haplotype1	reference	occupied	occupied	.	5
-71	0	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	2
-71	0	haplotype1	reference	occupied	unknown	left_flank_not_placed	2
-71	0	haplotype1	reference	with_introns	with_introns	.	1
-71	0	haplotype2	haplotype1	empty	empty	.	2
-71	0	haplotype2	haplotype1	occupied	occupied	.	6
-71	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	2
-71	0	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	2
-71	0	haplotype2	reference	empty	empty	.	3
-71	0	haplotype2	reference	occupied	occupied	.	5
-71	0	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	2
-71	0	haplotype2	reference	occupied	unknown	left_flank_not_placed	2
-71	0	reference	haplotype1	occupied	occupied	.	5
-71	0	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	2
-71	0	reference	haplotype1	occupied	unknown	left_flank_not_placed	2
-71	0	reference	haplotype2	occupied	occupied	.	5
-71	0	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	2
-71	0	reference	haplotype2	occupied	unknown	left_flank_not_placed	2
-71	0.2	haplotype1	haplotype2	empty	empty	.	3
-71	0.2	haplotype1	haplotype2	occupied	occupied	.	8
-71	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-71	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	1
-71	0.2	haplotype1	haplotype2	with_introns	with_introns	.	1
-71	0.2	haplotype1	reference	empty	empty	.	4
-71	0.2	haplotype1	reference	occupied	occupied	.	6
-71	0.2	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	1
-71	0.2	haplotype1	reference	occupied	unknown	left_flank_not_placed	2
-71	0.2	haplotype1	reference	with_introns	with_introns	.	1
-71	0.2	haplotype2	haplotype1	empty	empty	.	2
-71	0.2	haplotype2	haplotype1	occupied	occupied	.	8
-71	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-71	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	1
-71	0.2	haplotype2	reference	empty	empty	.	3
-71	0.2	haplotype2	reference	occupied	occupied	.	7
-71	0.2	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	1
-71	0.2	haplotype2	reference	occupied	unknown	left_flank_not_placed	1
-71	0.2	reference	haplotype1	occupied	occupied	.	6
-71	0.2	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-71	0.2	reference	haplotype1	occupied	unknown	left_flank_not_placed	2
-71	0.2	reference	haplotype2	occupied	occupied	.	7
-71	0.2	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-71	0.2	reference	haplotype2	occupied	unknown	left_flank_not_placed	1
-72	0	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	2
-72	0	haplotype1	haplotype2	empty	unknown	left_flank_not_placed	1
-72	0	haplotype1	haplotype2	occupied	occupied	.	9
-72	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-72	0	haplotype1	haplotype2	with_introns	with_introns	.	1
-72	0	haplotype1	reference	empty	empty	.	1
-72	0	haplotype1	reference	empty	unknown	left_flank_at_contig_end	3
-72	0	haplotype1	reference	occupied	occupied	.	8
-72	0	haplotype1	reference	occupied	unknown	left_flank_not_placed	1
-72	0	haplotype1	reference	with_introns	with_introns	.	1
-72	0	haplotype2	haplotype1	empty	empty	.	1
-72	0	haplotype2	haplotype1	empty	unknown	right_flank_not_placed	1
-72	0	haplotype2	haplotype1	occupied	occupied	.	9
-72	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-72	0	haplotype2	reference	empty	empty	.	2
-72	0	haplotype2	reference	empty	unknown	left_flank_at_contig_end	1
-72	0	haplotype2	reference	occupied	occupied	.	8
-72	0	haplotype2	reference	occupied	unknown	left_flank_not_placed	1
-72	0	reference	haplotype1	occupied	occupied	.	8
-72	0	reference	haplotype1	occupied	unknown	left_flank_not_placed	1
-72	0	reference	haplotype2	occupied	occupied	.	8
-72	0	reference	haplotype2	occupied	unknown	left_flank_not_placed	1
-72	0.2	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	2
-72	0.2	haplotype1	haplotype2	empty	unknown	left_flank_not_placed	1
-72	0.2	haplotype1	haplotype2	occupied	occupied	.	7
-72	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-72	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	2
-72	0.2	haplotype1	haplotype2	with_introns	with_introns	.	1
-72	0.2	haplotype1	reference	empty	empty	.	1
-72	0.2	haplotype1	reference	empty	unknown	left_flank_at_contig_end	3
-72	0.2	haplotype1	reference	occupied	occupied	.	8
-72	0.2	haplotype1	reference	occupied	unknown	left_flank_not_placed	1
-72	0.2	haplotype1	reference	with_introns	with_introns	.	1
-72	0.2	haplotype2	haplotype1	empty	empty	.	1
-72	0.2	haplotype2	haplotype1	empty	unknown	right_flank_not_placed	1
-72	0.2	haplotype2	haplotype1	occupied	occupied	.	7
-72	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-72	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	2
-72	0.2	haplotype2	reference	empty	empty	.	2
-72	0.2	haplotype2	reference	empty	unknown	left_flank_at_contig_end	1
-72	0.2	haplotype2	reference	occupied	occupied	.	8
-72	0.2	haplotype2	reference	occupied	unknown	left_flank_not_placed	1
-72	0.2	reference	haplotype1	occupied	occupied	.	8
-72	0.2	reference	haplotype1	occupied	unknown	left_flank_not_placed	1
-72	0.2	reference	haplotype2	occupied	occupied	.	8
-72	0.2	reference	haplotype2	occupied	unknown	left_flank_not_placed	1
-73	0	haplotype1	haplotype2	empty	empty	.	2
-73	0	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	1
-73	0	haplotype1	haplotype2	occupied	occupied	.	8
-73	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-73	0	haplotype1	haplotype2	occupied	unknown	right_flank_not_placed	1
-73	0	haplotype1	haplotype2	with_introns	with_introns	.	1
-73	0	haplotype1	reference	empty	empty	.	3
-73	0	haplotype1	reference	empty	unknown	left_flank_at_contig_end	1
-73	0	haplotype1	reference	occupied	occupied	.	6
-73	0	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	1
-73	0	haplotype1	reference	occupied	unknown	left_flank_not_placed	1
-73	0	haplotype1	reference	occupied	unknown	right_flank_not_placed	1
-73	0	haplotype1	reference	with_introns	with_introns	.	1
-73	0	haplotype2	haplotype1	empty	empty	.	1
-73	0	haplotype2	haplotype1	empty	unknown	left_flank_at_contig_end	1
-73	0	haplotype2	haplotype1	occupied	occupied	.	8
-73	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-73	0	haplotype2	haplotype1	occupied	unknown	right_flank_not_placed	1
-73	0	haplotype2	reference	empty	empty	.	2
-73	0	haplotype2	reference	empty	unknown	left_flank_at_contig_end	1
-73	0	haplotype2	reference	occupied	occupied	.	7
-73	0	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	1
-73	0	haplotype2	reference	occupied	unknown	left_flank_not_placed	1
-73	0	reference	haplotype1	occupied	occupied	.	6
-73	0	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-73	0	reference	haplotype1	occupied	unknown	left_flank_not_placed	1
-73	0	reference	haplotype1	occupied	unknown	right_flank_not_placed	1
-73	0	reference	haplotype2	occupied	occupied	.	7
-73	0	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-73	0	reference	haplotype2	occupied	unknown	left_flank_not_placed	1
-73	0.2	haplotype1	haplotype2	empty	empty	.	2
-73	0.2	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	1
-73	0.2	haplotype1	haplotype2	occupied	occupied	.	8
-73	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-73	0.2	haplotype1	haplotype2	occupied	unknown	right_flank_not_placed	1
-73	0.2	haplotype1	haplotype2	with_introns	with_introns	.	1
-73	0.2	haplotype1	reference	empty	empty	.	3
-73	0.2	haplotype1	reference	empty	unknown	left_flank_at_contig_end	1
-73	0.2	haplotype1	reference	occupied	occupied	.	6
-73	0.2	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	1
-73	0.2	haplotype1	reference	occupied	unknown	left_flank_not_placed	1
-73	0.2	haplotype1	reference	occupied	unknown	right_flank_not_placed	1
-73	0.2	haplotype1	reference	with_introns	with_introns	.	1
-73	0.2	haplotype2	haplotype1	empty	empty	.	1
-73	0.2	haplotype2	haplotype1	empty	unknown	left_flank_at_contig_end	1
-73	0.2	haplotype2	haplotype1	occupied	occupied	.	8
-73	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-73	0.2	haplotype2	haplotype1	occupied	unknown	right_flank_not_placed	1
-73	0.2	haplotype2	reference	empty	empty	.	2
-73	0.2	haplotype2	reference	empty	unknown	left_flank_at_contig_end	1
-73	0.2	haplotype2	reference	occupied	occupied	.	7
-73	0.2	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	1
-73	0.2	haplotype2	reference	occupied	unknown	left_flank_not_placed	1
-73	0.2	reference	haplotype1	occupied	occupied	.	6
-73	0.2	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-73	0.2	reference	haplotype1	occupied	unknown	left_flank_not_placed	1
-73	0.2	reference	haplotype1	occupied	unknown	right_flank_not_placed	1
-73	0.2	reference	haplotype2	occupied	occupied	.	7
-73	0.2	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-73	0.2	reference	haplotype2	occupied	unknown	left_flank_not_placed	1
-74	0	haplotype1	haplotype2	empty	empty	.	3
-74	0	haplotype1	haplotype2	occupied	occupied	.	9
-74	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-74	0	haplotype1	haplotype2	with_introns	with_introns	.	1
-74	0	haplotype1	reference	empty	empty	.	4
-74	0	haplotype1	reference	occupied	occupied	.	8
-74	0	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	1
-74	0	haplotype1	reference	with_introns	with_introns	.	1
-74	0	haplotype2	haplotype1	empty	empty	.	1
-74	0	haplotype2	haplotype1	empty	unknown	left_flank_at_contig_end	1
-74	0	haplotype2	haplotype1	occupied	occupied	.	7
-74	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-74	0	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	2
-74	0	haplotype2	reference	empty	empty	.	2
-74	0	haplotype2	reference	empty	unknown	left_flank_at_contig_end	1
-74	0	haplotype2	reference	occupied	occupied	.	8
-74	0	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	1
-74	0	reference	haplotype1	occupied	occupied	.	6
-74	0	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-74	0	reference	haplotype1	occupied	unknown	left_flank_not_placed	2
-74	0	reference	haplotype2	occupied	occupied	.	8
-74	0	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-74	0.2	haplotype1	haplotype2	empty	empty	.	3
-74	0.2	haplotype1	haplotype2	occupied	occupied	.	9
-74	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-74	0.2	haplotype1	haplotype2	with_introns	with_introns	.	1
-74	0.2	haplotype1	reference	empty	empty	.	4
-74	0.2	haplotype1	reference	occupied	occupied	.	7
-74	0.2	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	1
-74	0.2	haplotype1	reference	occupied	unknown	left_flank_not_placed	1
-74	0.2	haplotype1	reference	with_introns	with_introns	.	1
-74	0.2	haplotype2	haplotype1	empty	empty	.	1
-74	0.2	haplotype2	haplotype1	empty	unknown	left_flank_at_contig_end	1
-74	0.2	haplotype2	haplotype1	occupied	occupied	.	9
-74	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-74	0.2	haplotype2	reference	empty	empty	.	2
-74	0.2	haplotype2	reference	empty	unknown	left_flank_at_contig_end	1
-74	0.2	haplotype2	reference	occupied	occupied	.	7
-74	0.2	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	1
-74	0.2	haplotype2	reference	occupied	unknown	left_flank_not_placed	1
-74	0.2	reference	haplotype1	occupied	occupied	.	7
-74	0.2	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-74	0.2	reference	haplotype1	occupied	unknown	left_flank_not_placed	1
-74	0.2	reference	haplotype2	occupied	occupied	.	7
-74	0.2	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-74	0.2	reference	haplotype2	occupied	unknown	left_flank_not_placed	1
-75	0	haplotype1	haplotype2	empty	empty	.	1
-75	0	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	1
-75	0	haplotype1	haplotype2	empty	unknown	left_flank_not_placed	1
-75	0	haplotype1	haplotype2	occupied	occupied	.	9
-75	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-75	0	haplotype1	haplotype2	with_introns	with_introns	.	1
-75	0	haplotype1	reference	empty	empty	.	3
-75	0	haplotype1	reference	empty	unknown	left_flank_at_contig_end	1
-75	0	haplotype1	reference	occupied	occupied	.	7
-75	0	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	1
-75	0	haplotype1	reference	occupied	unknown	right_flank_not_placed	1
-75	0	haplotype1	reference	with_introns	with_introns	.	1
-75	0	haplotype2	haplotype1	empty	empty	.	1
-75	0	haplotype2	haplotype1	empty	unknown	left_flank_not_placed	1
-75	0	haplotype2	haplotype1	occupied	occupied	.	9
-75	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-75	0	haplotype2	reference	empty	empty	.	3
-75	0	haplotype2	reference	occupied	occupied	.	7
-75	0	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	1
-75	0	haplotype2	reference	occupied	unknown	right_flank_not_placed	1
-75	0	reference	haplotype1	occupied	occupied	.	7
-75	0	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-75	0	reference	haplotype1	occupied	unknown	right_flank_not_placed	1
-75	0	reference	haplotype2	occupied	occupied	.	7
-75	0	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-75	0	reference	haplotype2	occupied	unknown	right_flank_not_placed	1
-75	0.2	haplotype1	haplotype2	empty	empty	.	1
-75	0.2	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	1
-75	0.2	haplotype1	haplotype2	empty	unknown	left_flank_not_placed	1
-75	0.2	haplotype1	haplotype2	occupied	occupied	.	8
-75	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-75	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	1
-75	0.2	haplotype1	haplotype2	with_introns	with_introns	.	1
-75	0.2	haplotype1	reference	empty	empty	.	3
-75	0.2	haplotype1	reference	empty	unknown	left_flank_at_contig_end	1
-75	0.2	haplotype1	reference	occupied	occupied	.	6
-75	0.2	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	1
-75	0.2	haplotype1	reference	occupied	unknown	left_flank_not_placed	1
-75	0.2	haplotype1	reference	occupied	unknown	right_flank_not_placed	1
-75	0.2	haplotype1	reference	with_introns	with_introns	.	1
-75	0.2	haplotype2	haplotype1	empty	empty	.	1
-75	0.2	haplotype2	haplotype1	empty	unknown	left_flank_not_placed	1
-75	0.2	haplotype2	haplotype1	occupied	occupied	.	8
-75	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-75	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	1
-75	0.2	haplotype2	reference	empty	empty	.	3
-75	0.2	haplotype2	reference	occupied	occupied	.	7
-75	0.2	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	1
-75	0.2	haplotype2	reference	occupied	unknown	right_flank_not_placed	1
-75	0.2	reference	haplotype1	occupied	occupied	.	6
-75	0.2	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-75	0.2	reference	haplotype1	occupied	unknown	left_flank_not_placed	1
-75	0.2	reference	haplotype1	occupied	unknown	right_flank_not_placed	1
-75	0.2	reference	haplotype2	occupied	occupied	.	7
-75	0.2	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-75	0.2	reference	haplotype2	occupied	unknown	right_flank_not_placed	1
-76	0	haplotype1	haplotype2	empty	empty	.	2
-76	0	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	1
-76	0	haplotype1	haplotype2	occupied	occupied	.	10
-76	0	haplotype1	haplotype2	with_introns	with_introns	.	1
-76	0	haplotype1	reference	empty	empty	.	3
-76	0	haplotype1	reference	empty	unknown	left_flank_at_contig_end	1
-76	0	haplotype1	reference	occupied	occupied	.	8
-76	0	haplotype1	reference	occupied	unknown	left_flank_not_placed	1
-76	0	haplotype1	reference	with_introns	with_introns	.	1
-76	0	haplotype2	haplotype1	empty	empty	.	2
-76	0	haplotype2	haplotype1	occupied	occupied	.	10
-76	0	haplotype2	reference	empty	empty	.	3
-76	0	haplotype2	reference	occupied	occupied	.	8
-76	0	haplotype2	reference	occupied	unknown	left_flank_not_placed	1
-76	0	reference	haplotype1	occupied	occupied	.	8
-76	0	reference	haplotype1	occupied	unknown	left_flank_not_placed	1
-76	0	reference	haplotype2	occupied	occupied	.	8
-76	0	reference	haplotype2	occupied	unknown	left_flank_not_placed	1
-76	0.2	haplotype1	haplotype2	empty	empty	.	2
-76	0.2	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	1
-76	0.2	haplotype1	haplotype2	occupied	occupied	.	10
-76	0.2	haplotype1	haplotype2	with_introns	with_introns	.	1
-76	0.2	haplotype1	reference	empty	empty	.	3
-76	0.2	haplotype1	reference	empty	unknown	left_flank_at_contig_end	1
-76	0.2	haplotype1	reference	occupied	occupied	.	8
-76	0.2	haplotype1	reference	occupied	unknown	left_flank_not_placed	1
-76	0.2	haplotype1	reference	with_introns	with_introns	.	1
-76	0.2	haplotype2	haplotype1	empty	empty	.	2
-76	0.2	haplotype2	haplotype1	occupied	occupied	.	10
-76	0.2	haplotype2	reference	empty	empty	.	3
-76	0.2	haplotype2	reference	occupied	occupied	.	8
-76	0.2	haplotype2	reference	occupied	unknown	left_flank_not_placed	1
-76	0.2	reference	haplotype1	occupied	occupied	.	8
-76	0.2	reference	haplotype1	occupied	unknown	left_flank_not_placed	1
-76	0.2	reference	haplotype2	occupied	occupied	.	8
-76	0.2	reference	haplotype2	occupied	unknown	left_flank_not_placed	1
-77	0	haplotype1	haplotype2	empty	empty	.	3
-77	0	haplotype1	haplotype2	occupied	occupied	.	9
-77	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-77	0	haplotype1	haplotype2	with_introns	unknown	right_flank_not_placed	1
-77	0	haplotype1	reference	empty	empty	.	4
-77	0	haplotype1	reference	occupied	occupied	.	8
-77	0	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	1
-77	0	haplotype1	reference	with_introns	unknown	right_flank_not_placed	1
-77	0	haplotype2	haplotype1	empty	empty	.	2
-77	0	haplotype2	haplotype1	occupied	occupied	.	9
-77	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-77	0	haplotype2	reference	empty	empty	.	3
-77	0	haplotype2	reference	occupied	occupied	.	8
-77	0	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	1
-77	0	reference	haplotype1	occupied	occupied	.	8
-77	0	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-77	0	reference	haplotype2	occupied	occupied	.	8
-77	0	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-77	0.2	haplotype1	haplotype2	empty	empty	.	3
-77	0.2	haplotype1	haplotype2	occupied	occupied	.	9
-77	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	1
-77	0.2	haplotype1	haplotype2	with_introns	unknown	right_flank_not_placed	1
-77	0.2	haplotype1	reference	empty	empty	.	4
-77	0.2	haplotype1	reference	occupied	occupied	.	9
-77	0.2	haplotype1	reference	with_introns	unknown	right_flank_not_placed	1
-77	0.2	haplotype2	haplotype1	empty	empty	.	2
-77	0.2	haplotype2	haplotype1	occupied	occupied	.	8
-77	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	2
-77	0.2	haplotype2	reference	empty	empty	.	3
-77	0.2	haplotype2	reference	occupied	occupied	.	8
-77	0.2	haplotype2	reference	occupied	unknown	left_flank_not_placed	1
-77	0.2	reference	haplotype1	occupied	occupied	.	8
-77	0.2	reference	haplotype1	occupied	unknown	left_flank_not_placed	1
-77	0.2	reference	haplotype2	occupied	occupied	.	8
-77	0.2	reference	haplotype2	occupied	unknown	left_flank_not_placed	1
-78	0	haplotype1	haplotype2	empty	empty	.	2
-78	0	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	1
-78	0	haplotype1	haplotype2	occupied	occupied	.	5
-78	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	3
-78	0	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	2
-78	0	haplotype1	haplotype2	with_introns	with_introns	.	1
-78	0	haplotype1	reference	empty	empty	.	3
-78	0	haplotype1	reference	empty	unknown	left_flank_at_contig_end	1
-78	0	haplotype1	reference	occupied	occupied	.	5
-78	0	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	3
-78	0	haplotype1	reference	occupied	unknown	left_flank_not_placed	1
-78	0	haplotype1	reference	with_introns	with_introns	.	1
-78	0	haplotype2	haplotype1	empty	empty	.	2
-78	0	haplotype2	haplotype1	occupied	occupied	.	6
-78	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	3
-78	0	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	1
-78	0	haplotype2	reference	empty	empty	.	3
-78	0	haplotype2	reference	occupied	occupied	.	6
-78	0	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	3
-78	0	reference	haplotype1	occupied	occupied	.	5
-78	0	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	3
-78	0	reference	haplotype1	occupied	unknown	left_flank_not_placed	1
-78	0	reference	haplotype2	occupied	occupied	.	5
-78	0	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	3
-78	0	reference	haplotype2	occupied	unknown	left_flank_not_placed	1
-78	0.2	haplotype1	haplotype2	empty	empty	.	2
-78	0.2	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	1
-78	0.2	haplotype1	haplotype2	occupied	occupied	.	7
-78	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	2
-78	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	1
-78	0.2	haplotype1	haplotype2	with_introns	with_introns	.	1
-78	0.2	haplotype1	reference	empty	empty	.	3
-78	0.2	haplotype1	reference	empty	unknown	left_flank_at_contig_end	1
-78	0.2	haplotype1	reference	occupied	occupied	.	6
-78	0.2	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	2
-78	0.2	haplotype1	reference	occupied	unknown	left_flank_not_placed	1
-78	0.2	haplotype1	reference	with_introns	with_introns	.	1
-78	0.2	haplotype2	haplotype1	empty	empty	.	2
-78	0.2	haplotype2	haplotype1	occupied	occupied	.	7
-78	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	2
-78	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	1
-78	0.2	haplotype2	reference	empty	empty	.	3
-78	0.2	haplotype2	reference	occupied	occupied	.	7
-78	0.2	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	2
-78	0.2	reference	haplotype1	occupied	occupied	.	6
-78	0.2	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	2
-78	0.2	reference	haplotype1	occupied	unknown	left_flank_not_placed	1
-78	0.2	reference	haplotype2	occupied	occupied	.	7
-78	0.2	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	2
-79	0	haplotype1	haplotype2	empty	empty	.	2
-79	0	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	1
-79	0	haplotype1	haplotype2	occupied	occupied	.	7
-79	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-79	0	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	2
-79	0	haplotype1	haplotype2	with_introns	with_introns	.	1
-79	0	haplotype1	reference	empty	empty	.	3
-79	0	haplotype1	reference	empty	unknown	left_flank_at_contig_end	1
-79	0	haplotype1	reference	occupied	occupied	.	7
-79	0	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	1
-79	0	haplotype1	reference	occupied	unknown	left_flank_not_placed	1
-79	0	haplotype1	reference	with_introns	with_introns	.	1
-79	0	haplotype2	haplotype1	empty	empty	.	2
-79	0	haplotype2	haplotype1	occupied	occupied	.	7
-79	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-79	0	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	2
-79	0	haplotype2	reference	empty	empty	.	3
-79	0	haplotype2	reference	occupied	occupied	.	7
-79	0	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	1
-79	0	haplotype2	reference	occupied	unknown	left_flank_not_placed	1
-79	0	reference	haplotype1	occupied	occupied	.	7
-79	0	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-79	0	reference	haplotype1	occupied	unknown	left_flank_not_placed	1
-79	0	reference	haplotype2	occupied	occupied	.	7
-79	0	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-79	0	reference	haplotype2	occupied	unknown	left_flank_not_placed	1
-79	0.2	haplotype1	haplotype2	empty	empty	.	2
-79	0.2	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	1
-79	0.2	haplotype1	haplotype2	occupied	occupied	.	8
-79	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	2
-79	0.2	haplotype1	haplotype2	with_introns	with_introns	.	1
-79	0.2	haplotype1	reference	empty	empty	.	3
-79	0.2	haplotype1	reference	empty	unknown	left_flank_at_contig_end	1
-79	0.2	haplotype1	reference	occupied	occupied	.	7
-79	0.2	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	2
-79	0.2	haplotype1	reference	with_introns	with_introns	.	1
-79	0.2	haplotype2	haplotype1	empty	empty	.	2
-79	0.2	haplotype2	haplotype1	occupied	occupied	.	8
-79	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	2
-79	0.2	haplotype2	reference	empty	empty	.	3
-79	0.2	haplotype2	reference	occupied	occupied	.	7
-79	0.2	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	2
-79	0.2	reference	haplotype1	occupied	occupied	.	7
-79	0.2	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	2
-79	0.2	reference	haplotype2	occupied	occupied	.	7
-79	0.2	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	2
-80	0	haplotype1	haplotype2	empty	empty	.	2
-80	0	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	1
-80	0	haplotype1	haplotype2	occupied	occupied	.	6
-80	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	3
-80	0	haplotype1	haplotype2	with_introns	with_introns	.	1
-80	0	haplotype1	reference	empty	empty	.	2
-80	0	haplotype1	reference	empty	unknown	left_flank_at_contig_end	2
-80	0	haplotype1	reference	occupied	occupied	.	6
-80	0	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	2
-80	0	haplotype1	reference	with_introns	with_introns	.	1
-80	0	haplotype2	haplotype1	empty	empty	.	2
-80	0	haplotype2	haplotype1	occupied	occupied	.	5
-80	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	3
-80	0	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	1
-80	0	haplotype2	reference	empty	empty	.	2
-80	0	haplotype2	reference	empty	unknown	left_flank_at_contig_end	1
-80	0	haplotype2	reference	occupied	occupied	.	6
-80	0	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	2
-80	0	reference	haplotype1	occupied	occupied	.	5
-80	0	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	2
-80	0	reference	haplotype1	occupied	unknown	left_flank_not_placed	1
-80	0	reference	haplotype2	occupied	occupied	.	6
-80	0	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	2
-80	0.2	haplotype1	haplotype2	empty	empty	.	2
-80	0.2	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	1
-80	0.2	haplotype1	haplotype2	occupied	occupied	.	7
-80	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	2
-80	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	1
-80	0.2	haplotype1	haplotype2	with_introns	with_introns	.	1
-80	0.2	haplotype1	reference	empty	empty	.	2
-80	0.2	haplotype1	reference	empty	unknown	left_flank_at_contig_end	2
-80	0.2	haplotype1	reference	occupied	occupied	.	7
-80	0.2	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	1
-80	0.2	haplotype1	reference	occupied	unknown	left_flank_not_placed	1
-80	0.2	haplotype1	reference	with_introns	with_introns	.	1
-80	0.2	haplotype2	haplotype1	empty	empty	.	2
-80	0.2	haplotype2	haplotype1	occupied	occupied	.	6
-80	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	2
-80	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	2
-80	0.2	haplotype2	reference	empty	empty	.	2
-80	0.2	haplotype2	reference	empty	unknown	left_flank_at_contig_end	1
-80	0.2	haplotype2	reference	occupied	occupied	.	8
-80	0.2	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	1
-80	0.2	reference	haplotype1	occupied	occupied	.	6
-80	0.2	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	1
-80	0.2	reference	haplotype1	occupied	unknown	left_flank_not_placed	2
-80	0.2	reference	haplotype2	occupied	occupied	.	8
-80	0.2	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	1
-total	0	all	all	empty	empty	.	92
-total	0	all	all	empty	unknown	left_flank_at_contig_end	24
-total	0	all	all	empty	unknown	left_flank_not_placed	3
-total	0	all	all	empty	unknown	right_flank_not_placed	1
-total	0	all	all	occupied	occupied	.	426
-total	0	all	all	occupied	unknown	left_flank_at_contig_end	76
-total	0	all	all	occupied	unknown	left_flank_not_placed	44
-total	0	all	all	occupied	unknown	right_flank_not_placed	8
-total	0	all	all	with_introns	unknown	right_flank_not_placed	2
-total	0	all	all	with_introns	with_introns	.	18
-total	0.2	all	all	empty	empty	.	92
-total	0.2	all	all	empty	unknown	left_flank_at_contig_end	24
-total	0.2	all	all	empty	unknown	left_flank_not_placed	3
-total	0.2	all	all	empty	unknown	right_flank_not_placed	1
-total	0.2	all	all	occupied	occupied	.	446
-total	0.2	all	all	occupied	unknown	left_flank_at_contig_end	58
-total	0.2	all	all	occupied	unknown	left_flank_not_placed	48
-total	0.2	all	all	occupied	unknown	right_flank_not_placed	8
-total	0.2	all	all	with_introns	unknown	right_flank_not_placed	2
-total	0.2	all	all	with_introns	with_introns	.	18
+# made by docs/dev/benchmarks/locus_matching.py --seeds 81 82 83 84 85 86 87 88 89 90
+seed	indel_share	source	other	expected	reported	reason	destination	places
+81	0	haplotype1	haplotype2	empty	empty	.	right	2
+81	0	haplotype1	haplotype2	empty	unknown	right_flank_not_placed	.	1
+81	0	haplotype1	haplotype2	occupied	occupied	.	right	8
+81	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+81	0	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	.	1
+81	0	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+81	0	haplotype1	reference	empty	empty	.	right	3
+81	0	haplotype1	reference	empty	unknown	left_flank_at_contig_end	.	1
+81	0	haplotype1	reference	occupied	occupied	.	right	9
+81	0	haplotype1	reference	with_introns	with_introns	.	right	1
+81	0	haplotype2	haplotype1	empty	empty	.	right	1
+81	0	haplotype2	haplotype1	empty	unknown	left_flank_at_contig_end	.	1
+81	0	haplotype2	haplotype1	occupied	occupied	.	right	9
+81	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+81	0	haplotype2	reference	empty	empty	.	right	1
+81	0	haplotype2	reference	empty	unknown	left_flank_at_contig_end	.	2
+81	0	haplotype2	reference	occupied	occupied	.	right	9
+81	0	reference	haplotype1	occupied	occupied	.	right	9
+81	0	reference	haplotype2	occupied	occupied	.	right	8
+81	0	reference	haplotype2	occupied	unknown	left_flank_not_placed	.	1
+81	0.2	haplotype1	haplotype2	empty	empty	.	right	2
+81	0.2	haplotype1	haplotype2	empty	unknown	right_flank_not_placed	.	1
+81	0.2	haplotype1	haplotype2	occupied	occupied	.	right	9
+81	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+81	0.2	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+81	0.2	haplotype1	reference	empty	empty	.	right	3
+81	0.2	haplotype1	reference	empty	unknown	left_flank_at_contig_end	.	1
+81	0.2	haplotype1	reference	occupied	occupied	.	right	9
+81	0.2	haplotype1	reference	with_introns	with_introns	.	right	1
+81	0.2	haplotype2	haplotype1	empty	empty	.	right	1
+81	0.2	haplotype2	haplotype1	empty	unknown	left_flank_at_contig_end	.	1
+81	0.2	haplotype2	haplotype1	occupied	occupied	.	right	9
+81	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+81	0.2	haplotype2	reference	empty	empty	.	right	1
+81	0.2	haplotype2	reference	empty	unknown	left_flank_at_contig_end	.	2
+81	0.2	haplotype2	reference	occupied	occupied	.	right	9
+81	0.2	reference	haplotype1	occupied	occupied	.	right	9
+81	0.2	reference	haplotype2	occupied	occupied	.	right	9
+82	0	haplotype1	haplotype2	empty	empty	.	right	3
+82	0	haplotype1	haplotype2	occupied	occupied	.	right	7
+82	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	2
+82	0	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	.	1
+82	0	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+82	0	haplotype1	reference	empty	empty	.	right	4
+82	0	haplotype1	reference	occupied	occupied	.	right	6
+82	0	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	.	2
+82	0	haplotype1	reference	occupied	unknown	left_flank_not_placed	.	1
+82	0	haplotype1	reference	with_introns	with_introns	.	right	1
+82	0	haplotype2	haplotype1	empty	empty	.	right	2
+82	0	haplotype2	haplotype1	occupied	occupied	.	right	7
+82	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	2
+82	0	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+82	0	haplotype2	reference	empty	empty	.	right	3
+82	0	haplotype2	reference	occupied	occupied	.	right	7
+82	0	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	.	2
+82	0	reference	haplotype1	occupied	occupied	.	right	6
+82	0	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	.	2
+82	0	reference	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+82	0	reference	haplotype2	occupied	occupied	.	right	7
+82	0	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	.	2
+82	0.2	haplotype1	haplotype2	empty	empty	.	right	3
+82	0.2	haplotype1	haplotype2	occupied	occupied	.	right	8
+82	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+82	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	.	1
+82	0.2	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+82	0.2	haplotype1	reference	empty	empty	.	right	4
+82	0.2	haplotype1	reference	occupied	occupied	.	right	7
+82	0.2	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	.	1
+82	0.2	haplotype1	reference	occupied	unknown	left_flank_not_placed	.	1
+82	0.2	haplotype1	reference	with_introns	with_introns	.	right	1
+82	0.2	haplotype2	haplotype1	empty	empty	.	right	2
+82	0.2	haplotype2	haplotype1	occupied	occupied	.	right	8
+82	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+82	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+82	0.2	haplotype2	reference	empty	empty	.	right	3
+82	0.2	haplotype2	reference	occupied	occupied	.	right	8
+82	0.2	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	.	1
+82	0.2	reference	haplotype1	occupied	occupied	.	right	7
+82	0.2	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+82	0.2	reference	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+82	0.2	reference	haplotype2	occupied	occupied	.	right	8
+82	0.2	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+83	0	haplotype1	haplotype2	empty	empty	.	right	3
+83	0	haplotype1	haplotype2	occupied	occupied	.	right	7
+83	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	2
+83	0	haplotype1	haplotype2	occupied	unknown	right_flank_not_placed	.	1
+83	0	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+83	0	haplotype1	reference	empty	empty	.	right	3
+83	0	haplotype1	reference	empty	unknown	left_flank_at_contig_end	.	1
+83	0	haplotype1	reference	occupied	occupied	.	right	6
+83	0	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	.	1
+83	0	haplotype1	reference	occupied	unknown	left_flank_not_placed	.	1
+83	0	haplotype1	reference	occupied	unknown	right_flank_not_placed	.	1
+83	0	haplotype1	reference	with_introns	with_introns	.	right	1
+83	0	haplotype2	haplotype1	empty	empty	.	right	2
+83	0	haplotype2	haplotype1	occupied	occupied	.	right	6
+83	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	2
+83	0	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+83	0	haplotype2	haplotype1	occupied	unknown	right_flank_not_placed	.	1
+83	0	haplotype2	reference	empty	empty	.	right	2
+83	0	haplotype2	reference	empty	unknown	left_flank_at_contig_end	.	1
+83	0	haplotype2	reference	occupied	occupied	.	right	7
+83	0	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	.	1
+83	0	haplotype2	reference	occupied	unknown	left_flank_not_placed	.	1
+83	0	reference	haplotype1	occupied	occupied	.	right	5
+83	0	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+83	0	reference	haplotype1	occupied	unknown	left_flank_not_placed	.	2
+83	0	reference	haplotype1	occupied	unknown	right_flank_not_placed	.	1
+83	0	reference	haplotype2	occupied	occupied	.	right	7
+83	0	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+83	0	reference	haplotype2	occupied	unknown	left_flank_not_placed	.	1
+83	0.2	haplotype1	haplotype2	empty	empty	.	right	3
+83	0.2	haplotype1	haplotype2	occupied	occupied	.	right	8
+83	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+83	0.2	haplotype1	haplotype2	occupied	unknown	right_flank_not_placed	.	1
+83	0.2	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+83	0.2	haplotype1	reference	empty	empty	.	right	3
+83	0.2	haplotype1	reference	empty	unknown	left_flank_at_contig_end	.	1
+83	0.2	haplotype1	reference	occupied	occupied	.	right	8
+83	0.2	haplotype1	reference	occupied	unknown	right_flank_not_placed	.	1
+83	0.2	haplotype1	reference	with_introns	with_introns	.	right	1
+83	0.2	haplotype2	haplotype1	empty	empty	.	right	2
+83	0.2	haplotype2	haplotype1	occupied	occupied	.	right	8
+83	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+83	0.2	haplotype2	haplotype1	occupied	unknown	right_flank_not_placed	.	1
+83	0.2	haplotype2	reference	empty	empty	.	right	2
+83	0.2	haplotype2	reference	empty	unknown	left_flank_at_contig_end	.	1
+83	0.2	haplotype2	reference	occupied	occupied	.	right	9
+83	0.2	reference	haplotype1	occupied	occupied	.	right	8
+83	0.2	reference	haplotype1	occupied	unknown	right_flank_not_placed	.	1
+83	0.2	reference	haplotype2	occupied	occupied	.	right	9
+84	0	haplotype1	haplotype2	empty	empty	.	right	3
+84	0	haplotype1	haplotype2	occupied	occupied	.	right	9
+84	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+84	0	haplotype1	haplotype2	with_introns	unknown	right_flank_not_placed	.	1
+84	0	haplotype1	reference	empty	empty	.	right	4
+84	0	haplotype1	reference	occupied	occupied	.	right	8
+84	0	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	.	1
+84	0	haplotype1	reference	with_introns	with_introns	.	right	1
+84	0	haplotype2	haplotype1	empty	empty	.	right	2
+84	0	haplotype2	haplotype1	occupied	occupied	.	right	9
+84	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+84	0	haplotype2	reference	empty	empty	.	right	3
+84	0	haplotype2	reference	occupied	occupied	.	right	8
+84	0	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	.	1
+84	0	reference	haplotype1	occupied	occupied	.	right	8
+84	0	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+84	0	reference	haplotype2	occupied	occupied	.	right	8
+84	0	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+84	0.2	haplotype1	haplotype2	empty	empty	.	right	3
+84	0.2	haplotype1	haplotype2	occupied	occupied	.	right	8
+84	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+84	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	.	1
+84	0.2	haplotype1	haplotype2	with_introns	unknown	right_flank_not_placed	.	1
+84	0.2	haplotype1	reference	empty	empty	.	right	4
+84	0.2	haplotype1	reference	occupied	occupied	.	right	7
+84	0.2	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	.	1
+84	0.2	haplotype1	reference	occupied	unknown	left_flank_not_placed	.	1
+84	0.2	haplotype1	reference	with_introns	with_introns	.	right	1
+84	0.2	haplotype2	haplotype1	empty	empty	.	right	2
+84	0.2	haplotype2	haplotype1	occupied	occupied	.	right	8
+84	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+84	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+84	0.2	haplotype2	reference	empty	empty	.	right	3
+84	0.2	haplotype2	reference	occupied	occupied	.	right	8
+84	0.2	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	.	1
+84	0.2	reference	haplotype1	occupied	occupied	.	right	7
+84	0.2	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+84	0.2	reference	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+84	0.2	reference	haplotype2	occupied	occupied	.	right	8
+84	0.2	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+85	0	haplotype1	haplotype2	empty	empty	.	right	2
+85	0	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	.	1
+85	0	haplotype1	haplotype2	occupied	occupied	.	right	8
+85	0	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	.	2
+85	0	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+85	0	haplotype1	reference	empty	empty	.	right	3
+85	0	haplotype1	reference	empty	unknown	left_flank_at_contig_end	.	1
+85	0	haplotype1	reference	occupied	occupied	.	right	7
+85	0	haplotype1	reference	occupied	unknown	left_flank_not_placed	.	2
+85	0	haplotype1	reference	with_introns	with_introns	.	right	1
+85	0	haplotype2	haplotype1	empty	empty	.	right	2
+85	0	haplotype2	haplotype1	occupied	occupied	.	right	7
+85	0	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	.	2
+85	0	haplotype2	haplotype1	occupied	unknown	right_flank_not_placed	.	1
+85	0	haplotype2	reference	empty	empty	.	right	3
+85	0	haplotype2	reference	occupied	occupied	.	right	9
+85	0	reference	haplotype1	occupied	occupied	.	right	7
+85	0	reference	haplotype1	occupied	unknown	left_flank_not_placed	.	2
+85	0	reference	haplotype2	occupied	occupied	.	right	9
+85	0.2	haplotype1	haplotype2	empty	empty	.	right	2
+85	0.2	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	.	1
+85	0.2	haplotype1	haplotype2	occupied	occupied	.	right	9
+85	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	.	1
+85	0.2	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+85	0.2	haplotype1	reference	empty	empty	.	right	3
+85	0.2	haplotype1	reference	empty	unknown	left_flank_at_contig_end	.	1
+85	0.2	haplotype1	reference	occupied	occupied	.	right	9
+85	0.2	haplotype1	reference	with_introns	with_introns	.	right	1
+85	0.2	haplotype2	haplotype1	empty	empty	.	right	2
+85	0.2	haplotype2	haplotype1	occupied	occupied	.	right	8
+85	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+85	0.2	haplotype2	haplotype1	occupied	unknown	right_flank_not_placed	.	1
+85	0.2	haplotype2	reference	empty	empty	.	right	3
+85	0.2	haplotype2	reference	occupied	occupied	.	right	8
+85	0.2	haplotype2	reference	occupied	unknown	left_flank_not_placed	.	1
+85	0.2	reference	haplotype1	occupied	occupied	.	right	9
+85	0.2	reference	haplotype2	occupied	occupied	.	right	8
+85	0.2	reference	haplotype2	occupied	unknown	left_flank_not_placed	.	1
+86	0	haplotype1	haplotype2	empty	empty	.	right	3
+86	0	haplotype1	haplotype2	occupied	occupied	.	right	8
+86	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+86	0	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	.	1
+86	0	haplotype1	haplotype2	with_introns	unknown	right_flank_not_placed	.	1
+86	0	haplotype1	reference	empty	empty	.	right	4
+86	0	haplotype1	reference	occupied	occupied	.	right	7
+86	0	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	.	1
+86	0	haplotype1	reference	occupied	unknown	left_flank_not_placed	.	1
+86	0	haplotype1	reference	with_introns	unknown	right_flank_not_placed	.	1
+86	0	haplotype2	haplotype1	empty	empty	.	right	1
+86	0	haplotype2	haplotype1	empty	unknown	left_flank_at_contig_end	.	1
+86	0	haplotype2	haplotype1	occupied	occupied	.	right	8
+86	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+86	0	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+86	0	haplotype2	reference	empty	empty	.	right	2
+86	0	haplotype2	reference	empty	unknown	left_flank_at_contig_end	.	1
+86	0	haplotype2	reference	occupied	occupied	.	right	8
+86	0	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	.	1
+86	0	reference	haplotype1	occupied	occupied	.	right	7
+86	0	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+86	0	reference	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+86	0	reference	haplotype2	occupied	occupied	.	right	8
+86	0	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+86	0.2	haplotype1	haplotype2	empty	empty	.	right	3
+86	0.2	haplotype1	haplotype2	occupied	occupied	.	right	8
+86	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	2
+86	0.2	haplotype1	haplotype2	with_introns	unknown	right_flank_not_placed	.	1
+86	0.2	haplotype1	reference	empty	empty	.	right	4
+86	0.2	haplotype1	reference	occupied	occupied	.	right	7
+86	0.2	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	.	2
+86	0.2	haplotype1	reference	with_introns	unknown	right_flank_not_placed	.	1
+86	0.2	haplotype2	haplotype1	empty	empty	.	right	1
+86	0.2	haplotype2	haplotype1	empty	unknown	left_flank_at_contig_end	.	1
+86	0.2	haplotype2	haplotype1	occupied	occupied	.	right	8
+86	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	2
+86	0.2	haplotype2	reference	empty	empty	.	right	2
+86	0.2	haplotype2	reference	empty	unknown	left_flank_at_contig_end	.	1
+86	0.2	haplotype2	reference	occupied	occupied	.	right	7
+86	0.2	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	.	2
+86	0.2	reference	haplotype1	occupied	occupied	.	right	7
+86	0.2	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	.	2
+86	0.2	reference	haplotype2	occupied	occupied	.	right	7
+86	0.2	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	.	2
+87	0	haplotype1	haplotype2	empty	empty	.	right	2
+87	0	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	.	1
+87	0	haplotype1	haplotype2	occupied	occupied	.	right	9
+87	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+87	0	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+87	0	haplotype1	reference	empty	empty	.	right	3
+87	0	haplotype1	reference	empty	unknown	left_flank_at_contig_end	.	1
+87	0	haplotype1	reference	occupied	occupied	.	right	7
+87	0	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	.	1
+87	0	haplotype1	reference	occupied	unknown	left_flank_not_placed	.	1
+87	0	haplotype1	reference	with_introns	with_introns	.	right	1
+87	0	haplotype2	haplotype1	empty	empty	.	right	2
+87	0	haplotype2	haplotype1	occupied	occupied	.	right	7
+87	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+87	0	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	.	2
+87	0	haplotype2	reference	empty	empty	.	right	3
+87	0	haplotype2	reference	occupied	occupied	.	right	7
+87	0	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	.	1
+87	0	haplotype2	reference	occupied	unknown	left_flank_not_placed	.	1
+87	0	reference	haplotype1	occupied	occupied	.	right	5
+87	0	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+87	0	reference	haplotype1	occupied	unknown	left_flank_not_placed	.	3
+87	0	reference	haplotype2	occupied	occupied	.	right	7
+87	0	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+87	0	reference	haplotype2	occupied	unknown	left_flank_not_placed	.	1
+87	0.2	haplotype1	haplotype2	empty	empty	.	right	2
+87	0.2	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	.	1
+87	0.2	haplotype1	haplotype2	occupied	occupied	.	right	7
+87	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+87	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	.	2
+87	0.2	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+87	0.2	haplotype1	reference	empty	empty	.	right	3
+87	0.2	haplotype1	reference	empty	unknown	left_flank_at_contig_end	.	1
+87	0.2	haplotype1	reference	occupied	occupied	.	right	8
+87	0.2	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	.	1
+87	0.2	haplotype1	reference	with_introns	with_introns	.	right	1
+87	0.2	haplotype2	haplotype1	empty	empty	.	right	2
+87	0.2	haplotype2	haplotype1	occupied	occupied	.	right	7
+87	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+87	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	.	2
+87	0.2	haplotype2	reference	empty	empty	.	right	3
+87	0.2	haplotype2	reference	occupied	occupied	.	right	6
+87	0.2	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	.	1
+87	0.2	haplotype2	reference	occupied	unknown	left_flank_not_placed	.	2
+87	0.2	reference	haplotype1	occupied	occupied	.	right	8
+87	0.2	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+87	0.2	reference	haplotype2	occupied	occupied	.	right	6
+87	0.2	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+87	0.2	reference	haplotype2	occupied	unknown	left_flank_not_placed	.	2
+88	0	haplotype1	haplotype2	empty	empty	.	right	2
+88	0	haplotype1	haplotype2	empty	unknown	right_flank_not_placed	.	1
+88	0	haplotype1	haplotype2	occupied	occupied	.	right	6
+88	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	2
+88	0	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	.	2
+88	0	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+88	0	haplotype1	reference	empty	empty	.	right	3
+88	0	haplotype1	reference	empty	unknown	left_flank_at_contig_end	.	1
+88	0	haplotype1	reference	occupied	occupied	.	right	7
+88	0	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	.	1
+88	0	haplotype1	reference	occupied	unknown	left_flank_not_placed	.	1
+88	0	haplotype1	reference	with_introns	with_introns	.	right	1
+88	0	haplotype2	haplotype1	empty	empty	.	right	2
+88	0	haplotype2	haplotype1	occupied	occupied	.	right	6
+88	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	2
+88	0	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	.	2
+88	0	haplotype2	reference	empty	empty	.	right	2
+88	0	haplotype2	reference	empty	unknown	left_flank_at_contig_end	.	1
+88	0	haplotype2	reference	occupied	occupied	.	right	7
+88	0	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	.	1
+88	0	haplotype2	reference	occupied	unknown	left_flank_not_placed	.	1
+88	0	reference	haplotype1	occupied	occupied	.	right	7
+88	0	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+88	0	reference	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+88	0	reference	haplotype2	occupied	occupied	.	right	7
+88	0	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+88	0	reference	haplotype2	occupied	unknown	left_flank_not_placed	.	1
+88	0.2	haplotype1	haplotype2	empty	empty	.	right	2
+88	0.2	haplotype1	haplotype2	empty	unknown	right_flank_not_placed	.	1
+88	0.2	haplotype1	haplotype2	occupied	occupied	.	right	7
+88	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	3
+88	0.2	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+88	0.2	haplotype1	reference	empty	empty	.	right	3
+88	0.2	haplotype1	reference	empty	unknown	left_flank_at_contig_end	.	1
+88	0.2	haplotype1	reference	occupied	occupied	.	right	7
+88	0.2	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	.	2
+88	0.2	haplotype1	reference	with_introns	with_introns	.	right	1
+88	0.2	haplotype2	haplotype1	empty	empty	.	right	2
+88	0.2	haplotype2	haplotype1	occupied	occupied	.	right	6
+88	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	3
+88	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+88	0.2	haplotype2	reference	empty	empty	.	right	2
+88	0.2	haplotype2	reference	empty	unknown	left_flank_at_contig_end	.	1
+88	0.2	haplotype2	reference	occupied	occupied	.	right	7
+88	0.2	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	.	2
+88	0.2	reference	haplotype1	occupied	occupied	.	right	6
+88	0.2	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	.	2
+88	0.2	reference	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+88	0.2	reference	haplotype2	occupied	occupied	.	right	7
+88	0.2	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	.	2
+89	0	haplotype1	haplotype2	empty	empty	.	right	2
+89	0	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	.	1
+89	0	haplotype1	haplotype2	occupied	occupied	.	right	6
+89	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+89	0	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	.	1
+89	0	haplotype1	haplotype2	occupied	unknown	right_flank_not_placed	.	1
+89	0	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+89	0	haplotype1	reference	empty	empty	.	right	3
+89	0	haplotype1	reference	empty	unknown	left_flank_at_contig_end	.	1
+89	0	haplotype1	reference	occupied	occupied	.	right	7
+89	0	haplotype1	reference	occupied	unknown	left_flank_at_contig_end	.	1
+89	0	haplotype1	reference	with_introns	with_introns	.	right	1
+89	0	haplotype2	haplotype1	empty	empty	.	right	2
+89	0	haplotype2	haplotype1	occupied	occupied	.	right	7
+89	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+89	0	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+89	0	haplotype2	reference	empty	empty	.	right	2
+89	0	haplotype2	reference	empty	unknown	left_flank_not_placed	.	1
+89	0	haplotype2	reference	occupied	occupied	.	right	6
+89	0	haplotype2	reference	occupied	unknown	left_flank_at_contig_end	.	1
+89	0	haplotype2	reference	occupied	unknown	left_flank_not_placed	.	1
+89	0	reference	haplotype1	occupied	occupied	.	right	7
+89	0	reference	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+89	0	reference	haplotype2	occupied	occupied	.	right	6
+89	0	reference	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+89	0	reference	haplotype2	occupied	unknown	left_flank_not_placed	.	1
+89	0.2	haplotype1	haplotype2	empty	empty	.	right	2
+89	0.2	haplotype1	haplotype2	empty	unknown	left_flank_at_contig_end	.	1
+89	0.2	haplotype1	haplotype2	occupied	occupied	.	right	8
+89	0.2	haplotype1	haplotype2	occupied	unknown	right_flank_not_placed	.	1
+89	0.2	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+89	0.2	haplotype1	reference	empty	empty	.	right	3
+89	0.2	haplotype1	reference	empty	unknown	left_flank_at_contig_end	.	1
+89	0.2	haplotype1	reference	occupied	occupied	.	right	8
+89	0.2	haplotype1	reference	with_introns	with_introns	.	right	1
+89	0.2	haplotype2	haplotype1	empty	empty	.	right	2
+89	0.2	haplotype2	haplotype1	occupied	occupied	.	right	7
+89	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	.	2
+89	0.2	haplotype2	reference	empty	empty	.	right	2
+89	0.2	haplotype2	reference	empty	unknown	left_flank_not_placed	.	1
+89	0.2	haplotype2	reference	occupied	occupied	.	right	8
+89	0.2	reference	haplotype1	occupied	occupied	.	right	6
+89	0.2	reference	haplotype1	occupied	unknown	left_flank_not_placed	.	2
+89	0.2	reference	haplotype2	occupied	occupied	.	right	8
+90	0	haplotype1	haplotype2	empty	empty	.	right	3
+90	0	haplotype1	haplotype2	occupied	occupied	.	right	8
+90	0	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+90	0	haplotype1	haplotype2	occupied	unknown	left_flank_not_placed	.	1
+90	0	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+90	0	haplotype1	reference	empty	empty	.	right	3
+90	0	haplotype1	reference	empty	unknown	left_flank_at_contig_end	.	1
+90	0	haplotype1	reference	occupied	occupied	.	right	8
+90	0	haplotype1	reference	occupied	unknown	left_flank_not_placed	.	1
+90	0	haplotype1	reference	with_introns	with_introns	.	right	1
+90	0	haplotype2	haplotype1	empty	empty	.	right	2
+90	0	haplotype2	haplotype1	occupied	occupied	.	right	8
+90	0	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+90	0	haplotype2	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+90	0	haplotype2	reference	empty	empty	.	right	2
+90	0	haplotype2	reference	empty	unknown	left_flank_at_contig_end	.	1
+90	0	haplotype2	reference	occupied	occupied	.	right	9
+90	0	reference	haplotype1	occupied	occupied	.	right	8
+90	0	reference	haplotype1	occupied	unknown	left_flank_not_placed	.	1
+90	0	reference	haplotype2	occupied	occupied	.	right	9
+90	0.2	haplotype1	haplotype2	empty	empty	.	right	3
+90	0.2	haplotype1	haplotype2	occupied	occupied	.	right	9
+90	0.2	haplotype1	haplotype2	occupied	unknown	left_flank_at_contig_end	.	1
+90	0.2	haplotype1	haplotype2	with_introns	with_introns	.	right	1
+90	0.2	haplotype1	reference	empty	empty	.	right	3
+90	0.2	haplotype1	reference	empty	unknown	left_flank_at_contig_end	.	1
+90	0.2	haplotype1	reference	occupied	occupied	.	right	9
+90	0.2	haplotype1	reference	with_introns	with_introns	.	right	1
+90	0.2	haplotype2	haplotype1	empty	empty	.	right	2
+90	0.2	haplotype2	haplotype1	occupied	occupied	.	right	9
+90	0.2	haplotype2	haplotype1	occupied	unknown	left_flank_at_contig_end	.	1
+90	0.2	haplotype2	reference	empty	empty	.	right	2
+90	0.2	haplotype2	reference	empty	unknown	left_flank_at_contig_end	.	1
+90	0.2	haplotype2	reference	occupied	occupied	.	right	9
+90	0.2	reference	haplotype1	occupied	occupied	.	right	9
+90	0.2	reference	haplotype2	occupied	occupied	.	right	9
+total	0	all	all	empty	empty	.	right	99
+total	0	all	all	empty	unknown	left_flank_at_contig_end	.	18
+total	0	all	all	empty	unknown	left_flank_not_placed	.	1
+total	0	all	all	empty	unknown	right_flank_not_placed	.	2
+total	0	all	all	occupied	occupied	.	right	444
+total	0	all	all	occupied	unknown	left_flank_at_contig_end	.	56
+total	0	all	all	occupied	unknown	left_flank_not_placed	.	48
+total	0	all	all	occupied	unknown	right_flank_not_placed	.	6
+total	0	all	all	with_introns	unknown	right_flank_not_placed	.	3
+total	0	all	all	with_introns	with_introns	.	right	17
+total	0.2	all	all	empty	empty	.	right	99
+total	0.2	all	all	empty	unknown	left_flank_at_contig_end	.	18
+total	0.2	all	all	empty	unknown	left_flank_not_placed	.	1
+total	0.2	all	all	empty	unknown	right_flank_not_placed	.	2
+total	0.2	all	all	occupied	occupied	.	right	472
+total	0.2	all	all	occupied	unknown	left_flank_at_contig_end	.	50
+total	0.2	all	all	occupied	unknown	left_flank_not_placed	.	26
+total	0.2	all	all	occupied	unknown	right_flank_not_placed	.	6
+total	0.2	all	all	with_introns	unknown	right_flank_not_placed	.	3
+total	0.2	all	all	with_introns	with_introns	.	right	17

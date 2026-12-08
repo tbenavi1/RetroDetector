@@ -116,9 +116,9 @@ The review asks that the discovery script be given only the annotation, the refe
 | An ectopic copy is told apart from an intron lost at the parent | **Yes**, by the flanks (section 10). The test deletes the only intron of a gene from the reference: the alignment shows one junction without its intron and nothing else, as for a copy, and the flanks place it at the annotated gene with the intron between them. |
 | The junctions of a truncated copy are the right ones | **Yes.** |
 | Two insertions of one parent are two places | **Yes.** |
-| Unknown when a needed flank is missing | **Yes.** A junction with one exon end missing, or next to an exon that is not aligned, gets no row and a line of zeros in the per-junction table. A place whose flank lies at a contig end, holds a gap, cannot be placed, or can be placed twice is `unknown`, with the reason. |
+| Unknown when a needed flank is missing | **Yes.** A junction with one exon end missing, or next to an exon that is not aligned, gets no row and a line of zeros in the per-junction table. A place whose flank lies at a contig end, holds a gap, cannot be placed, or can be placed twice is `unknown`, with the reason, and so is a place with an N between its flanks in either assembly. |
 | Misses published by identity band | **Yes**, in three tables. |
-| Held-out fixtures | **Yes.** Seeds 71 to 80 were run once, after the last change, for both scripts. |
+| Held-out fixtures | **Yes.** Seeds 71 to 80 were run once after the last change of the junction script, and seeds 81 to 90 once after the last change of the locus script. |
 
 Results at the trial settings, as junctions found of those the simulation holds, summed over the reference and both haplotypes and over three shares of insertions and deletions (0, 0.2, and 0.4 of the changes). "Found" is within 3 bases of where the simulation holds the junction. Rows and expected junctions are matched one to one.
 
@@ -158,28 +158,41 @@ What the simulation cannot show: the simulated genome is random sequence with no
 
 `locus_alleles.py` (**ran**, on simulated genomes only) takes the places where one assembly holds junctions without their introns, and says what another assembly holds there. A place is the stretch around such junctions that an alignment covers without a jump. Its two flanks, 500 bases each and 150 bases away from the place, are aligned to their own assembly and to the other one.
 
+The state rests on three things together, after the review of PR 20 showed that the number of bases alone is not enough. A gap of Ns between the flanks had been called an empty site, a copy beside a deletion of its own size had been called empty, other sequence of the same size had been called the place, and a small intron in a large place was within the tolerance of both `occupied` and `with_introns`.
+
+| Evidence | What is asked |
+|---|---|
+| Size | The number of bases between the flanks in the other assembly, against the number in the source. It only proposes states, and can propose two. The proposals are a column of their own (`size_fits`). |
+| Sequence | The share of the place's 15-base words that lie between the flanks in the other assembly. |
+| Junctions | The rows of `assembly_junctions.py` for the other assembly: whether it holds the junctions of the place between the flanks, without or with their introns. |
+
 | State in the other assembly | When |
 |---|---|
-| `occupied` | As many bases between the flanks as in the source. |
-| `empty` | Fewer by about the length of the place. This is the evidence of absence that section 4 asks for, for this one site. |
-| `with_introns` | More by the annotated introns of the place's junctions. With the annotation, the script also says whether the site is the annotated gene. That is how an intron lost at the gene is told from a copy elsewhere. |
-| `unresolved` | Both flanks are placed, and the size fits none of the above, or the two placements do not fit each other. |
-| `unknown` | A flank is at a contig end, holds a gap, cannot be placed, or can be placed more than once, in the other assembly or in its own. |
+| `occupied` | The size fits, the place's sequence is there, and the other assembly has junctions of the place without their introns there, and none with. |
+| `empty` | The size fits, the place's sequence is not there, and the other assembly has no junction of the place, no place of its own, and no gap there. This is the evidence of absence that section 4 asks for, for this one site. |
+| `with_introns` | The size fits, the sequence is there, and the other assembly has junctions of the place with their introns there, and none without. With the annotation, the script also says whether one of those introns lies exactly where it is annotated. That is how an intron lost at the gene is told from a copy elsewhere, also from a copy that lies next to its parent gene. |
+| `unresolved` | Both flanks are placed, and the three do not agree, or the two placements do not fit each other. The reason says which. |
+| `unknown` | A flank is at a contig end, holds a gap, cannot be placed, or can be placed more than once, in the other assembly or in its own. Or an N lies between the flanks: missing sequence is not an empty site. |
 
 Every transcript and junction that aligns to a place is stored with it, so all candidate parents of a place are kept.
 
+The comparison with the simulation checks the place as well as the state: the stretch of the other assembly that the script names must be where the simulation put the event in that assembly, or where the copy would be. The tests use every other place of the same state as a decoy.
+
 Results, as places of one assembly looked up in another, over all six pairs of the reference and the two haplotypes and two shares of insertions and deletions:
 
-| Seeds | Role | Stated and right | Stated and wrong | Unresolved | Unknown |
+| Seeds | Role | Stated, and right in state and place | Stated and wrong | Unresolved | Unknown |
 |---|---|---|---|---|---|
-| 11 to 15, 21 to 40, and 61 to 70 | Used while the script was written | 4,110 | 0 | 0 | 754 |
-| 71 to 80 | Held out, run once after the last change | 1,092 | 0 | 0 | 300 |
+| 11 to 15, 21 to 40, and 61 to 80 | Used while the script was written and changed | 5,202 | 0 | 0 | 1,056 |
+| 81 to 90 | Held out, run once after the last change (commit `330a95b`) | 1,148 | 0 | 0 | 240 |
 
-In the held-out seeds the stated places are 872 occupied, 184 empty, and 36 with introns. Of the unknown ones, 182 have a flank at a contig end and 120 a flank that could not be placed. The simulated contigs are about 70,000 bases long and hold some twenty events each, so a flank often runs into the end of a contig or into another event. The share of unknown places says little about a real genome.
+In the held-out seeds the stated places are 916 occupied, 198 empty, and 34 with introns. Of the 240 unknown ones, 142 have a flank at a contig end and 98 a flank that could not be placed. The simulated contigs are about 70,000 bases long and hold some twenty events each, so a flank often runs into the end of a contig or into another event. The share of unknown places says little about a real genome.
 
-Seeds 61 to 70 were first held out for this script. They found no wrong state, and they found the wrong junction rows described in section 9, so they became seeds of development and seeds 71 to 80 were held out.
+Earlier held-out seeds, for the two versions that looked at the size only:
 
-What is not shown: repeats. In the simulation every flank is unique. On a real genome many flanks will lie in repeats or duplications and come out `unknown`, and the share has to be measured.
+- **Seeds 61 to 70** were held out first. They found no wrong state, and they found the wrong junction rows described in section 9, so they became seeds of development.
+- **Seeds 71 to 80** were held out for the version of commit `c46305a`: 1,394 places, 1,092 stated and all right, none unresolved, and 302 unknown (182 with a flank at a contig end and 120 with a flank that could not be placed). The review of PR 20 then found the four wrong states above with constructed cases. None of them occurs in these seeds: with the present version the same 1,092 places are stated and the same 302 are unknown.
+
+What the simulation does not show: gaps, deletions beside a copy, other sequence in place of a copy, and repeats. The first three are covered by constructed tests only. In the simulation every flank is unique. On a real genome many flanks will lie in repeats or duplications and come out `unknown`, and the share has to be measured. The two haplotypes of the simulation differ by the events only, so the sequence check has not met ordinary differences between strains: at the trial setting, a place counts as there while its 15-base words are shared by half, which is about 4% of bases differing.
 
 ## 11. Not built yet
 

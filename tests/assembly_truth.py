@@ -1,0 +1,251 @@
+"""Simulated genomes as "assemblies" for the truth-set script, with the expected answer.
+
+Used by the tests and by ``docs/dev/benchmarks/truth_alignment_settings.py``. The spliced
+transcripts are aligned to the reference or to a haplotype of the sample with minimap2 in
+splice mode, and the alignments are given to
+``docs/dev/truth-sets/assembly_junctions.py`` as SAM text.
+"""
+
+from __future__ import annotations
+
+import csv
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+from conftest import ALL_CHAINS, sam_lines_from_minimap2
+
+SCRIPT = Path(__file__).resolve().parents[1] / "docs/dev/truth-sets/assembly_junctions.py"
+EQX = 0x4000000  # minimap2 --eqx: write = and X in place of M
+ASSEMBLIES = {
+    "reference": "reference.fa",
+    "haplotype1": "sample.haplotype1.fa",
+    "haplotype2": "sample.haplotype2.fa",
+}
+# the seed settings with which every simulated junction was found, down to 75% identity
+SENSITIVE = (("k", 11), ("w", 3))
+
+
+def expected_junctions(simulation, assembly: str) -> tuple[dict, dict]:
+    """What the assembly really holds: (junctions without their intron, with it).
+
+    Both map (transcript, junction index, contig, position) to an event label, or to
+    "parent" for the gene itself. The position is the lower of the two assembly bases
+    on either side of the junction.
+    """
+    without: dict[tuple, str] = {}
+    with_intron: dict[tuple, str] = {}
+    transcripts = {t.transcript_id: t for t in simulation.transcripts}
+    if assembly == "reference":
+        haplotype = None
+        for event in simulation.events:
+            if not event.in_reference:
+                continue
+            for junction in event.retained_junctions:
+                if event.orientation == "+":
+                    position = event.position + junction.left_flank - 1
+                else:
+                    position = event.position + event.poly_a + junction.right_flank - 1
+                key = (event.transcript_id, junction.index, event.contig, position)
+                without[key] = event.label
+    else:
+        haplotype = int(assembly[-1])
+        labels = {event.event_id: event.label for event in simulation.events}
+        for site in simulation.junction_sites:
+            if site.haplotype == haplotype:
+                position = min(site.left[1], site.right[1])
+                key = (site.transcript_id, site.index, site.contig, position)
+                without[key] = labels[site.event_id]
+        for event in simulation.events:
+            if event.kind == "dna_duplication" and haplotype in event.haplotype_intervals:
+                # the gene with its introns, copied as it lies in the reference
+                transcript = transcripts[event.transcript_id]
+                first = event.haplotype_intervals[haplotype][0]
+                for junction in transcript.junctions:
+                    position = first + junction.intron_start - 1 - transcript.start
+                    key = (transcript.transcript_id, junction.index, event.contig, position)
+                    with_intron[key] = event.label
+    lost = {key[:2] for key, label in without.items() if label == "control_intron_deletion"}
+    for transcript in simulation.transcripts:
+        for junction in transcript.junctions:
+            if (transcript.transcript_id, junction.index) in lost:
+                continue
+            position = junction.intron_start - 1
+            if haplotype is not None:
+                position = simulation.haplotype_position(haplotype, transcript.contig, position)
+            key = (transcript.transcript_id, junction.index, transcript.contig, position)
+            with_intron[key] = "parent"
+    return without, with_intron
+
+
+def junction_rows(simulation, root: Path, assembly: str, mapping=SENSITIVE, options=()) -> list:
+    """Align the transcripts to one assembly and return the rows the script writes.
+
+    ``root`` holds the simulation in ``sim`` and the output of prepare-annotation in
+    ``ref``. ``mapping`` holds keyword options of mappy.Aligner on top of the splice
+    preset, and ``options`` further command-line options of the script.
+    """
+    import mappy
+
+    aligner = mappy.Aligner(
+        str(root / "sim" / ASSEMBLIES[assembly]),
+        preset="splice",
+        best_n=100,
+        extra_flags=ALL_CHAINS | EQX,
+        **dict(mapping),
+    )
+    transcripts = [
+        SimpleNamespace(name=t.transcript_id, sequence=simulation.spliced(t))
+        for t in simulation.transcripts
+    ]
+    prefix = root / f"truth.{assembly}"
+    command = [
+        sys.executable,
+        str(SCRIPT),
+        str(root / "ref/annotation/annotation.junctions.tsv"),
+        str(prefix),
+        *(["--annotated-assembly"] if assembly == "reference" else []),
+        *options,
+    ]
+    sam = "".join(sam_lines_from_minimap2(aligner, transcripts))
+    subprocess.run(command, input=sam, text=True, check=True)
+    with open(f"{prefix}.junctions.tsv", newline="") as handle:
+        return list(csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
+
+
+def found_positions(rows: list, state: str) -> dict[tuple, list[int]]:
+    """Positions of the rows in one state, per (transcript, junction index, contig)."""
+    found: dict[tuple, list[int]] = {}
+    for row in rows:
+        if row["state"] == state:
+            key = (row["transcript_id"], int(row["junction_index"]), row["contig"])
+            position = min(int(row["left_position"]), int(row["right_position"]))
+            found.setdefault(key, []).append(position)
+    return found
+
+
+def cheapest_assignment(cost: list[list[int]]) -> list[int]:
+    """For a square table of costs, the column of each row in the assignment that costs
+    the least in total (the Hungarian method)."""
+    size = len(cost)
+    infinite = float("inf")
+    row_potential = [0] * (size + 1)
+    column_potential = [0] * (size + 1)
+    row_of = [0] * (size + 1)  # the row assigned to each column, 1-based, 0 for none
+    way = [0] * (size + 1)
+    for row in range(1, size + 1):
+        row_of[0] = row
+        column = 0
+        least = [infinite] * (size + 1)
+        used = [False] * (size + 1)
+        while True:
+            used[column] = True
+            current, delta, following = row_of[column], infinite, 0
+            for other in range(1, size + 1):
+                if used[other]:
+                    continue
+                reduced = (
+                    cost[current - 1][other - 1] - row_potential[current] - column_potential[other]
+                )
+                if reduced < least[other]:
+                    least[other], way[other] = reduced, column
+                if least[other] < delta:
+                    delta, following = least[other], other
+            for other in range(size + 1):
+                if used[other]:
+                    row_potential[row_of[other]] += delta
+                    column_potential[other] -= delta
+                else:
+                    least[other] -= delta
+            column = following
+            if row_of[column] == 0:
+                break
+        while column:
+            row_of[column] = row_of[way[column]]
+            column = way[column]
+    columns = [0] * size
+    for column in range(1, size + 1):
+        columns[row_of[column] - 1] = column - 1
+    return columns
+
+
+def match_one_to_one(wanted: list[int], observed: list[int], limits: tuple[int, ...]) -> list:
+    """Pair expected positions with observed ones, each used once, in the best way.
+
+    ``limits`` holds distances in rising order, one for each kind of match: (3,) for
+    pairs within 3 bases, and (3, 10) to tell pairs within 3 bases from pairs 4 to 10
+    bases apart. The pairing has as many pairs of the first kind as any pairing can
+    have. Among those it has as many of the second kind as possible, and so on. Among
+    those it has the smallest sum of distances, and among those it keeps the expected
+    and the observed positions in the same order where it can. So the result does not
+    depend on the order of the input, and a near pair is not made at the price of
+    another pair, as it is when the nearest pairs are simply made first.
+
+    Returns (index in wanted, index in observed, kind) with the kind counted from 0.
+    """
+    if not wanted or not observed:
+        return []
+    by_place = sorted(range(len(wanted)), key=lambda i: (wanted[i], i))
+    by_position = sorted(range(len(observed)), key=lambda j: (observed[j], j))
+    size = len(wanted) + len(observed)
+    # one pair of a kind must weigh more than every pair of the next kind together,
+    # and one pair of the last kind more than every distance together
+    weights = [limits[-1] * size + 1]
+    for _ in limits[1:]:
+        weights.insert(0, weights[0] * size + limits[-1] * size + 1)
+    order = size**3 + 1  # the cost of a pair, against the squares of the rank differences
+    forbidden = (weights[0] + 1) * size * order
+    cost = [[0] * size for _ in range(size)]
+    kinds = {}
+    for row, i in enumerate(by_place):
+        for column, j in enumerate(by_position):
+            distance = abs(wanted[i] - observed[j])
+            kind = next((k for k, limit in enumerate(limits) if distance <= limit), None)
+            if kind is None:
+                cost[row][column] = forbidden
+            else:
+                cost[row][column] = (distance - weights[kind]) * order + (row - column) ** 2
+                kinds[(row, column)] = kind
+    # the other rows and columns stand for "no partner", at no cost
+    columns = cheapest_assignment(cost)
+    return [
+        (by_place[row], by_position[column], kinds[(row, column)])
+        for row, column in enumerate(columns[: len(wanted)])
+        if (row, column) in kinds
+    ]
+
+
+def compare(rows: list, expected: tuple[dict, dict], tolerance: int = 3) -> dict:
+    """Score the rows of one assembly against ``expected_junctions``.
+
+    A row matches an expected junction when it has the right state and lies within
+    ``tolerance`` bases of it. In a diverged copy the aligner can place the junction a
+    base or two to the side. Rows and expected junctions are matched one to one: a row
+    counts for one expected junction only, and a second row at the same expected
+    junction is unexpected. The matching is the one with the most matches (see
+    ``match_one_to_one``).
+    """
+    result = {"found": {}, "missed": {}, "unexpected": []}
+    for state, wanted in zip(("no_intron", "intron_like"), expected, strict=True):
+        found = found_positions(rows, state)
+        by_place: dict[tuple, list[tuple]] = {}
+        for key, label in wanted.items():
+            by_place.setdefault(key[:3], []).append((key, label))
+        for place in sorted(set(by_place) | set(found)):
+            targets = by_place.get(place, [])
+            observed = found.get(place, [])
+            pairs = match_one_to_one([key[3] for key, _ in targets], observed, (tolerance,))
+            hit = {i for i, _j, _kind in pairs}
+            for i, (key, label) in enumerate(targets):
+                result["found" if i in hit else "missed"].setdefault(label, []).append(key)
+            used = {j for _i, j, _kind in pairs}
+            result["unexpected"] += [
+                (state, *place, position) for j, position in enumerate(observed) if j not in used
+            ]
+    result["unexpected"] += [
+        ("other_gap", row["transcript_id"], int(row["junction_index"]), row["contig"])
+        for row in rows
+        if row["state"] == "other_gap"
+    ]
+    return result

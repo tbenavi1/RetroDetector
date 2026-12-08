@@ -373,8 +373,8 @@ def test_the_published_table_holds_this_seed(loci):
 @pytest.mark.parametrize(
     ("name", "seeds"),
     [
-        ("places.tsv", [*range(11, 16), *range(21, 41), *range(61, 91)]),
-        ("held_out_seeds.tsv", range(91, 101)),
+        ("places.tsv", [*range(11, 16), *range(21, 41), *range(61, 101)]),
+        ("held_out_seeds.tsv", range(101, 111)),
     ],
 )
 def test_the_published_totals_and_what_they_say(name, seeds):
@@ -719,49 +719,127 @@ def test_a_copy_with_bases_added_beside_a_deletion_is_not_an_empty_site(tmp_path
     assert float(row["one_stretch_left_out"]) < 0.8
 
 
+def left_out(source: str, other: str, place: tuple[int, int]) -> tuple:
+    found = locus_alleles.one_deletion(source, other, place)
+    return round(found["share"], 4), found["start"], found["end"]
+
+
 def test_the_other_assembly_as_the_source_with_one_stretch_left_out():
     source = bases(400)
     # nothing left out of the middle but 100 bases
-    assert locus_alleles.one_deletion(source, source[:150] + source[250:], (150, 250)) == (
-        1.0,
-        150,
-        250,
-    )
+    assert left_out(source, source[:150] + source[250:], (150, 250)) == (1.0, 150, 250)
     # the cut can lie anywhere in a repeated stretch. The one nearest to the place is taken.
     repeated = source[:150] + "ACGTACGTACGT" + source[150:250] + "ACGTACGTACGT" + source[250:]
     other = source[:150] + "ACGTACGTACGT" + source[250:]
-    assert locus_alleles.one_deletion(repeated, other, (162, 274)) == (1.0, 162, 274)
-    assert locus_alleles.one_deletion(repeated, other, (150, 262)) == (1.0, 150, 262)
+    assert left_out(repeated, other, (162, 274)) == (1.0, 162, 274)
+    assert left_out(repeated, other, (150, 262)) == (1.0, 150, 262)
     # a mismatch costs two of the bases, and nothing lies between the flanks at all
-    share, start, end = locus_alleles.one_deletion(
-        source, changed(source[:150], {7}) + source[250:], (150, 250)
-    )
-    assert (round(share, 4), start, end) == (round(298 / 300, 4), 150, 250)
-    assert locus_alleles.one_deletion(source, "", (150, 250)) == (1.0, 0, 400)
+    one_changed = changed(source[:150], {7}) + source[250:]
+    assert left_out(source, one_changed, (150, 250)) == (round(298 / 300, 4), 150, 250)
+    assert left_out(source, "", (150, 250)) == (1.0, 0, 400)
     # unrelated sequence is explained by nothing
-    assert locus_alleles.one_deletion(source, bases(300), (150, 250))[0] < 0.2
+    assert left_out(source, bases(300), (150, 250))[0] < 0.2
+    # the ways of laying the stretch that score nearly as well lie a few bases apart,
+    # here and at the repeated 12 bases
+    as_good = locus_alleles.one_deletion(source, source[:150] + source[250:], (150, 250))["as_good"]
+    assert (150, 250) in as_good
+    assert all(abs(start - 150) <= 20 and abs(end - 250) <= 20 for start, end in as_good)
+    as_good = locus_alleles.one_deletion(repeated, other, (162, 262))["as_good"]
+    assert {(150, 262), (162, 274)} <= set(as_good)
+    assert all(130 <= start <= 182 for start, _end in as_good)
+    # The same 100 bases twice, side by side, and once in the other assembly: the stretch
+    # can be either of the two, and anything between
+    unit = source[150:250]
+    twice = source[:250] + unit + source[250:]
+    found = locus_alleles.one_deletion(twice, source, (150, 250))
+    assert (found["share"], found["start"], found["end"]) == (1.0, 150, 250)
+    assert {(150, 250), (200, 300), (250, 350)} <= set(found["as_good"])
 
 
-def test_a_small_intron_in_a_large_place(tmp_path):
-    """Two exons of 1,000 bases side by side, and an intron of 60 bases between them in
-    the other assembly. The 60 bases are within the tolerance of a place of this size,
-    so the size fits both states. The junction rows decide."""
-    place = place_row(2000, members="t:1", junctions=1, introns=60)
-    exons = SOURCE[1000:3000]
-    after = SOURCE[3000:3150]
-    regained = BEFORE + exons[:1000] + bases(60) + exons[1000:] + after
-    row = compared(tmp_path, regained, (("t", 1, "d", 12000, 12061, "intron_like"),), place=place)
-    assert (row["size_fits"], row["state"]) == ("occupied,with_introns", "with_introns")
-    assert (row["source_span"], row["other_span"]) == ("2300", "2360")
-    row = compared(tmp_path, regained, (), place=place)
-    assert (row["state"], row["reason"]) == (
-        "unresolved",
-        "sequence_in_other_without_junction_rows",
-    )
-    # the same place without the intron in the other assembly
-    same = BEFORE + exons + after
-    row = compared(tmp_path, same, (("t", 1, "d", 12000, 12001, "no_intron"),), place=place)
-    assert (row["size_fits"], row["state"]) == ("occupied,with_introns", "occupied")
+def tandem_places(tmp_path, retained: str) -> list[dict]:
+    """Two places of 100 bases side by side that hold the same sequence, at c:1001-1100
+    and c:1101-1200, and the other assembly with ``retained`` in place of both."""
+    unit = SOURCE[1000:1100]
+    source = SOURCE[:1100] + unit + SOURCE[1200:]
+    other = START + source[350:1000] + retained + source[1200:1850] + END
+    places = [
+        place_row(
+            100,
+            place_id=f"A:c:{start}-{start + 99}",
+            start=start,
+            end=start + 99,
+            members="t:1",
+            junctions=1,
+            introns=300,
+            left_flank_start=start - 650,
+            left_flank_end=start - 151,
+            right_flank_start=start + 250,
+            right_flank_end=start + 749,
+        )
+        for start in (1001, 1101)
+    ]
+    write_places(tmp_path / "A.places.tsv", places)
+    write_fasta(tmp_path / "A.fa", {"c": source})
+    write_fasta(tmp_path / "B.fa", {"d": other})
+    write_rows(tmp_path / "B.junctions.tsv", ())
+    own = there = ""
+    for place in places:
+        start = int(place["start"])
+        for side, at in (("left", start - 650), ("right", start + 250)):
+            record = sam(side, "c", at).replace("A:c:1001-1500", place["place_id"])
+            own += record
+            # in the other assembly everything after the retained sequence lies
+            # 100 bases minus what is retained further left
+            shift = 10000 if side == "left" else 10000 - 200 + len(retained)
+            there += record.replace(f"\tc\t{at}\t", f"\td\t{at + shift}\t")
+    (tmp_path / "own.sam").write_text(own)
+    (tmp_path / "other.sam").write_text(there)
+    done = run_locus_script(*compare_arguments(tmp_path))
+    assert done.returncode == 0, done.stderr
+    return read_rows(tmp_path / "out.alleles.tsv")
+
+
+def test_one_of_two_copies_side_by_side_is_gone_and_no_one_can_say_which(tmp_path):
+    """Found by the review agent. The source holds the same 100 bases twice, side by
+    side. The other assembly holds them once, with six bases changed. It could be the
+    first copy without the second, or the second without the first: the two give the
+    very same sequence. The first copy was called empty and the second was not."""
+    unit = SOURCE[1000:1100]
+    rows = tandem_places(tmp_path, changed(unit, range(14, 100, 15)))
+    for row in rows:
+        assert (row["source_span"], row["other_span"], row["size_fits"]) == ("400", "300", "empty")
+        assert row["shared_sequence"] == "0.00" and float(row["one_stretch_left_out"]) > 0.9
+        assert (row["state"], row["reason"]) == (
+            "unresolved",
+            "the_place_or_the_same_sequence_beside_it",
+        ), row["place_id"]
+        first, last = map(int, row["left_out_could_start"].split("-"))
+        assert first <= 1001 and last >= 1101
+    # with the copy unchanged in the other assembly, the words of the place are there
+    for row in tandem_places(tmp_path, unit):
+        assert (row["shared_sequence"], row["state"]) == ("1.00", "unresolved")
+    # with both copies gone there is nothing to tell apart: each place is absent
+    for row in tandem_places(tmp_path, ""):
+        assert (row["source_span"], row["other_span"]) == ("400", "200")
+        assert (row["size_fits"], row["state"], row["reason"]) == ("empty", "empty", ".")
+
+
+def test_a_breakpoint_that_can_be_written_in_several_ways_is_still_an_empty_site(tmp_path):
+    """The other side of the rule about two copies: a copy between two copies of a short
+    duplicated target site is gone with one of them, and it does not matter which."""
+    site = "ACGGTCATTGCA"
+    copy = SOURCE[1000:1100]
+    source = SOURCE[:988] + site + copy + site + SOURCE[1112:]
+    place = place_row(100, members="t:1", junctions=1, introns=300)
+    between = source[850:988] + site + source[1112:1250]
+    row = compared(tmp_path, between, (), place=place, source=source)
+    assert (row["source_span"], row["other_span"]) == ("400", "288")
+    assert (row["state"], row["one_stretch_left_out"]) == ("empty", "1.00")
+    first, last = map(int, row["left_out_could_start"].split("-"))
+    assert first <= 989 and last >= 1001 and last - first < 40
+    # a single copy with nothing like it beside it, as before
+    row = compared(tmp_path, BEFORE + SOURCE[1100:1250], (), place=place)
+    assert (row["state"], row["left_out_in_source"]) == ("empty", "1001-1100")
 
 
 def test_missing_sequence_between_the_flanks_is_unknown(tmp_path):

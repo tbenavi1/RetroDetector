@@ -905,3 +905,52 @@ def test_the_identity_that_the_threshold_was_applied_to_is_in_the_table(tmp_path
     sam = sam_record("t", 0, 1001, "30=3X7=2D60=")
     (row,) = script_rows(tmp_path, ONE_JUNCTION, sam)
     assert (row["left_matches"], row["left_edits"], row["left_identity"]) == ("27", "3", "0.9000")
+
+
+ONE_INTRON = HEADER + "g\tt\t1\t50\tchr1\t+\t1051\t1150\t100\n"
+
+
+@pytest.mark.parametrize("gene_first", [True, False])
+def test_the_same_positions_on_the_other_strand_are_another_row(tmp_path, gene_first):
+    """Found by the review agent. An alignment on the reverse strand had the same first
+    position and the same gap as the gene, and whichever record came second was dropped
+    as a row already seen. The control then depended on the order of the records."""
+    gene = sam_record("t", 0, 1001, "50=100N50=")
+    reverse = sam_record("t", 272, 900, "50=100N1X49=")
+    sam = gene + reverse if gene_first else reverse + gene
+    rows = script_rows(tmp_path, ONE_INTRON, sam, "--annotated-assembly")
+    found = {
+        (row["strand"], row["left_position"], row["right_position"], row["at_annotated_locus"])
+        for row in rows
+    }
+    assert found == {("+", "1050", "1151", "yes"), ("-", "1050", "949", "no")}
+    assert len(rows) == 2 and {row["state"] for row in rows} == {"intron_like"}
+    summary = json.loads((tmp_path / "out.summary.json").read_text())
+    assert summary["rows_by_state"] == {"intron_like": 2}
+
+
+@pytest.mark.parametrize("direct_first", [True, False])
+def test_of_two_alignments_of_one_junction_the_kept_row_does_not_depend_on_order(
+    tmp_path, direct_first
+):
+    """Found by the review agent. Both alignments put the junction at the same two
+    bases. In one the intron lies at the junction, in the other two bases beside it,
+    and the script moved it back. The row that was kept was the one that came first."""
+    direct = sam_record("t", 0, 1001, "50=100N50=")
+    moved = sam_record("t", 256, 1001, "50=2X100N48=")
+    sam = direct + moved if direct_first else moved + direct
+    (row,) = script_rows(tmp_path, ONE_INTRON, sam, "--annotated-assembly")
+    assert (row["left_position"], row["right_position"]) == ("1050", "1151")
+    assert row["gap_shift"] == "0"
+    assert (row["left_identity"], row["right_identity"]) == ("1.0000", "1.0000")
+    summary = json.loads((tmp_path / "out.summary.json").read_text())
+    assert summary["rows_already_seen_in_another_alignment"] == 1
+    # two shifted ones: the better flanks stay, whichever comes first
+    worse = sam_record("t", 256, 1001, "45=3X2=2X100N48=")
+    sam = moved + worse if direct_first else worse + moved
+    (row,) = script_rows(tmp_path, ONE_INTRON, sam, "--annotated-assembly")
+    assert (row["gap_shift"], row["left_identity"]) == ("2", "1.0000")
+    # and two records that differ in nothing: one row, with the same values
+    sam = direct + direct.replace("\t0\t", "\t256\t", 1)
+    (row,) = script_rows(tmp_path, ONE_INTRON, sam, "--annotated-assembly")
+    assert row["gap_shift"] == "0"

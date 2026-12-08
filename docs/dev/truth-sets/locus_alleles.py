@@ -138,6 +138,16 @@ state is given only when they agree:
         most ``--max-overhang`` bases may lie outside it, and never so many that fewer
         than ``--min-length`` bases of the place are left out. Beside the place, at
         most ``--max-extra`` bases may be left out with it.
+
+        The stretch must be the place however it is laid. Where A holds the same
+        sequence twice side by side and B holds it once, either copy can be the one
+        that B lacks, and the flanks cannot say which. So every way of laying the
+        stretch that scores within ``--same-score`` points (10) of the best one must
+        take away at least half of the place. ``left_out_could_start`` gives the
+        lowest and the highest first base of the stretch among them. A few bases
+        between them are a breakpoint that can be written in several ways, as at a
+        duplicated target site. The length of the place between them is a second copy
+        beside it, and the state is ``unresolved``.
     ``unresolved``
         Both flanks are placed, and the three do not agree. ``reason`` says how:
         ``size_differs`` (the size fits no state, and nothing of the place is there),
@@ -148,6 +158,7 @@ state is given only when they agree:
         ``junction_rows_at_an_empty_site``,
         ``not_the_source_with_one_stretch_left_out``,
         ``bases_left_out_beside_the_place``,
+        ``the_place_or_the_same_sequence_beside_it``,
         ``junctions_in_other_and_size_differs``,
         ``junctions_in_other_and_sequence_differs``,
         ``introns_in_other_and_size_differs``,
@@ -241,6 +252,7 @@ ALLELE_COLUMNS = (
     "shared_without_overhang",
     "one_stretch_left_out",
     "left_out_in_source",
+    "left_out_could_start",
     "other_junctions_without_intron",
     "other_junctions_with_intron",
     "other_places",
@@ -666,17 +678,27 @@ def anchored(first: str, second: str, band: int) -> list[tuple[int, int]]:
     return best
 
 
-def one_deletion(source: str, other: str, place: tuple[int, int], band: int = 20) -> tuple:
+def one_deletion(
+    source: str, other: str, place: tuple[int, int], slack: int = 10, band: int = 20
+) -> dict:
     """Explain ``other`` as ``source`` with one stretch left out.
 
     Both are the sequence between the same two flank bases, so they begin together and
     end together. ``other`` is aligned to the start of ``source`` from the left and to
-    its end from the right, and cut where the two together score best. Returns that
-    score as a share of the bases of ``other`` (1 when every base matches), and the part
-    of ``source`` that is left out, as the number of bases before it and the number
-    before its end. Where the cut can lie in several places for the same score, as
-    between two copies of a repeated base, the one nearest to ``place`` is taken: the
-    bases of ``source`` before the place, and before its end.
+    its end from the right, and cut where the two together score best. ``place`` is the
+    number of bases of ``source`` before the place, and before its end. Returns
+
+    ``share``
+        the best score as a share of the bases of ``other`` (1 when every base matches)
+    ``start``, ``end``
+        the part of ``source`` that is left out, as the number of bases before it and
+        before its end. Where the cut can lie in several places for the best score, the
+        one nearest to the place is taken.
+    ``as_good``
+        The stretch can often be laid elsewhere for nearly the same score, most of all
+        where ``source`` holds the same sequence twice side by side: then either copy
+        can be the one that is left out. This is every way of laying it that scores
+        within ``slack`` of the best one, as (start, end).
     """
     forward = anchored(other, source, band)
     backward = anchored(other[::-1], source[::-1], band)
@@ -689,14 +711,18 @@ def one_deletion(source: str, other: str, place: tuple[int, int], band: int = 20
         if left_used + right_used <= len(source):
             cuts.append((left_score + right_score, left_used, len(source) - right_used))
     if not cuts:
-        return 0.0, 0, len(source)
+        return {"share": 0.0, "start": 0, "end": len(source), "as_good": [(0, len(source))]}
     top = max(total for total, _, _ in cuts)
     _, start, end = min(
         (cut for cut in cuts if cut[0] == top),
         key=lambda cut: (abs(cut[1] - place[0]) + abs(cut[2] - place[1]), cut[1]),
     )
-    share = top / len(other) if other else 1.0
-    return max(0.0, share), start, end
+    return {
+        "share": max(0.0, top / len(other)) if other else 1.0,
+        "start": start,
+        "end": end,
+        "as_good": sorted({(cut[1], cut[2]) for cut in cuts if cut[0] >= top - slack}),
+    }
 
 
 def fetch(path: str, wanted: dict[str, set[tuple[int, int]]]) -> dict[tuple, str]:
@@ -760,17 +786,30 @@ def decide(place: dict, found: dict, evidence: dict, options) -> tuple[str, str]
             return "unresolved", "junction_rows_at_an_empty_site"
         if core > options.max_shared_empty:
             return "unresolved", "part_of_the_sequence_at_an_empty_site"
-        explained, start, end = evidence["deletion"]
-        if explained < options.min_explained:
+        deletion = evidence["deletion"]
+        if deletion["share"] < options.min_explained:
             return "unresolved", "not_the_source_with_one_stretch_left_out"
-        # the bases of the place that are still there, and the bases beside it that are not
         length = int(place["length"])
         first = found["left_margin"]
-        kept = max(0, start - first) + max(0, first + length - end)
-        beside = max(0, first - start) + max(0, end - first - length)
         spare = min(options.max_overhang, max(0, length - options.min_length))
-        if kept > spare or beside > options.max_extra:
+
+        def is_the_place(start: int, end: int) -> bool:
+            # the bases of the place that are still there, and those beside it that are not
+            kept = max(0, start - first) + max(0, first + length - end)
+            beside = max(0, first - start) + max(0, end - first - length)
+            return kept <= spare and beside <= options.max_extra
+
+        # one of the ways of laying the stretch that score as well must be the place
+        if not any(is_the_place(start, end) for start, end in deletion["as_good"]):
             return "unresolved", "bases_left_out_beside_the_place"
+        # and every one of them must take most of the place away. Beside a second copy
+        # of the same sequence, either of the two can be the one that is left out.
+        least = min(
+            max(0, min(end, first + length) - max(start, first))
+            for start, end in deletion["as_good"]
+        )
+        if 2 * least < length:
+            return "unresolved", "the_place_or_the_same_sequence_beside_it"
         return "empty", "."
     if "occupied" in fits:
         return "unresolved", "other_sequence_of_the_same_size"
@@ -840,6 +879,7 @@ def compare(options) -> int:
                 shared_without_overhang=".",
                 one_stretch_left_out=".",
                 left_out_in_source=".",
+                left_out_could_start=".",
                 other_junctions_without_intron=".",
                 other_junctions_with_intron=".",
                 other_places=".",
@@ -899,10 +939,14 @@ def compare(options) -> int:
                 deletion = None
                 if "empty" in found["size_fits"].split(",") and not gap and "N" not in source:
                     inside = (found["left_margin"], found["left_margin"] + int(place["length"]))
-                    deletion = one_deletion(source, between, inside)
-                    found["one_stretch_left_out"] = f"{deletion[0]:.2f}"
+                    deletion = one_deletion(source, between, inside, options.same_score)
+                    found["one_stretch_left_out"] = f"{deletion['share']:.2f}"
                     first = int(place["start"]) - found["left_margin"]
-                    found["left_out_in_source"] = f"{first + deletion[1]}-{first + deletion[2] - 1}"
+                    found["left_out_in_source"] = (
+                        f"{first + deletion['start']}-{first + deletion['end'] - 1}"
+                    )
+                    starts = [start for start, _end in deletion["as_good"]]
+                    found["left_out_could_start"] = f"{first + min(starts)}-{first + max(starts)}"
                 evidence = {
                     "gap": gap,
                     "source_gap": "N" in source,
@@ -960,6 +1004,7 @@ def compare(options) -> int:
                 "min_shared",
                 "max_shared_empty",
                 "min_explained",
+                "same_score",
             )
         },
     }
@@ -1019,6 +1064,7 @@ def main() -> int:
     compare_.add_argument("--min-shared", type=float, default=0.5)
     compare_.add_argument("--max-shared-empty", type=float, default=0.1)
     compare_.add_argument("--min-explained", type=float, default=0.8)
+    compare_.add_argument("--same-score", type=int, default=10)
     compare_.set_defaults(run=compare)
     options = parser.parse_args()
     return options.run(options)

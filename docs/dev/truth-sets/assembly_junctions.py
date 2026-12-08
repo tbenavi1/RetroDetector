@@ -73,21 +73,24 @@ on both sides, and for each place on the assembly where it does. Terms:
     when it is larger and within 20% of the annotated intron, or within 20 bases.
     ``other_gap`` otherwise, which says that this alignment cannot tell.
 
-*junction_informative*
-    ``no`` when the annotated intron is itself no longer than ``--max-gap``, so that a
-    small gap cannot show that it is missing.
+    ``uninformative`` when the annotated intron is itself no longer than ``--max-gap``.
+    A small gap cannot show that such an intron is missing, so the junction is in none
+    of the other states, in the rows and in every count. ``junction_informative`` is
+    ``no`` on these rows and ``yes`` on all others.
 
 ``alignment_*`` columns describe the whole alignment, and are repeated on each of its
 rows: its number in the input, its place on the assembly, the transcript bases it
 covers, its identity at aligned bases, and how many of its junctions are in each state.
-A copy has only ``no_intron`` junctions, and the parent gene only ``intron_like`` ones.
+A copy has only ``no_intron`` junctions, and the parent gene only ``intron_like`` ones,
+apart from uninformative junctions in both.
 
 ``at_annotated_locus`` says whether the alignment overlaps the annotated introns of its
 own transcript. It is filled only with ``--annotated-assembly``, which states that the
 assembly is the one the annotation belongs to. For any other assembly it is a dot.
 
 ``OUT_PREFIX.per_junction.tsv`` has one row for every junction of the junction table,
-also for those that no alignment covers: the number of places found in each state.
+also for those that no alignment covers: whether it is informative, and the number of
+places found in each state.
 A junction for which no place without its intron was found is not thereby known to have
 none. The search can miss a copy, and an assembly can lack it.
 
@@ -142,6 +145,7 @@ COLUMNS = (
     "alignment_no_intron",
     "alignment_intron_like",
     "alignment_other_gap",
+    "alignment_uninformative",
     "at_annotated_locus",
 )
 
@@ -404,7 +408,10 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
                 below += 1
                 continue
         intron = junction["intron_length"]
-        if gap <= options.max_gap:
+        if intron <= options.max_gap:
+            # with or without such an intron the gap is small, so it shows nothing
+            state = "uninformative"
+        elif gap <= options.max_gap:
             state = "no_intron"
         elif abs(gap - intron) <= max(20, 0.2 * intron):
             state = "intron_like"
@@ -538,6 +545,7 @@ def main() -> int:
                 "alignment_no_intron": by_state["no_intron"],
                 "alignment_intron_like": by_state["intron_like"],
                 "alignment_other_gap": by_state["other_gap"],
+                "alignment_uninformative": by_state["uninformative"],
                 "at_annotated_locus": at_locus,
             }
             for row in rows:
@@ -551,16 +559,23 @@ def main() -> int:
                 out.write("\t".join(str({**row, **shared}[column]) for column in COLUMNS) + "\n")
     if not counts["records"]:
         raise SystemExit("no SAM records on standard input")
-    kinds = ("no_intron", "intron_like", "other_gap")
+    kinds = ("no_intron", "intron_like", "other_gap", "uninformative")
     with open(f"{options.prefix}.per_junction.tsv", "w") as out:
         header = ("gene_id", "transcript_id", "junction_index", "intron_length")
-        out.write("\t".join((*header, *(f"places_{kind}" for kind in kinds))) + "\n")
+        columns = (*header, "junction_informative", *(f"places_{kind}" for kind in kinds))
+        out.write("\t".join(columns) + "\n")
         for transcript_id, rows in junctions.items():
             for row in rows:
                 found = places.get((transcript_id, row["junction_index"]), Counter())
-                values = (*(row[column] for column in header), *(found[kind] for kind in kinds))
+                informative = row["intron_length"] > options.max_gap
+                values = (
+                    *(row[column] for column in header),
+                    "yes" if informative else "no",
+                    *(found[kind] for kind in kinds),
+                )
                 out.write("\t".join(str(value) for value in values) + "\n")
                 counts["junctions"] += 1
+                counts["junctions_uninformative"] += not informative
                 counts["junctions_without_a_row"] += not found
                 counts["junctions_with_a_place_without_the_intron"] += found["no_intron"] > 0
     summary = {

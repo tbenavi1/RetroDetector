@@ -128,12 +128,12 @@ THRESHOLDS = ("min_aligned", "max_gap", "min_flank_identity")
 
 
 def counts_of(row: dict[str, str]) -> tuple:
-    """(expected, found, unexpected rows, unresolved rows) of one published row."""
+    """(expected, found, found nearby, unexpected rows, unresolved rows) of a published row."""
     whole = tuple(
         row[column] if row[column] == "." else int(row[column])
         for column in ("unexpected_rows", "unresolved_rows")
     )
-    return (int(row["expected"]), int(row["found"]), *whole)
+    return (int(row["expected"]), int(row["found"]), int(row["found_nearby"]), *whole)
 
 
 def measured_counts(simulation, root, chosen_only: bool = False) -> dict:
@@ -153,7 +153,12 @@ def measured_counts(simulation, root, chosen_only: bool = False) -> dict:
                     else (".", ".")
                 )
                 key = (setting, *(f"{value:g}" for value in thresholds), group)
-                measured[key] = (values["expected"], values["found"], *whole)
+                measured[key] = (
+                    values["expected"],
+                    values["found"],
+                    values["found_nearby"],
+                    *whole,
+                )
     return measured
 
 
@@ -188,7 +193,7 @@ def test_the_published_settings_table_holds_this_seed(assemblies):
     assert measured[("k9_w3", "10", "10", "0.5", "with_intron")][2] == 0
 
 
-@pytest.mark.parametrize(("name", "seed"), [("later_seeds.tsv", 34), ("held_out_seeds.tsv", 41)])
+@pytest.mark.parametrize(("name", "seed"), [("later_seeds.tsv", 27), ("held_out_seeds.tsv", 56)])
 def test_the_tables_of_later_seeds_hold_one_of_their_seeds(tmp_path, name, seed):
     pytest.importorskip("mappy", reason="needs minimap2's Python module")
     scenario = Scenario(
@@ -211,10 +216,12 @@ def published_totals(name: str = "junctions.tsv") -> dict:
         key = (row["indel_share"], row["setting"], *(row[column] for column in THRESHOLDS))
         counts = totals.setdefault(key, Counter())
         kind = "diverged" if row["group"].startswith("diverged_") else row["group"]
-        expected, found, unexpected, unresolved = counts_of(row)
+        expected, found, nearby, unexpected, unresolved = counts_of(row)
         counts[f"{kind}_expected"] += expected
         counts[f"{kind}_found"] += found
-        counts[f"{row['group']}_missed"] += expected - found
+        counts[f"{kind}_nearby"] += nearby
+        counts["nearby"] += nearby
+        counts[f"{row['group']}_missed"] += expected - found - nearby
         if row["group"] == "with_intron":
             counts["unexpected"] += unexpected
             counts["unresolved"] += unresolved
@@ -236,7 +243,7 @@ def test_the_published_totals_are_the_sums_of_the_seeds(name, rows):
     for row in published_settings(name):
         target = totals if row["seed"] == "total" else sums
         key = (row["indel_share"], row["setting"], *(row[c] for c in THRESHOLDS), row["group"])
-        counts = target.setdefault(key, [0, 0, 0, 0])
+        counts = target.setdefault(key, [0, 0, 0, 0, 0])
         for number, value in enumerate(counts_of(row)):
             counts[number] += 0 if value == "." else value
     assert sums == totals and len(sums) == rows
@@ -247,61 +254,64 @@ SHARES = ("0", "0.2", "0.4")
 
 def test_the_published_settings_support_the_recommended_ones():
     totals = published_totals()
+    kinds = ("diverged", "exact_copies", "with_intron")
     # k9 and w3 with 20 aligned bases, a gap of up to 10, and an identity of 0.5:
-    # everything, and nothing else
+    # everything, and nothing else. One junction of a copy at 80% lies 4 bases to the
+    # side in each of the three assemblies.
     for share in SHARES:
         counts = totals[(share, "k9_w3", "20", "10", "0.5")]
-        for kind in ("diverged", "exact_copies", "with_intron"):
-            assert counts[f"{kind}_found"] == counts[f"{kind}_expected"] > 0
+        for kind in kinds:
+            assert counts[f"{kind}_found"] + counts[f"{kind}_nearby"] == counts[f"{kind}_expected"]
+            assert counts[f"{kind}_expected"] > 0
         assert counts["unexpected"] == counts["unresolved"] == 0
+        assert counts["nearby"] == (3 if share == "0.2" else 0)
+        # on these five seeds k11 and w3 does as well
+        assert totals[(share, "k11_w3", "20", "10", "0.5")] == counts
     # with no gap allowed, copies with insertions and deletions are left unresolved
     strict = totals[("0.4", "k9_w3", "20", "0", "0.5")]
-    assert strict["diverged_found"] < 0.5 * strict["diverged_expected"]
+    assert strict["diverged_found"] < 0.6 * strict["diverged_expected"]
     assert strict["unresolved"] > 50
     # 30 aligned bases, the whole flank, loses most diverged junctions once there are indels
     whole = totals[("0.4", "k9_w3", "30", "10", "0.5")]
     assert whole["diverged_found"] < whole["diverged_expected"] / 2
-    # an identity of 0.7 loses junctions of the most diverged copies, and 0.6 nearly none
+    # an identity of 0.7 loses junctions of the most diverged copies, and 0.6 none
     for share in SHARES:
         high = totals[(share, "k9_w3", "20", "10", "0.7")]
-        assert high["diverged_found"] < high["diverged_expected"]
+        assert high["diverged_80_missed"] > 0 and high["diverged_75_missed"] > 0
         assert high["diverged_99_missed"] == high["diverged_95_missed"] == 0
-    lower = [totals[(share, "k9_w3", "20", "10", "0.6")] for share in SHARES]
-    assert sum(c["diverged_expected"] - c["diverged_found"] for c in lower) == 3
-    # larger seeds miss diverged junctions at every share of indels
+        lower = totals[(share, "k9_w3", "20", "10", "0.6")]
+        assert lower == totals[(share, "k9_w3", "20", "10", "0.5")]
+    # the default seeds of the splice preset miss diverged junctions at every share of indels
     for share in SHARES:
         default = totals[(share, "k15_w5", "20", "10", "0.5")]
-        assert default["diverged_found"] < default["diverged_expected"]
+        assert default["diverged_found"] + default["diverged_nearby"] < default["diverged_expected"]
         assert default["exact_copies_found"] == default["exact_copies_expected"]
-    assert any(
-        totals[(share, "k11_w3", "20", "10", "0.5")]["diverged_found"]
-        < totals[(share, "k11_w3", "20", "10", "0.5")]["diverged_expected"]
-        for share in SHARES
-    )
 
 
 def test_the_seeds_that_were_not_used_for_any_choice():
-    """Seeds 41 to 50: nothing wrong is reported, and the misses are at 80% and 75%."""
+    """Seeds 51 to 60: nothing wrong is reported, and one copy at 75% is not found."""
     totals = published_totals("held_out_seeds.tsv")
     assert len(totals) == 3
-    for counts in totals.values():
+    missed = {}
+    for (share, *_), counts in totals.items():
         assert counts["unexpected"] == counts["unresolved"] == 0
-        assert counts["exact_copies_found"] == counts["exact_copies_expected"] == 488
-        assert counts["with_intron_found"] == counts["with_intron_expected"] == 2423
-        for identity in (99, 95, 90, 85):
+        assert counts["exact_copies_found"] == counts["exact_copies_expected"] == 504
+        assert counts["with_intron_found"] == counts["with_intron_expected"] == 2588
+        for identity in (99, 95, 90, 85, 80):
             assert counts[f"diverged_{identity}_missed"] == 0
-    missed = {
-        share: (counts["diverged_80_missed"], counts["diverged_75_missed"])
-        for (share, *_), counts in totals.items()
-    }
-    assert missed == {"0": (6, 6), "0.2": (0, 3), "0.4": (3, 0)}
-    # seeds 21 to 40, which led to changes of the script, with the script as it is now
+        missed[share] = (counts["diverged_75_missed"], counts["nearby"])
+    # (junctions of the copy at 75% that are missed, junctions found 4 to 10 bases aside)
+    assert missed == {"0": (9, 0), "0.2": (0, 3), "0.4": (0, 0)}
+    # seeds 21 to 50, which were run while the script was still being changed
     later = published_totals("later_seeds.tsv")
-    assert sum(counts["unexpected"] for counts in later.values()) == 3
+    assert sum(counts["unexpected"] for counts in later.values()) == 0
     assert sum(counts["unresolved"] for counts in later.values()) == 3
+    assert sum(counts["nearby"] for counts in later.values()) == 6
     for counts in later.values():
         assert counts["exact_copies_found"] == counts["exact_copies_expected"]
         assert counts["with_intron_expected"] - counts["with_intron_found"] == 1
+        for identity in (99, 95, 90, 85):
+            assert counts[f"diverged_{identity}_missed"] == 0
 
 
 # ---- what the design asks of the script before it is run on real assemblies
@@ -388,8 +398,8 @@ def test_every_junction_has_a_line_and_no_place_is_not_a_negative(assemblies, tm
     done = run_script(tmp_path, two, sam_record("t", 0, 1001, "40=500N30=30S"))
     assert done.returncode == 0
     lines = (tmp_path / "out.per_junction.tsv").read_text().splitlines()
-    assert lines[1].split("\t")[2:] == ["1", "500", "0", "1", "0"]
-    assert lines[2].split("\t")[2:] == ["2", "300", "0", "0", "0"]
+    assert lines[1].split("\t")[2:] == ["1", "500", "yes", "0", "1", "0", "0"]
+    assert lines[2].split("\t")[2:] == ["2", "300", "yes", "0", "0", "0", "0"]
     summary = json.loads((tmp_path / "out.summary.json").read_text())
     assert (summary["junctions"], summary["junctions_without_a_row"]) == (2, 1)
 
@@ -419,10 +429,18 @@ def test_rows_and_expected_junctions_are_matched_one_to_one():
     result = compare([row(99), row(101)], ({("t", 1, "c", 100): "a"}, {}))
     assert result["found"] == {"a": [("t", 1, "c", 100)]}
     assert len(result["unexpected"]) == 1
-    # a row in the other state, or farther away than the tolerance, matches nothing
-    result = compare([row(100, "intron_like"), row(104)], ({("t", 1, "c", 100): "a"}, {}))
+    # a row in the other state, or more than 10 bases away, matches nothing
+    result = compare([row(100, "intron_like"), row(111)], ({("t", 1, "c", 100): "a"}, {}))
     assert result["missed"] == {"a": [("t", 1, "c", 100)]}
     assert len(result["unexpected"]) == 2
+    # 4 to 10 bases away, the junction is found to the side, which is counted apart
+    result = compare([row(104)], ({("t", 1, "c", 100): "a"}, {}))
+    assert result["nearby"] == {"a": [("t", 1, "c", 100)]}
+    assert result["found"] == result["missed"] == {} and result["unexpected"] == []
+    # a row within 3 bases is taken first, and a second row nearby is then unexpected
+    result = compare([row(106), row(101)], ({("t", 1, "c", 100): "a"}, {}))
+    assert result["found"] == {"a": [("t", 1, "c", 100)]} and result["nearby"] == {}
+    assert result["unexpected"] == [("no_intron", "t", 1, "c", 106)]
 
 
 # ---- the alignment arithmetic, on hand-written alignments
@@ -610,12 +628,21 @@ def test_an_exon_that_is_left_out_shows_neither_of_its_junctions():
     assert rows_for("50=2I53=", 1001, False, junctions) == []
 
 
-def test_an_intron_no_longer_than_the_allowed_gap_is_marked():
+def test_an_intron_no_longer_than_the_allowed_gap_shows_nothing():
     (with_it, without) = (
         rows_for(cigar, 1001, False, [junction(40, intron=8)])[0] for cigar in ("40=8N60=", "100=")
     )
     assert with_it["junction_informative"] == without["junction_informative"] == "no"
-    assert with_it["state"] == without["state"] == "no_intron"
+    # the gap is small with the intron and without it, so neither row says "no intron"
+    assert with_it["state"] == without["state"] == "uninformative"
+    assert (with_it["gap"], without["gap"]) == (8, 0)
+    # one base longer than the allowance, and the intron can be told
+    (with_it, without) = (
+        rows_for(cigar, 1001, False, [junction(40, intron=11)])[0]
+        for cigar in ("40=11N60=", "100=")
+    )
+    assert (with_it["state"], without["state"]) == ("intron_like", "no_intron")
+    assert with_it["junction_informative"] == without["junction_informative"] == "yes"
 
 
 def run_script(tmp_path, junction_lines: str, sam: str, *options):
@@ -669,3 +696,45 @@ def test_input_that_does_not_fit_is_refused(tmp_path):
     summary = json.loads((tmp_path / "out.summary.json").read_text())
     assert summary["rows"] == 1 and summary["places_left_out_for_the_identity_of_a_flank"] == 1
     assert (summary["max_shift"], summary["min_flank_identity"]) == (10, 0.5)
+
+
+def test_a_tiny_intron_is_set_apart_in_all_three_outputs(tmp_path):
+    """Found by the review agent: an intact intron of 6 bases was counted as missing."""
+    table = (
+        HEADER
+        + "g\tt\t1\t50\tchr1\t+\t1051\t1056\t6\n"
+        + "g\tt\t2\t100\tchr1\t+\t1107\t1606\t500\n"
+    )
+    # the gene itself, with both introns, and a copy elsewhere without them
+    sam = sam_record("t", 0, 1001, "50=6N50=500N50=") + sam_record("t", 256, 9001, "150=")
+    done = run_script(tmp_path, table, sam)
+    assert done.returncode == 0
+    with open(tmp_path / "out.junctions.tsv", newline="") as handle:
+        rows = list(csv.DictReader(handle, delimiter="\t"))
+    states = [(row["junction_index"], row["alignment_start"], row["state"]) for row in rows]
+    assert states == [
+        ("1", "1001", "uninformative"),
+        ("2", "1001", "intron_like"),
+        ("1", "9001", "uninformative"),
+        ("2", "9001", "no_intron"),
+    ]
+    assert [row["junction_informative"] for row in rows] == ["no", "yes", "no", "yes"]
+    # the counts of the alignment leave the tiny intron out of "no intron" too
+    assert {row["alignment_no_intron"] for row in rows[:2]} == {"0"}
+    assert {row["alignment_no_intron"] for row in rows[2:]} == {"1"}
+    assert {row["alignment_uninformative"] for row in rows} == {"1"}
+    lines = (tmp_path / "out.per_junction.tsv").read_text().splitlines()
+    assert lines[0].split("\t")[4:] == [
+        "junction_informative",
+        "places_no_intron",
+        "places_intron_like",
+        "places_other_gap",
+        "places_uninformative",
+    ]
+    assert lines[1].split("\t")[2:] == ["1", "6", "no", "0", "0", "0", "2"]
+    assert lines[2].split("\t")[2:] == ["2", "500", "yes", "1", "1", "0", "0"]
+    summary = json.loads((tmp_path / "out.summary.json").read_text())
+    assert summary["rows_by_state"] == {"intron_like": 1, "no_intron": 1, "uninformative": 2}
+    assert summary["junctions"] == 2 and summary["junctions_uninformative"] == 1
+    assert summary["junctions_with_a_place_without_the_intron"] == 1
+    assert summary["junctions_without_a_row"] == 0

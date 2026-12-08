@@ -14,27 +14,29 @@ mappy 2.31.
         --seeds 11 12 13 14 15 --out docs/dev/benchmarks/truth_alignment_settings/junctions.tsv
 
     python docs/dev/benchmarks/truth_alignment_settings.py --chosen-only \\
-        --seeds $(seq 21 40) \\
+        --seeds $(seq 21 50) \\
         --out docs/dev/benchmarks/truth_alignment_settings/later_seeds.tsv
 
     python docs/dev/benchmarks/truth_alignment_settings.py --chosen-only \\
-        --seeds $(seq 41 50) \\
+        --seeds $(seq 51 60) \\
         --out docs/dev/benchmarks/truth_alignment_settings/held_out_seeds.tsv
 
 The three tables have different roles. Seeds 11 to 15 were used to choose the settings.
-Seeds 21 to 40 were then run with the chosen settings, in two rounds, and what went wrong
-there led to three changes of the script: a gap beside the junction or split in two, the
-identity of a flank, and a flank that ends where the alignment jumps to another place.
-Seeds 41 to 50 were run once, after those changes, and nothing was changed afterward.
-All three tables are made with the script as it is now. ``--chosen-only`` runs ``k9_w3``
-with the default thresholds and nothing else.
+Seeds 21 to 50 were run with the chosen settings while the script and this comparison
+were still being changed, and what went wrong there led to some of the changes. Seeds 51
+to 60 were run once, after the last change, and nothing was changed afterward. All three
+tables are made with the script, the simulator, and the comparison as they are now.
+``docs/dev/truth-sets/DESIGN.md`` has the history, with the results of an earlier
+version on seeds 41 to 50. ``--chosen-only`` runs ``k9_w3`` with the default thresholds
+and nothing else.
 
 One row per seed, indel share, setting, set of thresholds, and group, and a ``total``
 over the seeds. The unit is one junction at one place on one assembly, and the three
 assemblies of a seed are added up.
 
 ``indel_share``
-    The share of the differences in a diverged copy that are insertions or deletions.
+    The share of the changes in a diverged copy that are insertions or deletions, each
+    counted once whatever its length.
 ``setting``
     The seeds of the alignment: ``k15_w5`` is the default of the splice preset.
 ``min_aligned``, ``max_gap``, and ``min_flank_identity``
@@ -55,10 +57,14 @@ Groups:
     Junctions with their intron: every gene, and the duplicated gene of the control.
 
 ``expected`` counts what the simulation holds and ``found`` what the script reports in
-the right state within 3 bases. The last two columns are filled on the ``with_intron``
-row and count over the whole run: ``unexpected_rows`` are rows that state a junction
-with or without its intron where the simulation holds none, and ``unresolved_rows`` are
-rows in the state ``other_gap``.
+the right state within 3 bases. ``found_nearby`` counts expected junctions with no row
+within 3 bases and one within 10: the junction is found at the copy, to the side of where
+the simulation holds it. An insertion or deletion next to a junction can be written on
+either side of it. Rows and expected junctions are matched one to one. The last two
+columns are filled on the ``with_intron`` row and count over the whole run:
+``unexpected_rows`` are rows that state a junction with or without its intron where the
+simulation holds none within 10 bases, and ``unresolved_rows`` are rows in the state
+``other_gap``.
 """
 
 from __future__ import annotations
@@ -102,6 +108,7 @@ COLUMNS = (
     "group",
     "expected",
     "found",
+    "found_nearby",
     "unexpected_rows",
     "unresolved_rows",
 )
@@ -136,11 +143,12 @@ def tally(simulation, root: Path, alignments: dict, thresholds=DEFAULT_THRESHOLD
         )
         expected = assembly_truth.expected_junctions(simulation, assembly)
         result = assembly_truth.compare(rows, expected)
-        for outcome in ("found", "missed"):
+        for outcome in ("found", "nearby", "missed"):
             for label, keys in result[outcome].items():
                 group = counts.setdefault(group_of(label), Counter())
                 group["expected"] += len(keys)
                 group["found"] += len(keys) if outcome == "found" else 0
+                group["found_nearby"] += len(keys) if outcome == "nearby" else 0
         whole = counts.setdefault("with_intron", Counter())
         whole["unexpected_rows"] += len(result["unexpected"])
         whole["unresolved_rows"] += len(result["unresolved"])
@@ -220,6 +228,7 @@ def main() -> int:
         values = (
             counts["expected"],
             counts["found"],
+            counts["found_nearby"],
             counts["unexpected_rows"] if whole else ".",
             counts["unresolved_rows"] if whole else ".",
         )

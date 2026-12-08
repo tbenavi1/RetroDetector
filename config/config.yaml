@@ -41,7 +41,8 @@ chroms:
 
 #Long reads are mapped to the spliced transcripts with the minimap2 preset
 #map-ont, whatever their sequencing technology. It is more permissive than
-#map-hifi and keeps reads of copies that have diverged from their parent gene.
+#map-hifi and keeps reads that differ more from the transcript, as reads of a
+#copy that has diverged from its parent gene do.
 #To use another preset, name it here. The value "technology" uses the preset
 #of the sequencing technology: map-hifi, map-pb, or map-ont.
 #transcriptome_minimap_preset: technology

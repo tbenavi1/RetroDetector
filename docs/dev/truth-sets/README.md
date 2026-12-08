@@ -82,8 +82,8 @@ Says what another assembly holds at each place where one assembly has junctions 
 ```
 python docs/dev/truth-sets/locus_alleles.py places A.junctions.tsv A.fa A
 
-minimap2 -a --eqx -x asm20 -s 100 -N 20 A.fa A.flanks.fa > A.flanks.on_A.sam
-minimap2 -a --eqx -x asm20 -s 100 -N 20 B.fa A.flanks.fa > A.flanks.on_B.sam
+minimap2 -a --eqx -x asm20 -s 100 -P A.fa A.flanks.fa > A.flanks.on_A.sam
+minimap2 -a --eqx -x asm20 -s 100 -P B.fa A.flanks.fa > A.flanks.on_B.sam
 
 python docs/dev/truth-sets/locus_alleles.py compare A.places.tsv A_at_B \
     --own-sam A.flanks.on_A.sam --other-sam A.flanks.on_B.sam \
@@ -96,26 +96,28 @@ python docs/dev/truth-sets/locus_alleles.py compare A.places.tsv A_at_B \
 - `--other-places` is the places table of assembly B, and `--annotation` the junction table of `prepare-annotation`, given when B is the annotated assembly.
 - The states, the reasons, and every threshold are in the docstring of the script.
 
-A state is given when three things agree: the number of bases between the flanks (`size_fits` lists the states it fits, and it can fit two), whether the place's sequence lies between them in B (`shared_sequence`), and what `assembly_junctions.py` found there in B for the junctions of the place.
+A state is given when the evidence agrees: the number of bases between the flanks (`size_fits` lists the states it fits, and it can fit two), whether the place's sequence lies between them in B (`shared_sequence`), and what `assembly_junctions.py` found in B for the junctions of the place, where the place would lie there.
 
 | State | What assembly B holds between the flanks |
 |---|---|
 | `occupied` | As many bases as A, the place's sequence, and its junctions without their introns: the place is there too. |
-| `empty` | Fewer bases by about the length of the place, none of its sequence, none of its junctions, and no gap: nothing where A has it. |
+| `empty` | Fewer bases by about the length of the place, no word of its sequence, no row of the junction script for it, and no gap. And B is A with one stretch left out, which is the place (`one_stretch_left_out`, `left_out_in_source`): nothing where A has it. |
 | `with_introns` | More bases by the annotated introns, the place's sequence, and its junctions with their introns: the same exons with their introns. With `--annotation`, `at_annotated_gene` says whether one of those introns lies exactly where it is annotated, which is the gene itself. |
-| `unresolved` | Both flanks are placed, and the three do not agree. The reason says how. |
+| `unresolved` | Both flanks are placed, and the evidence does not agree. The reason says how. |
 | `unknown` | A flank is missing, cannot be placed, or can be placed more than once, or an N lies between the flanks. |
 
 A place that is `unknown` or `unresolved` in B is **not** thereby absent from B. Only `empty` says that, and only for the one site.
+
+A flank lies "once" among the alignments that minimap2 writes. `-P` makes it write every chain. A second copy that is shorter than about 250 bases, or below about 85% identity, is still not written, and the place is then judged as if the flank lay once.
 
 Places of one assembly looked up in another, over the six pairs of the simulated reference and haplotypes and two shares of insertions and deletions:
 
 | Seeds | Role | Stated, and right in state and place | Stated and wrong | Unresolved | Unknown |
 |---|---|---|---|---|---|
-| 11 to 15, 21 to 40, and 61 to 80 | Used while the script was written and changed | 5,202 | 0 | 0 | 1,056 |
-| 81 to 90 | Held out, run once after the last change | 1,148 | 0 | 0 | 240 |
+| 11 to 15, 21 to 40, and 61 to 90 | Used while the script was written and changed | 4,844 | 0 | 0 | 2,802 |
+| 91 to 100 | Held out, run once after the last change | 910 | 0 | 0 | 484 |
 
-"Right in place" means that the stretch of B that the script names is where the simulation put the event in B, or where the copy would be. The unknown places have a flank at the end of a contig (142 of the 240) or a flank that another simulated event runs into (98). The simulated contigs are short and crowded, every flank in them is unique, and the two haplotypes differ by the events only. So neither the share of unknown places nor the absence of wrong ones carries over to a real genome. Gaps, a deletion beside a copy, and other sequence in place of a copy are covered by constructed tests, not by the simulation. The tables per seed are in `docs/dev/benchmarks/locus_matching/`.
+"Right in place" means that the stretch of B that the script names is where the simulation put the event in B, or where the copy would be, on the same strand. The 484 unknown places have a flank at the end of a contig (126), a flank that could not be placed (60), or a flank that does not lie once (298). Most simulated events lie a few hundred bases after a gene, so a flank often covers the last exon of a gene that has a copy elsewhere. The simulated contigs are short and crowded, and the two haplotypes differ by the events only. So neither the share of unknown places nor the absence of wrong ones carries over to a real genome. Gaps, a deletion beside a copy, a copy that differs between the assemblies, the parent gene next to a copy, and other sequence in place of a copy are covered by constructed tests, not by the simulation. The tables per seed are in `docs/dev/benchmarks/locus_matching/`.
 
 ## Still to come
 

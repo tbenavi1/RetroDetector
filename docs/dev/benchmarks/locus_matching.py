@@ -10,17 +10,18 @@ code as the test suite (``tests/assembly_truth.py``) and needs mappy. The publis
 tables were made with mappy 2.31.
 
     python docs/dev/benchmarks/locus_matching.py \\
-        --seeds 11 12 13 14 15 $(seq 21 40) $(seq 61 80) \\
+        --seeds 11 12 13 14 15 $(seq 21 40) $(seq 61 90) \\
         --out docs/dev/benchmarks/locus_matching/places.tsv
 
-    python docs/dev/benchmarks/locus_matching.py --seeds $(seq 81 90) \\
+    python docs/dev/benchmarks/locus_matching.py --seeds $(seq 91 100) \\
         --out docs/dev/benchmarks/locus_matching/held_out_seeds.tsv
 
-Seeds 11 to 15, 21 to 40, and 61 to 80 were used while the script was written and
-changed. Seeds 81 to 90 were run once, after the last change, and nothing was changed
-afterward. Seeds 61 to 70 and 71 to 80 were held out for two earlier versions of the
-script, which looked only at the number of bases between the flanks. Their results are
-in ``docs/dev/truth-sets/DESIGN.md``.
+Seeds 11 to 15, 21 to 40, and 61 to 90 were used while the script was written and
+changed. Seeds 91 to 100 were run once, after the last change, and nothing was changed
+afterward. Seeds 61 to 70, 71 to 80, and 81 to 90 were held out for three earlier
+versions of the script. Their results are in ``docs/dev/truth-sets/DESIGN.md``.
+
+The flanks are aligned with every chain kept, as ``minimap2 -P`` does.
 
 One row per seed, indel share, pair of assemblies, expected state, reported state,
 reason, and destination, and a ``total`` over the seeds and pairs. The unit is one place
@@ -44,8 +45,10 @@ of the source assembly, looked up in one other assembly.
     gene. Such a row is wrong.
 
 The simulated contigs are about 70,000 bases long and hold some twenty events each
-sample, so flanks often run into the end of a contig or into another event. The share
-of unknown places says little about a real genome.
+sample, and most events lie a few hundred bases after a gene. So a flank often runs
+into the end of a contig, into another event, or into the last exon of a gene that has
+a copy elsewhere, and then does not lie once. The share of unknown places says little
+about a real genome.
 """
 
 from __future__ import annotations

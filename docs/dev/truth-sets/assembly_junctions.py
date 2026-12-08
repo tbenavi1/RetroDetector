@@ -42,7 +42,8 @@ on both sides, and for each place on the assembly where it does. Terms:
     identity keeps such a stretch from being reported as a junction. For this threshold
     the flank bases that lie beyond a jump count as differences, so a flank that was
     cut short needs matching bases for six tenths of its full length. ``left_edits`` and
-    ``right_edits`` do not count them.
+    ``right_edits`` do not count them. ``left_identity`` and ``right_identity`` are the
+    two values that the threshold was applied to, with those bases counted.
 
     A flank that is longer than the exon next to the junction reaches into the exon
     beyond. Each of the two exons that meet at the junction must itself be aligned: of
@@ -96,9 +97,12 @@ covers, its identity at aligned bases, and how many of its junctions are in each
 A copy has only ``no_intron`` junctions, and the parent gene only ``intron_like`` ones,
 apart from uninformative junctions in both.
 
-``at_annotated_locus`` says whether the alignment overlaps the annotated introns of its
-own transcript. It is filled only with ``--annotated-assembly``, which states that the
-assembly is the one the annotation belongs to. For any other assembly it is a dot.
+``at_annotated_locus`` says whether this row lies where its own junction is annotated:
+on the annotated contig and strand, with a block (``block_start`` to ``block_end``) that
+reaches the annotated intron of this junction or a base next to it. It is decided for
+each row, and not for the alignment, since one alignment can join exons of the gene
+with a copy far away. It is filled only with ``--annotated-assembly``, which states that
+the assembly is the one the annotation belongs to. For any other assembly it is a dot.
 
 ``OUT_PREFIX.per_junction.tsv`` has one row for every junction of the junction table,
 also for those that no alignment covers: whether it is informative, and the number of
@@ -145,6 +149,8 @@ COLUMNS = (
     "right_aligned",
     "right_matches",
     "right_edits",
+    "left_identity",
+    "right_identity",
     "left_exon_length",
     "right_exon_length",
     "block_start",
@@ -172,6 +178,7 @@ def read_junctions(path: str) -> dict[str, list[dict]]:
         "junction_index",
         "junction_position",
         "contig",
+        "strand",
         "intron_start",
         "intron_end",
         "intron_length",
@@ -426,6 +433,7 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
         right_edits = (flank_high - before - right_equal) + flank_skips(
             breaks, before + 1, flank_high
         )
+        identities = (".", ".")
         if marked:
             # flank bases beyond a jump count against the identity. The stretch before
             # a jump can be a few tens of bases that only resemble the transcript, and
@@ -467,6 +475,8 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
                 "right_aligned": right_aligned,
                 "right_matches": right_equal if marked else ".",
                 "right_edits": right_edits if marked else ".",
+                "left_identity": f"{identities[0]:.4f}" if marked else ".",
+                "right_identity": f"{identities[1]:.4f}" if marked else ".",
                 "block_start": min(blocks[block_of[left_index]] + blocks[block_of[right_index]]),
                 "block_end": max(blocks[block_of[left_index]] + blocks[block_of[right_index]]),
                 "left_exon_length": before - (positions[number - 1] if number else 0),
@@ -509,13 +519,10 @@ def main() -> int:
     if options.max_shift < 0 or not 0 <= options.min_flank_identity <= 1:
         parser.error("need --max-shift of 0 or more, and --min-flank-identity from 0 to 1")
     junctions = read_junctions(options.junctions)
-    spans = {
-        transcript_id: (
-            rows[0]["contig"],
-            min(row["intron_start"] for row in rows),
-            max(row["intron_end"] for row in rows),
-        )
+    annotated = {
+        (transcript_id, row["junction_index"]): row
         for transcript_id, rows in junctions.items()
+        for row in rows
     }
     counts: Counter = Counter()
     states: Counter = Counter()
@@ -557,16 +564,10 @@ def main() -> int:
             ]
             start, end = min(target_positions), max(target_positions)
             by_state = Counter(row["state"] for row in rows)
-            annotated_contig, first_intron, last_intron = spans[name]
-            if not options.annotated_assembly:
-                at_locus = "."
-            elif contig == annotated_contig and start <= last_intron and end >= first_intron:
-                at_locus = "yes"
-            else:
-                at_locus = "no"
+            strand = "-" if flag & 16 else "+"
             shared = {
                 "contig": contig,
-                "strand": "-" if flag & 16 else "+",
+                "strand": strand,
                 "alignment": counts["records"],
                 "alignment_start": start,
                 "alignment_end": end,
@@ -578,9 +579,22 @@ def main() -> int:
                 "alignment_intron_like": by_state["intron_like"],
                 "alignment_other_gap": by_state["other_gap"],
                 "alignment_uninformative": by_state["uninformative"],
-                "at_annotated_locus": at_locus,
             }
             for row in rows:
+                # each row for itself: one alignment can hold a junction at the gene
+                # and another one of the same transcript in a copy far away
+                own = annotated[(name, row["junction_index"])]
+                if not options.annotated_assembly:
+                    row["at_annotated_locus"] = "."
+                elif (
+                    contig == own["contig"]
+                    and strand == own["strand"]
+                    and row["block_start"] <= own["intron_end"] + 1
+                    and row["block_end"] >= own["intron_start"] - 1
+                ):
+                    row["at_annotated_locus"] = "yes"
+                else:
+                    row["at_annotated_locus"] = "no"
                 key = (name, row["junction_index"], contig, row["left_position"], row["gap"])
                 if key in seen:
                     counts["rows_already_seen_in_another_alignment"] += 1

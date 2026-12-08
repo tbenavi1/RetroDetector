@@ -24,6 +24,7 @@ from assembly_truth import (
     alleles_at,
     destination,
     expected_alleles,
+    flank_alignments,
     junction_rows,
     places_of,
     read_rows,
@@ -99,8 +100,8 @@ def test_every_place_is_one_event_and_no_state_is_wrong(loci):
                 assert destination(row, where) == "right", (pair, row["place_id"], label)
             outcomes[(wanted, row["state"])] += 1
     assert outcomes == {
-        ("occupied", "occupied"): 48,
-        ("occupied", "unknown"): 8,
+        ("occupied", "occupied"): 44,
+        ("occupied", "unknown"): 12,
         ("empty", "empty"): 10,
         ("empty", "unknown"): 2,
         ("with_introns", "with_introns"): 2,
@@ -137,6 +138,8 @@ def test_the_scorer_checks_where_the_other_assembly_is_looked_at(loci):
     assert destination({**first, "other_contig": second["other_contig"]}, where) == "wrong"
     shifted = {**first, "other_start": int(first["other_end"]) + 1, "other_end": 10**6}
     assert destination(shifted, where) == "wrong"
+    # and the right stretch on the other strand
+    assert destination({**first, "other_strand": "-"}, where) == "wrong"
     # nothing reported, nothing checked
     unknown = next(row for row in loci.alleles[pair] if row["state"] == "unknown")
     assert destination(unknown, where) == "."
@@ -309,30 +312,39 @@ def test_an_intron_lost_at_a_gene_with_one_intron(loci, tmp_path, monkeypatch):
     its intron and no other junction. The flanks lie at the gene."""
     simulation = loci.simulation
     busy = {event.transcript_id for event in simulation.events}
-    transcript = next(
+    genes = [
         t for t in simulation.transcripts if len(t.junctions) == 1 and t.transcript_id not in busy
-    )
-    (junction,) = transcript.junctions
+    ]
     reference = fasta(loci.root / "sim/reference.fa")
-    sequence = reference[transcript.contig]
-    edited = {
-        **reference,
-        transcript.contig: sequence[: junction.intron_start - 1] + sequence[junction.intron_end :],
-    }
-    write_fasta(loci.root / "sim/edited.fa", edited)
     monkeypatch.setitem(assembly_truth.ASSEMBLIES, "edited", "edited.fa")
-    junction_rows(simulation, loci.root, "edited")
-    places = places_of(loci.root, "edited")
-    (place,) = (p for p in places if p["members"] == f"{transcript.transcript_id}:1")
-    assert int(place["junctions_with_introns_in_alignment"]) == 0
-    (row,) = (
-        row
-        for row in alleles_at(loci.root, "edited", "reference")
-        if row["place_id"] == place["place_id"]
-    )
-    assert (row["state"], row["at_annotated_gene"]) == ("with_introns", "yes")
-    intron = junction.intron_end - junction.intron_start + 1
-    assert int(row["other_span"]) - int(row["source_span"]) == intron == int(row["introns"])
+    outcomes = Counter()
+    for transcript in genes:
+        (junction,) = transcript.junctions
+        sequence = reference[transcript.contig]
+        without = sequence[: junction.intron_start - 1] + sequence[junction.intron_end :]
+        write_fasta(loci.root / "sim/edited.fa", {**reference, transcript.contig: without})
+        (loci.root / "edited.on_edited.sam").unlink(missing_ok=True)
+        junction_rows(simulation, loci.root, "edited")
+        places = places_of(loci.root, "edited")
+        (place,) = (p for p in places if p["members"] == f"{transcript.transcript_id}:1")
+        assert int(place["junctions_with_introns_in_alignment"]) == 0
+        (row,) = (
+            row
+            for row in alleles_at(loci.root, "edited", "reference")
+            if row["place_id"] == place["place_id"]
+        )
+        outcomes[(row["state"], row["reason"], row["at_annotated_gene"])] += 1
+        if row["state"] == "unknown":
+            continue
+        intron = junction.intron_end - junction.intron_start + 1
+        assert int(row["other_span"]) - int(row["source_span"]) == intron == int(row["introns"])
+    # one of these genes has a flank that lies a second time in the genome, in part: a
+    # simulated event copied the sequence next to the gene
+    assert outcomes == {
+        ("with_introns", ".", "yes"): len(genes) - 1,
+        ("unknown", "right_flank_not_unique_in_source", "."): 1,
+    }
+    assert len(genes) > 1
 
 
 # ---- the published tables
@@ -361,8 +373,8 @@ def test_the_published_table_holds_this_seed(loci):
 @pytest.mark.parametrize(
     ("name", "seeds"),
     [
-        ("places.tsv", [*range(11, 16), *range(21, 41), *range(61, 81)]),
-        ("held_out_seeds.tsv", range(81, 91)),
+        ("places.tsv", [*range(11, 16), *range(21, 41), *range(61, 91)]),
+        ("held_out_seeds.tsv", range(91, 101)),
     ],
 )
 def test_the_published_totals_and_what_they_say(name, seeds):
@@ -405,6 +417,12 @@ RANDOM = random.Random(20261208)
 
 def bases(length: int) -> str:
     return "".join(RANDOM.choice("ACGT") for _ in range(length))
+
+
+def changed(sequence: str, positions) -> str:
+    """The sequence with another base at each of the positions."""
+    other = {"A": "C", "C": "G", "G": "T", "T": "A"}
+    return "".join(other[b] if i in positions else b for i, b in enumerate(sequence))
 
 
 def reverse(sequence: str) -> str:
@@ -476,8 +494,9 @@ ROW_COLUMNS = ("transcript_id", "junction_index", "contig", "left_position", "ri
 
 
 def write_rows(path, rows) -> None:
-    lines = ["\t".join((*ROW_COLUMNS, "state"))]
-    lines += ["\t".join(map(str, row)) for row in rows]
+    """Rows are written on the forward strand unless they name a strand themselves."""
+    lines = ["\t".join((*ROW_COLUMNS, "state", "strand"))]
+    lines += ["\t".join(map(str, row if len(row) == 7 else (*row, "+"))) for row in rows]
     path.write_text("\n".join(lines) + "\n")
 
 
@@ -617,7 +636,11 @@ def test_a_copy_of_100_bases_beside_a_deletion_is_not_an_empty_site(tmp_path):
     rows = (("t", 1, "d", 10940, 10941, "no_intron"),)
     row = compared(tmp_path, BEFORE[100:] + copy + after, rows, place=place)
     assert (row["source_span"], row["other_span"], row["size_fits"]) == ("400", "300", "empty")
-    assert (row["state"], row["reason"]) == ("unresolved", "junctions_in_other_and_size_differs")
+    # the copy lies 100 bases from where the flanks put it, and so does its junction
+    assert (row["state"], row["reason"]) == (
+        "unresolved",
+        "junction_rows_in_other_beside_where_the_place_would_lie",
+    )
     assert row["shared_sequence"] == "1.00"
     # and when the junction script has no row for it, the sequence still says so
     row = compared(tmp_path, BEFORE[100:] + copy + after, (), place=place)
@@ -628,6 +651,95 @@ def test_a_copy_of_100_bases_beside_a_deletion_is_not_an_empty_site(tmp_path):
     # the same 100 bases fewer, without the copy
     row = compared(tmp_path, BEFORE + after, (), place=place)
     assert (row["size_fits"], row["state"]) == ("empty", "empty")
+    assert (row["one_stretch_left_out"], row["left_out_in_source"]) == ("1.00", "1001-1100")
+
+
+def test_a_diverged_copy_beside_a_deletion_is_not_an_empty_site(tmp_path):
+    """Found by the review agent. The copy is there with six of its 100 bases changed,
+    so that no word of 15 bases is left of it, and 100 bases of the margin are gone.
+    The size is that of an empty site, and no word of the place is found."""
+    place = place_row(100, members="t:1", junctions=1, introns=300)
+    copy, after = SOURCE[1000:1100], SOURCE[1100:1250]
+    diverged = changed(copy, (14, 29, 43, 57, 71, 85))
+    assert sum(a != b for a, b in zip(copy, diverged, strict=True)) == 6
+    # whichever 100 bases of the margin are gone, the bases left out are not the place
+    for kept in (BEFORE[100:], BEFORE[:20] + BEFORE[120:], BEFORE[:50]):
+        row = compared(tmp_path, kept + diverged + after, (), place=place)
+        assert (row["size_fits"], row["shared_sequence"]) == ("empty", "0.00")
+        assert float(row["one_stretch_left_out"]) > 0.9
+        assert (row["state"], row["reason"]) == ("unresolved", "bases_left_out_beside_the_place")
+    row = compared(tmp_path, BEFORE[:50] + diverged + after, (), place=place)
+    assert row["left_out_in_source"] == "901-1000"
+    # the same site without the copy, with the same differences nowhere and in the margins
+    row = compared(tmp_path, BEFORE + after, (), place=place)
+    assert (row["state"], row["left_out_in_source"]) == ("empty", "1001-1100")
+    margins = changed(BEFORE, (30, 90)) + changed(after, (40, 120))
+    row = compared(tmp_path, margins, (), place=place)
+    assert (row["state"], row["one_stretch_left_out"]) == ("empty", "0.97")
+    # a base more and a base fewer in the margins of the other assembly
+    row = compared(
+        tmp_path, BEFORE[:60] + "A" + BEFORE[60:] + after[:70] + after[71:], (), place=place
+    )
+    assert (row["state"], row["left_out_in_source"]) == ("empty", "1001-1100")
+    # and a tail and a duplicated target site that the other assembly lacks as well
+    row = compared(tmp_path, BEFORE[:138] + after[30:], (), place=place)
+    assert (row["state"], row["left_out_in_source"]) == ("empty", "989-1130")
+
+
+def test_a_copy_with_bases_added_beside_a_deletion_is_not_an_empty_site(tmp_path):
+    """Found by the review agent. The copy has 30 more bases at its junction, and 130
+    bases of the margin are gone. The junction script reports the junction there with a
+    gap that is neither none nor the intron."""
+    place = place_row(100, members="t:1", junctions=1, introns=300)
+    copy, after = SOURCE[1000:1100], SOURCE[1100:1250]
+    between = BEFORE[130:] + copy[:50] + bases(30) + copy[50:] + after
+    rows = (("t", 1, "d", 10920, 10951, "other_gap"),)
+    row = compared(tmp_path, between, rows, place=place)
+    assert (row["source_span"], row["other_span"], row["size_fits"]) == ("400", "300", "empty")
+    assert (row["state"], row["reason"]) == (
+        "unresolved",
+        "junction_rows_in_other_beside_where_the_place_would_lie",
+    )
+    # the same with a copy that has no word of 15 bases in common with the place: a row
+    # of the junction script in any state speaks against an empty site
+    diverged = changed(copy, (14, 29, 43, 57, 71, 85))
+    between = BEFORE[130:] + diverged[:50] + bases(30) + diverged[50:] + after
+    row = compared(tmp_path, between, rows, place=place)
+    assert (row["shared_sequence"], row["state"], row["reason"]) == (
+        "0.00",
+        "unresolved",
+        "junction_rows_at_an_empty_site",
+    )
+    # and without the row, the other assembly is not the source with one stretch left out
+    row = compared(tmp_path, between, (), place=place)
+    assert (row["state"], row["reason"]) == (
+        "unresolved",
+        "not_the_source_with_one_stretch_left_out",
+    )
+    assert float(row["one_stretch_left_out"]) < 0.8
+
+
+def test_the_other_assembly_as_the_source_with_one_stretch_left_out():
+    source = bases(400)
+    # nothing left out of the middle but 100 bases
+    assert locus_alleles.one_deletion(source, source[:150] + source[250:], (150, 250)) == (
+        1.0,
+        150,
+        250,
+    )
+    # the cut can lie anywhere in a repeated stretch. The one nearest to the place is taken.
+    repeated = source[:150] + "ACGTACGTACGT" + source[150:250] + "ACGTACGTACGT" + source[250:]
+    other = source[:150] + "ACGTACGTACGT" + source[250:]
+    assert locus_alleles.one_deletion(repeated, other, (162, 274)) == (1.0, 162, 274)
+    assert locus_alleles.one_deletion(repeated, other, (150, 262)) == (1.0, 150, 262)
+    # a mismatch costs two of the bases, and nothing lies between the flanks at all
+    share, start, end = locus_alleles.one_deletion(
+        source, changed(source[:150], {7}) + source[250:], (150, 250)
+    )
+    assert (round(share, 4), start, end) == (round(298 / 300, 4), 150, 250)
+    assert locus_alleles.one_deletion(source, "", (150, 250)) == (1.0, 0, 400)
+    # unrelated sequence is explained by nothing
+    assert locus_alleles.one_deletion(source, bases(300), (150, 250))[0] < 0.2
 
 
 def test_a_small_intron_in_a_large_place(tmp_path):
@@ -678,11 +790,19 @@ def test_flanks_on_the_reverse_strand(tmp_path):
         return {"d": bases(20000) + reverse(LEFT + between + right_flank()) + END}
 
     other = sam("right", "d", 20001, flag=16) + sam("left", "d", 21301, flag=16)
-    rows = (("t", 1, "d", 21051, 21050, "no_intron"), ("t", 2, "d", 20851, 20850, "no_intron"))
+    rows = (
+        ("t", 1, "d", 21051, 21050, "no_intron", "-"),
+        ("t", 2, "d", 20851, 20850, "no_intron", "-"),
+    )
     row = compared(tmp_path, rows=rows, other=other, contigs=reversed_contig(OCCUPIED))
     assert (row["state"], row["other_strand"], row["other_span"]) == ("occupied", "-", "800")
     assert (row["other_start"], row["other_end"]) == ("20501", "21300")
     assert row["shared_sequence"] == "1.00"
+    # the junctions of the place must lie there on the strand that the flanks give
+    forward_rows = tuple(row[:6] for row in rows)
+    row = compared(tmp_path, rows=forward_rows, other=other, contigs=reversed_contig(OCCUPIED))
+    assert (row["state"], row["other_junctions_without_intron"]) == ("unresolved", "0")
+    assert row["reason"] == "junction_rows_in_other_beside_where_the_place_would_lie"
     # the same bases as they lie in the source are another sequence on this strand
     forward = {"d": bases(20000) + reverse(right_flank()) + OCCUPIED + reverse(LEFT) + END}
     row = compared(tmp_path, rows=rows, other=other, contigs=forward)
@@ -789,6 +909,38 @@ def test_a_flank_must_lie_once_in_its_own_assembly(tmp_path):
     assert (row["state"], row["reason"]) == ("unknown", "right_flank_not_placed_in_source")
 
 
+def test_the_aligner_shows_a_second_copy_of_half_a_flank(tmp_path):
+    """Found by the review agent. The rule against a second placement can only see what
+    the aligner writes. Without ``-P``, minimap2 drops an alignment that scores under 0.8
+    of the best one, and so drops a second copy of 260 of the 500 bases of a flank."""
+    pytest.importorskip("mappy", reason="needs minimap2's Python module")
+    write_fasta(tmp_path / "A.fa", {"c": SOURCE})
+    write_fasta(
+        tmp_path / "flanks.fa", {"A:c:1001-1500|left": LEFT, "A:c:1001-1500|right": right_flank()}
+    )
+    own = flank_alignments(tmp_path / "A.fa", tmp_path / "flanks.fa")
+
+    def judged(second_copy: str, every_chain: bool = True) -> tuple[str, str]:
+        contigs = {"d": other_contig(OCCUPIED), "e": bases(2000) + second_copy + bases(2000)}
+        write_fasta(tmp_path / "other.fa", contigs)
+        there = flank_alignments(tmp_path / "other.fa", tmp_path / "flanks.fa", every_chain)
+        row = compared(tmp_path, other=there, own=own, contigs=contigs)
+        return row["state"], row["reason"]
+
+    assert judged("") == ("occupied", ".")
+    assert judged(LEFT[120:380]) == ("unknown", "left_flank_not_unique")
+    assert judged(right_flank()[:260]) == ("unknown", "right_flank_not_unique")
+    # a copy of a fifth of the flank is no second placement
+    assert judged(LEFT[200:300]) == ("occupied", ".")
+    # as minimap2 aligns without -P, the second copy of half the flank is not written
+    assert judged(LEFT[120:380], every_chain=False) == ("occupied", ".")
+    # What no option shows: a second copy that the seeds of the preset do not find, or
+    # whose alignment scores under 100. Here every tenth base of 300 differs, so no
+    # stretch of 19 bases is shared. The place is judged as if the flank lay once.
+    apart = changed(LEFT[100:400], range(0, 300, 10))
+    assert judged(apart) == ("occupied", ".")
+
+
 def test_flanks_that_were_not_written_and_short_places(tmp_path):
     row = compared(
         tmp_path,
@@ -816,8 +968,10 @@ def test_flanks_that_were_not_written_and_short_places(tmp_path):
 
 
 def write_annotation(path, rows) -> None:
+    """Introns are on the forward strand unless they name a strand themselves."""
     columns = ("transcript_id", "junction_index", "contig", "intron_start", "intron_end")
-    lines = ["\t".join(columns)] + ["\t".join(map(str, row)) for row in rows]
+    lines = ["\t".join((*columns, "strand"))]
+    lines += ["\t".join(map(str, row if len(row) == 6 else (*row, "+"))) for row in rows]
     path.write_text("\n".join(lines) + "\n")
 
 
@@ -864,6 +1018,23 @@ def test_at_the_annotated_gene_means_the_annotated_intron_is_there(tmp_path):
     row = compared(tmp_path, OCCUPIED, beside, options=options)
     assert (row["state"], row["at_annotated_gene"]) == ("occupied", "no")
     assert row["other_junctions_with_intron"] == "0"
+    # Found by the review agent: the whole parent gene in the margin, 60 bases before a
+    # copy of 100 bases. Its intron lies between the flanks, and not where the place does.
+    write_annotation(tmp_path / "annotation.tsv", [("t", 1, "d", 10911, 10940)])
+    small = place_row(100, members="t:1", junctions=1, introns=30)
+    whole_parent = (
+        ("t", 1, "d", 10910, 10941, "intron_like"),
+        ("t", 1, "d", 11050, 11051, "no_intron"),
+    )
+    between = BEFORE + SOURCE[1000:1100] + SOURCE[1100:1250]
+    row = compared(tmp_path, between, whole_parent, place=small, options=options)
+    assert (row["state"], row["at_annotated_gene"]) == ("occupied", "no")
+    assert (row["other_junctions_without_intron"], row["other_junctions_with_intron"]) == ("1", "0")
+    # the annotated intron on the other strand is another gene's
+    between, rows = with_introns()
+    write_annotation(tmp_path / "annotation.tsv", [("t", 1, "d", 11101, 11400, "-")])
+    row = compared(tmp_path, between, rows, options=options)
+    assert (row["state"], row["at_annotated_gene"]) == ("with_introns", "no")
     # no transcript of the place is in the annotation: not known
     write_annotation(tmp_path / "annotation.tsv", [("u", 1, "d", 11101, 11400)])
     row = compared(tmp_path, between, rows, options=options)

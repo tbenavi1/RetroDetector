@@ -1,6 +1,6 @@
 # Design of the first truth set
 
-**Status: confirmed by Rhyker on 8 December 2026**, with the review agent's answers to the three points of section 12. The run specification for the real assemblies follows now that loci can be matched between assemblies (section 10).
+**Status: confirmed by Rhyker on 8 December 2026**, with the review agent's answers to the three points of section 12. Loci can be matched between assemblies (section 10), and run specification 004 is the first run of the two scripts on real assemblies.
 
 This records the design after two reviews by the review agent, both on Rhyker's computer under `Claude outputs/`: the review of the proposal (`RetroDetector truth set proposal review 2026-12-07.md`), and the review of pull requests 15 to 19 (`RetroDetector PR15 through PR19 review and truth set decisions.md`), which supports the design and answers the three points of section 12. Rhyker chose the fly as the first truth set on 7 December 2026. Everything else here is the proposal with the reviews' changes.
 
@@ -20,7 +20,7 @@ The truth set states the first, stores what is known about the second, and does 
 
 ## 2. Sample, assemblies, and reads
 
-All accessions in this section are **read** from the review, which checked NCBI and ENA metadata. They are checked again when the run specification is written.
+All accessions in this section are **read** from the review, which checked NCBI and ENA metadata. They could not be checked again when run specification 004 was written, so that specification has the cluster agent check each assembly report before anything else.
 
 | Role | What | Accession |
 |---|---|---|
@@ -37,7 +37,7 @@ All accessions in this section are **read** from the review, which checked NCBI 
 Facts that shape the rules (**read**):
 
 - The F1 is female, with an A4 mother and an ISO1 father. The exact parents were not sequenced. Y is masked for this sample.
-- Both HiFi assemblies and the A4 short reads came from males.
+- Both HiFi assemblies and the A4 short reads came from males. The older A4 assembly came from a female, so it has no counterpart for a Y-linked place (**read**, from the review agent's check of NCBI on 8 December 2026).
 - The newer A4 assembly was scaffolded against the newer ISO1 assembly. So a scaffold join is not evidence that two places are the same locus.
 - The F1 BioSample has PacBio runs only. There are no short reads of the F1.
 - The A4 short reads were also used by their study to assess the A4 assembly. This goes into the provenance.
@@ -206,7 +206,7 @@ What the simulation does not show: gaps, deletions beside a copy, other sequence
 1. The three linked tables of section 3, put together from these outputs for more than two assemblies, with one ID for a locus across assemblies.
 2. Scoring at the level of the gene family when several parents fit a place.
 3. The independent nucleotide search of section 7.
-4. The run specification for the real assemblies.
+4. The first run on real assemblies. Its specification is `docs/dev/run-specs/004-truth-scripts-on-fly-assemblies.md`. The specification has the cluster agent check the assembly reports of section 2 before anything else, since the accessions could not be checked from where it was written.
 
 ## 12. Decisions
 

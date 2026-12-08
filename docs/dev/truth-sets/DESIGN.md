@@ -118,7 +118,7 @@ The review asks that the discovery script be given only the annotation, the refe
 | Two insertions of one parent are two places | **Yes.** |
 | Unknown when a needed flank is missing | **Yes.** A junction with one exon end missing, or next to an exon that is not aligned, gets no row and a line of zeros in the per-junction table. A place whose flank lies at a contig end, holds a gap, cannot be placed, or can be placed twice is `unknown`, with the reason, and so is a place with an N between its flanks in either assembly. |
 | Misses published by identity band | **Yes**, in three tables. |
-| Held-out fixtures | **Yes.** Seeds 71 to 80 were run once after the last change of the junction script, and seeds 91 to 100 once after the last change of the locus script. |
+| Held-out fixtures | **Yes.** Seeds 71 to 80 were run once after the last change of the junction script, and seeds 101 to 110 once after the last change of the locus script. The junction script changed once more after its held-out seeds, in which of several alignments of one junction gives the row, and in keeping rows on the two strands apart. Its three tables came out the same, byte for byte. |
 
 Results at the trial settings, as junctions found of those the simulation holds, summed over the reference and both haplotypes and over three shares of insertions and deletions (0, 0.2, and 0.4 of the changes). "Found" is within 3 bases of where the simulation holds the junction. Rows and expected junctions are matched one to one.
 
@@ -158,14 +158,14 @@ What the simulation cannot show: the simulated genome is random sequence with no
 
 `locus_alleles.py` (**ran**, on simulated genomes only) takes the places where one assembly holds junctions without their introns, and says what another assembly holds there. A place is the stretch around such junctions that an alignment covers without a jump. Its two flanks, 500 bases each and 150 bases away from the place, are aligned to their own assembly and to the other one, with every chain kept.
 
-The state rests on several things together. Two reviews of PR 20 showed with constructed cases what goes wrong otherwise. With the number of bases alone: a gap of Ns was an empty site, a copy beside a deletion of its own size was empty, other sequence of the same size was the place, and a small intron in a large place fitted two states. With shared words of sequence added: a copy that had diverged, beside a deletion, was still empty, because none of its words were found.
+The state rests on several things together. Two reviews of PR 20 showed with constructed cases what goes wrong otherwise. With the number of bases alone: a gap of Ns was an empty site, a copy beside a deletion of its own size was empty, other sequence of the same size was the place, and a small intron in a large place fitted two states. With shared words of sequence added: a copy that had diverged, beside a deletion, was still empty, because none of its words were found. With one stretch left out: where the source holds the same sequence twice side by side and the other assembly holds it once, the first copy was called empty, although either copy can be the missing one.
 
 | Evidence | What is asked |
 |---|---|
 | Size | The number of bases between the flanks in the other assembly, against the number in the source. It only proposes states, and can propose two. The proposals are a column of their own (`size_fits`). |
 | Sequence | The share of the place's 15-base words that lie between the flanks in the other assembly. |
 | Junctions | The rows of `assembly_junctions.py` for the other assembly, where the place would lie there: as far from each flank as in the source, and on the strand the flanks give. A row elsewhere between the flanks, as of the parent gene next to a copy, does not count for the place. |
-| One stretch left out | For an empty site only: the other assembly between the flanks must be the source between the flanks with one stretch left out, and that stretch must be the place. |
+| One stretch left out | For an empty site only: the other assembly between the flanks must be the source between the flanks with one stretch left out, and that stretch must be the place, however it is laid. Every way of laying it that scores about as well must take away at least half of the place. Beside a second copy of the same sequence that fails, and the place is `unresolved`. A breakpoint that can be written in several ways, as at a duplicated target site, passes. |
 
 | State in the other assembly | When |
 |---|---|
@@ -185,18 +185,19 @@ Results, as places of one assembly looked up in another, over all six pairs of t
 
 | Seeds | Role | Stated, and right in state and place | Stated and wrong | Unresolved | Unknown |
 |---|---|---|---|---|---|
-| 11 to 15, 21 to 40, and 61 to 90 | Used while the script was written and changed | 4,844 | 0 | 0 | 2,802 |
-| 91 to 100 | Held out, run once after the last change (commit `07d3bf1`) | 910 | 0 | 0 | 484 |
+| 11 to 15, 21 to 40, and 61 to 100 | Used while the script was written and changed | 5,754 | 0 | 0 | 3,286 |
+| 101 to 110 | Held out, run once after the last change (commit `3ecc4a8`) | 977 | 0 | 0 | 423 |
 
-In the held-out seeds the stated places are 720 occupied, 154 empty, and 36 with introns. Of the 484 unknown ones, 126 have a flank at a contig end, 60 a flank that could not be placed, and 298 a flank that does not lie once (282 of them in its own assembly). The last group appeared when every chain was kept. Most simulated events lie a few hundred bases after a gene, so a flank often covers the last exon of a gene that has a copy elsewhere. Those second copies are real, and the earlier alignments did not show them. The simulated contigs are short and crowded, and the share of unknown places says little about a real genome.
+In the held-out seeds the stated places are 772 occupied, 167 empty, and 38 with introns. Of the 423 unknown ones, 108 have a flank at a contig end, 64 a flank that could not be placed, and 251 a flank that does not lie once (206 of them in its own assembly). The last group appeared when every chain was kept. Most simulated events lie a few hundred bases after a gene, so a flank often covers the last exon of a gene that has a copy elsewhere. Those second copies are real, and the earlier alignments did not show them. The simulated contigs are short and crowded, and the share of unknown places says little about a real genome.
 
 Earlier held-out seeds, each run once for the version of its time:
 
 - **Seeds 61 to 70** were held out first. They found no wrong state, and they found the wrong junction rows described in section 9, so they became seeds of development.
 - **Seeds 71 to 80**, for commit `c46305a`, which looked at the size only: 1,394 places, 1,092 stated and all right, none unresolved, and 302 unknown (182 with a flank at a contig end and 120 with a flank that could not be placed). The first review of PR 20 then found four wrong states with constructed cases.
 - **Seeds 81 to 90**, for commit `330a95b`, which added the sequence and the junction rows: 1,388 places, 1,148 stated and all right in state and place, none unresolved, and 240 unknown (142 and 98). The second review then found the diverged copy beside a deletion, the parent gene in the margin, and the second copies of a flank that the aligner did not write.
+- **Seeds 91 to 100**, for commit `07d3bf1`, which asked for one stretch left out and kept every chain of the flanks: 1,394 places, 910 stated and all right, none unresolved, and 484 unknown (126, 60, and 298 with a flank that does not lie once). The third review then found the two copies side by side. The change for it altered no result in any seed run so far.
 
-None of the cases of the two reviews occurs in the simulation, which is why held-out seeds did not find them. They are covered by constructed tests, and they are the reason not to read "no wrong state" as more than it is.
+None of the cases of the three reviews occurs in the simulation, which is why held-out seeds did not find them. They are covered by constructed tests, and they are the reason not to read "no wrong state" as more than it is.
 
 What the simulation does not show: gaps, deletions beside a copy, other sequence in place of a copy, a copy that differs between the two assemblies, and repeats. The two haplotypes of the simulation differ by the events only, so the rules about sequence have not met ordinary differences between strains. On a real genome many flanks will lie in repeats or duplications and come out `unknown`, and the share has to be measured.
 

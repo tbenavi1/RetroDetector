@@ -19,7 +19,7 @@ minimap2 -a -x splice -k 9 -w 3 --eqx -P ASSEMBLY.fa TRANSCRIPTS.fa \
 
 Three files are written:
 
-- `OUT_PREFIX.junctions.tsv` has one row per junction and place.
+- `OUT_PREFIX.junctions.tsv` has one row per junction and place: a contig, a strand, and the two positions on either side of the junction. When several alignments show the same one, the row that is kept does not depend on the order of the records.
 - `OUT_PREFIX.per_junction.tsv` has one row for every junction of the junction table, with whether it is informative and the number of places found in each state. A junction with no place without its intron is **not** thereby known to have none. The search can miss a copy, and an assembly can lack it.
 - `OUT_PREFIX.summary.json` has the settings and counts.
 
@@ -101,7 +101,7 @@ A state is given when the evidence agrees: the number of bases between the flank
 | State | What assembly B holds between the flanks |
 |---|---|
 | `occupied` | As many bases as A, the place's sequence, and its junctions without their introns: the place is there too. |
-| `empty` | Fewer bases by about the length of the place, no word of its sequence, no row of the junction script for it, and no gap. And B is A with one stretch left out, which is the place (`one_stretch_left_out`, `left_out_in_source`): nothing where A has it. |
+| `empty` | Fewer bases by about the length of the place, no word of its sequence, no row of the junction script for it, and no gap. And B is A with one stretch left out, which is the place however it is laid (`one_stretch_left_out`, `left_out_in_source`, `left_out_could_start`): nothing where A has it. Where A has the same sequence twice side by side and B once, the place is `unresolved`, since either copy can be the missing one. |
 | `with_introns` | More bases by the annotated introns, the place's sequence, and its junctions with their introns: the same exons with their introns. With `--annotation`, `at_annotated_gene` says whether one of those introns lies exactly where it is annotated, which is the gene itself. |
 | `unresolved` | Both flanks are placed, and the evidence does not agree. The reason says how. |
 | `unknown` | A flank is missing, cannot be placed, or can be placed more than once, or an N lies between the flanks. |
@@ -114,10 +114,10 @@ Places of one assembly looked up in another, over the six pairs of the simulated
 
 | Seeds | Role | Stated, and right in state and place | Stated and wrong | Unresolved | Unknown |
 |---|---|---|---|---|---|
-| 11 to 15, 21 to 40, and 61 to 90 | Used while the script was written and changed | 4,844 | 0 | 0 | 2,802 |
-| 91 to 100 | Held out, run once after the last change | 910 | 0 | 0 | 484 |
+| 11 to 15, 21 to 40, and 61 to 100 | Used while the script was written and changed | 5,754 | 0 | 0 | 3,286 |
+| 101 to 110 | Held out, run once after the last change | 977 | 0 | 0 | 423 |
 
-"Right in place" means that the stretch of B that the script names is where the simulation put the event in B, or where the copy would be, on the same strand. The 484 unknown places have a flank at the end of a contig (126), a flank that could not be placed (60), or a flank that does not lie once (298). Most simulated events lie a few hundred bases after a gene, so a flank often covers the last exon of a gene that has a copy elsewhere. The simulated contigs are short and crowded, and the two haplotypes differ by the events only. So neither the share of unknown places nor the absence of wrong ones carries over to a real genome. Gaps, a deletion beside a copy, a copy that differs between the assemblies, the parent gene next to a copy, and other sequence in place of a copy are covered by constructed tests, not by the simulation. The tables per seed are in `docs/dev/benchmarks/locus_matching/`.
+"Right in place" means that the stretch of B that the script names is where the simulation put the event in B, or where the copy would be, on the same strand. The 423 unknown places have a flank at the end of a contig (108), a flank that could not be placed (64), or a flank that does not lie once (251). Most simulated events lie a few hundred bases after a gene, so a flank often covers the last exon of a gene that has a copy elsewhere. The simulated contigs are short and crowded, and the two haplotypes differ by the events only. So neither the share of unknown places nor the absence of wrong ones carries over to a real genome. Gaps, a deletion beside a copy, a copy that differs between the assemblies, the parent gene next to a copy, two copies side by side, and other sequence in place of a copy are covered by constructed tests, not by the simulation. The tables per seed are in `docs/dev/benchmarks/locus_matching/`.
 
 ## Still to come
 

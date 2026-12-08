@@ -18,7 +18,11 @@ identity threshold need. Without it the columns hold a dot and the threshold is 
 applied.
 
 Output, ``OUT_PREFIX.junctions.tsv``: one row for each junction that an alignment covers
-on both sides, and for each place on the assembly where it does. Terms:
+on both sides, and for each place on the assembly where it does: each contig, strand,
+and pair of positions on either side of the junction. When several alignments show the
+same one, one row is kept, and which one does not depend on the order of the records:
+a row with the gap at the junction itself before one where the gap was moved to it,
+then the row with the better weaker flank, then the one of the longer alignment. Terms:
 
 *flank*
     The ``--flank`` transcript bases on each side of the junction (30 by default, fewer
@@ -489,6 +493,13 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
     return rows, below
 
 
+def without_number(line: str) -> list[str]:
+    """The values of a row, without the number of its record in the input."""
+    fields = line.split("\t")
+    del fields[COLUMNS.index("alignment")]
+    return fields
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("junctions", help="junction table of prepare-annotation")
@@ -527,84 +538,113 @@ def main() -> int:
     counts: Counter = Counter()
     states: Counter = Counter()
     places: dict[tuple, Counter] = defaultdict(Counter)
-    seen = set()
-    with open(f"{options.prefix}.junctions.tsv", "w") as out:
-        out.write("\t".join(COLUMNS) + "\n")
-        for line in sys.stdin:
-            if line.startswith("@"):
-                continue
-            fields = line.rstrip("\n").split("\t")
-            if len(fields) < 11:
-                raise SystemExit(f"SAM record {counts['records'] + 1} has fewer than 11 columns")
-            counts["records"] += 1
-            name, flag, contig, position, cigar = fields[0], int(fields[1]), *fields[2:4], fields[5]
-            if flag & 4 or cigar == "*":
-                counts["unmapped_records"] += 1
-                continue
-            if name not in junctions:
-                counts["records_of_transcripts_not_in_the_junction_table"] += 1
-                continue
-            try:
-                stretches, length = segments(cigar, int(position), bool(flag & 16))
-                rows, below = junction_rows(stretches, length, junctions[name], options)
-            except ValueError as error:
-                raise SystemExit(f"SAM record {counts['records']}: {error}") from None
-            counts["alignments"] += 1
-            counts["places_left_out_for_the_identity_of_a_flank"] += below
-            if not rows:
-                counts["alignments_covering_no_junction"] += 1
-                continue
-            aligned = sum(last - first + 1 for first, last, *_ in stretches)
-            equal = sum(last - first + 1 for first, last, _p, _s, kind in stretches if kind == "=")
-            marked = any(kind != "M" for *_, kind in stretches)
-            target_positions = [
-                position + step * (base - first)
-                for first, last, position, step, _kind in stretches
-                for base in (first, last)
-            ]
-            start, end = min(target_positions), max(target_positions)
-            by_state = Counter(row["state"] for row in rows)
-            strand = "-" if flag & 16 else "+"
-            shared = {
-                "contig": contig,
-                "strand": strand,
-                "alignment": counts["records"],
-                "alignment_start": start,
-                "alignment_end": end,
-                "alignment_transcript_start": stretches[0][0],
-                "alignment_transcript_end": max(stretch[1] for stretch in stretches),
-                "alignment_aligned_bases": aligned,
-                "alignment_identity": f"{equal / aligned:.4f}" if marked else ".",
-                "alignment_no_intron": by_state["no_intron"],
-                "alignment_intron_like": by_state["intron_like"],
-                "alignment_other_gap": by_state["other_gap"],
-                "alignment_uninformative": by_state["uninformative"],
-            }
-            for row in rows:
-                # each row for itself: one alignment can hold a junction at the gene
-                # and another one of the same transcript in a copy far away
-                own = annotated[(name, row["junction_index"])]
-                if not options.annotated_assembly:
-                    row["at_annotated_locus"] = "."
-                elif (
-                    contig == own["contig"]
-                    and strand == own["strand"]
-                    and row["block_start"] <= own["intron_end"] + 1
-                    and row["block_end"] >= own["intron_start"] - 1
+    # one row for each junction at each place, strand, and pair of positions. Among
+    # several alignments that show the same one, the row that is kept does not depend
+    # on the order of the records.
+    kept: dict[tuple, tuple] = {}
+    for line in sys.stdin:
+        if line.startswith("@"):
+            continue
+        fields = line.rstrip("\n").split("\t")
+        if len(fields) < 11:
+            raise SystemExit(f"SAM record {counts['records'] + 1} has fewer than 11 columns")
+        counts["records"] += 1
+        name, flag, contig, position, cigar = fields[0], int(fields[1]), *fields[2:4], fields[5]
+        if flag & 4 or cigar == "*":
+            counts["unmapped_records"] += 1
+            continue
+        if name not in junctions:
+            counts["records_of_transcripts_not_in_the_junction_table"] += 1
+            continue
+        try:
+            stretches, length = segments(cigar, int(position), bool(flag & 16))
+            rows, below = junction_rows(stretches, length, junctions[name], options)
+        except ValueError as error:
+            raise SystemExit(f"SAM record {counts['records']}: {error}") from None
+        counts["alignments"] += 1
+        counts["places_left_out_for_the_identity_of_a_flank"] += below
+        if not rows:
+            counts["alignments_covering_no_junction"] += 1
+            continue
+        aligned = sum(last - first + 1 for first, last, *_ in stretches)
+        equal = sum(last - first + 1 for first, last, _p, _s, kind in stretches if kind == "=")
+        marked = any(kind != "M" for *_, kind in stretches)
+        target_positions = [
+            position + step * (base - first)
+            for first, last, position, step, _kind in stretches
+            for base in (first, last)
+        ]
+        start, end = min(target_positions), max(target_positions)
+        by_state = Counter(row["state"] for row in rows)
+        strand = "-" if flag & 16 else "+"
+        shared = {
+            "contig": contig,
+            "strand": strand,
+            "alignment": counts["records"],
+            "alignment_start": start,
+            "alignment_end": end,
+            "alignment_transcript_start": stretches[0][0],
+            "alignment_transcript_end": max(stretch[1] for stretch in stretches),
+            "alignment_aligned_bases": aligned,
+            "alignment_identity": f"{equal / aligned:.4f}" if marked else ".",
+            "alignment_no_intron": by_state["no_intron"],
+            "alignment_intron_like": by_state["intron_like"],
+            "alignment_other_gap": by_state["other_gap"],
+            "alignment_uninformative": by_state["uninformative"],
+        }
+        for row in rows:
+            # each row for itself: one alignment can hold a junction at the gene
+            # and another one of the same transcript in a copy far away
+            own = annotated[(name, row["junction_index"])]
+            if not options.annotated_assembly:
+                row["at_annotated_locus"] = "."
+            elif (
+                contig == own["contig"]
+                and strand == own["strand"]
+                and row["block_start"] <= own["intron_end"] + 1
+                and row["block_end"] >= own["intron_start"] - 1
+            ):
+                row["at_annotated_locus"] = "yes"
+            else:
+                row["at_annotated_locus"] = "no"
+            key = (
+                name,
+                row["junction_index"],
+                contig,
+                strand,
+                row["left_position"],
+                row["right_position"],
+            )
+            values = {**row, **shared}
+            line = "\t".join(str(values[column]) for column in COLUMNS)
+            # a gap at the junction itself before one that was moved to it, then the
+            # better flanks, then the longer alignment
+            weaker = 0.0
+            if marked:
+                weaker = min(float(values[f"{side}_identity"]) for side in ("left", "right"))
+            rank = (row["gap_shift"] == 0, weaker, aligned)
+            if key in kept:
+                counts["rows_already_seen_in_another_alignment"] += 1
+                old_rank, old_line = kept[key]
+                # what is left after the rank differs in little but the number of the
+                # record, which is left out of the comparison
+                if rank < old_rank or (
+                    rank == old_rank and without_number(line) <= without_number(old_line)
                 ):
-                    row["at_annotated_locus"] = "yes"
-                else:
-                    row["at_annotated_locus"] = "no"
-                key = (name, row["junction_index"], contig, row["left_position"], row["gap"])
-                if key in seen:
-                    counts["rows_already_seen_in_another_alignment"] += 1
                     continue
-                seen.add(key)
-                states[row["state"]] += 1
-                places[(name, row["junction_index"])][row["state"]] += 1
-                out.write("\t".join(str({**row, **shared}[column]) for column in COLUMNS) + "\n")
+            kept[key] = (rank, line)
     if not counts["records"]:
         raise SystemExit("no SAM records on standard input")
+    transcript, index, state = (
+        COLUMNS.index(column) for column in ("transcript_id", "junction_index", "state")
+    )
+    with open(f"{options.prefix}.junctions.tsv", "w") as out:
+        out.write("\t".join(COLUMNS) + "\n")
+        for _rank, line in kept.values():
+            fields = line.split("\t")
+            states[fields[state]] += 1
+            places[(fields[transcript], int(fields[index]))][fields[state]] += 1
+            out.write(line + "\n")
     kinds = ("no_intron", "intron_like", "other_gap", "uninformative")
     with open(f"{options.prefix}.per_junction.tsv", "w") as out:
         header = ("gene_id", "transcript_id", "junction_index", "intron_length")

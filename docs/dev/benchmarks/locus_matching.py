@@ -10,16 +10,16 @@ code as the test suite (``tests/assembly_truth.py``) and needs mappy. The publis
 tables were made with mappy 2.31.
 
     python docs/dev/benchmarks/locus_matching.py \\
-        --seeds 11 12 13 14 15 $(seq 21 40) $(seq 61 90) \\
+        --seeds 11 12 13 14 15 $(seq 21 40) $(seq 61 100) \\
         --out docs/dev/benchmarks/locus_matching/places.tsv
 
-    python docs/dev/benchmarks/locus_matching.py --seeds $(seq 91 100) \\
+    python docs/dev/benchmarks/locus_matching.py --seeds $(seq 101 110) \\
         --out docs/dev/benchmarks/locus_matching/held_out_seeds.tsv
 
-Seeds 11 to 15, 21 to 40, and 61 to 90 were used while the script was written and
-changed. Seeds 91 to 100 were run once, after the last change, and nothing was changed
-afterward. Seeds 61 to 70, 71 to 80, and 81 to 90 were held out for three earlier
-versions of the script. Their results are in ``docs/dev/truth-sets/DESIGN.md``.
+Seeds 11 to 15, 21 to 40, and 61 to 100 were used while the script was written and
+changed. Seeds 101 to 110 were run once, after the last change, and nothing was changed
+afterward. Seeds 61 to 70, 71 to 80, 81 to 90, and 91 to 100 were held out for four
+earlier versions of the script. Their results are in ``docs/dev/truth-sets/DESIGN.md``.
 
 The flanks are aligned with every chain kept, as ``minimap2 -P`` does.
 

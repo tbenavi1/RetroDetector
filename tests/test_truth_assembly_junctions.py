@@ -830,3 +830,78 @@ def test_a_tiny_intron_is_set_apart_in_all_three_outputs(tmp_path):
     assert summary["junctions"] == 2 and summary["junctions_uninformative"] == 1
     assert summary["junctions_with_a_place_without_the_intron"] == 1
     assert summary["junctions_without_a_row"] == 0
+
+
+def script_rows(tmp_path, table: str, sam: str, *options) -> list[dict[str, str]]:
+    done = run_script(tmp_path, table, sam, *options)
+    assert done.returncode == 0, done.stderr
+    with open(tmp_path / "out.junctions.tsv", newline="") as handle:
+        return list(csv.DictReader(handle, delimiter="\t"))
+
+
+TWO_JUNCTIONS = (
+    HEADER + "g\tt\t1\t50\tchr1\t+\t1051\t1150\t100\n" + "g\tt\t2\t150\tchr1\t+\t1251\t1350\t100\n"
+)
+
+
+def test_each_row_is_at_the_annotated_locus_for_itself(tmp_path):
+    """Found by the review agent: one alignment held the first junction at the gene and
+    the second one, without its intron, 9,000 bases away. Both rows were said to lie at
+    the annotated locus, because the alignment as a whole overlaps the gene."""
+    sam = sam_record("t", 0, 1001, "50=100N50=9000N100=")
+    rows = script_rows(tmp_path, TWO_JUNCTIONS, sam, "--annotated-assembly")
+    found = [
+        (row["junction_index"], row["state"], row["block_start"], row["at_annotated_locus"])
+        for row in rows
+    ]
+    assert found == [("1", "intron_like", "1001", "yes"), ("2", "no_intron", "10201", "no")]
+    assert (rows[1]["left_position"], rows[1]["block_end"]) == ("10250", "10300")
+    # the gene itself, and a copy on the same contig
+    sam = sam_record("t", 0, 1001, "50=100N100=100N50=") + sam_record("t", 256, 5001, "200=")
+    rows = script_rows(tmp_path, TWO_JUNCTIONS, sam, "--annotated-assembly")
+    assert [row["at_annotated_locus"] for row in rows] == ["yes", "yes", "no", "no"]
+    # an alignment on the other strand at the same coordinates is not the gene
+    rows = script_rows(
+        tmp_path,
+        TWO_JUNCTIONS,
+        sam_record("t", 16, 1001, "50=100N100=100N50="),
+        "--annotated-assembly",
+    )
+    assert [(row["state"], row["at_annotated_locus"]) for row in rows] == [
+        ("intron_like", "no"),
+        ("intron_like", "no"),
+    ]
+    # nor is one on another contig
+    other = sam_record("t", 0, 1001, "50=100N100=100N50=").replace("chr1", "chr2")
+    rows = script_rows(tmp_path, TWO_JUNCTIONS, other, "--annotated-assembly")
+    assert {row["at_annotated_locus"] for row in rows} == {"no"}
+    # an intron lost at the gene lies at the annotated locus
+    rows = script_rows(
+        tmp_path, TWO_JUNCTIONS, sam_record("t", 0, 1001, "150=100N50="), "--annotated-assembly"
+    )
+    assert [(row["state"], row["at_annotated_locus"]) for row in rows] == [
+        ("no_intron", "yes"),
+        ("intron_like", "yes"),
+    ]
+    # and without the option nothing is said
+    rows = script_rows(tmp_path, TWO_JUNCTIONS, sam_record("t", 0, 1001, "150=100N50="))
+    assert {row["at_annotated_locus"] for row in rows} == {"."}
+
+
+def test_the_identity_that_the_threshold_was_applied_to_is_in_the_table(tmp_path):
+    """Found by the review agent: the edits of a flank leave out the bases beyond a jump,
+    so a flank that the filter saw at 20 of 30 looked like one without a difference."""
+    # the left flank is transcript bases 11 to 40. The alignment jumps 500 bases after
+    # base 20, so 10 of the 30 bases lie at another place.
+    sam = sam_record("t", 0, 1001, "20=500N80=")
+    (row,) = script_rows(tmp_path, ONE_JUNCTION, sam)
+    assert (row["left_matches"], row["left_edits"]) == ("20", "0")
+    assert (row["left_identity"], row["right_identity"]) == ("0.6667", "1.0000")
+    # without = and X there is no identity
+    sam = sam_record("t", 0, 1001, "100M")
+    (row,) = script_rows(tmp_path, ONE_JUNCTION, sam)
+    assert (row["left_identity"], row["right_identity"]) == (".", ".")
+    # mismatches and a skipped base in the flank
+    sam = sam_record("t", 0, 1001, "30=3X7=2D60=")
+    (row,) = script_rows(tmp_path, ONE_JUNCTION, sam)
+    assert (row["left_matches"], row["left_edits"], row["left_identity"]) == ("27", "3", "0.9000")

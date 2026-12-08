@@ -298,12 +298,18 @@ def run_locus_script(*arguments) -> subprocess.CompletedProcess:
     return subprocess.run(command, capture_output=True, text=True, check=False)
 
 
-def flank_alignments(assembly: Path, flanks: Path) -> str:
-    """Align flanks to an assembly, as minimap2 -a --eqx -x asm20 -s 100 -N 20."""
+def flank_alignments(assembly: Path, flanks: Path, every_chain: bool = True) -> str:
+    """Align flanks to an assembly, as minimap2 -a --eqx -x asm20 -s 100 -P.
+
+    ``-P`` keeps every chain. Without it, minimap2 drops a second alignment that scores
+    under 0.8 of the best one, and a second copy of half a flank is then not seen.
+    ``every_chain=False`` aligns without it, for the test that shows the difference.
+    """
     import mappy
 
+    flags = EQX | ALL_CHAINS if every_chain else EQX
     aligner = mappy.Aligner(
-        str(assembly), preset="asm20", best_n=20, min_dp_score=100, extra_flags=EQX
+        str(assembly), preset="asm20", best_n=20, min_dp_score=100, extra_flags=flags
     )
     records = []
     name = None
@@ -413,16 +419,19 @@ def expected_stretch(simulation, event, other: str) -> tuple[str, int, int]:
 def destination(row: dict, stretch: tuple | None) -> str:
     """Whether the stretch that the script reports in the other assembly is the right one.
 
-    ``right`` when it lies on the contig of the stretch of ``expected_stretch`` and holds
-    at least half of it, ``wrong`` when it does not, and ``.`` when the script reports
-    no stretch or the place is no single event. Half, since the alignment of a diverged
-    copy can cover a part of the copy only, and a flank then lies in the rest of it.
+    ``right`` when it lies on the contig of the stretch of ``expected_stretch``, in the
+    orientation of the source assembly, and holds at least half of that stretch.
+    ``wrong`` when it does not, and ``.`` when the script reports no stretch or the place
+    is no single event. Half, since the alignment of a diverged copy can cover a part of
+    the copy only, and a flank then lies in the rest of it. The simulated assemblies all
+    run the same way, so the strand that the script reports must be ``+``.
     """
     if row["other_contig"] == "." or stretch is None:
         return "."
     contig, first, last = stretch
     shared = min(last, int(row["other_end"])) - max(first, int(row["other_start"])) + 1
-    return "right" if row["other_contig"] == contig and 2 * shared >= last - first + 1 else "wrong"
+    here = row["other_contig"] == contig and row["other_strand"] == "+"
+    return "right" if here and 2 * shared >= last - first + 1 else "wrong"
 
 
 def expected_alleles(simulation, source: str, other: str, places: list) -> dict[str, tuple]:

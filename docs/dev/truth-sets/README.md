@@ -82,8 +82,8 @@ Says what another assembly holds at each place where one assembly has junctions 
 ```
 python docs/dev/truth-sets/locus_alleles.py places A.junctions.tsv A.fa A
 
-minimap2 -a --eqx -x asm20 -s 100 -N 20 A.fa A.flanks.fa > A.flanks.on_A.sam
-minimap2 -a --eqx -x asm20 -s 100 -N 20 B.fa A.flanks.fa > A.flanks.on_B.sam
+minimap2 -a --eqx -x asm20 -s 100 -P A.fa A.flanks.fa > A.flanks.on_A.sam
+minimap2 -a --eqx -x asm20 -s 100 -P B.fa A.flanks.fa > A.flanks.on_B.sam
 
 python docs/dev/truth-sets/locus_alleles.py compare A.places.tsv A_at_B \
     --own-sam A.flanks.on_A.sam --other-sam A.flanks.on_B.sam \

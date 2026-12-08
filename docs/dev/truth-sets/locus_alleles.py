@@ -20,8 +20,8 @@ writes ``A.places.tsv`` and ``A.flanks.fa``. ``A.junctions.tsv`` is the table of
 
 Step 2, the flanks aligned to their own assembly and to the other one, B::
 
-    minimap2 -a --eqx -x asm20 -s 100 -N 20 A.fa A.flanks.fa > A.flanks.on_A.sam
-    minimap2 -a --eqx -x asm20 -s 100 -N 20 B.fa A.flanks.fa > A.flanks.on_B.sam
+    minimap2 -a --eqx -x asm20 -s 100 -P A.fa A.flanks.fa > A.flanks.on_A.sam
+    minimap2 -a --eqx -x asm20 -s 100 -P B.fa A.flanks.fa > A.flanks.on_B.sam
 
     python docs/dev/truth-sets/locus_alleles.py compare A.places.tsv A_at_B \\
         --own-sam A.flanks.on_A.sam --other-sam A.flanks.on_B.sam \\
@@ -30,9 +30,11 @@ Step 2, the flanks aligned to their own assembly and to the other one, B::
         --other-places B.places.tsv --annotation JUNCTIONS.tsv
 
 writes ``A_at_B.alleles.tsv`` and ``A_at_B.summary.json``. ``--eqx`` is needed for the
-identity of a flank, and ``-N 20`` so that a flank with several placements shows them.
-``-s 100`` lowers the score an alignment needs. The assembly presets ask for 200, which
-a flank of a few hundred bases with some differences does not reach.
+identity of a flank. ``-P`` keeps every chain, so that a flank with several placements
+shows them: without it minimap2 drops an alignment that scores under 0.8 of the best
+one, and a second copy of half a flank is then not written. ``-s 100`` lowers the score
+an alignment needs. The assembly presets ask for 200, which a flank of a few hundred
+bases with some differences does not reach.
 ``B.junctions.tsv`` is the table of ``assembly_junctions.py`` for assembly B, made with
 the same annotation and settings as the one for A. ``--other-places`` is the table of
 step 1 for assembly B. ``--annotation`` is the junction table of ``retrodetector
@@ -70,6 +72,13 @@ prepare-annotation``, given when B is the assembly the annotation belongs to.
     in assembly A itself, where the one placement must be the flank's own. A flank that
     lies inside a copy, or in a repeat, fails there.
 
+    "Once" means: once among the alignments that minimap2 writes with the options
+    above. A second copy is written when the seeds of the preset find it (exact
+    stretches of 19 bases) and its alignment scores 100, with 1 for a match and -4 for
+    a mismatch. That is about 250 bases at 88% identity, or 500 at 84%. A second copy
+    that is shorter or more diverged than that is not seen, whatever
+    ``--rival-identity`` says, and the place is judged as if the flank lay once.
+
 *state*, what assembly B holds between the two flanks. Three things are asked, and a
 state is given only when they agree:
 
@@ -94,31 +103,51 @@ state is given only when they agree:
     A share of ``--min-shared`` (0.5) or more says that the place's sequence is there,
     and ``--max-shared-empty`` (0.1) or less, without the overhang, that it is not.
 *junctions*
-    What ``assembly_junctions.py`` found in B between the flanks for the junctions of
-    the place: ``other_junctions_without_intron`` and ``other_junctions_with_intron``
-    count the junctions of ``members`` that have such a row there, with both bases at
-    the junction inside the stretch (10 bases of slack).
+    What ``assembly_junctions.py`` found in B for the junctions of the place, where the
+    place would lie in B. That is known from the flanks: the place lies as far from each
+    flank in B as in A. ``other_junctions_without_intron`` and
+    ``other_junctions_with_intron`` count the junctions of ``members`` that have such a
+    row there, with both bases at the junction inside that stretch (``--same-tolerance``
+    bases of slack) and on the strand that the flanks give. A row between the flanks
+    and outside it does not count for the place. That is how the parent gene is kept
+    apart when it lies next to a copy, in the margin.
 
     ``occupied``
         The size fits, the sequence is there, and B has junctions of the place without
-        their introns between the flanks, and none with. B holds the place too.
-        ``other_places`` names the places of B that lie there, when ``--other-places``
-        is given, and is ``.`` when there are none.
+        their introns where the place would lie, and none with. B holds the place too.
+        ``other_places`` names the places of B that lie between the flanks, when
+        ``--other-places`` is given, and is ``.`` when there are none.
     ``with_introns``
         The size fits, the sequence is there, and B has junctions of the place with
         their introns between the flanks, and none without. B holds the same exons with
         their introns: in A the introns were lost at this locus, or B has them at a
         duplicate that kept them.
     ``empty``
-        The size fits, the sequence of the place is not there, B has no junction of the
-        place between the flanks, no place of its own there (``--other-places``), and
-        no gap. B has nothing where A has the place.
+        B has nothing where A has the place. Fewer bases alone do not show that, since
+        bases can be missing beside a copy that is still there. All of this is asked:
+        the size fits. No word of the place is found between the flanks, the overhang
+        aside. B has no row of the junction script for a junction of the place anywhere
+        between the flanks, in any state, and no place of its own there
+        (``--other-places``), and no gap. And B between the flanks is A between the
+        flanks with one stretch left out, and that stretch is the place:
+        ``one_stretch_left_out`` is the score of aligning B to the start of A from the
+        left flank and to the end of A from the right flank, as a share of the bases
+        of B (1 when every base matches, with -1 for a mismatch or a base without a
+        partner), and must be ``--min-explained`` (0.8) or more.
+        ``left_out_in_source`` is the stretch of A that is left out. Of the place, at
+        most ``--max-overhang`` bases may lie outside it, and never so many that fewer
+        than ``--min-length`` bases of the place are left out. Beside the place, at
+        most ``--max-extra`` bases may be left out with it.
     ``unresolved``
         Both flanks are placed, and the three do not agree. ``reason`` says how:
         ``size_differs`` (the size fits no state, and nothing of the place is there),
         ``other_sequence_of_the_same_size``,
         ``sequence_in_other_without_junction_rows``,
+        ``junction_rows_in_other_beside_where_the_place_would_lie``,
         ``part_of_the_sequence_at_an_empty_site``,
+        ``junction_rows_at_an_empty_site``,
+        ``not_the_source_with_one_stretch_left_out``,
+        ``bases_left_out_beside_the_place``,
         ``junctions_in_other_and_size_differs``,
         ``junctions_in_other_and_sequence_differs``,
         ``introns_in_other_and_size_differs``,
@@ -145,11 +174,11 @@ flank and the first aligned base of the right one, and ``source_span`` the bases
 between the same two bases.
 
 ``at_annotated_gene`` says, with ``--annotation``, whether B holds a junction of the
-place with its intron between the flanks exactly where the annotation has that intron:
-``yes`` for an intron lost at the gene, and ``no`` for a copy elsewhere, also when it
-lies next to its parent gene. It is ``.`` without ``--annotation``, when the state is
-``unknown`` for want of a flank, and when no junction of the place is in the
-annotation table.
+place with its intron, where the place would lie, exactly where the annotation has that
+intron and on its strand: ``yes`` for an intron lost at the gene, and ``no`` for a copy
+elsewhere, also when it lies next to its parent gene. It is ``.`` without
+``--annotation``, when the state is ``unknown`` for want of a flank, and when no
+junction of the place is in the annotation table.
 
 All thresholds are trial settings, chosen on simulated genomes. They are compared in
 ``docs/dev/benchmarks/locus_matching.py``.
@@ -210,6 +239,8 @@ ALLELE_COLUMNS = (
     "size_fits",
     "shared_sequence",
     "shared_without_overhang",
+    "one_stretch_left_out",
+    "left_out_in_source",
     "other_junctions_without_intron",
     "other_junctions_with_intron",
     "other_places",
@@ -535,6 +566,15 @@ def locate(place: dict, own: dict, other: dict, options) -> dict:
         "other_strand": left["strand"],
         "source_span": source_span,
         "other_span": span,
+        # the bases of A between the last aligned base of each flank and the place
+        "left_margin": int(place["start"])
+        - int(place["left_flank_end"])
+        - 1
+        + left["left_out_after"],
+        "right_margin": int(place["right_flank_start"])
+        - int(place["end"])
+        - 1
+        + right["left_out_before"],
     }
     if span < -options.same_tolerance:
         return {"state": "unresolved", "reason": "flanks_out_of_order", **where}
@@ -600,6 +640,65 @@ def shared_words(place: str, between: str, options) -> tuple[float, float] | Non
     return sum(hits) / len(mine), least / window
 
 
+def anchored(first: str, second: str, band: int) -> list[tuple[int, int]]:
+    """For each prefix of ``first``, the best score of an alignment of it with a prefix
+    of ``second``, and the length of that prefix. A match counts 1, and a mismatch or a
+    base without a partner -1. The two prefixes may differ in length by ``band`` at most.
+    """
+    low = -(10**9)
+    row = {j: -j for j in range(min(band, len(second)) + 1)}
+    best = [(0, 0)]
+    for i in range(1, len(first) + 1):
+        base = first[i - 1]
+        new = {}
+        for j in range(max(0, i - band), min(len(second), i + band) + 1):
+            score = row.get(j, low) - 1
+            if j:
+                step = 1 if second[j - 1] == base else -1
+                score = max(score, row.get(j - 1, low) + step, new.get(j - 1, low) - 1)
+            new[j] = score
+        row = new
+        if not row:
+            best.append((low, 0))
+            continue
+        top = max(row.values())
+        best.append((top, min(j for j, score in row.items() if score == top)))
+    return best
+
+
+def one_deletion(source: str, other: str, place: tuple[int, int], band: int = 20) -> tuple:
+    """Explain ``other`` as ``source`` with one stretch left out.
+
+    Both are the sequence between the same two flank bases, so they begin together and
+    end together. ``other`` is aligned to the start of ``source`` from the left and to
+    its end from the right, and cut where the two together score best. Returns that
+    score as a share of the bases of ``other`` (1 when every base matches), and the part
+    of ``source`` that is left out, as the number of bases before it and the number
+    before its end. Where the cut can lie in several places for the same score, as
+    between two copies of a repeated base, the one nearest to ``place`` is taken: the
+    bases of ``source`` before the place, and before its end.
+    """
+    forward = anchored(other, source, band)
+    backward = anchored(other[::-1], source[::-1], band)
+    cuts = []
+    for cut in range(len(other) + 1):
+        (left_score, left_used), (right_score, right_used) = (
+            forward[cut],
+            backward[len(other) - cut],
+        )
+        if left_used + right_used <= len(source):
+            cuts.append((left_score + right_score, left_used, len(source) - right_used))
+    if not cuts:
+        return 0.0, 0, len(source)
+    top = max(total for total, _, _ in cuts)
+    _, start, end = min(
+        (cut for cut in cuts if cut[0] == top),
+        key=lambda cut: (abs(cut[1] - place[0]) + abs(cut[2] - place[1]), cut[1]),
+    )
+    share = top / len(other) if other else 1.0
+    return max(0.0, share), start, end
+
+
 def fetch(path: str, wanted: dict[str, set[tuple[int, int]]]) -> dict[tuple, str]:
     """The bases of the stretches (contig, first, last) of a FASTA file, in capitals."""
     found = {}
@@ -613,11 +712,6 @@ def fetch(path: str, wanted: dict[str, set[tuple[int, int]]]) -> dict[tuple, str
     if missing:
         raise SystemExit(f"{path} has no contig {', '.join(sorted(missing))}")
     return found
-
-
-def between_flanks(place: dict) -> tuple[int, int]:
-    """First and last base of the source assembly between the two flanks of a place."""
-    return int(place["left_flank_end"]) + 1, int(place["right_flank_start"]) - 1
 
 
 def decide(place: dict, found: dict, evidence: dict, options) -> tuple[str, str]:
@@ -654,19 +748,37 @@ def decide(place: dict, found: dict, evidence: dict, options) -> tuple[str, str]
             if "with_introns" not in fits
             else "introns_in_other_and_sequence_differs"
         )
-    if "empty" in fits and core <= options.max_shared_empty:
-        return "empty", "."
     if there:
+        if evidence["rows_between_flanks"]:
+            return "unresolved", "junction_rows_in_other_beside_where_the_place_would_lie"
         return "unresolved", "sequence_in_other_without_junction_rows"
     if "empty" in fits:
-        return "unresolved", "part_of_the_sequence_at_an_empty_site"
+        # fewer bases is not enough. The other assembly must be the source with one
+        # stretch left out, that stretch must be the place, and nothing of the place
+        # may be found there.
+        if evidence["rows_between_flanks"]:
+            return "unresolved", "junction_rows_at_an_empty_site"
+        if core > options.max_shared_empty:
+            return "unresolved", "part_of_the_sequence_at_an_empty_site"
+        explained, start, end = evidence["deletion"]
+        if explained < options.min_explained:
+            return "unresolved", "not_the_source_with_one_stretch_left_out"
+        # the bases of the place that are still there, and the bases beside it that are not
+        length = int(place["length"])
+        first = found["left_margin"]
+        kept = max(0, start - first) + max(0, first + length - end)
+        beside = max(0, first - start) + max(0, end - first - length)
+        spare = min(options.max_overhang, max(0, length - options.min_length))
+        if kept > spare or beside > options.max_extra:
+            return "unresolved", "bases_left_out_beside_the_place"
+        return "empty", "."
     if "occupied" in fits:
         return "unresolved", "other_sequence_of_the_same_size"
     return "unresolved", "size_differs"
 
 
 def compare(options) -> int:
-    for name in ("min_identity", "rival_share", "rival_identity", "min_shared"):
+    for name in ("min_identity", "rival_share", "rival_identity", "min_shared", "min_explained"):
         if not 0 < getattr(options, name) <= 1:
             raise SystemExit(f"--{name.replace('_', '-')} must be more than 0 and at most 1")
     if not 0 <= options.max_shared_empty < options.min_shared:
@@ -689,7 +801,9 @@ def compare(options) -> int:
     there: dict[str, set] = {}
     for place, found in zip(places, located, strict=True):
         if found["state"] is None:
-            here.setdefault(place["contig"], set()).add(between_flanks(place))
+            # with the flanks, since a flank can end a few bases before the place
+            whole = (int(place["left_flank_start"]), int(place["right_flank_end"]))
+            here.setdefault(place["contig"], set()).add(whole)
             if found["other_span"] > 0:
                 stretch = (found["other_start"], found["other_end"])
                 there.setdefault(found["other_contig"], set()).add(stretch)
@@ -697,23 +811,24 @@ def compare(options) -> int:
     other_bases = fetch(options.other_assembly, there)
 
     # the junction rows of the other assembly, by transcript and junction
-    needed = {"transcript_id", "junction_index", "contig", "left_position", "right_position"}
+    needed = {"transcript_id", "junction_index", "contig", "strand", "left_position"}
     other_rows: dict[tuple, list[tuple]] = {}
-    for row in read_table(options.other_junctions, needed | {"state"}):
-        if row["state"] in ("no_intron", "intron_like"):
-            positions = (int(row["left_position"]), int(row["right_position"]))
-            key = (row["transcript_id"], row["junction_index"])
-            other_rows.setdefault(key, []).append((row["contig"], positions, row["state"]))
+    for row in read_table(options.other_junctions, needed | {"right_position", "state"}):
+        positions = (int(row["left_position"]), int(row["right_position"]))
+        key = (row["transcript_id"], row["junction_index"])
+        entry = (row["contig"], positions, row["state"], row["strand"])
+        other_rows.setdefault(key, []).append(entry)
     other_places: dict[str, list[dict]] = {}
     if options.other_places:
         for row in read_table(options.other_places, set(PLACE_COLUMNS)):
             other_places.setdefault(row["contig"], []).append(row)
     annotated: dict[tuple, tuple] = {}
     if options.annotation:
-        columns = {"transcript_id", "junction_index", "contig", "intron_start", "intron_end"}
-        for row in read_table(options.annotation, columns):
+        columns = {"transcript_id", "junction_index", "contig", "strand", "intron_start"}
+        for row in read_table(options.annotation, columns | {"intron_end"}):
             sides = {int(row["intron_start"]) - 1, int(row["intron_end"]) + 1}
-            annotated[(row["transcript_id"], row["junction_index"])] = (row["contig"], sides)
+            key = (row["transcript_id"], row["junction_index"])
+            annotated[key] = (row["contig"], sides, row["strand"])
 
     counts: Counter = Counter()
     with open(f"{options.prefix}.alleles.tsv", "w") as out:
@@ -723,6 +838,8 @@ def compare(options) -> int:
                 size_fits=".",
                 shared_sequence=".",
                 shared_without_overhang=".",
+                one_stretch_left_out=".",
+                left_out_in_source=".",
                 other_junctions_without_intron=".",
                 other_junctions_with_intron=".",
                 other_places=".",
@@ -734,36 +851,66 @@ def compare(options) -> int:
                 between = other_bases[(contig, low, high)] if found["other_span"] > 0 else ""
                 if found["other_strand"] == "-":
                     between = between.translate(COMPLEMENT)[::-1]
-                first, last = between_flanks(place)
-                source = place_bases[(place["contig"], first, last)]
-                start = int(place["start"]) - first
-                shared = shared_words(
-                    source[start : start + int(place["length"])], between, options
-                )
-                # rows of the other assembly for the junctions of this place, in the stretch
+                # the source between the same two flank bases as ``between``
+                whole = (int(place["left_flank_start"]), int(place["right_flank_end"]))
+                bases = place_bases[(place["contig"], *whole)]
+                start = int(place["start"]) - found["left_margin"] - whole[0]
+                end = int(place["end"]) + found["right_margin"] - whole[0] + 1
+                source = bases[start:end]
+                mine = source[found["left_margin"] : found["left_margin"] + int(place["length"])]
+                shared = shared_words(mine, between, options)
+                # Rows of the other assembly for the junctions of this place. Where the
+                # place would lie there is known from the flanks: the two margins lie
+                # inside the stretch, as in the source. A row counts for the place when
+                # it lies there, on the strand the flanks give. A row in a margin does
+                # not, as when the parent gene lies next to a copy.
                 members = members_of(place)
-                rows = [
-                    (member, positions, state)
+                margins = (found["left_margin"], found["right_margin"])
+                if found["other_strand"] == "-":
+                    margins = margins[::-1]
+                slack = options.same_tolerance
+                strands = set(place["strands"])
+                if found["other_strand"] == "-":
+                    strands = {"-" if strand == "+" else "+" for strand in strands}
+                between_flanks_rows = [
+                    (member, positions, state, strand)
                     for member in members
-                    for row_contig, positions, state in other_rows.get(member, ())
+                    for row_contig, positions, state, strand in other_rows.get(member, ())
                     if row_contig == contig
                     and low - 10 <= min(positions)
                     and max(positions) <= high + 10
                 ]
-                without = {member for member, _, state in rows if state == "no_intron"}
-                with_introns = {member for member, _, state in rows if state == "intron_like"}
+                rows = [
+                    (member, positions, state, strand)
+                    for member, positions, state, strand in between_flanks_rows
+                    if strand in strands
+                    and low + margins[0] - slack <= min(positions)
+                    and max(positions) <= high - margins[1] + slack
+                ]
+                without = {member for member, _, state, _ in rows if state == "no_intron"}
+                with_introns = {member for member, _, state, _ in rows if state == "intron_like"}
                 found["size_fits"] = ",".join(size_fits(place, found, options)) or "."
                 if shared is not None:
                     found["shared_sequence"] = f"{shared[0]:.2f}"
                     found["shared_without_overhang"] = f"{shared[1]:.2f}"
                 found["other_junctions_without_intron"] = len(without)
                 found["other_junctions_with_intron"] = len(with_introns)
+                gap = "N" in between
+                deletion = None
+                if "empty" in found["size_fits"].split(",") and not gap and "N" not in source:
+                    inside = (found["left_margin"], found["left_margin"] + int(place["length"]))
+                    deletion = one_deletion(source, between, inside)
+                    found["one_stretch_left_out"] = f"{deletion[0]:.2f}"
+                    first = int(place["start"]) - found["left_margin"]
+                    found["left_out_in_source"] = f"{first + deletion[1]}-{first + deletion[2] - 1}"
                 evidence = {
-                    "gap": "N" in between,
+                    "gap": gap,
                     "source_gap": "N" in source,
                     "shared": shared,
                     "without": without,
                     "with_introns": with_introns,
+                    "rows_between_flanks": bool(between_flanks_rows),
+                    "deletion": deletion,
                 }
                 found["state"], found["reason"] = decide(place, found, evidence, options)
                 if options.other_places:
@@ -782,8 +929,8 @@ def compare(options) -> int:
                     exact = any(
                         state == "intron_like"
                         and member in annotated
-                        and annotated[member] == (contig, set(positions))
-                        for member, positions, state in rows
+                        and annotated[member] == (contig, set(positions), strand)
+                        for member, positions, state, strand in rows
                     )
                     found["at_annotated_gene"] = "yes" if exact else "no"
             counts[found["state"]] += 1
@@ -812,6 +959,7 @@ def compare(options) -> int:
                 "word",
                 "min_shared",
                 "max_shared_empty",
+                "min_explained",
             )
         },
     }
@@ -870,6 +1018,7 @@ def main() -> int:
     )
     compare_.add_argument("--min-shared", type=float, default=0.5)
     compare_.add_argument("--max-shared-empty", type=float, default=0.1)
+    compare_.add_argument("--min-explained", type=float, default=0.8)
     compare_.set_defaults(run=compare)
     options = parser.parse_args()
     return options.run(options)

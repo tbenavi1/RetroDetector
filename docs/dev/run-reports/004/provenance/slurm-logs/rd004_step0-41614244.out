@@ -1,0 +1,33 @@
+/scratch/rranallo-benavidez/retrodetector-work/run004/env/bin/minimap2
+/scratch/rranallo-benavidez/retrodetector-work/run004/tools/bin/samtools
+/scratch/rranallo-benavidez/retrodetector-work/run004/tools/bin/bwa
+/scratch/rranallo-benavidez/retrodetector-work/run004/env/bin/python
+2.31-r1302
+mappy 2.31
++ [14:35:47] cd /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector
++ [14:35:47] RETRODETECTOR_REQUIRE_ALIGNERS=1
++ [14:35:47] python -m pytest -q
+....................................................................x... [ 20%]
+........................................................................ [ 41%]
+.........................................................x.............. [ 62%]
+....x................................................................... [ 83%]
+..........................................................               [100%]
+343 passed, 3 xfailed in 184.53s (0:03:04)
+five tables: 743 seconds
+truth_alignment_settings.junctions same
+truth_alignment_settings.later_seeds same
+truth_alignment_settings.held_out_seeds same
+locus_matching.places same
+locus_matching.held_out_seeds same
+{
+  "minimap2": "2.31-r1302",
+  "with_every_chain": [
+    "first:3001:500=",
+    "second:2001:120S266=114S"
+  ],
+  "without": [
+    "first:3001:500="
+  ]
+}
+2026-12-08T14:51:16-07:00
+STEP0_DONE

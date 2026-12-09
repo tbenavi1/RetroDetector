@@ -1,0 +1,23 @@
+	Command being timed: "minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 32 fa/a4.fa ann/fly/fly.multiexon.fa"
+	User time (seconds): 880769.90
+	System time (seconds): 10256.03
+	Percent of CPU this job got: 3147%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 7:51:46
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 76657860
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 10
+	Minor (reclaiming a frame) page faults: 6282765561
+	Voluntary context switches: 130105
+	Involuntary context switches: 848579
+	Swaps: 0
+	File system inputs: 515264
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

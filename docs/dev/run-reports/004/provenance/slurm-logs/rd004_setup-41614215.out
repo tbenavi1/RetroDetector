@@ -1,0 +1,9 @@
+2026-12-08T14:30:46-07:00
+g-h-1-8-13
+Retrieving notices: ...working... done
+Channels:
+ - conda-forge
+ - bioconda
+Platform: linux-64
+Collecting package metadata (repodata.json): ...working... done
+Solving environment: ...working... failed

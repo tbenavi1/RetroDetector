@@ -1,0 +1,33 @@
+host=g-h-1-8-19 job=41616799 array=41616794 task=5 threads=8 start=2026-12-08T15:45:02-07:00
+++ [15:45:02] sed -n 5p /scratch/rranallo-benavidez/retrodetector-work/run004/hpc/run/def_tasks.tsv
++ [15:45:02] set -- 13 5 ref
++ [15:45:02] name=k13_w5
++ [15:45:02] a=ref
+++ [15:45:02] hostname
++ [15:45:02] echo 'k13_w5 ref THREADS=8 job=41616794_5 host=g-h-1-8-19'
++ [15:45:02] samtools view -b -o aln/k13_w5.ref.bam -
++ [15:45:02] /usr/bin/time -v -o logs/k13_w5.ref.minimap2.time minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 8 fa/ref.fa ann/fly/fly.multiexon.fa
+[M::mm_idx_gen::3.262*1.26] collected minimizers
+[M::mm_idx_gen::3.815*2.04] sorted minimizers
+[M::main::3.816*2.04] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::4.117*1.96] mid_occ = 193
+[M::mm_idx_stat] kmer size: 13; skip: 5; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::4.323*1.91] distinct minimizers: 13249777 (39.73% are singletons); average occurrences: 3.690; average spacing: 2.940; total length: 143726002
+[M::worker_pipeline::272.015*7.59] mapped 29234 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 8 fa/ref.fa ann/fly/fly.multiexon.fa
+[M::main] Real time: 272.090 sec; CPU: 2064.464 sec; Peak RSS: 15.981 GB
++ [15:49:35] annotated=
++ [15:49:35] '[' ref = ref ']'
++ [15:49:35] annotated=--annotated-assembly
++ [15:49:35] /usr/bin/time -v -o logs/k13_w5.ref.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv rows/k13_w5.ref --annotated-assembly
++ [15:49:35] samtools view -h aln/k13_w5.ref.bam
++ [15:49:53] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv rows/k13_w5.ref.junctions.tsv summary/k13_w5.ref
+{"rows": 164646, "rows_by_state": {"intron_like": 161118, "no_intron": 2028, "other_gap": 1500}}
++ [15:49:56] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py places rows/k13_w5.ref.junctions.tsv fa/ref.fa places/k13_w5.ref --name ref
+793 places, 1537 flanks written
+++ [15:49:57] samtools view -c aln/k13_w5.ref.bam
+++ [15:49:57] stat -c %s aln/k13_w5.ref.bam
+++ [15:49:57] wc -l
++ [15:49:57] printf '%s\t%s\t%s\t%s\t%s\n' k13_w5 ref 73958 6765444 164646
++ [15:49:57] set +x

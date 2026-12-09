@@ -1,0 +1,10 @@
+{
+  "minimap2": "2.31-r1302",
+  "with_every_chain": [
+    "first:3001:500=",
+    "second:2001:120S266=114S"
+  ],
+  "without": [
+    "first:3001:500="
+  ]
+}

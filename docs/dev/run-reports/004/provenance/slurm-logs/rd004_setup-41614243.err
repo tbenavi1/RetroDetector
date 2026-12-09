@@ -1,0 +1,123 @@
++ conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run004/env --override-channels -c conda-forge -c bioconda python=3.12 pip minimap2=2.31 ncbi-datasets-cli
++ local cmd=create
++ case "$cmd" in
++ __conda_exe create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run004/env --override-channels -c conda-forge -c bioconda python=3.12 pip minimap2=2.31 ncbi-datasets-cli
++ '[' -n '' ']'
++ /tgen_labs/barthel/software/miniforge3_new/bin/conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run004/env --override-channels -c conda-forge -c bioconda python=3.12 pip minimap2=2.31 ncbi-datasets-cli
++ conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run004/tools --override-channels -c conda-forge -c bioconda samtools=1.16.1 bwa=0.7.17
++ local cmd=create
++ case "$cmd" in
++ __conda_exe create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run004/tools --override-channels -c conda-forge -c bioconda samtools=1.16.1 bwa=0.7.17
++ '[' -n '' ']'
++ /tgen_labs/barthel/software/miniforge3_new/bin/conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run004/tools --override-channels -c conda-forge -c bioconda samtools=1.16.1 bwa=0.7.17
++ export PATH=/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/scratch/rranallo-benavidez/retrodetector-work/run004/tools/bin
++ PATH=/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/scratch/rranallo-benavidez/retrodetector-work/run004/tools/bin
++ conda activate /scratch/rranallo-benavidez/retrodetector-work/run004/env
++ local cmd=activate
++ case "$cmd" in
++ __conda_activate activate /scratch/rranallo-benavidez/retrodetector-work/run004/env
++ '[' -n '' ']'
++ local ask_conda
+++ PS1=
+++ __conda_exe shell.posix activate /scratch/rranallo-benavidez/retrodetector-work/run004/env
+++ '[' -n '' ']'
+++ /tgen_labs/barthel/software/miniforge3_new/bin/conda shell.posix activate /scratch/rranallo-benavidez/retrodetector-work/run004/env
++ ask_conda='export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(/scratch/rranallo-benavidez/retrodetector-work/run004/env) '\''
+export PATH='\''/scratch/rranallo-benavidez/retrodetector-work/run004/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/scratch/rranallo-benavidez/retrodetector-work/run004/tools/bin'\''
+export CONDA_PREFIX='\''/scratch/rranallo-benavidez/retrodetector-work/run004/env'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''/scratch/rranallo-benavidez/retrodetector-work/run004/env'\''
+export CONDA_PROMPT_MODIFIER='\''(/scratch/rranallo-benavidez/retrodetector-work/run004/env) '\''
+export CONDA_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/conda'\''
+export _CONDA_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/python'\''
+export _CONDA_ROOT='\''/tgen_labs/barthel/software/miniforge3_new'\'''
++ eval 'export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(/scratch/rranallo-benavidez/retrodetector-work/run004/env) '\''
+export PATH='\''/scratch/rranallo-benavidez/retrodetector-work/run004/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/scratch/rranallo-benavidez/retrodetector-work/run004/tools/bin'\''
+export CONDA_PREFIX='\''/scratch/rranallo-benavidez/retrodetector-work/run004/env'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''/scratch/rranallo-benavidez/retrodetector-work/run004/env'\''
+export CONDA_PROMPT_MODIFIER='\''(/scratch/rranallo-benavidez/retrodetector-work/run004/env) '\''
+export CONDA_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/conda'\''
+export _CONDA_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/python'\''
+export _CONDA_ROOT='\''/tgen_labs/barthel/software/miniforge3_new'\'''
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ PS1='(/scratch/rranallo-benavidez/retrodetector-work/run004/env) '
+++ export PATH=/scratch/rranallo-benavidez/retrodetector-work/run004/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/scratch/rranallo-benavidez/retrodetector-work/run004/tools/bin
+++ PATH=/scratch/rranallo-benavidez/retrodetector-work/run004/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/scratch/rranallo-benavidez/retrodetector-work/run004/tools/bin
+++ export CONDA_PREFIX=/scratch/rranallo-benavidez/retrodetector-work/run004/env
+++ CONDA_PREFIX=/scratch/rranallo-benavidez/retrodetector-work/run004/env
+++ export CONDA_SHLVL=1
+++ CONDA_SHLVL=1
+++ export CONDA_DEFAULT_ENV=/scratch/rranallo-benavidez/retrodetector-work/run004/env
+++ CONDA_DEFAULT_ENV=/scratch/rranallo-benavidez/retrodetector-work/run004/env
+++ export 'CONDA_PROMPT_MODIFIER=(/scratch/rranallo-benavidez/retrodetector-work/run004/env) '
+++ CONDA_PROMPT_MODIFIER='(/scratch/rranallo-benavidez/retrodetector-work/run004/env) '
+++ export CONDA_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/conda
+++ CONDA_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/conda
+++ export _CONDA_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/conda
+++ _CONDA_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/conda
+++ export CONDA_PYTHON_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/python
+++ CONDA_PYTHON_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/python
+++ export _CONDA_ROOT=/tgen_labs/barthel/software/miniforge3_new
+++ _CONDA_ROOT=/tgen_labs/barthel/software/miniforge3_new
++ __conda_hashr
++ '[' -n '' ']'
++ '[' -n '' ']'
++ hash -r
++ export PATH=/scratch/rranallo-benavidez/retrodetector-work/run004/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/scratch/rranallo-benavidez/retrodetector-work/run004/tools/bin:/scratch/rranallo-benavidez/retrodetector-work/run004/tools/bin
++ PATH=/scratch/rranallo-benavidez/retrodetector-work/run004/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/scratch/rranallo-benavidez/retrodetector-work/run004/tools/bin:/scratch/rranallo-benavidez/retrodetector-work/run004/tools/bin
++ cd /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector
++ python -m pip install -e '.[dev]'
+  /scratch/rranallo-benavidez/retrodetector-work/run004/tmp/pip-build-env-tue0wiqy/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  /scratch/rranallo-benavidez/retrodetector-work/run004/tmp/pip-build-env-tue0wiqy/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
+  /scratch/rranallo-benavidez/retrodetector-work/run004/tmp/pip-build-env-tue0wiqy/overlay/lib/python3.12/site-packages/setuptools/config/_apply_pyprojecttoml.py:82: BuildBackendWarning: `project.license` as a TOML table is deprecated
+  !!
+  
+          ********************************************************************************
+          Please use a simple string containing a SPDX expression for `project.license`. You can also use `project.license-files`. (Both options available on setuptools>=77.0.0).
+  
+          By 2027-Feb-18, you need to update your project and remove deprecated calls
+          or your builds will no longer be supported.
+  
+          See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+          ********************************************************************************
+  
+  !!
+    corresp(dist, value, root_dir)
++ python -m pip install mappy==2.31
++ set +x

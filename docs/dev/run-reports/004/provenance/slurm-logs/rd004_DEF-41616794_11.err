@@ -1,0 +1,32 @@
+host=g-h-1-9-21 job=41616805 array=41616794 task=11 threads=8 start=2026-12-08T15:45:02-07:00
+++ [15:45:02] sed -n 11p /scratch/rranallo-benavidez/retrodetector-work/run004/hpc/run/def_tasks.tsv
++ [15:45:02] set -- 15 5 a4
++ [15:45:02] name=k15_w5
++ [15:45:02] a=a4
+++ [15:45:02] hostname
++ [15:45:02] echo 'k15_w5 a4 THREADS=8 job=41616794_11 host=g-h-1-9-21'
++ [15:45:02] samtools view -b -o aln/k15_w5.a4.bam -
++ [15:45:02] /usr/bin/time -v -o logs/k15_w5.a4.minimap2.time minimap2 -a -x splice -k 15 -w 5 --eqx -P -t 8 fa/a4.fa ann/fly/fly.multiexon.fa
+[M::mm_idx_gen::3.079*1.50] collected minimizers
+[M::mm_idx_gen::3.770*2.54] sorted minimizers
+[M::main::3.770*2.54] loaded/built the index for 258 target sequence(s)
+[M::mm_mapopt_update::4.307*2.35] mid_occ = 343
+[M::mm_idx_stat] kmer size: 15; skip: 5; is_hpc: 0; #seq: 258
+[M::mm_idx_stat::4.734*2.23] distinct minimizers: 32713270 (82.24% are singletons); average occurrences: 1.772; average spacing: 2.937; total length: 170239231
+[M::worker_pipeline::409.311*7.41] mapped 29234 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 15 -w 5 --eqx -P -t 8 fa/a4.fa ann/fly/fly.multiexon.fa
+[M::main] Real time: 409.441 sec; CPU: 3032.704 sec; Peak RSS: 15.861 GB
++ [15:51:52] annotated=
++ [15:51:52] '[' a4 = ref ']'
++ [15:51:52] samtools view -h aln/k15_w5.a4.bam
++ [15:51:52] /usr/bin/time -v -o logs/k15_w5.a4.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv rows/k15_w5.a4
++ [15:52:15] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv rows/k15_w5.a4.junctions.tsv summary/k15_w5.a4
+{"rows": 167674, "rows_by_state": {"intron_like": 161299, "no_intron": 2423, "other_gap": 3952}}
++ [15:52:17] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py places rows/k15_w5.a4.junctions.tsv fa/a4.fa places/k15_w5.a4 --name a4
+1304 places, 2596 flanks written
+++ [15:52:18] samtools view -c aln/k15_w5.a4.bam
+++ [15:52:18] stat -c %s aln/k15_w5.a4.bam
+++ [15:52:18] wc -l
++ [15:52:18] printf '%s\t%s\t%s\t%s\t%s\n' k15_w5 a4 98528 9452908 167674
++ [15:52:18] set +x

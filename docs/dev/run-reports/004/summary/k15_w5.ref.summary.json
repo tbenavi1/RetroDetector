@@ -1,0 +1,73 @@
+{
+  "junction_table": "ann/fly/fly.junctions.tsv",
+  "rows_table": "rows/k15_w5.ref.junctions.tsv",
+  "annotated_junctions": 154743,
+  "rows": 163302,
+  "rows_by_state": {
+    "intron_like": 160487,
+    "no_intron": 1397,
+    "other_gap": 1418
+  },
+  "control_at_annotated_genes": {
+    "junctions": {
+      "exact": 153997,
+      "exact_after_shift": 50,
+      "intron_elsewhere_in_gene": 37,
+      "uninformative": 0,
+      "no_intron_at_gene": 147,
+      "other_gap_at_gene": 159,
+      "no_row_at_gene": 353
+    },
+    "also_without_intron_at_gene": 7,
+    "distinct_introns": {
+      "exact": 59821,
+      "exact_after_shift": 37,
+      "intron_elsewhere_in_gene": 23,
+      "uninformative": 0,
+      "no_intron_at_gene": 72,
+      "other_gap_at_gene": 89,
+      "no_row_at_gene": 195
+    },
+    "rows_at_gene_by_state": {
+      "intron_like": 154403,
+      "no_intron": 214,
+      "other_gap": 246
+    }
+  },
+  "candidates": {
+    "meaning": "rows without the intron that do not lie at the annotated gene",
+    "rows": 1183,
+    "rows_with_a_shifted_gap": 0,
+    "junctions": 563,
+    "transcripts": 298,
+    "genes": 129,
+    "stretches": 482,
+    "stretches_by_alignment_identity": {
+      "0.99_and_above": 130,
+      "0.95_and_above": 130,
+      "0.90_and_above": 69,
+      "0.85_and_above": 49,
+      "0.80_and_above": 44,
+      "0.75_and_above": 57,
+      "under_0.75": 3
+    },
+    "stretches_by_rows_in_them": {
+      "1": 354,
+      "2": 43,
+      "3": 14,
+      "4": 28,
+      "5_or_more": 43
+    },
+    "rows_by_identity_of_the_weaker_flank": {
+      "0.6": 297,
+      "0.7": 298,
+      "0.8": 240,
+      "0.9": 190,
+      "1.0": 158
+    },
+    "rows_in_other_states_that_are_not_at_the_annotated_gene": {
+      "intron_like": 6084,
+      "other_gap": 1172
+    }
+  }
+}

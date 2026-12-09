@@ -1,0 +1,95 @@
+host=g-h-1-8-13 job=41617385 array=none task=none threads=8 start=2026-12-08T16:00:06-07:00
++ [16:00:06] mkdir -p extra
++ [16:00:06] echo THREADS=8
++ [16:00:06] for batch in 20M 2M
++ [16:00:06] name=k13_w5_K20M
++ [16:00:06] /usr/bin/time -v -o extra/k13_w5_K20M.ref.minimap2.time minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 8 -K 20M fa/ref.fa ann/fly/fly.multiexon.fa
++ [16:00:06] samtools view -b -o extra/k13_w5_K20M.ref.bam -
+[M::mm_idx_gen::3.250*1.27] collected minimizers
+[M::mm_idx_gen::3.737*2.10] sorted minimizers
+[M::main::3.738*2.10] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::4.037*2.02] mid_occ = 193
+[M::mm_idx_stat] kmer size: 13; skip: 5; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::4.246*1.96] distinct minimizers: 13249777 (39.73% are singletons); average occurrences: 3.690; average spacing: 2.940; total length: 143726002
+[M::worker_pipeline::133.574*7.03] mapped 6052 sequences
+[M::worker_pipeline::189.217*7.13] mapped 6811 sequences
+[M::worker_pipeline::222.018*6.89] mapped 6747 sequences
+[M::worker_pipeline::328.256*6.19] mapped 7245 sequences
+[M::worker_pipeline::353.336*6.13] mapped 2379 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 8 -K 20M fa/ref.fa ann/fly/fly.multiexon.fa
+[M::main] Real time: 353.488 sec; CPU: 2166.379 sec; Peak RSS: 17.672 GB
++ [16:05:59] /usr/bin/time -v -o extra/k13_w5_K20M.ref.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv extra/k13_w5_K20M.ref --annotated-assembly
++ [16:05:59] samtools view -h extra/k13_w5_K20M.ref.bam
++ [16:06:18] tee extra/k13_w5_K20M.ref.comparison.txt
++ [16:06:18] cmp -s extra/k13_w5_K20M.ref.junctions.tsv rows/k13_w5.ref.junctions.tsv
++ [16:06:18] echo 'k13_w5_K20M junction table same as rows/k13_w5.ref.junctions.tsv'
+++ [16:06:18] samtools view -c extra/k13_w5_K20M.ref.bam
+++ [16:06:18] wc -l
++ [16:06:18] printf '%s\t%s\t%s\n' k13_w5_K20M 73958 164646
++ [16:06:18] for batch in 20M 2M
++ [16:06:18] name=k13_w5_K2M
++ [16:06:18] samtools view -b -o extra/k13_w5_K2M.ref.bam -
++ [16:06:18] /usr/bin/time -v -o extra/k13_w5_K2M.ref.minimap2.time minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 8 -K 2M fa/ref.fa ann/fly/fly.multiexon.fa
+[M::mm_idx_gen::3.108*1.36] collected minimizers
+[M::mm_idx_gen::3.685*2.16] sorted minimizers
+[M::main::3.685*2.16] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::4.042*2.06] mid_occ = 193
+[M::mm_idx_stat] kmer size: 13; skip: 5; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::4.250*2.00] distinct minimizers: 13249777 (39.73% are singletons); average occurrences: 3.690; average spacing: 2.940; total length: 143726002
+[M::worker_pipeline::13.551*3.85] mapped 610 sequences
+[M::worker_pipeline::29.279*4.39] mapped 508 sequences
+[M::worker_pipeline::37.054*4.16] mapped 577 sequences
+[M::worker_pipeline::135.814*2.72] mapped 603 sequences
+[M::worker_pipeline::149.709*2.83] mapped 567 sequences
+[M::worker_pipeline::197.934*2.74] mapped 591 sequences
+[M::worker_pipeline::259.187*2.39] mapped 552 sequences
+[M::worker_pipeline::268.009*2.47] mapped 672 sequences
+[M::worker_pipeline::351.362*2.59] mapped 653 sequences
+[M::worker_pipeline::353.349*2.61] mapped 728 sequences
+[M::worker_pipeline::365.122*2.74] mapped 430 sequences
+[M::worker_pipeline::367.027*2.75] mapped 656 sequences
+[M::worker_pipeline::372.361*2.79] mapped 683 sequences
+[M::worker_pipeline::373.434*2.80] mapped 814 sequences
+[M::worker_pipeline::378.262*2.79] mapped 723 sequences
+[M::worker_pipeline::381.761*2.81] mapped 741 sequences
+[M::worker_pipeline::413.702*3.13] mapped 786 sequences
+[M::worker_pipeline::416.085*3.14] mapped 616 sequences
+[M::worker_pipeline::419.123*3.14] mapped 630 sequences
+[M::worker_pipeline::431.078*3.09] mapped 747 sequences
+[M::worker_pipeline::434.249*3.12] mapped 619 sequences
+[M::worker_pipeline::436.894*3.14] mapped 644 sequences
+[M::worker_pipeline::441.821*3.16] mapped 753 sequences
+[M::worker_pipeline::442.565*3.17] mapped 862 sequences
+[M::worker_pipeline::442.927*3.17] mapped 745 sequences
+[M::worker_pipeline::446.857*3.19] mapped 508 sequences
+[M::worker_pipeline::450.374*3.21] mapped 640 sequences
+[M::worker_pipeline::468.364*3.14] mapped 622 sequences
+[M::worker_pipeline::485.805*3.10] mapped 594 sequences
+[M::worker_pipeline::487.300*3.11] mapped 788 sequences
+[M::worker_pipeline::520.054*3.05] mapped 745 sequences
+[M::worker_pipeline::523.035*3.06] mapped 749 sequences
+[M::worker_pipeline::623.341*2.91] mapped 797 sequences
+[M::worker_pipeline::627.597*2.92] mapped 709 sequences
+[M::worker_pipeline::636.692*2.94] mapped 748 sequences
+[M::worker_pipeline::653.493*2.94] mapped 655 sequences
+[M::worker_pipeline::655.945*2.95] mapped 764 sequences
+[M::worker_pipeline::663.418*2.97] mapped 649 sequences
+[M::worker_pipeline::667.500*2.99] mapped 681 sequences
+[M::worker_pipeline::672.804*2.99] mapped 734 sequences
+[M::worker_pipeline::674.768*3.00] mapped 697 sequences
+[M::worker_pipeline::676.390*3.00] mapped 667 sequences
+[M::worker_pipeline::693.406*3.00] mapped 753 sequences
+[M::worker_pipeline::714.588*3.00] mapped 224 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 8 -K 2M fa/ref.fa ann/fly/fly.multiexon.fa
+[M::main] Real time: 714.745 sec; CPU: 2147.107 sec; Peak RSS: 13.175 GB
++ [16:18:13] /usr/bin/time -v -o extra/k13_w5_K2M.ref.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv extra/k13_w5_K2M.ref --annotated-assembly
++ [16:18:13] samtools view -h extra/k13_w5_K2M.ref.bam
++ [16:18:32] cmp -s extra/k13_w5_K2M.ref.junctions.tsv rows/k13_w5.ref.junctions.tsv
++ [16:18:32] tee extra/k13_w5_K2M.ref.comparison.txt
++ [16:18:32] echo 'k13_w5_K2M junction table same as rows/k13_w5.ref.junctions.tsv'
+++ [16:18:32] samtools view -c extra/k13_w5_K2M.ref.bam
+++ [16:18:32] wc -l
++ [16:18:32] printf '%s\t%s\t%s\n' k13_w5_K2M 73958 164646
++ [16:18:32] set +x

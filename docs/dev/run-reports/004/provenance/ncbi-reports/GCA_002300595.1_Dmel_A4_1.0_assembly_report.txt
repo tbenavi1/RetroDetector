@@ -1,0 +1,192 @@
+# Assembly name:  Dmel_A4_1.0
+# Organism name:  Drosophila melanogaster (fruit fly)
+# Infraspecific name:  strain=A4
+# Sex:  female
+# Taxid:          7227
+# BioSample:      SAMN06628317
+# BioProject:     PRJNA380132
+# Submitter:      University of California, Irvine
+# Date:           2017-09-15
+# Assembly type:  haploid
+# Release type:   major
+# Assembly level: Chromosome
+# Genome representation: full
+# WGS project:    NDWT01
+# Assembly method: WGS v. 8.3rc1; DBG2OLC v. 1
+# Expected final version: Yes
+# Reference guided assembly: GCA_000001215.4
+# Genome coverage: 147.0x
+# Sequencing technology: PacBio
+# GenBank assembly accession: GCA_002300595.1
+#
+## Assembly-Units:
+## GenBank Unit Accession	RefSeq Unit Accession	Assembly-Unit name
+## GCA_002300605.1		Primary Assembly
+## GCA_002300615.1		non-nuclear
+#
+# Ordered by chromosome/plasmid; the chromosomes/plasmids are followed by
+# unlocalized scaffolds.
+# Unplaced scaffolds are listed at the end.
+# RefSeq is equal or derived from GenBank object.
+#
+# Sequence-Name	Sequence-Role	Assigned-Molecule	Assigned-Molecule-Location/Type	GenBank-Accn	Relationship	RefSeq-Accn	Assembly-Unit	Sequence-Length	UCSC-style-name
+X	assembled-molecule	X	Chromosome	CM008268.1	<>	na	Primary Assembly	23611144	na
+2L	assembled-molecule	2L	Chromosome	CM008269.1	<>	na	Primary Assembly	23785505	na
+2R	assembled-molecule	2R	Chromosome	CM008270.1	<>	na	Primary Assembly	25479258	na
+3L	assembled-molecule	3L	Chromosome	CM008271.1	<>	na	Primary Assembly	29305389	na
+3R	assembled-molecule	3R	Chromosome	CM008272.1	<>	na	Primary Assembly	31815305	na
+4	assembled-molecule	4	Chromosome	CM008273.1	<>	na	Primary Assembly	1508912	na
+U_0	unplaced-scaffold	na	na	NDWT01000007.1	<>	na	Primary Assembly	61071	na
+U_1	unplaced-scaffold	na	na	NDWT01000008.1	<>	na	Primary Assembly	50436	na
+U_2	unplaced-scaffold	na	na	NDWT01000009.1	<>	na	Primary Assembly	28299	na
+U_3	unplaced-scaffold	na	na	NDWT01000010.1	<>	na	Primary Assembly	52557	na
+U_4	unplaced-scaffold	na	na	NDWT01000011.1	<>	na	Primary Assembly	29679	na
+U_5	unplaced-scaffold	na	na	NDWT01000012.1	<>	na	Primary Assembly	25434	na
+U_6	unplaced-scaffold	na	na	NDWT01000013.1	<>	na	Primary Assembly	26427	na
+U_7	unplaced-scaffold	na	na	NDWT01000014.1	<>	na	Primary Assembly	64919	na
+U_8	unplaced-scaffold	na	na	NDWT01000015.1	<>	na	Primary Assembly	39569	na
+U_9	unplaced-scaffold	na	na	NDWT01000016.1	<>	na	Primary Assembly	83920	na
+U_10	unplaced-scaffold	na	na	NDWT01000017.1	<>	na	Primary Assembly	29907	na
+U_11	unplaced-scaffold	na	na	NDWT01000018.1	<>	na	Primary Assembly	39405	na
+U_12	unplaced-scaffold	na	na	NDWT01000019.1	<>	na	Primary Assembly	25886	na
+U_13	unplaced-scaffold	na	na	NDWT01000020.1	<>	na	Primary Assembly	30650	na
+U_14	unplaced-scaffold	na	na	NDWT01000021.1	<>	na	Primary Assembly	26285	na
+U_15	unplaced-scaffold	na	na	NDWT01000022.1	<>	na	Primary Assembly	40625	na
+U_16	unplaced-scaffold	na	na	NDWT01000023.1	<>	na	Primary Assembly	177548	na
+U_17	unplaced-scaffold	na	na	NDWT01000024.1	<>	na	Primary Assembly	32090	na
+U_18	unplaced-scaffold	na	na	NDWT01000025.1	<>	na	Primary Assembly	101020	na
+U_19	unplaced-scaffold	na	na	NDWT01000026.1	<>	na	Primary Assembly	142625	na
+U_20	unplaced-scaffold	na	na	NDWT01000027.1	<>	na	Primary Assembly	74845	na
+U_21	unplaced-scaffold	na	na	NDWT01000028.1	<>	na	Primary Assembly	38134	na
+U_22	unplaced-scaffold	na	na	NDWT01000029.1	<>	na	Primary Assembly	152335	na
+U_23	unplaced-scaffold	na	na	NDWT01000030.1	<>	na	Primary Assembly	40543	na
+U_24	unplaced-scaffold	na	na	NDWT01000031.1	<>	na	Primary Assembly	61657	na
+U_25	unplaced-scaffold	na	na	NDWT01000032.1	<>	na	Primary Assembly	32387	na
+U_26	unplaced-scaffold	na	na	NDWT01000033.1	<>	na	Primary Assembly	31102	na
+U_27	unplaced-scaffold	na	na	NDWT01000034.1	<>	na	Primary Assembly	48346	na
+U_28	unplaced-scaffold	na	na	NDWT01000035.1	<>	na	Primary Assembly	44720	na
+U_29	unplaced-scaffold	na	na	NDWT01000036.1	<>	na	Primary Assembly	34121	na
+U_30	unplaced-scaffold	na	na	NDWT01000037.1	<>	na	Primary Assembly	47082	na
+U_31	unplaced-scaffold	na	na	NDWT01000038.1	<>	na	Primary Assembly	30380	na
+U_32	unplaced-scaffold	na	na	NDWT01000039.1	<>	na	Primary Assembly	34734	na
+U_33	unplaced-scaffold	na	na	NDWT01000040.1	<>	na	Primary Assembly	42313	na
+U_34	unplaced-scaffold	na	na	NDWT01000041.1	<>	na	Primary Assembly	34616	na
+U_35	unplaced-scaffold	na	na	NDWT01000042.1	<>	na	Primary Assembly	40593	na
+U_36	unplaced-scaffold	na	na	NDWT01000043.1	<>	na	Primary Assembly	37029	na
+U_37	unplaced-scaffold	na	na	NDWT01000044.1	<>	na	Primary Assembly	34882	na
+U_38	unplaced-scaffold	na	na	NDWT01000045.1	<>	na	Primary Assembly	97711	na
+U_39	unplaced-scaffold	na	na	NDWT01000046.1	<>	na	Primary Assembly	28989	na
+U_40	unplaced-scaffold	na	na	NDWT01000047.1	<>	na	Primary Assembly	33408	na
+U_41	unplaced-scaffold	na	na	NDWT01000048.1	<>	na	Primary Assembly	30785	na
+U_42	unplaced-scaffold	na	na	NDWT01000049.1	<>	na	Primary Assembly	41335	na
+U_43	unplaced-scaffold	na	na	NDWT01000050.1	<>	na	Primary Assembly	26562	na
+U_44	unplaced-scaffold	na	na	NDWT01000051.1	<>	na	Primary Assembly	29332	na
+U_45	unplaced-scaffold	na	na	NDWT01000052.1	<>	na	Primary Assembly	24932	na
+U_46	unplaced-scaffold	na	na	NDWT01000053.1	<>	na	Primary Assembly	37477	na
+U_47	unplaced-scaffold	na	na	NDWT01000054.1	<>	na	Primary Assembly	31148	na
+U_48	unplaced-scaffold	na	na	NDWT01000055.1	<>	na	Primary Assembly	25730	na
+U_49	unplaced-scaffold	na	na	NDWT01000056.1	<>	na	Primary Assembly	44338	na
+U_50	unplaced-scaffold	na	na	NDWT01000057.1	<>	na	Primary Assembly	37731	na
+U_51	unplaced-scaffold	na	na	NDWT01000058.1	<>	na	Primary Assembly	45010	na
+U_52	unplaced-scaffold	na	na	NDWT01000059.1	<>	na	Primary Assembly	40498	na
+U_53	unplaced-scaffold	na	na	NDWT01000060.1	<>	na	Primary Assembly	33057	na
+U_54	unplaced-scaffold	na	na	NDWT01000061.1	<>	na	Primary Assembly	63232	na
+U_55	unplaced-scaffold	na	na	NDWT01000062.1	<>	na	Primary Assembly	49543	na
+U_56	unplaced-scaffold	na	na	NDWT01000063.1	<>	na	Primary Assembly	51523	na
+U_57	unplaced-scaffold	na	na	NDWT01000064.1	<>	na	Primary Assembly	34350	na
+U_58	unplaced-scaffold	na	na	NDWT01000065.1	<>	na	Primary Assembly	35844	na
+U_59	unplaced-scaffold	na	na	NDWT01000066.1	<>	na	Primary Assembly	32909	na
+U_60	unplaced-scaffold	na	na	NDWT01000067.1	<>	na	Primary Assembly	38255	na
+U_61	unplaced-scaffold	na	na	NDWT01000068.1	<>	na	Primary Assembly	32884	na
+U_62	unplaced-scaffold	na	na	NDWT01000069.1	<>	na	Primary Assembly	33985	na
+U_63	unplaced-scaffold	na	na	NDWT01000070.1	<>	na	Primary Assembly	49800	na
+U_64	unplaced-scaffold	na	na	NDWT01000071.1	<>	na	Primary Assembly	34081	na
+U_65	unplaced-scaffold	na	na	NDWT01000072.1	<>	na	Primary Assembly	50893	na
+U_66	unplaced-scaffold	na	na	NDWT01000073.1	<>	na	Primary Assembly	75848	na
+U_67	unplaced-scaffold	na	na	NDWT01000074.1	<>	na	Primary Assembly	45493	na
+U_68	unplaced-scaffold	na	na	NDWT01000075.1	<>	na	Primary Assembly	122810	na
+U_69	unplaced-scaffold	na	na	NDWT01000076.1	<>	na	Primary Assembly	52709	na
+U_70	unplaced-scaffold	na	na	NDWT01000077.1	<>	na	Primary Assembly	77479	na
+U_71	unplaced-scaffold	na	na	NDWT01000078.1	<>	na	Primary Assembly	30409	na
+U_72	unplaced-scaffold	na	na	NDWT01000079.1	<>	na	Primary Assembly	76020	na
+U_73	unplaced-scaffold	na	na	NDWT01000080.1	<>	na	Primary Assembly	28434	na
+U_74	unplaced-scaffold	na	na	NDWT01000081.1	<>	na	Primary Assembly	88083	na
+U_75	unplaced-scaffold	na	na	NDWT01000082.1	<>	na	Primary Assembly	39599	na
+U_76	unplaced-scaffold	na	na	NDWT01000083.1	<>	na	Primary Assembly	45148	na
+U_77	unplaced-scaffold	na	na	NDWT01000084.1	<>	na	Primary Assembly	29968	na
+U_78	unplaced-scaffold	na	na	NDWT01000085.1	<>	na	Primary Assembly	40042	na
+U_79	unplaced-scaffold	na	na	NDWT01000086.1	<>	na	Primary Assembly	39456	na
+U_80	unplaced-scaffold	na	na	NDWT01000087.1	<>	na	Primary Assembly	28859	na
+U_81	unplaced-scaffold	na	na	NDWT01000088.1	<>	na	Primary Assembly	51806	na
+U_82	unplaced-scaffold	na	na	NDWT01000089.1	<>	na	Primary Assembly	66583	na
+U_83	unplaced-scaffold	na	na	NDWT01000090.1	<>	na	Primary Assembly	77589	na
+U_84	unplaced-scaffold	na	na	NDWT01000091.1	<>	na	Primary Assembly	56539	na
+U_85	unplaced-scaffold	na	na	NDWT01000092.1	<>	na	Primary Assembly	140538	na
+U_86	unplaced-scaffold	na	na	NDWT01000093.1	<>	na	Primary Assembly	165710	na
+U_87	unplaced-scaffold	na	na	NDWT01000094.1	<>	na	Primary Assembly	36358	na
+U_88	unplaced-scaffold	na	na	NDWT01000095.1	<>	na	Primary Assembly	88162	na
+U_89	unplaced-scaffold	na	na	NDWT01000096.1	<>	na	Primary Assembly	92563	na
+U_90	unplaced-scaffold	na	na	NDWT01000097.1	<>	na	Primary Assembly	70391	na
+U_91	unplaced-scaffold	na	na	NDWT01000098.1	<>	na	Primary Assembly	74983	na
+U_92	unplaced-scaffold	na	na	NDWT01000099.1	<>	na	Primary Assembly	44233	na
+U_93	unplaced-scaffold	na	na	NDWT01000100.1	<>	na	Primary Assembly	47972	na
+U_94	unplaced-scaffold	na	na	NDWT01000101.1	<>	na	Primary Assembly	25628	na
+U_95	unplaced-scaffold	na	na	NDWT01000102.1	<>	na	Primary Assembly	46352	na
+U_96	unplaced-scaffold	na	na	NDWT01000103.1	<>	na	Primary Assembly	30550	na
+U_97	unplaced-scaffold	na	na	NDWT01000104.1	<>	na	Primary Assembly	45934	na
+U_98	unplaced-scaffold	na	na	NDWT01000105.1	<>	na	Primary Assembly	60194	na
+U_99	unplaced-scaffold	na	na	NDWT01000106.1	<>	na	Primary Assembly	74915	na
+U_100	unplaced-scaffold	na	na	NDWT01000107.1	<>	na	Primary Assembly	35460	na
+U_101	unplaced-scaffold	na	na	NDWT01000108.1	<>	na	Primary Assembly	32677	na
+U_102	unplaced-scaffold	na	na	NDWT01000109.1	<>	na	Primary Assembly	43506	na
+U_103	unplaced-scaffold	na	na	NDWT01000110.1	<>	na	Primary Assembly	73275	na
+U_104	unplaced-scaffold	na	na	NDWT01000111.1	<>	na	Primary Assembly	29647	na
+U_105	unplaced-scaffold	na	na	NDWT01000112.1	<>	na	Primary Assembly	88298	na
+U_106	unplaced-scaffold	na	na	NDWT01000113.1	<>	na	Primary Assembly	70395	na
+U_107	unplaced-scaffold	na	na	NDWT01000114.1	<>	na	Primary Assembly	41403	na
+U_108	unplaced-scaffold	na	na	NDWT01000115.1	<>	na	Primary Assembly	51770	na
+U_109	unplaced-scaffold	na	na	NDWT01000116.1	<>	na	Primary Assembly	80484	na
+U_110	unplaced-scaffold	na	na	NDWT01000117.1	<>	na	Primary Assembly	47314	na
+U_111	unplaced-scaffold	na	na	NDWT01000118.1	<>	na	Primary Assembly	62320	na
+U_112	unplaced-scaffold	na	na	NDWT01000119.1	<>	na	Primary Assembly	26303	na
+U_113	unplaced-scaffold	na	na	NDWT01000120.1	<>	na	Primary Assembly	30382	na
+U_114	unplaced-scaffold	na	na	NDWT01000121.1	<>	na	Primary Assembly	50931	na
+U_115	unplaced-scaffold	na	na	NDWT01000122.1	<>	na	Primary Assembly	27877	na
+U_116	unplaced-scaffold	na	na	NDWT01000123.1	<>	na	Primary Assembly	67079	na
+U_117	unplaced-scaffold	na	na	NDWT01000124.1	<>	na	Primary Assembly	36220	na
+U_118	unplaced-scaffold	na	na	NDWT01000125.1	<>	na	Primary Assembly	46251	na
+U_119	unplaced-scaffold	na	na	NDWT01000126.1	<>	na	Primary Assembly	61680	na
+U_120	unplaced-scaffold	na	na	NDWT01000127.1	<>	na	Primary Assembly	41344	na
+U_121	unplaced-scaffold	na	na	NDWT01000128.1	<>	na	Primary Assembly	53046	na
+U_122	unplaced-scaffold	na	na	NDWT01000129.1	<>	na	Primary Assembly	53630	na
+U_123	unplaced-scaffold	na	na	NDWT01000130.1	<>	na	Primary Assembly	111309	na
+U_124	unplaced-scaffold	na	na	NDWT01000131.1	<>	na	Primary Assembly	65418	na
+U_125	unplaced-scaffold	na	na	NDWT01000132.1	<>	na	Primary Assembly	116634	na
+U_126	unplaced-scaffold	na	na	NDWT01000133.1	<>	na	Primary Assembly	56178	na
+U_127	unplaced-scaffold	na	na	NDWT01000134.1	<>	na	Primary Assembly	54704	na
+U_128	unplaced-scaffold	na	na	NDWT01000135.1	<>	na	Primary Assembly	63960	na
+U_129	unplaced-scaffold	na	na	NDWT01000136.1	<>	na	Primary Assembly	119928	na
+U_130	unplaced-scaffold	na	na	NDWT01000137.1	<>	na	Primary Assembly	45500	na
+U_131	unplaced-scaffold	na	na	NDWT01000138.1	<>	na	Primary Assembly	129753	na
+U_132	unplaced-scaffold	na	na	NDWT01000139.1	<>	na	Primary Assembly	119205	na
+U_133	unplaced-scaffold	na	na	NDWT01000140.1	<>	na	Primary Assembly	209621	na
+U_134	unplaced-scaffold	na	na	NDWT01000141.1	<>	na	Primary Assembly	146782	na
+U_135	unplaced-scaffold	na	na	NDWT01000142.1	<>	na	Primary Assembly	136118	na
+U_136	unplaced-scaffold	na	na	NDWT01000143.1	<>	na	Primary Assembly	41901	na
+U_137	unplaced-scaffold	na	na	NDWT01000144.1	<>	na	Primary Assembly	40446	na
+U_138	unplaced-scaffold	na	na	NDWT01000145.1	<>	na	Primary Assembly	93731	na
+U_139	unplaced-scaffold	na	na	NDWT01000146.1	<>	na	Primary Assembly	52192	na
+U_140	unplaced-scaffold	na	na	NDWT01000147.1	<>	na	Primary Assembly	55057	na
+U_141	unplaced-scaffold	na	na	NDWT01000148.1	<>	na	Primary Assembly	35501	na
+U_142	unplaced-scaffold	na	na	NDWT01000149.1	<>	na	Primary Assembly	27973	na
+U_143	unplaced-scaffold	na	na	NDWT01000150.1	<>	na	Primary Assembly	49489	na
+U_144	unplaced-scaffold	na	na	NDWT01000151.1	<>	na	Primary Assembly	44084	na
+U_145	unplaced-scaffold	na	na	NDWT01000152.1	<>	na	Primary Assembly	71941	na
+U_146	unplaced-scaffold	na	na	NDWT01000153.1	<>	na	Primary Assembly	30653	na
+U_147	unplaced-scaffold	na	na	NDWT01000154.1	<>	na	Primary Assembly	27424	na
+U_148	unplaced-scaffold	na	na	NDWT01000155.1	<>	na	Primary Assembly	61336	na
+U_149	unplaced-scaffold	na	na	NDWT01000156.1	<>	na	Primary Assembly	65128	na
+U_150	unplaced-scaffold	na	na	NDWT01000157.1	<>	na	Primary Assembly	49216	na
+U_151	unplaced-scaffold	na	na	NDWT01000158.1	<>	na	Primary Assembly	27013	na
+U_152	unplaced-scaffold	na	na	NDWT01000159.1	<>	na	Primary Assembly	101154	na
+mito	assembled-molecule	MT	Mitochondrion	CM008274.1	<>	na	non-nuclear	18338	na

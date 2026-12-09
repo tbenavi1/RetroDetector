@@ -1,0 +1,23 @@
+{
+  "first": "alleles/a4.at_ref.alleles.tsv",
+  "second": "alleles/a4.at_iso1.alleles.tsv",
+  "sample": 100,
+  "seed": 4,
+  "places": 1680,
+  "places_by_group": {
+    "concordant_empty": 8,
+    "concordant_occupied": 292,
+    "concordant_with_introns": 28,
+    "discordant": 3,
+    "not_assessed": 1313,
+    "unresolved": 36
+  },
+  "in_panel_by_group": {
+    "concordant_empty": 8,
+    "concordant_occupied": 100,
+    "concordant_with_introns": 28,
+    "discordant": 3,
+    "unresolved": 36
+  },
+  "in_panel": 175
+}

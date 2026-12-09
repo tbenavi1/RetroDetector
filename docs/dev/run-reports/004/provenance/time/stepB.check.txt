@@ -1,0 +1,4 @@
+transcripts expected 35357 found 35357 same
+multi_exon_transcripts expected 29234 found 29234 same
+junctions expected 154743 found 154743 same
+distinct_introns expected 60237 found 60237 same

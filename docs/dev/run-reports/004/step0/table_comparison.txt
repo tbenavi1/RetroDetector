@@ -1,0 +1,5 @@
+truth_alignment_settings.junctions same
+truth_alignment_settings.later_seeds same
+truth_alignment_settings.held_out_seeds same
+locus_matching.places same
+locus_matching.held_out_seeds same

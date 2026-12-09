@@ -1,0 +1,40 @@
+host=g-c-1-4-04 job=41614244 array=none task=none threads=4 start=2026-12-08T14:35:47-07:00
++ [14:35:47] which minimap2 samtools bwa python
++ [14:35:47] minimap2 --version
++ [14:35:47] python -c 'import mappy; print("mappy", mappy.__version__)'
++ [14:35:47] tee logs/step0.pytest.txt
++ [14:38:53] mkdir -p step0
++ [14:38:53] SECONDS=0
++ [14:38:53] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/benchmarks/truth_alignment_settings.py --seeds 11 12 13 14 15 --out step0/truth_alignment_settings.junctions.tsv
+++ [14:40:59] seq 21 70
++ [14:40:59] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/benchmarks/truth_alignment_settings.py --chosen-only --seeds 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 --out step0/truth_alignment_settings.later_seeds.tsv
+++ [14:44:13] seq 71 80
++ [14:44:13] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/benchmarks/truth_alignment_settings.py --chosen-only --seeds 71 72 73 74 75 76 77 78 79 80 --out step0/truth_alignment_settings.held_out_seeds.tsv
+++ [14:44:59] seq 21 40
+++ [14:44:59] seq 61 100
++ [14:44:59] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/benchmarks/locus_matching.py --seeds 11 12 13 14 15 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 --out step0/locus_matching.places.tsv
+++ [14:50:25] seq 101 110
++ [14:50:25] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/benchmarks/locus_matching.py --seeds 101 102 103 104 105 106 107 108 109 110 --out step0/locus_matching.held_out_seeds.tsv
++ [14:51:16] tee logs/step0.tables.seconds.txt
++ [14:51:16] echo 'five tables: 743 seconds'
++ [14:51:16] for table in truth_alignment_settings.junctions truth_alignment_settings.later_seeds truth_alignment_settings.held_out_seeds locus_matching.places locus_matching.held_out_seeds
++ [14:51:16] tee step0/table_comparison.txt
++ [14:51:16] cmp -s step0/truth_alignment_settings.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/benchmarks/truth_alignment_settings/junctions.tsv
++ [14:51:16] echo 'truth_alignment_settings.junctions same'
++ [14:51:16] for table in truth_alignment_settings.junctions truth_alignment_settings.later_seeds truth_alignment_settings.held_out_seeds locus_matching.places locus_matching.held_out_seeds
++ [14:51:16] cmp -s step0/truth_alignment_settings.later_seeds.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/benchmarks/truth_alignment_settings/later_seeds.tsv
++ [14:51:16] echo 'truth_alignment_settings.later_seeds same'
++ [14:51:16] for table in truth_alignment_settings.junctions truth_alignment_settings.later_seeds truth_alignment_settings.held_out_seeds locus_matching.places locus_matching.held_out_seeds
++ [14:51:16] cmp -s step0/truth_alignment_settings.held_out_seeds.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/benchmarks/truth_alignment_settings/held_out_seeds.tsv
++ [14:51:16] echo 'truth_alignment_settings.held_out_seeds same'
++ [14:51:16] for table in truth_alignment_settings.junctions truth_alignment_settings.later_seeds truth_alignment_settings.held_out_seeds locus_matching.places locus_matching.held_out_seeds
++ [14:51:16] cmp -s step0/locus_matching.places.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/benchmarks/locus_matching/places.tsv
++ [14:51:16] echo 'locus_matching.places same'
++ [14:51:16] for table in truth_alignment_settings.junctions truth_alignment_settings.later_seeds truth_alignment_settings.held_out_seeds locus_matching.places locus_matching.held_out_seeds
++ [14:51:16] cmp -s step0/locus_matching.held_out_seeds.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/benchmarks/locus_matching/held_out_seeds.tsv
++ [14:51:16] echo 'locus_matching.held_out_seeds same'
++ [14:51:16] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/run-specs/004/flank_rival_check.py step0/flank_rival
++ [14:51:16] tee step0/flank_rival_check.out.txt
++ [14:51:16] cd /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector
++ [14:51:16] git status --porcelain
++ [14:51:16] set +x

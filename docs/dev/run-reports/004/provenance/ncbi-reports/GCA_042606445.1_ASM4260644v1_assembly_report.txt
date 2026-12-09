@@ -1,0 +1,241 @@
+# Assembly name:  ASM4260644v1
+# Organism name:  Drosophila melanogaster (fruit fly)
+# Infraspecific name:  strain=ISO-1
+# Sex:  male
+# Taxid:          7227
+# BioSample:      SAMN41898027
+# BioProject:     PRJNA1122219
+# Submitter:      University of California, Irvine
+# Date:           2024-10-04
+# Assembly type:  haploid
+# Release type:   major
+# Assembly level: Chromosome
+# Genome representation: full
+# WGS project:    JBEUIO01
+# Assembly method: HiFiasm v. 0.16.1
+# Expected final version: Yes
+# Reference guided assembly: GCA_000001215.4 (iso-1 Flybase Rel6)
+# Genome coverage: 97x
+# Sequencing technology: PacBio
+# GenBank assembly accession: GCA_042606445.1
+#
+## Assembly-Unit names:
+## Primary Assembly
+#
+# Ordered by chromosome/plasmid; the chromosomes/plasmids are followed by
+# unlocalized scaffolds.
+# Unplaced scaffolds are listed at the end.
+# RefSeq is equal or derived from GenBank object.
+#
+# Sequence-Name	Sequence-Role	Assigned-Molecule	Assigned-Molecule-Location/Type	GenBank-Accn	Relationship	RefSeq-Accn	Assembly-Unit	Sequence-Length	UCSC-style-name
+X	assembled-molecule	X	Chromosome	CM090845.1	<>	na	Primary Assembly	27447821	na
+2L	assembled-molecule	2L	Chromosome	CM090846.1	<>	na	Primary Assembly	24266334	na
+2R	assembled-molecule	2R	Chromosome	CM090847.1	<>	na	Primary Assembly	25878355	na
+3L	assembled-molecule	3L	Chromosome	CM090848.1	<>	na	Primary Assembly	28948966	na
+3R	assembled-molecule	3R	Chromosome	CM090849.1	<>	na	Primary Assembly	34070894	na
+4	assembled-molecule	4	Chromosome	CM090850.1	<>	na	Primary Assembly	1303249	na
+Y_ptg000034c	unlocalized-scaffold	Y	Chromosome	JBEUIO010000017.1	<>	na	Primary Assembly	40177	na
+Y_ptg000171l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000019.1	<>	na	Primary Assembly	27310	na
+Y_ptg000126c	unlocalized-scaffold	Y	Chromosome	JBEUIO010000023.1	<>	na	Primary Assembly	192041	na
+Y_ptg000130l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000025.1	<>	na	Primary Assembly	26154	na
+Y_ptg000247l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000028.1	<>	na	Primary Assembly	57795	na
+Y_ptg000067l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000043.1	<>	na	Primary Assembly	199384	na
+Y_ptg000056l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000046.1	<>	na	Primary Assembly	1321291	na
+Y_ptg000077l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000047.1	<>	na	Primary Assembly	120740	na
+Y_ptg000109l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000050.1	<>	na	Primary Assembly	46919	na
+Y_ptg000131l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000053.1	<>	na	Primary Assembly	132781	na
+Y_ptg000008l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000054.1	<>	na	Primary Assembly	565400	na
+Y_ptg000244l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000057.1	<>	na	Primary Assembly	25304	na
+Y_ptg000115l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000058.1	<>	na	Primary Assembly	38153	na
+Y_ptg000068l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000059.1	<>	na	Primary Assembly	184014	na
+Y_ptg000128l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000060.1	<>	na	Primary Assembly	75523	na
+Y_ptg000084l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000062.1	<>	na	Primary Assembly	210619	na
+Y_ptg000231l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000064.1	<>	na	Primary Assembly	40968	na
+Y_ptg000196l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000067.1	<>	na	Primary Assembly	58049	na
+Y_ptg000136l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000068.1	<>	na	Primary Assembly	66588	na
+Y_ptg000069l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000077.1	<>	na	Primary Assembly	392731	na
+Y_ptg000221l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000082.1	<>	na	Primary Assembly	39815	na
+Y_ptg000197l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000084.1	<>	na	Primary Assembly	25846	na
+Y_ptg000011l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000087.1	<>	na	Primary Assembly	2830844	na
+Y_ptg000029l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000088.1	<>	na	Primary Assembly	264316	na
+Y_ptg000210l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000090.1	<>	na	Primary Assembly	33405	na
+Y_ptg000061l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000096.1	<>	na	Primary Assembly	538375	na
+Y_ptg000127l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000099.1	<>	na	Primary Assembly	150879	na
+Y_ptg000050l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000101.1	<>	na	Primary Assembly	163438	na
+Y_ptg000157l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000103.1	<>	na	Primary Assembly	82599	na
+Y_ptg000170l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000105.1	<>	na	Primary Assembly	30208	na
+Y_ptg000117l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000106.1	<>	na	Primary Assembly	70705	na
+Y_ptg000166l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000107.1	<>	na	Primary Assembly	48848	na
+Y_ptg000094l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000109.1	<>	na	Primary Assembly	173439	na
+Y_ptg000213l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000110.1	<>	na	Primary Assembly	32481	na
+Y_ptg000187l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000118.1	<>	na	Primary Assembly	40782	na
+Y_ptg000066l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000120.1	<>	na	Primary Assembly	46037	na
+Y_ptg000070l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000121.1	<>	na	Primary Assembly	242981	na
+Y_ptg000150l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000123.1	<>	na	Primary Assembly	52959	na
+Y_ptg000043l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000129.1	<>	na	Primary Assembly	174041	na
+Y_ptg000062l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000130.1	<>	na	Primary Assembly	33993	na
+Y_ptg000145l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000132.1	<>	na	Primary Assembly	133565	na
+Y_ptg000053l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000135.1	<>	na	Primary Assembly	463258	na
+Y_ptg000111l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000139.1	<>	na	Primary Assembly	919642	na
+Y_ptg000093l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000141.1	<>	na	Primary Assembly	130304	na
+Y_ptg000169l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000143.1	<>	na	Primary Assembly	63296	na
+Y_ptg000013l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000146.1	<>	na	Primary Assembly	740929	na
+Y_ptg000020l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000153.1	<>	na	Primary Assembly	254681	na
+Y_ptg000160l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000154.1	<>	na	Primary Assembly	38580	na
+Y_ptg000063l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000157.1	<>	na	Primary Assembly	120835	na
+Y_ptg000052l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000161.1	<>	na	Primary Assembly	67777	na
+Y_ptg000083l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000163.1	<>	na	Primary Assembly	107351	na
+Y_ptg000112l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000166.1	<>	na	Primary Assembly	205994	na
+Y_ptg000036l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000170.1	<>	na	Primary Assembly	28693	na
+Y_ptg000049l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000176.1	<>	na	Primary Assembly	129913	na
+Y_ptg000055l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000181.1	<>	na	Primary Assembly	150271	na
+Y_ptg000088l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000183.1	<>	na	Primary Assembly	163692	na
+Y_ptg000041l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000187.1	<>	na	Primary Assembly	2582040	na
+Y_ptg000162l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000201.1	<>	na	Primary Assembly	71151	na
+Y_ptg000071l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000203.1	<>	na	Primary Assembly	136167	na
+Y_ptg000198l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000204.1	<>	na	Primary Assembly	92375	na
+Y_ptg000022l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000207.1	<>	na	Primary Assembly	88824	na
+Y_ptg000081l	unlocalized-scaffold	Y	Chromosome	JBEUIO010000208.1	<>	na	Primary Assembly	87864	na
+Y_ptg000121c	unlocalized-scaffold	Y	Chromosome	JBEUIO010000209.1	<>	na	Primary Assembly	32111	na
+ptg000086l	unplaced-scaffold	na	na	JBEUIO010000007.1	<>	na	Primary Assembly	98855	na
+ptg000222l	unplaced-scaffold	na	na	JBEUIO010000008.1	<>	na	Primary Assembly	40360	na
+ptg000138l	unplaced-scaffold	na	na	JBEUIO010000009.1	<>	na	Primary Assembly	47805	na
+ptg000147l	unplaced-scaffold	na	na	JBEUIO010000010.1	<>	na	Primary Assembly	130795	na
+ptg000149l	unplaced-scaffold	na	na	JBEUIO010000011.1	<>	na	Primary Assembly	14629	na
+ptg000194l	unplaced-scaffold	na	na	JBEUIO010000012.1	<>	na	Primary Assembly	73056	na
+ptg000010l	unplaced-scaffold	na	na	JBEUIO010000013.1	<>	na	Primary Assembly	74196	na
+ptg000204l	unplaced-scaffold	na	na	JBEUIO010000014.1	<>	na	Primary Assembly	32031	na
+ptg000058l	unplaced-scaffold	na	na	JBEUIO010000015.1	<>	na	Primary Assembly	37053	na
+ptg000152l	unplaced-scaffold	na	na	JBEUIO010000016.1	<>	na	Primary Assembly	57972	na
+ptg000017l	unplaced-scaffold	na	na	JBEUIO010000018.1	<>	na	Primary Assembly	43289	na
+ptg000154l	unplaced-scaffold	na	na	JBEUIO010000020.1	<>	na	Primary Assembly	70110	na
+ptg000234l	unplaced-scaffold	na	na	JBEUIO010000021.1	<>	na	Primary Assembly	37889	na
+ptg000047l	unplaced-scaffold	na	na	JBEUIO010000022.1	<>	na	Primary Assembly	802127	na
+ptg000165l	unplaced-scaffold	na	na	JBEUIO010000024.1	<>	na	Primary Assembly	48886	na
+ptg000074l	unplaced-scaffold	na	na	JBEUIO010000026.1	<>	na	Primary Assembly	463364	na
+ptg000057l	unplaced-scaffold	na	na	JBEUIO010000027.1	<>	na	Primary Assembly	93331	na
+ptg000181l	unplaced-scaffold	na	na	JBEUIO010000029.1	<>	na	Primary Assembly	37424	na
+ptg000236l	unplaced-scaffold	na	na	JBEUIO010000030.1	<>	na	Primary Assembly	51803	na
+ptg000114l	unplaced-scaffold	na	na	JBEUIO010000031.1	<>	na	Primary Assembly	140805	na
+ptg000087l	unplaced-scaffold	na	na	JBEUIO010000032.1	<>	na	Primary Assembly	43756	na
+ptg000101l	unplaced-scaffold	na	na	JBEUIO010000033.1	<>	na	Primary Assembly	182227	na
+ptg000097l	unplaced-scaffold	na	na	JBEUIO010000034.1	<>	na	Primary Assembly	41708	na
+ptg000139l	unplaced-scaffold	na	na	JBEUIO010000035.1	<>	na	Primary Assembly	30892	na
+ptg000129l	unplaced-scaffold	na	na	JBEUIO010000036.1	<>	na	Primary Assembly	46688	na
+ptg000179l	unplaced-scaffold	na	na	JBEUIO010000037.1	<>	na	Primary Assembly	35976	na
+ptg000219l	unplaced-scaffold	na	na	JBEUIO010000038.1	<>	na	Primary Assembly	50909	na
+ptg000037l	unplaced-scaffold	na	na	JBEUIO010000039.1	<>	na	Primary Assembly	80017	na
+ptg000195l	unplaced-scaffold	na	na	JBEUIO010000040.1	<>	na	Primary Assembly	20155	na
+ptg000227l	unplaced-scaffold	na	na	JBEUIO010000041.1	<>	na	Primary Assembly	41008	na
+ptg000228l	unplaced-scaffold	na	na	JBEUIO010000042.1	<>	na	Primary Assembly	56846	na
+ptg000016l	unplaced-scaffold	na	na	JBEUIO010000044.1	<>	na	Primary Assembly	43815	na
+ptg000125l	unplaced-scaffold	na	na	JBEUIO010000045.1	<>	na	Primary Assembly	114905	na
+ptg000155l	unplaced-scaffold	na	na	JBEUIO010000048.1	<>	na	Primary Assembly	20406	na
+ptg000172l	unplaced-scaffold	na	na	JBEUIO010000049.1	<>	na	Primary Assembly	29842	na
+ptg000024l	unplaced-scaffold	na	na	JBEUIO010000051.1	<>	na	Primary Assembly	697092	na
+ptg000164l	unplaced-scaffold	na	na	JBEUIO010000052.1	<>	na	Primary Assembly	55089	na
+ptg000040l	unplaced-scaffold	na	na	JBEUIO010000055.1	<>	na	Primary Assembly	109619	na
+ptg000140l	unplaced-scaffold	na	na	JBEUIO010000056.1	<>	na	Primary Assembly	28850	na
+ptg000116l	unplaced-scaffold	na	na	JBEUIO010000061.1	<>	na	Primary Assembly	21438	na
+ptg000104l	unplaced-scaffold	na	na	JBEUIO010000063.1	<>	na	Primary Assembly	136420	na
+ptg000168l	unplaced-scaffold	na	na	JBEUIO010000065.1	<>	na	Primary Assembly	28172	na
+ptg000178l	unplaced-scaffold	na	na	JBEUIO010000066.1	<>	na	Primary Assembly	39016	na
+ptg000235l	unplaced-scaffold	na	na	JBEUIO010000069.1	<>	na	Primary Assembly	26875	na
+ptg000060l	unplaced-scaffold	na	na	JBEUIO010000070.1	<>	na	Primary Assembly	94164	na
+ptg000120l	unplaced-scaffold	na	na	JBEUIO010000071.1	<>	na	Primary Assembly	60892	na
+ptg000156l	unplaced-scaffold	na	na	JBEUIO010000072.1	<>	na	Primary Assembly	34026	na
+ptg000092l	unplaced-scaffold	na	na	JBEUIO010000073.1	<>	na	Primary Assembly	89855	na
+ptg000167l	unplaced-scaffold	na	na	JBEUIO010000074.1	<>	na	Primary Assembly	39343	na
+ptg000226c	unplaced-scaffold	na	na	JBEUIO010000075.1	<>	na	Primary Assembly	15188	na
+ptg000203l	unplaced-scaffold	na	na	JBEUIO010000076.1	<>	na	Primary Assembly	29162	na
+ptg000242l	unplaced-scaffold	na	na	JBEUIO010000078.1	<>	na	Primary Assembly	18343	na
+ptg000246l	unplaced-scaffold	na	na	JBEUIO010000079.1	<>	na	Primary Assembly	30679	na
+ptg000085l	unplaced-scaffold	na	na	JBEUIO010000080.1	<>	na	Primary Assembly	32558	na
+ptg000215l	unplaced-scaffold	na	na	JBEUIO010000081.1	<>	na	Primary Assembly	26026	na
+ptg000107c	unplaced-scaffold	na	na	JBEUIO010000083.1	<>	na	Primary Assembly	60538	na
+ptg000134c	unplaced-scaffold	na	na	JBEUIO010000085.1	<>	na	Primary Assembly	26364	na
+ptg000185l	unplaced-scaffold	na	na	JBEUIO010000086.1	<>	na	Primary Assembly	32128	na
+ptg000059l	unplaced-scaffold	na	na	JBEUIO010000089.1	<>	na	Primary Assembly	106356	na
+ptg000035l	unplaced-scaffold	na	na	JBEUIO010000091.1	<>	na	Primary Assembly	205001	na
+ptg000220l	unplaced-scaffold	na	na	JBEUIO010000092.1	<>	na	Primary Assembly	29715	na
+ptg000211l	unplaced-scaffold	na	na	JBEUIO010000093.1	<>	na	Primary Assembly	46439	na
+ptg000099l	unplaced-scaffold	na	na	JBEUIO010000094.1	<>	na	Primary Assembly	58286	na
+ptg000137c	unplaced-scaffold	na	na	JBEUIO010000095.1	<>	na	Primary Assembly	45715	na
+ptg000046l	unplaced-scaffold	na	na	JBEUIO010000097.1	<>	na	Primary Assembly	311275	na
+ptg000018l	unplaced-scaffold	na	na	JBEUIO010000098.1	<>	na	Primary Assembly	243219	na
+ptg000232l	unplaced-scaffold	na	na	JBEUIO010000100.1	<>	na	Primary Assembly	33189	na
+ptg000075l	unplaced-scaffold	na	na	JBEUIO010000102.1	<>	na	Primary Assembly	98192	na
+ptg000159l	unplaced-scaffold	na	na	JBEUIO010000104.1	<>	na	Primary Assembly	63895	na
+ptg000110l	unplaced-scaffold	na	na	JBEUIO010000108.1	<>	na	Primary Assembly	34299	na
+ptg000158l	unplaced-scaffold	na	na	JBEUIO010000111.1	<>	na	Primary Assembly	56074	na
+ptg000238l	unplaced-scaffold	na	na	JBEUIO010000112.1	<>	na	Primary Assembly	66409	na
+ptg000212l	unplaced-scaffold	na	na	JBEUIO010000113.1	<>	na	Primary Assembly	21660	na
+ptg000243l	unplaced-scaffold	na	na	JBEUIO010000114.1	<>	na	Primary Assembly	34941	na
+ptg000241l	unplaced-scaffold	na	na	JBEUIO010000115.1	<>	na	Primary Assembly	28461	na
+ptg000161l	unplaced-scaffold	na	na	JBEUIO010000116.1	<>	na	Primary Assembly	20833	na
+ptg000182l	unplaced-scaffold	na	na	JBEUIO010000117.1	<>	na	Primary Assembly	39629	na
+ptg000190l	unplaced-scaffold	na	na	JBEUIO010000119.1	<>	na	Primary Assembly	38889	na
+ptg000230l	unplaced-scaffold	na	na	JBEUIO010000122.1	<>	na	Primary Assembly	41376	na
+ptg000118l	unplaced-scaffold	na	na	JBEUIO010000124.1	<>	na	Primary Assembly	73087	na
+ptg000251l	unplaced-scaffold	na	na	JBEUIO010000125.1	<>	na	Primary Assembly	21842	na
+ptg000199l	unplaced-scaffold	na	na	JBEUIO010000126.1	<>	na	Primary Assembly	46860	na
+ptg000225l	unplaced-scaffold	na	na	JBEUIO010000127.1	<>	na	Primary Assembly	29275	na
+ptg000224l	unplaced-scaffold	na	na	JBEUIO010000128.1	<>	na	Primary Assembly	33506	na
+ptg000122l	unplaced-scaffold	na	na	JBEUIO010000131.1	<>	na	Primary Assembly	36275	na
+ptg000078l	unplaced-scaffold	na	na	JBEUIO010000133.1	<>	na	Primary Assembly	69505	na
+ptg000207l	unplaced-scaffold	na	na	JBEUIO010000134.1	<>	na	Primary Assembly	29228	na
+ptg000175l	unplaced-scaffold	na	na	JBEUIO010000136.1	<>	na	Primary Assembly	56264	na
+ptg000082l	unplaced-scaffold	na	na	JBEUIO010000137.1	<>	na	Primary Assembly	214323	na
+ptg000240l	unplaced-scaffold	na	na	JBEUIO010000138.1	<>	na	Primary Assembly	73092	na
+ptg000255l	unplaced-scaffold	na	na	JBEUIO010000140.1	<>	na	Primary Assembly	39807	na
+ptg000189l	unplaced-scaffold	na	na	JBEUIO010000142.1	<>	na	Primary Assembly	36656	na
+ptg000200l	unplaced-scaffold	na	na	JBEUIO010000144.1	<>	na	Primary Assembly	53390	na
+ptg000033l	unplaced-scaffold	na	na	JBEUIO010000145.1	<>	na	Primary Assembly	478838	na
+ptg000135l	unplaced-scaffold	na	na	JBEUIO010000147.1	<>	na	Primary Assembly	26200	na
+ptg000229l	unplaced-scaffold	na	na	JBEUIO010000148.1	<>	na	Primary Assembly	27645	na
+ptg000184l	unplaced-scaffold	na	na	JBEUIO010000149.1	<>	na	Primary Assembly	46326	na
+ptg000151l	unplaced-scaffold	na	na	JBEUIO010000150.1	<>	na	Primary Assembly	38962	na
+ptg000027l	unplaced-scaffold	na	na	JBEUIO010000151.1	<>	na	Primary Assembly	36856	na
+ptg000119l	unplaced-scaffold	na	na	JBEUIO010000152.1	<>	na	Primary Assembly	29531	na
+ptg000253l	unplaced-scaffold	na	na	JBEUIO010000155.1	<>	na	Primary Assembly	56337	na
+ptg000176l	unplaced-scaffold	na	na	JBEUIO010000156.1	<>	na	Primary Assembly	42911	na
+ptg000153l	unplaced-scaffold	na	na	JBEUIO010000158.1	<>	na	Primary Assembly	30864	na
+ptg000044l	unplaced-scaffold	na	na	JBEUIO010000159.1	<>	na	Primary Assembly	220174	na
+ptg000218l	unplaced-scaffold	na	na	JBEUIO010000160.1	<>	na	Primary Assembly	28431	na
+ptg000208l	unplaced-scaffold	na	na	JBEUIO010000162.1	<>	na	Primary Assembly	25779	na
+ptg000080l	unplaced-scaffold	na	na	JBEUIO010000164.1	<>	na	Primary Assembly	187407	na
+ptg000188l	unplaced-scaffold	na	na	JBEUIO010000165.1	<>	na	Primary Assembly	31250	na
+ptg000096l	unplaced-scaffold	na	na	JBEUIO010000167.1	<>	na	Primary Assembly	82830	na
+ptg000180l	unplaced-scaffold	na	na	JBEUIO010000168.1	<>	na	Primary Assembly	66651	na
+ptg000146l	unplaced-scaffold	na	na	JBEUIO010000169.1	<>	na	Primary Assembly	127724	na
+ptg000202l	unplaced-scaffold	na	na	JBEUIO010000171.1	<>	na	Primary Assembly	63382	na
+ptg000205l	unplaced-scaffold	na	na	JBEUIO010000172.1	<>	na	Primary Assembly	34076	na
+ptg000108l	unplaced-scaffold	na	na	JBEUIO010000173.1	<>	na	Primary Assembly	64728	na
+ptg000148l	unplaced-scaffold	na	na	JBEUIO010000174.1	<>	na	Primary Assembly	27162	na
+ptg000031l	unplaced-scaffold	na	na	JBEUIO010000175.1	<>	na	Primary Assembly	115946	na
+ptg000064l	unplaced-scaffold	na	na	JBEUIO010000177.1	<>	na	Primary Assembly	22258	na
+ptg000124l	unplaced-scaffold	na	na	JBEUIO010000178.1	<>	na	Primary Assembly	47301	na
+ptg000042l	unplaced-scaffold	na	na	JBEUIO010000179.1	<>	na	Primary Assembly	61118	na
+ptg000076l	unplaced-scaffold	na	na	JBEUIO010000180.1	<>	na	Primary Assembly	63946	na
+ptg000173l	unplaced-scaffold	na	na	JBEUIO010000182.1	<>	na	Primary Assembly	87659	na
+ptg000143l	unplaced-scaffold	na	na	JBEUIO010000184.1	<>	na	Primary Assembly	24494	na
+ptg000163l	unplaced-scaffold	na	na	JBEUIO010000185.1	<>	na	Primary Assembly	72913	na
+ptg000100l	unplaced-scaffold	na	na	JBEUIO010000186.1	<>	na	Primary Assembly	88788	na
+ptg000245l	unplaced-scaffold	na	na	JBEUIO010000188.1	<>	na	Primary Assembly	32263	na
+ptg000095l	unplaced-scaffold	na	na	JBEUIO010000189.1	<>	na	Primary Assembly	22430	na
+ptg000105l	unplaced-scaffold	na	na	JBEUIO010000190.1	<>	na	Primary Assembly	20294	na
+ptg000193l	unplaced-scaffold	na	na	JBEUIO010000191.1	<>	na	Primary Assembly	42685	na
+ptg000216l	unplaced-scaffold	na	na	JBEUIO010000192.1	<>	na	Primary Assembly	29121	na
+ptg000113l	unplaced-scaffold	na	na	JBEUIO010000193.1	<>	na	Primary Assembly	25938	na
+ptg000250l	unplaced-scaffold	na	na	JBEUIO010000194.1	<>	na	Primary Assembly	37422	na
+ptg000183l	unplaced-scaffold	na	na	JBEUIO010000195.1	<>	na	Primary Assembly	34749	na
+ptg000089l	unplaced-scaffold	na	na	JBEUIO010000196.1	<>	na	Primary Assembly	38094	na
+ptg000237l	unplaced-scaffold	na	na	JBEUIO010000197.1	<>	na	Primary Assembly	23542	na
+ptg000030l	unplaced-scaffold	na	na	JBEUIO010000198.1	<>	na	Primary Assembly	476290	na
+ptg000201l	unplaced-scaffold	na	na	JBEUIO010000199.1	<>	na	Primary Assembly	39998	na
+ptg000065l	unplaced-scaffold	na	na	JBEUIO010000200.1	<>	na	Primary Assembly	83285	na
+ptg000133l	unplaced-scaffold	na	na	JBEUIO010000202.1	<>	na	Primary Assembly	53811	na
+ptg000142l	unplaced-scaffold	na	na	JBEUIO010000205.1	<>	na	Primary Assembly	22559	na
+ptg000123l	unplaced-scaffold	na	na	JBEUIO010000206.1	<>	na	Primary Assembly	66701	na
+ptg000174l	unplaced-scaffold	na	na	JBEUIO010000210.1	<>	na	Primary Assembly	43676	na
+ptg000103l	unplaced-scaffold	na	na	JBEUIO010000211.1	<>	na	Primary Assembly	79201	na

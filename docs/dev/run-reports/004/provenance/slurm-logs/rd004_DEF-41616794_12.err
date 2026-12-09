@@ -1,0 +1,32 @@
+host=g-h-1-9-25 job=41616794 array=41616794 task=12 threads=8 start=2026-12-08T15:45:02-07:00
+++ [15:45:02] sed -n 12p /scratch/rranallo-benavidez/retrodetector-work/run004/hpc/run/def_tasks.tsv
++ [15:45:02] set -- 15 5 a4old
++ [15:45:02] name=k15_w5
++ [15:45:02] a=a4old
+++ [15:45:02] hostname
++ [15:45:02] echo 'k15_w5 a4old THREADS=8 job=41616794_12 host=g-h-1-9-25'
++ [15:45:02] /usr/bin/time -v -o logs/k15_w5.a4old.minimap2.time minimap2 -a -x splice -k 15 -w 5 --eqx -P -t 8 fa/a4old.fa ann/fly/fly.multiexon.fa
++ [15:45:02] samtools view -b -o aln/k15_w5.a4old.bam -
+[M::mm_idx_gen::3.049*1.31] collected minimizers
+[M::mm_idx_gen::3.651*2.25] sorted minimizers
+[M::main::3.651*2.25] loaded/built the index for 160 target sequence(s)
+[M::mm_mapopt_update::4.188*2.09] mid_occ = 189
+[M::mm_idx_stat] kmer size: 15; skip: 5; is_hpc: 0; #seq: 160
+[M::mm_idx_stat::4.612*1.99] distinct minimizers: 32336716 (82.69% are singletons); average occurrences: 1.522; average spacing: 2.928; total length: 144125362
+[M::worker_pipeline::227.677*7.51] mapped 29234 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 15 -w 5 --eqx -P -t 8 fa/a4old.fa ann/fly/fly.multiexon.fa
+[M::main] Real time: 227.749 sec; CPU: 1709.262 sec; Peak RSS: 16.541 GB
++ [15:48:50] annotated=
++ [15:48:50] '[' a4old = ref ']'
++ [15:48:50] /usr/bin/time -v -o logs/k15_w5.a4old.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv rows/k15_w5.a4old
++ [15:48:50] samtools view -h aln/k15_w5.a4old.bam
++ [15:49:12] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv rows/k15_w5.a4old.junctions.tsv summary/k15_w5.a4old
+{"rows": 166355, "rows_by_state": {"intron_like": 160510, "no_intron": 1987, "other_gap": 3858}}
++ [15:49:13] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py places rows/k15_w5.a4old.junctions.tsv fa/a4old.fa places/k15_w5.a4old --name a4old
+948 places, 1878 flanks written
+++ [15:49:15] samtools view -c aln/k15_w5.a4old.bam
+++ [15:49:15] stat -c %s aln/k15_w5.a4old.bam
+++ [15:49:15] wc -l
++ [15:49:15] printf '%s\t%s\t%s\t%s\t%s\n' k15_w5 a4old 84127 8344715 166355
++ [15:49:15] set +x

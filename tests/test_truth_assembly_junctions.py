@@ -766,6 +766,27 @@ def test_a_junction_without_a_row_says_which_requirement_it_did_not_meet():
         1061,
         1060,
     )
+    # Found by the review agent: a gap of 400 bases that the aligner put three bases
+    # after the junction is the junction's own gap, and a row has its two positions
+    # with the gap moved to the junction. An entry has the same two positions, whichever
+    # requirement was not met. The first version gave those from before the move.
+    (entry,) = left_out_of("27=13X3=400N57=", [junction(40)])
+    assert (entry["requirement"], entry["left_position"], entry["right_position"]) == (
+        "flank_identity",
+        1040,
+        1441,
+    )
+    assert (entry["gap"], entry["gap_shift"]) == (400, 3)
+    (row,) = rows_for("43=400N57=", 1001, False, [junction(40)])
+    assert (row["left_position"], row["right_position"]) == (1040, 1441)
+    assert (row["gap"], row["gap_shift"], row["state"]) == (400, 3, "intron_like")
+    (entry,) = left_out_of("25S15=3=400N57=", [junction(40)])
+    assert (entry["requirement"], entry["left_position"], entry["right_position"]) == (
+        "flank_not_aligned",
+        1015,
+        1416,
+    )
+    assert (entry["gap"], entry["gap_shift"]) == (400, 3)
     # a junction with a row has no entry, and the two together are every junction
     found = left_out_of("50=500N5=300N20=30S", [*junctions, junction(90, 400, 3)])
     assert [(entry["junction_index"], entry["requirement"]) for entry in found] == [

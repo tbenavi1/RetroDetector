@@ -65,20 +65,37 @@ the same is asked as in ``locus_alleles.py``, with the same function:
 that has an aligned base between the flanks of a place is passed to the function of
 the junction script that writes the rows, with the settings of ``B.summary.json``.
 For each junction asked about, the function says which requirement the record did not
-meet first. ``OUT_PREFIX.original.records.tsv`` has one line per record and junction,
-with what was measured. ``OUT_PREFIX.original.tsv`` has one line per place and
-junction with ``original``, the first of these that fits:
+meet first, and where the junction lies in that record: the two positions that its row
+would have had, with a gap that the aligner placed beside the junction moved to it, as
+in a row.
+
+**Where comes before why.** A record that holds the junction in a margin, or outside
+the flanks, could not have given the place a row whatever its flanks were like. So each
+record is first given its place, and only a record with the junction where the place
+would lie, on the strand asked for, is asked which requirement it failed.
+``OUT_PREFIX.original.records.tsv`` has one line per record and junction, with what was
+measured, where the junction lies (``where``), and the answer that this record gives
+(``original``). A record that does not cover the junction has no positions, and
+``where`` then says where its aligned bases lie: where the place would lie if one of
+them does, and beside it otherwise. ``OUT_PREFIX.original.tsv`` has one line per place
+and junction with ``original``, the first of these that any of its records gives, and
+``all_found``, every one of them:
 
 ``flank_identity``
-    A record on the strand asked for covers the junction between the flanks, with
-    enough aligned bases, and a flank has an identity under ``--min-flank-identity``.
+    A record on the strand asked for holds the junction where the place would lie,
+    with enough aligned bases, and a flank has an identity under
+    ``--min-flank-identity``.
 ``exon_not_aligned``
     The same, and one of the two exons at the junction is not aligned itself.
 ``flank_not_aligned``
     The same, and a flank has fewer than ``--min-aligned`` aligned bases.
 ``junction_not_covered``
-    A record on the strand asked for has aligned bases between the flanks and none
-    on one side of the junction.
+    A record on the strand asked for has aligned bases where the place would lie and
+    none on one side of the junction.
+``alignment_beside_the_place``
+    A record on the strand asked for holds the junction between the flanks and not
+    where the place would lie, or has aligned bases only there. What it failed is in
+    the table of records, and is not the reason why the place has no row.
 ``junction_aligned_outside_the_flanks``
     Such a record holds the junction, with or without a row, at positions that are
     not between the flanks.
@@ -88,9 +105,11 @@ junction with ``original``, the first of these that fits:
     No record of the transcript has an aligned base between the flanks.
 
 A record that gives a row between the flanks contradicts the reason of the place, since
-the table of rows holds none there. Such a junction is ``row_between_the_flanks``, and
-the command ends with an error after it has written its tables. That would be a defect
-of a script, or the records are not those the rows were made from.
+the table of rows holds none there, on either strand and in the margins as well. Such a
+junction is ``row_between_the_flanks``, and the command ends with an error after it has
+written its tables. That would be a defect of a script, or the records are not those
+the rows were made from. Only a row that was written does this. A record that failed a
+requirement never does.
 
 ``OUT_PREFIX.original.json`` counts the junctions by ``original``, and the places by
 the answer of the junction that came furthest, in the order above.
@@ -110,9 +129,18 @@ the answer of the junction that came furthest, in the order above.
     No row of the place's junctions on the stretch.
 
 Writes ``OUT_PREFIX.recheck.tsv``, one line per place with every row of its junctions
-on the stretch (``transcript:junction|state|left|right|strand|where``), and
-``OUT_PREFIX.recheck.json``. With ``--original`` each line also holds ``original`` for
-the place, and the JSON file counts the places by both answers together.
+on the stretch (``transcript:junction|state|left|right|strand|where``),
+``OUT_PREFIX.recheck.junctions.tsv``, one line per place and junction with the same
+answer for that junction alone, and ``OUT_PREFIX.recheck.json``. With ``--original``
+each line also holds ``original``: for a place the answer of its junction that came
+furthest, and for a junction its own, with ``all_found``.
+
+**To connect the two answers, read the table per junction.** In a place with several
+junctions, the junction whose record came furthest and the junction that the close-up
+shows can be two different ones. The place table sets the two side by side as a
+summary. A sentence such as "the flank identity kept the row out, and the close-up
+finds the junction" is about one junction, and is counted in
+``junctions_by_original_and_close_up``.
 """
 
 from __future__ import annotations
@@ -135,6 +163,7 @@ ORIGINAL = (
     "exon_not_aligned",
     "flank_not_aligned",
     "junction_not_covered",
+    "alignment_beside_the_place",
     "junction_aligned_outside_the_flanks",
     "alignment_on_the_other_strand_only",
     "no_alignment_between_the_flanks",
@@ -347,7 +376,10 @@ def original(options) -> int:
         "found",
         "left_position",
         "right_position",
+        "gap",
+        "gap_shift",
         "where",
+        "original",
         "left_aligned",
         "right_aligned",
         "left_identity",
@@ -399,18 +431,30 @@ def original(options) -> int:
                 found, measured = shown[index]
                 member = (name, index)
                 on_strand = strand in target["expected"][member]
-                place = "."
+                # Where first, by position alone, since the strand has its own column:
+                # the two positions that a row would have had, or, for a record that
+                # does not cover the junction, where its aligned bases lie.
                 if "left_position" in measured:
-                    # by position alone, since the strand has its own column
                     place = lies((measured["left_position"], measured["right_position"]), target)
+                elif any(
+                    low <= target["counted"][1] and high >= target["counted"][0]
+                    for low, high in spans
+                ):
+                    place = "where_the_place_would_lie"
+                else:
+                    place = "beside_the_place"
+                # then why. Only a record with the junction where the place would lie is
+                # asked which requirement it failed.
                 if found == "row" and place != "outside_the_flanks":
                     answer = "row_between_the_flanks"
                 elif not on_strand:
                     answer = "alignment_on_the_other_strand_only"
-                elif found == "not_covered":
-                    answer = "junction_not_covered"
                 elif place == "outside_the_flanks":
                     answer = "junction_aligned_outside_the_flanks"
+                elif place == "beside_the_place":
+                    answer = "alignment_beside_the_place"
+                elif found == "not_covered":
+                    answer = "junction_not_covered"
                 else:
                     answer = found
                 answers.setdefault((target["stretch"], *member), set()).add(answer)
@@ -428,7 +472,10 @@ def original(options) -> int:
                     f"row:{measured['state']}" if found == "row" else found,
                     shown_value(measured, "left_position"),
                     shown_value(measured, "right_position"),
+                    shown_value(measured, "gap"),
+                    shown_value(measured, "gap_shift"),
                     place,
+                    answer,
                     shown_value(measured, "left_aligned"),
                     shown_value(measured, "right_aligned"),
                     shown_value(measured, "left_identity"),
@@ -494,18 +541,45 @@ def report(options) -> int:
         entry = (row["contig"], positions, row["state"], row["strand"])
         rows[row["contig"]].setdefault(member, []).append(entry)
     first_answers = {}
+    own_answers: dict[tuple, tuple[str, str]] = {}
     if options.original:
-        for row in read_table(options.original, {"stretch", "original"}):
+        columns = {"stretch", "transcript_id", "junction_index", "original", "all_found"}
+        for row in read_table(options.original, columns):
             rank = ORIGINAL.index(row["original"])
             first_answers[row["stretch"]] = min(first_answers.get(row["stretch"], rank), rank)
-        if set(first_answers) != set(by_stretch):
-            raise SystemExit(f"{options.original} is not a table of the places of the targets")
+            key = (row["stretch"], row["transcript_id"], row["junction_index"])
+            own_answers[key] = (row["original"], row["all_found"])
+        asked = {(target["stretch"], *member) for target in targets for member in target["members"]}
+        if set(own_answers) != asked:
+            raise SystemExit(f"{options.original} is not a table of the junctions of the targets")
+
+    def answer_of(states: Counter, described: list) -> str:
+        if states["no_intron"]:
+            return "without_intron"
+        if states["intron_like"]:
+            return "with_intron"
+        if states:
+            return "other_rows"
+        return "rows_elsewhere_only" if described else "no_row"
+
+    def shown_states(states: Counter) -> str:
+        return ",".join(f"{state}:{count}" for state, count in sorted(states.items())) or "."
+
     counts: Counter = Counter()
     both: Counter = Counter()
-    with open(f"{options.prefix}.recheck.tsv", "w") as out:
+    junction_counts: Counter = Counter()
+    junction_both: Counter = Counter()
+    with (
+        open(f"{options.prefix}.recheck.tsv", "w") as out,
+        open(f"{options.prefix}.recheck.junctions.tsv", "w") as by_junction,
+    ):
         header = ["stretch", "place_id", "junctions", "close_up", "rows_by_state", "rows"]
         header += ["original"] if options.original else []
         out.write("\t".join(header) + "\n")
+        header = ["stretch", "place_id", "transcript_id", "junction_index", "close_up"]
+        header += ["rows_by_state", "rows"]
+        header += ["original", "all_found"] if options.original else []
+        by_junction.write("\t".join(header) + "\n")
         for target in targets:
             # the same question as in the comparison of the two assemblies, by the
             # function that asks it there
@@ -520,6 +594,7 @@ def report(options) -> int:
             states = Counter(state for _member, _positions, state, _strand in counted)
             described = []
             for member in target["members"]:
+                own_start = len(described)
                 for _contig, positions, state, strand in rows[target["stretch"]].get(member, ()):
                     lies = where(positions, strand, member, target)
                     if (lies == "where_the_place_would_lie") != (
@@ -533,24 +608,26 @@ def report(options) -> int:
                         f"{member[0]}:{member[1]}|{state}|{positions[0]}|{positions[1]}"
                         f"|{strand}|{lies}"
                     )
-            if states["no_intron"]:
-                answer = "without_intron"
-            elif states["intron_like"]:
-                answer = "with_intron"
-            elif states:
-                answer = "other_rows"
-            elif described:
-                answer = "rows_elsewhere_only"
-            else:
-                answer = "no_row"
+                # the same answer for this junction alone
+                own_states = Counter(state for found, _p, state, _s in counted if found == member)
+                own_rows = described[own_start:]
+                own = answer_of(own_states, own_rows)
+                junction_counts[own] += 1
+                values = [target["stretch"], target["place_id"], *member, own]
+                values += [shown_states(own_states), ";".join(own_rows) or "."]
+                if options.original:
+                    first, every = own_answers[(target["stretch"], *member)]
+                    junction_both[(first, own)] += 1
+                    values += [first, every]
+                by_junction.write("\t".join(values) + "\n")
+            answer = answer_of(states, described)
             counts[answer] += 1
-            shown = ",".join(f"{state}:{count}" for state, count in sorted(states.items())) or "."
             values = [
                 target["stretch"],
                 target["place_id"],
                 target["junctions"],
                 answer,
-                shown,
+                shown_states(states),
                 ";".join(described) or ".",
             ]
             if options.original:
@@ -558,13 +635,22 @@ def report(options) -> int:
                 both[(first, answer)] += 1
                 values.append(first)
             out.write("\t".join(values) + "\n")
-    summary: dict = {"places": len(targets), "close_up": {a: counts[a] for a in CLOSE_UP}}
+    summary: dict = {
+        "places": len(targets),
+        "close_up": {a: counts[a] for a in CLOSE_UP},
+        "junctions": sum(junction_counts.values()),
+        "junctions_by_close_up": {a: junction_counts[a] for a in CLOSE_UP},
+    }
     if options.original:
-        summary["original_and_close_up"] = {
-            first: {answer: both[(first, answer)] for answer in CLOSE_UP}
-            for first in ORIGINAL
-            if any(both[(first, answer)] for answer in CLOSE_UP)
-        }
+        for title, found in (
+            ("junctions_by_original_and_close_up", junction_both),
+            ("places_by_the_furthest_original_and_close_up", both),
+        ):
+            summary[title] = {
+                first: {answer: found[(first, answer)] for answer in CLOSE_UP}
+                for first in ORIGINAL
+                if any(found[(first, answer)] for answer in CLOSE_UP)
+            }
     with open(f"{options.prefix}.recheck.json", "w") as handle:
         json.dump(summary, handle, indent=2)
         handle.write("\n")

@@ -212,10 +212,15 @@ def test_coverage_of_each_query_by_its_alignments(tmp_path):
     a = rows[("a",)]
     assert (a["length"], a["covered"], a["targets"]) == ("100", "1.0000", "2")
     assert (a["best_target"], a["best_target_covered"]) == ("t1", "0.6000")
+    assert (a["covered_bases"], a["best_target_covered_bases"]) == ("100", "60")
+    assert (a["best_target_spanned_bases"], a["widest_target"]) == ("60", "t1")
+    assert (a["covered_90_by_one_target"], a["spanned_90_by_one_target"]) == ("no", "no")
     # 67 matching bases over 70 columns, in the two alignments to t1 together
     assert (a["best_target_identity"], a["other_targets"]) == ("0.9571", "t2:0.60")
     assert rows[("b",)]["covered"] == "1.0000" and rows[("c",)]["covered"] == "0.0000"
-    assert rows[("c",)]["best_target"] == "."
+    assert rows[("c",)]["best_target"] == "." and rows[("c",)]["widest_target"] == "."
+    assert rows[("c",)]["covered_90_by_one_target"] == "no"
+    assert (rows[("b",)]["covered_90_by_one_target"], rows[("b",)]["widest_target"]) == ("yes", "b")
     done = run(
         "paf_coverage.py",
         tmp_path / "x.paf",
@@ -274,6 +279,40 @@ def test_query_bases_that_the_target_lacks_are_not_covered(tmp_path):
     paf(tmp_path / "short.paf", [short])
     done = run("paf_coverage.py", tmp_path / "short.paf", tmp_path / "q.fa", tmp_path / "o.tsv")
     assert done.returncode != 0 and "covers 900 query bases" in done.stderr
+
+
+def test_the_threshold_is_asked_of_the_counts(tmp_path):
+    """Found by the review agent. 8,187 of 9,097 bases are 89.997%, and the share is
+    printed as 0.9000. Whether a query reaches 90% is decided from whole numbers."""
+    (tmp_path / "q.fa").write_text(
+        ">under\n" + "A" * 9097 + "\n>at\n" + "C" * 9100 + "\n>two\n" + "G" * 100 + "\n"
+    )
+    rows = [
+        ("under", 9097, 0, 8187, "+", "te", 9000, 0, 8187, 8187, 8187, 60, "cg:Z:8187="),
+        ("at", 9100, 0, 8190, "+", "te", 9000, 0, 8190, 8190, 8190, 60, "cg:Z:8190="),
+        # Target A covers 85 bases and spans those. Target B covers 80 and spans all 100.
+        ("two", 100, 0, 85, "+", "A", 500, 0, 85, 85, 85, 60, "cg:Z:85="),
+        ("two", 100, 0, 100, "+", "B", 500, 0, 80, 80, 100, 60, "cg:Z:40=20I40="),
+    ]
+    paf(tmp_path / "x.paf", rows)
+    done = run("paf_coverage.py", tmp_path / "x.paf", tmp_path / "q.fa", tmp_path / "out.tsv")
+    assert done.returncode == 0, done.stderr
+    rows = by(tmp_path / "out.tsv", "query")
+    under, at, two = rows[("under",)], rows[("at",)], rows[("two",)]
+    assert (under["best_target_covered"], under["best_target_covered_bases"]) == ("0.9000", "8187")
+    assert (under["covered_90_by_one_target"], under["spanned_90_by_one_target"]) == ("no", "no")
+    assert (at["best_target_covered"], at["covered_90_by_one_target"]) == ("0.9000", "yes")
+    # the span of the target that covers most is not the widest span of any target
+    assert (two["best_target"], two["best_target_spanned"]) == ("A", "0.8500")
+    assert (two["widest_target"], two["widest_target_spanned_bases"]) == ("B", "100")
+    assert (two["covered_90_by_one_target"], two["spanned_90_by_one_target"]) == ("no", "yes")
+    # another threshold, as a fraction
+    arguments = (tmp_path / "x.paf", tmp_path / "q.fa", tmp_path / "out.tsv")
+    done = run("paf_coverage.py", *arguments, "--share", "17/20")
+    assert done.returncode == 0, done.stderr
+    assert by(tmp_path / "out.tsv", "query")[("two",)]["covered_90_by_one_target"] == "yes"
+    done = run("paf_coverage.py", *arguments, "--share", "3/2")
+    assert done.returncode != 0 and "at most 1" in done.stderr
 
 
 def test_the_coverage_of_an_alignment_that_the_aligner_wrote(tmp_path):
@@ -1105,6 +1144,7 @@ TARGETS = (
     "counted_end junctions junction_strands"
 )
 LOCAL_ROWS = "transcript_id junction_index contig strand left_position right_position state"
+CLOSE_UP = ("without_intron", "with_intron", "other_rows", "rows_elsewhere_only", "no_row")
 
 
 def test_places_without_a_junction_row_are_cut_out_with_what_was_asked(tmp_path):
@@ -1262,12 +1302,12 @@ def test_a_row_of_the_close_up_counts_only_where_the_place_would_lie(tmp_path):
     summary = json.loads((tmp_path / "out.recheck.json").read_text())
     assert summary == {
         "places": 2,
-        "close_up": {
-            "without_intron": 0,
-            "with_intron": 0,
-            "other_rows": 0,
+        "close_up": {**dict.fromkeys(CLOSE_UP, 0), "rows_elsewhere_only": 1, "no_row": 1},
+        "junctions": 3,
+        "junctions_by_close_up": {
+            **dict.fromkeys(CLOSE_UP, 0),
             "rows_elsewhere_only": 1,
-            "no_row": 1,
+            "no_row": 2,
         },
     }
     table(tmp_path / "odd.tsv", LOCAL_ROWS, [("t", 1, "chr1", "+", 1, 2, "no_intron")])
@@ -1295,13 +1335,17 @@ def record(name: str, flag: int, position: int, cigar: str) -> str:
     return f"{name}\t{flag}\tc\t{position}\t60\t{cigar}\t*\t0\t0\t*\t*\n"
 
 
-def original(tmp_path, names: list[str], sam_text: str) -> subprocess.CompletedProcess:
+def original(
+    tmp_path, names: list[str], sam_text: str, targets: list[tuple] | None = None
+) -> subprocess.CompletedProcess:
     """One place per transcript, each asked about its first junction on the forward
     strand. The transcripts have 100 bases and a junction after base 40. ``v`` has
-    two, after bases 50 and 55."""
-    targets = [target(number, f"{name}:1", f"{name}:+") for number, name in enumerate(names, 1)]
+    two, after bases 50 and 55, and ``w`` two, after bases 40 and 70."""
+    if targets is None:
+        targets = [target(number, f"{name}:1", f"{name}:+") for number, name in enumerate(names, 1)]
     table(tmp_path / "targets.tsv", TARGETS, targets)
-    annotation = [("g", name, 1, 40, "c", "+", 9041, 9540, 500) for name in "abdefhkm"]
+    annotation = [("g", name, 1, 40, "c", "+", 9041, 9540, 500) for name in "abdefhkmnopqw"]
+    annotation += [("g", "w", 2, 70, "c", "+", 9571, 9870, 300)]
     annotation += [("g", "v", 1, 50, "c", "+", 9051, 9550, 500)]
     annotation += [("g", "v", 2, 55, "c", "+", 9556, 9855, 300)]
     table(tmp_path / "j.tsv", ANNOTATION, annotation)
@@ -1389,10 +1433,18 @@ def test_the_records_say_which_requirement_kept_a_row_from_being_written(tmp_pat
         "exon_not_aligned": 1,
         "flank_not_aligned": 1,
         "junction_not_covered": 1,
+        "alignment_beside_the_place": 0,
         "junction_aligned_outside_the_flanks": 1,
         "alignment_on_the_other_strand_only": 1,
         "no_alignment_between_the_flanks": 2,
     }
+    # each line of a record says what that record gives, and the gap with its shift
+    assert (low["original"], low["gap"], low["gap_shift"]) == ("flank_identity", "0", "0")
+    assert outside["original"] == "junction_aligned_outside_the_flanks"
+    assert (reverse["original"], reverse["where"]) == (
+        "alignment_on_the_other_strand_only",
+        "where_the_place_would_lie",
+    )
     # both answers of a place side by side
     table(tmp_path / "local.tsv", LOCAL_ROWS, [("f", 1, "stretch6", "+", 2400, 2401, "no_intron")])
     done = run(
@@ -1412,9 +1464,172 @@ def test_the_records_say_which_requirement_kept_a_row_from_being_written(tmp_pat
     )
     assert lines[("A:x:1",)]["original"] == "no_alignment_between_the_flanks"
     summary = json.loads((tmp_path / "both.recheck.json").read_text())
-    assert summary["original_and_close_up"]["flank_identity"]["without_intron"] == 1
-    assert summary["original_and_close_up"]["flank_identity"]["no_row"] == 1
-    assert "row_between_the_flanks" not in summary["original_and_close_up"]
+    for title in (
+        "junctions_by_original_and_close_up",
+        "places_by_the_furthest_original_and_close_up",
+    ):
+        assert summary[title]["flank_identity"]["without_intron"] == 1
+        assert summary[title]["flank_identity"]["no_row"] == 1
+        assert "row_between_the_flanks" not in summary[title]
+    own = by(tmp_path / "both.recheck.junctions.tsv", "place_id", "transcript_id")
+    assert (own[("A:x:8", "k")]["original"], own[("A:x:8", "k")]["all_found"]) == (
+        "flank_identity",
+        "flank_identity,junction_not_covered",
+    )
+    # a table that is not of these places
+    table(
+        tmp_path / "other.tsv",
+        "stretch transcript_id junction_index original all_found",
+        [("stretch1", "a", 1, "flank_identity", "flank_identity")],
+    )
+    done = run(
+        "local_recheck.py",
+        "report",
+        tmp_path / "targets.tsv",
+        tmp_path / "local.tsv",
+        tmp_path / "both",
+        "--original",
+        tmp_path / "other.tsv",
+    )
+    assert done.returncode != 0 and "is not a table of the junctions" in done.stderr
+
+
+def test_where_a_record_holds_the_junction_comes_before_what_it_failed(tmp_path):
+    """Found by the review agent. An alignment wholly in the left margin failed the
+    identity of a flank, and the place was said to have no row for that reason. No
+    alignment there could have given the place a row."""
+    in_the_margin = record("n", 0, 2505, "27=13X60=")
+    done = original(tmp_path, ["n"], in_the_margin)
+    assert done.returncode == 0, done.stderr
+    (line,) = read_rows(tmp_path / "out.original.tsv")
+    assert (line["original"], line["all_found"]) == (
+        "alignment_beside_the_place",
+        "alignment_beside_the_place",
+    )
+    (found,) = read_rows(tmp_path / "out.original.records.tsv")
+    # what was measured stays in the table of records
+    assert (found["found"], found["where"]) == ("flank_identity", "beside_the_place")
+    assert (found["left_position"], found["left_identity"]) == ("2544", "0.5667")
+    assert found["original"] == "alignment_beside_the_place"
+    # the same alignment where the place would lie is a failure of the identity
+    done = original(tmp_path, ["n"], record("n", 0, 2700, "27=13X60="))
+    assert done.returncode == 0, done.stderr
+    assert read_rows(tmp_path / "out.original.tsv")[0]["original"] == "flank_identity"
+    # both: the one at the place decides, and the other one is still listed
+    done = original(tmp_path, ["n"], in_the_margin + record("n", 256, 2700, "27=13X60="))
+    (line,) = read_rows(tmp_path / "out.original.tsv")
+    assert (line["original"], line["all_found"]) == (
+        "flank_identity",
+        "flank_identity,alignment_beside_the_place",
+    )
+    # a record that ends at the junction and lies in the margin with all of its bases
+    done = original(tmp_path, ["o"], record("o", 0, 2520, "40=60S"))
+    (line,) = read_rows(tmp_path / "out.original.tsv")
+    assert line["original"] == "alignment_beside_the_place"
+    (found,) = read_rows(tmp_path / "out.original.records.tsv")
+    assert (found["found"], found["where"], found["left_position"]) == (
+        "not_covered",
+        "beside_the_place",
+        ".",
+    )
+    # the same record with bases where the place would lie
+    done = original(tmp_path, ["o"], record("o", 0, 2600, "40=60S"))
+    assert read_rows(tmp_path / "out.original.tsv")[0]["original"] == "junction_not_covered"
+    # a margin hit ranks under every failure at the place and above a record outside
+    summary = json.loads((tmp_path / "out.original.json").read_text())
+    order = list(summary["junctions_by_original"])
+    assert order.index("junction_not_covered") < order.index("alignment_beside_the_place")
+    assert order.index("alignment_beside_the_place") < order.index(
+        "junction_aligned_outside_the_flanks"
+    )
+
+
+def test_a_rejected_junction_lies_where_its_row_would_have_lain(tmp_path):
+    """Found by the review agent. The aligner put a gap of 400 bases three bases after
+    the junction. The junction script moves such a gap to the junction, so a row would
+    have had its second position 400 bases on, beyond the flank. The rejected junction
+    was located by the positions from before that."""
+    done = original(tmp_path, ["p"], record("p", 0, 2900, "27=13X3=400N57="))
+    assert done.returncode == 0, done.stderr
+    (found,) = read_rows(tmp_path / "out.original.records.tsv")
+    assert (found["found"], found["left_position"], found["right_position"]) == (
+        "flank_identity",
+        "2939",
+        "3340",
+    )
+    assert (found["gap"], found["gap_shift"], found["where"]) == ("400", "3", "outside_the_flanks")
+    (line,) = read_rows(tmp_path / "out.original.tsv")
+    assert line["original"] == "junction_aligned_outside_the_flanks"
+    # with the 13 mismatches as matches, the same path gives a row at the same two
+    # positions, which is no row between the flanks
+    done = original(tmp_path, ["q"], record("q", 0, 2900, "43=400N57="))
+    assert done.returncode == 0, done.stderr
+    (row,) = read_rows(tmp_path / "out.original.records.tsv")
+    assert (row["found"], row["left_position"], row["right_position"]) == (
+        "row:intron_like",
+        "2939",
+        "3340",
+    )
+    assert (row["gap"], row["gap_shift"], row["where"]) == ("400", "3", "outside_the_flanks")
+    # An earlier rejection is located the same way. Here 25 bases are left out at the
+    # start, so the junction lies at 2914 and, with the gap moved to it, 3315.
+    done = original(tmp_path, ["p"], record("p", 0, 2900, "25S15=3=400N57="))
+    (found,) = read_rows(tmp_path / "out.original.records.tsv")
+    assert (found["found"], found["left_position"], found["right_position"]) == (
+        "flank_not_aligned",
+        "2914",
+        "3315",
+    )
+    assert (found["gap_shift"], found["where"]) == ("3", "outside_the_flanks")
+
+
+def test_the_two_answers_of_a_place_are_joined_junction_by_junction(tmp_path):
+    """The review agent's answer: in a place with two junctions, the record that came
+    furthest and the row of the close-up can be of different junctions."""
+    targets = [target(1, "w:1,2", "w:+,+")]
+    # the record ends 5 bases before the second junction, and fails the identity at
+    # the first one
+    done = original(tmp_path, [], record("w", 0, 2800, "27=13X25=35S"), targets)
+    assert done.returncode == 0, done.stderr
+    first, second = read_rows(tmp_path / "out.original.tsv")
+    assert (first["original"], second["original"]) == ("flank_identity", "junction_not_covered")
+    # the close-up shows the second junction
+    table(tmp_path / "local.tsv", LOCAL_ROWS, [("w", 2, "stretch1", "+", 2369, 2370, "no_intron")])
+    done = run(
+        "local_recheck.py",
+        "report",
+        tmp_path / "targets.tsv",
+        tmp_path / "local.tsv",
+        tmp_path / "both",
+        "--original",
+        tmp_path / "out.original.tsv",
+    )
+    assert done.returncode == 0, done.stderr
+    (place,) = read_rows(tmp_path / "both.recheck.tsv")
+    assert (place["original"], place["close_up"]) == ("flank_identity", "without_intron")
+    first, second = read_rows(tmp_path / "both.recheck.junctions.tsv")
+    assert (first["junction_index"], first["original"], first["close_up"]) == (
+        "1",
+        "flank_identity",
+        "no_row",
+    )
+    assert (second["junction_index"], second["original"], second["close_up"]) == (
+        "2",
+        "junction_not_covered",
+        "without_intron",
+    )
+    assert second["rows"] == "w:2|no_intron|2869|2870|+|where_the_place_would_lie"
+    summary = json.loads((tmp_path / "both.recheck.json").read_text())
+    # no junction failed the identity and was then found. The place summary alone
+    # would read as if one had.
+    assert summary["junctions_by_original_and_close_up"] == {
+        "flank_identity": {**dict.fromkeys(CLOSE_UP, 0), "no_row": 1},
+        "junction_not_covered": {**dict.fromkeys(CLOSE_UP, 0), "without_intron": 1},
+    }
+    assert summary["places_by_the_furthest_original_and_close_up"] == {
+        "flank_identity": {**dict.fromkeys(CLOSE_UP, 0), "without_intron": 1}
+    }
+    assert (summary["junctions"], summary["junctions_by_close_up"]["without_intron"]) == (2, 1)
 
 
 def test_records_that_give_a_row_between_the_flanks_are_not_those_of_the_table(tmp_path):

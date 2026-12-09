@@ -14,18 +14,35 @@ with 200 bases that the target lacks in its middle is covered for 0.8 of its len
 though one alignment spans all of it. That is the number to ask of when the question
 is whether a sequence is a copy of a target.
 
-One line per query: its length, the share of its bases that are covered by any target
-(``covered``), the number of targets, and for the target that covers the most of its
-bases (``best_target``) the share covered by that target alone
-(``best_target_covered``), the share that its alignments span from their first query
-base to their last, insertions included (``best_target_spanned``), and two identities
-of its alignments together. ``best_target_identity`` is matching bases over pairs of
-aligned bases, so it describes the bases that are covered and no others.
-``best_target_identity_with_gaps`` is matching bases over alignment columns, in which
-every base of an insertion or a deletion is a column. ``other_targets`` names up to
-five more targets that cover a tenth of the query or more, with their shares.
-``--not-itself`` leaves out alignments of a sequence to itself, for a file aligned to
-itself.
+One line per query: its length, the number and the share of its bases that are covered
+by any target (``covered_bases`` and ``covered``), and the number of targets. Then two
+targets, which can differ:
+
+*the target that covers the most bases* (``best_target``)
+    The bases it covers alone (``best_target_covered_bases``, and as a share
+    ``best_target_covered``), the bases that its alignments span from their first query
+    base to their last, insertions included (``best_target_spanned_bases`` and
+    ``best_target_spanned``), and two identities of its alignments together.
+    ``best_target_identity`` is matching bases over pairs of aligned bases, so it
+    describes the bases that are covered and no others.
+    ``best_target_identity_with_gaps`` is matching bases over alignment columns, in
+    which every base of an insertion or a deletion is a column.
+*the target whose alignments span the most bases* (``widest_target``)
+    With ``widest_target_spanned_bases`` and ``widest_target_spanned``. A target that
+    spans all of a query around a long insertion can cover fewer of its bases than a
+    second target does, so the span of the first target above is not the widest span.
+
+``other_targets`` names up to five more targets that cover a tenth of the query or
+more, with their shares. ``--not-itself`` leaves out alignments of a sequence to
+itself, for a file aligned to itself.
+
+**The threshold is asked of the counts, not of the printed shares.** A share is printed
+with four decimals, and 8,187 of 9,097 bases, which is 89.997%, prints as ``0.9000``.
+``covered_90_by_one_target`` is ``yes`` when ten times the bases that the best target
+covers are at least nine times the length of the query, in whole numbers, and
+``spanned_90_by_one_target`` the same for the widest target. Count with these two
+columns. ``--share`` sets another threshold as a fraction, such as ``4/5``, and the two
+columns keep their names.
 
 **What the aligner does not write is not counted.** With the presets for assemblies,
 minimap2 2.31 takes the seeds at the end of a chain away before it aligns when a long
@@ -41,6 +58,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from fractions import Fraction
 
 CIGAR = re.compile(r"(\d+)([MIDNSHP=X])")
 
@@ -92,7 +110,10 @@ def main() -> int:
     parser.add_argument("queries")
     parser.add_argument("out")
     parser.add_argument("--not-itself", action="store_true")
+    parser.add_argument("--share", type=Fraction, default=Fraction(9, 10))
     options = parser.parse_args()
+    if not 0 < options.share <= 1:
+        parser.error("--share is a fraction above 0 and at most 1, such as 9/10")
     lengths: dict[str, int] = {}
     name = None
     with open(options.queries) as handle:
@@ -136,43 +157,70 @@ def main() -> int:
     columns = (
         "query",
         "length",
+        "covered_bases",
         "covered",
         "targets",
         "best_target",
+        "best_target_covered_bases",
         "best_target_covered",
+        "covered_90_by_one_target",
+        "best_target_spanned_bases",
         "best_target_spanned",
         "best_target_identity",
         "best_target_identity_with_gaps",
+        "widest_target",
+        "widest_target_spanned_bases",
+        "widest_target_spanned",
+        "spanned_90_by_one_target",
         "other_targets",
     )
+
+    def share(bases: int, length: int) -> str:
+        return f"{bases / length:.4f}" if length else "."
+
+    def reaches(bases: int, length: int) -> str:
+        """Whether a count of bases is the asked share of the query, in whole numbers."""
+        if not length:
+            return "."
+        return (
+            "yes" if bases * options.share.denominator >= options.share.numerator * length else "no"
+        )
+
     with open(options.out, "w") as out:
         out.write("\t".join(columns) + "\n")
         for query, length in lengths.items():
             by_target = hits[query]
             every = [stretch for found in by_target.values() for stretch in found["aligned"]]
-            shares = {
-                target: covered(found["aligned"]) / length for target, found in by_target.items()
-            }
-            ranked = sorted(shares, key=lambda target: (-shares[target], target))
-            best = ranked[0] if ranked else "."
-            identity = with_gaps = spanned = "."
+            bases = {target: covered(found["aligned"]) for target, found in by_target.items()}
+            spans = {target: covered(found["spans"]) for target, found in by_target.items()}
+            ranked = sorted(bases, key=lambda target: (-bases[target], target))
+            values = [query, length, covered(every), share(covered(every), length)]
+            values.append(len(by_target))
             if ranked:
-                identity = f"{by_target[best]['matches'] / by_target[best]['pairs']:.4f}"
-                with_gaps = f"{by_target[best]['matches'] / by_target[best]['columns']:.4f}"
-                spanned = f"{covered(by_target[best]['spans']) / length:.4f}"
-            others = [f"{t}:{shares[t]:.2f}" for t in ranked[1:6] if shares[t] >= 0.1]
-            values = (
-                query,
-                length,
-                f"{covered(every) / length:.4f}" if length else ".",
-                len(by_target),
-                best,
-                f"{shares[best]:.4f}" if ranked else ".",
-                spanned,
-                identity,
-                with_gaps,
-                ",".join(others) or ".",
-            )
+                best = ranked[0]
+                widest = min(spans, key=lambda target: (-spans[target], target))
+                found = by_target[best]
+                others = [
+                    f"{t}:{bases[t] / length:.2f}" for t in ranked[1:6] if 10 * bases[t] >= length
+                ]
+                values += [
+                    best,
+                    bases[best],
+                    share(bases[best], length),
+                    reaches(bases[best], length),
+                    spans[best],
+                    share(spans[best], length),
+                    f"{found['matches'] / found['pairs']:.4f}",
+                    f"{found['matches'] / found['columns']:.4f}",
+                    widest,
+                    spans[widest],
+                    share(spans[widest], length),
+                    reaches(spans[widest], length),
+                    ",".join(others) or ".",
+                ]
+            else:
+                values += [".", 0, share(0, length), reaches(0, length), 0, share(0, length)]
+                values += [".", ".", ".", 0, share(0, length), reaches(0, length), "."]
             out.write("\t".join(map(str, values)) + "\n")
     return 0
 

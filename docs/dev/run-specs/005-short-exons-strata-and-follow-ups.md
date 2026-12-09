@@ -1,7 +1,7 @@
 # Run specification 005: the short-exon rule, both seed settings, and what run 004 left open
 
 For: the HPC implementation agent
-Written by: Claude, 9 December 2026. Revised the same day after the review of pull request 25.
+Written by: Claude, 9 December 2026. Revised the same day after the two reviews of pull request 25.
 Plan reference: `docs/dev/PLAN.md`, Phase 6 (truth sets and accuracy), `docs/dev/truth-sets/DESIGN.md`, and run report 004
 
 ## Purpose
@@ -98,7 +98,7 @@ done
 
 Expected:
 
-- 406 passed and 3 xfailed. With the `minimap2` program on the PATH, no test is skipped.
+- 410 passed and 3 xfailed. With the `minimap2` program on the PATH, no test is skipped.
 - `same` for all six tables. They took about twelve minutes together on two cores when I made them.
 
 If a table differs, keep both files, put the totals of both in the report, and go on. A different mappy version is the likely cause. Say which version you have.
@@ -341,7 +341,9 @@ done
 
 This step asks two things, and the report must keep them apart.
 
-**What the alignment to the whole assembly held at the place** (`original`). The records of the transcripts are read again from the alignments of run 004, the same that the rows of step C were made from. Every record with an aligned base between the flanks of a place is passed to the function of the junction script that writes the rows, with the settings that `rows/SETTING.B.summary.json` records. For each junction it says which requirement the record did not meet first: `junction_not_covered`, `flank_not_aligned`, `exon_not_aligned`, or `flank_identity`. A junction with no such record is `no_alignment_between_the_flanks`, or `alignment_on_the_other_strand_only`. This is what says why there is no row. The docstring of the script defines each answer.
+**What the alignment to the whole assembly held at the place** (`original`). The records of the transcripts are read again from the alignments of run 004, the same that the rows of step C were made from. Every record with an aligned base between the flanks of a place is passed to the function of the junction script that writes the rows, with the settings that `rows/SETTING.B.summary.json` records. For each junction it says which requirement the record did not meet first, and where the junction lies in that record, at the two positions that its row would have had.
+
+**Where comes before why.** A record that holds the junction in a margin between a flank and the place, or outside the flanks, could not have given the place a row whatever its flanks were like. Such a record is `alignment_beside_the_place` or `junction_aligned_outside_the_flanks`, and what it failed stays in the table of records. Only a record with the junction where the place would lie, on the strand asked for, is asked which requirement it failed: `flank_identity`, `exon_not_aligned`, `flank_not_aligned`, or `junction_not_covered`. A junction with no record between the flanks is `no_alignment_between_the_flanks`, and one with records on the other strand only is `alignment_on_the_other_strand_only`. This is what says why there is no row. The docstring of the script defines each answer. (In the version before this one a record in the margin that failed the identity of a flank made the place `flank_identity`, and a rejected junction was located without the gap that the junction script moves to it, as the reviewer showed. Both are corrected, and both of the reviewer's records are tests.)
 
 **Whether an alignment to the stretch alone shows the junction** (`report`). The stretch between the flanks, with 2,000 bases on each side, is cut out, and the transcripts of the place are aligned to it. This is another alignment. It says what can be recovered close up, and nothing about why the first one gave no row.
 
@@ -353,10 +355,12 @@ Report:
 
 1. Every `recheck/*.original.json` as it is, and for `k11_w3.a4.at_ref` the table `recheck/k11_w3.a4.at_ref.original.tsv` whole. In run 004, 28 places of `a4` had this reason in `ref`.
 2. For each answer of `original` other than `no_alignment_between_the_flanks`: up to 10 lines of `recheck/k11_w3.a4.at_ref.original.records.tsv`, in the order of the file, with every column.
-3. Every `recheck/*.recheck.json` as it is, with `original_and_close_up`, and the table `recheck/k11_w3.a4.at_ref.local_k11_w3.recheck.tsv` whole.
+3. Every `recheck/*.recheck.json` as it is, and the tables `recheck/k11_w3.a4.at_ref.local_k11_w3.recheck.tsv` and `recheck/k11_w3.a4.at_ref.local_k11_w3.recheck.junctions.tsv` whole.
 4. For `k13_w5`: the two passes side by side, per comparison.
 
-**`original` must find no row between the flanks.** The reason of these places says that the table of rows holds none there. If a record gives one, the script writes its tables, names the junctions `row_between_the_flanks`, and ends with an error, which ends the job script. Report it in full. It would mean a defect of a script, or records that are not those the rows were made from.
+**Connect the two answers junction by junction.** A place gets the answer of its junction that came furthest as a summary (`places_by_the_furthest_original_and_close_up`). In a place with several junctions, that junction and the one that the close-up shows can be two different ones. So any sentence that connects why there was no row with what the close-up finds, such as "the identity of a flank kept the row out, and the close-up shows the junction", is to be counted from `recheck.junctions.tsv` and `junctions_by_original_and_close_up`, where both answers are of the same place, transcript, and junction.
+
+**`original` must find no row between the flanks.** The reason of these places says that the table of rows holds none there, on either strand and in the margins as well. If a record gives a row there, the script writes its tables, names the junctions `row_between_the_flanks`, and ends with an error, which ends the job script. Report it in full. It would mean a defect of a script, or records that are not those the rows were made from. Only a row that was written does this. A record that failed a requirement does not, wherever it lies.
 
 **This is a diagnosis.** A place with `without_intron` here is still `unresolved` in the tables of step E, and nothing is to be changed there. Say "the close-up alignment shows the junction without its intron where the place would lie", and not that the place is occupied.
 
@@ -406,13 +410,13 @@ For the tables of run 004, which do not list the rows, the script finds them aga
 
 **`--no-end-flt` is needed, and the first version did not have it.** With the preset alone, minimap2 2.31 writes one half of an alignment and not the other when a long gap lies in its middle. I aligned an element of 1,200 bases with 300 unrelated bases put into its middle to the element: one alignment of 602 bases came out, and the other 598 bases were not reported, with `-P` and without it. The same happened to an element with 300, 1,000, or 3,000 of its bases taken out. With `--no-end-flt` every one of these was aligned in full across the gap. The option keeps the seeds at the end of a chain, which the preset takes away before aligning. Elements in a genome are often copies with a stretch missing, so without it the shares below would be too low. **Run the check at the end of this step on the cluster, whatever the version, and put what it printed in the report.**
 
-**Covered means: a base of the other sequence opposite it.** `paf_coverage.py` reads the CIGAR string of each alignment (`minimap2 -c`). A base of the intron counts as covered when an alignment sets a base of the element opposite it. The bases of an insertion have none and do not count, though they lie inside the alignment. `best_target_covered` is the share by that count for the element that covers most, and `best_target_spanned` the share from the first aligned base to the last. `best_target_identity` is over aligned bases, and `best_target_identity_with_gaps` over alignment columns. The same count is used for one intron against another. (The first version counted the span, so that an intron of 1,000 bases aligned to an element of 800 with `400=200I400=` came out as covered in full, as the reviewer showed.)
+**Covered means: a base of the other sequence opposite it.** `paf_coverage.py` reads the CIGAR string of each alignment (`minimap2 -c`). A base of the intron counts as covered when an alignment sets a base of the element opposite it. The bases of an insertion have none and do not count, though they lie inside the alignment. `best_target_covered` is the share by that count for the element that covers most, and `best_target_spanned` the share that the alignments of that same element span from their first aligned base to their last. `best_target_identity` is over aligned bases, and `best_target_identity_with_gaps` over alignment columns. `widest_target` is the element whose alignments span the most, which can be another element than the one that covers the most. The same count is used for one intron against another. (The first version counted the span, so that an intron of 1,000 bases aligned to an element of 800 with `400=200I400=` came out as covered in full, as the reviewer showed.)
 
 Report, for each of the three lists:
 
 1. `introns/NAME.introns.json` as it is, `introns/NAME.places.tsv` whole, and every line of `introns/NAME.links.tsv` whose `match` is not `annotated`. Run 004 had two places that were not at the annotated gene, of `CG2637` and `CG1358`. Say what their lines hold.
-2. One table with a row per intron that joins three files by the name of the intron: from `introns.tsv` the genes, strands, length, `match`, `ends`, `repeat_before`, `repeat_after`, and `lowercase`. From `each_other.tsv` the share covered by other introns and the best one. From `elements.tsv` the share covered by elements, the best element, `best_target_covered`, `best_target_spanned`, and both identities.
-3. How many introns are covered by one element for 90% or more of their length (`best_target_covered` of 0.9 or more), how many by one other intron, and how many by neither. Then the same with `best_target_spanned`, under its own name, so that it can be seen what the difference is.
+2. One table with a row per intron that joins three files by the name of the intron: from `introns.tsv` the genes, strands, length, `match`, `ends`, `repeat_before`, `repeat_after`, and `lowercase`. From `each_other.tsv` the share covered by other introns and the best one. From `elements.tsv` the share covered by elements, the best element with its bases and shares (`best_target_covered_bases`, `best_target_covered`, `best_target_spanned`), both identities, the widest element with its share, and the two columns that end in `_by_one_target`.
+3. How many introns are covered by one element for 90% or more of their length, how many by one other intron, and how many by neither. **Count the lines with `yes` in `covered_90_by_one_target`, and do not count from the printed shares.** A share is printed with four decimals, and 8,187 of 9,097 bases, which is 89.997%, prints as `0.9000`. The column is decided from the whole numbers: ten times the bases covered against nine times the length. An intron of 9,097 bases is in the list of run 004. Then the same with `spanned_90_by_one_target`, under its own name, so that it can be seen what the difference is. That column asks whether any one element spans 90% of the intron, by the widest element.
 
 **Call them by what was measured:** "90% of its bases lie opposite bases of element X, at an identity of Y". Whether the sequence was inserted in the reference strain, and when, is not shown by this step.
 
@@ -433,7 +437,7 @@ python $S/paf_coverage.py introns/check.paf introns/check.query.fa introns/check
 cat introns/check.tsv
 ```
 
-Expected: `best_target_covered` 0.8000 and `best_target_spanned` 1.0000.
+Expected: `best_target_covered` 0.8000 and `best_target_spanned` 1.0000, with `no` in `covered_90_by_one_target` and `yes` in `spanned_90_by_one_target`.
 
 ### J. Resources
 
@@ -470,7 +474,7 @@ Open a pull request against `dev` from a branch named `hpc/005-short-exons-strat
 5. From step E: every `places/*.places.tsv`, the `places/k11_w3_vs_k13_w5.*` files of both comparisons, and under `alleles/` every `alleles.tsv` and `summary.json`.
 6. From step F: every `strata/*.strata.json` and `strata/*.strata.tsv`.
 7. From step G: every `diagnosis/*.flanks.json`, and `diagnosis/k11_w3.a4.flanks.tsv`.
-8. From step H, under `recheck/`: every `targets.tsv`, `original.tsv`, `original.records.tsv`, `original.json`, `recheck.tsv`, and `recheck.json`. Not the FASTA files, and not the junction rows of the close-up alignments.
+8. From step H, under `recheck/`: every `targets.tsv`, `original.tsv`, `original.records.tsv`, `original.json`, `recheck.tsv`, `recheck.junctions.tsv`, and `recheck.json`. Not the FASTA files, and not the junction rows of the close-up alignments.
 9. From step I, under `introns/`: every `introns.tsv`, `links.tsv`, `places.tsv`, `introns.json`, `each_other.tsv`, `elements.tsv`, `crosswalk.tsv`, and `crosswalk.json`, then `library.txt` with the record of the library, and `check.tsv`. Not the FASTA files and not the PAF files (rule 3).
 10. `files.sha256` for everything in the directory, and a table of the files left on cluster storage with path, size, and checksum. That table lists, among the others, every FASTA file of steps H and I and the library of elements.
 

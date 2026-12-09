@@ -1,7 +1,7 @@
 # Curation protocol: the Bai et al. retrogene panel in *Drosophila melanogaster* Release 6
 
 For: a curator that has seen no result of the RetroDetector project
-Written by: Claude, 9 December 2026, and revised twice the same day after the review agent's reviews
+Written by: Claude, 9 December 2026, and revised three times the same day after the review agent's reviews
 Status: draft, to be checked by the review agent before it is used
 
 This file is all you get, and all you need. Please read it to the end before you start.
@@ -197,19 +197,37 @@ The comparison is made on the retrogene, in the coordinates of step 5, and never
 
 For every gene of `family_members.tsv` other than the stated parent and the tandem copies, apply step 5 to its own representative pair, and write its spanned introns with their `junction_interval` on the retrogene and their phase.
 
-A **competitor at a junction** is such a gene with a spanned intron whose interval overlaps the interval of the stated parent's junction or lies within 9 bases of it, which is three amino acids. For each competitor record the gene, the identity of its pair, the phase of its intron, and the offset in bases between the two intervals, with its sign in the direction of the retrogene's transcript, and 0 when they overlap.
+**How far apart two junctions are.** The genome coordinates are kept for every interval, so that everything can be traced. The distance between two intervals is counted along the coding sequence of the retrogene, and not along the genome, because the retrogene can have an intron of its own between them: two junctions on either side of such an intron are far apart in the genome and can be a few bases apart in the protein.
 
-The projection of an intron onto the retrogene is **uncertain** when its interval is longer than 30 bases, when a fallback was used on either side, or when an intron of the retrogene itself lies in the interval or between the two intervals that are compared. An uncertain projection is not used to count a gene as a competitor, and not to rule it out.
+- `coding_distance`: the number of coding bases between the two intervals on a **common coding path**, which is the coding segments of one protein of the retrogene that hold the codons of both intervals. It is 0 when the intervals overlap or touch. Take the protein of the stated parent's representative pair if it holds both, and otherwise the first protein of the retrogene by `protein_id` that does.
+- If no protein of the retrogene holds the codons of both, there is `no_common_path`. Then count the bases between the two intervals that are coding in at least one protein of the retrogene, and record that this was done.
+- `crosses_retrogene_intron`: whether an intron of that coding path lies between the two intervals.
+- `genome_offset`: the distance between the two intervals in the genome, with its sign in the direction of the retrogene's transcript, and 0 when they overlap. It is recorded and decides nothing.
+
+The projection of one intron onto the retrogene is **uncertain** when its interval holds more than 30 coding bases, when a fallback was used on either side, or when an intron of the retrogene lies inside the interval.
+
+For each spanned intron of each such gene, against the stated parent's junction, the first line that fits:
+
+| The gene's intron is | When |
+|---|---|
+| `far` | The coding distance is more than 30 bases. It plays no part at this junction. |
+| `uncertain_rival` | The coding distance is 30 bases or less, and its projection is uncertain, or the two intervals have no common path, or an intron of the retrogene lies between them. It cannot be counted as a competitor and cannot be ruled out. |
+| `competitor` | The coding distance is 9 bases or less, which is three amino acids. |
+| `near` | Anything else: 10 to 30 coding bases away, with both projections clear and no intron between. It plays no part. |
+
+For every intron that is not `far`, record the gene, the identity of its pair, the phase of its intron, the coding distance, the genome offset, and which of the lines it is.
+
+**An example, with its one answer.** The retrogene lies on the forward strand and has an intron of its own at bases 1003 to 1202. The stated parent's junction is of phase 0, both anchors are paired, and it projects between bases 999 and 1000. A second qualifying gene has a junction of phase 0, both anchors paired, that projects between bases 1205 and 1206. Bases 1000 to 1002 and 1203 to 1205 are coding, so the two junctions are 206 bases apart in the genome and 6 coding bases apart. The coding distance is under 30, and an intron of the retrogene lies between them: the second gene's intron is an `uncertain_rival`, and `parent_here` is `uncertain`. It is not `only_candidate`, although the two are far apart in the genome, and the second gene is not a `competitor`, although 6 is less than 9.
 
 - `margin`: the identity of the stated parent's representative pair minus the highest identity among the competitors at this junction, in percentage points. A dot when there is no competitor.
 - `parent_here`, the first that fits:
   - `not_assessable` when a qualifying gene could not be examined, for example because its coding segments are missing from the GTF. Say which gene.
-  - `uncertain` when the projection of the stated parent's junction is uncertain, or when a qualifying gene has a spanned intron with an uncertain projection whose interval overlaps the stated parent's or lies within 30 bases of it.
+  - `uncertain` when the projection of the stated parent's junction is uncertain, or when a qualifying gene has an intron that is an `uncertain_rival` at this junction.
   - `only_candidate` when there is no competitor.
   - `clear` when the margin is more than 10 points.
   - `family` when it is 10 points or less, which includes a tie and a competitor that is closer than the stated parent.
 
-Ten points, three amino acids, and the 30 bases of step 6 are lines drawn beforehand. None of them has been calibrated on independent evidence, and none proves that a parent is the only one.
+Ten points, three amino acids, the 30 coding bases here, and the 30 bases of step 6 are lines drawn beforehand. None of them has been calibrated on independent evidence, and none proves that a parent is the only one.
 
 ### Step 8. What lies around the gene, and the flanks
 
@@ -239,7 +257,7 @@ Three questions are answered apart, because an entry can be good for one and not
 |---|---|
 | `not_assessable` | A reason from this list, the first that fits: `retrogene_not_resolved`, `parent_not_resolved` (step 2), `no_protein` (the retrogene or the parent has no protein in the annotation), `published_pair_not_reproduced` (step 4), `no_spanned_junction` (step 5). |
 | `joined` | At least one junction shows `retrocopy`. |
-| `intron_present` | No junction shows `retrocopy`, at least one shows `intron`, and every junction that passes its control shows `intron`. A junction that is `unclear_between_anchors` shows nothing, so an entry with one is not `intron_present`. |
+| `intron_present` | No junction shows `retrocopy`, at least one shows `intron`, and every junction that passes its control shows `intron`. A junction that passes its control and is `unclear_between_anchors` shows nothing, so an entry with one is not `intron_present`. A junction whose control is missing does not enter into this, whatever its state at the retrogene. |
 | `not_assessable` | Anything else, with the reason `no_junction_shows_anything`, and in `more_reasons` every `why_nothing` that occurs. |
 
 `published_pair_not_reproduced` says that the proteins of today's annotation, measured as in step 4, do not reach the published thresholds. It does not say that the published pair is wrong.
@@ -295,9 +313,9 @@ One folder, `bai-panel-curation/`, with:
 |---|---|
 | `original_entries.tsv` | Step 1. |
 | `entries.tsv` | One line per entry: `entry`, the published names of the retrogene and the parent and what kind each is, the resolved `gene_id`, FBgn, and symbol of each with how it was resolved (step 2), `family`, the retrogene's contig, strand, start, and end, its numbers of introns (step 3), `published_pair_reproduced` with the identity and both coverages of the stated parent's pair, the proteins of the representative pair, `tandem_copies` (step 4), the numbers of junctions that are spanned, that pass their control, and that show `retrocopy`, `intron`, and `nothing`, the columns of step 8 that concern the entry, the two flanks with their coordinates and state, and `junction_evidence`, `parent`, `placement`, `outcome`, `reason`, and `more_reasons` (step 9). |
-| `junctions.tsv` | One line per entry and spanned parent intron: `entry`, the parent's `gene_id`, `transcript_id`, and `protein_id`, the intron's contig, strand, first base, last base, and length, the lengths of the two exons and of the two coding segments that meet there (step 8), the position in the protein, the phase, the two anchors, the aligned amino acids on each side, the pair that is compared with any fallbacks, `expected_before`, `expected_after`, `junction_interval`, and `expected_between` (step 5), the control with any shifts, the state at the retrogene with the codons found, their signed distances from the expected ones, `between_found`, `extra_bases`, and `intron_operation`, `junction_shows` and `why_nothing` (step 6), and `margin` and `parent_here` with every competitor, its identity, phase, and offset (step 7). |
+| `junctions.tsv` | One line per entry and spanned parent intron: `entry`, the parent's `gene_id`, `transcript_id`, and `protein_id`, the intron's contig, strand, first base, last base, and length, the lengths of the two exons and of the two coding segments that meet there (step 8), the position in the protein, the phase, the two anchors, the aligned amino acids on each side, the pair that is compared with any fallbacks, `expected_before`, `expected_after`, `junction_interval`, and `expected_between` (step 5), the control with any shifts, the state at the retrogene with the codons found, their signed distances from the expected ones, `between_found`, `extra_bases`, and `intron_operation`, `junction_shows` and `why_nothing` (step 6), and `margin` and `parent_here` with every intron of another gene that is not `far`: the gene, its identity, phase, coding distance, genome offset, and which kind it is (step 7). |
 | `family_members.tsv` | One line per entry and qualifying gene (step 4). |
-| `family_junctions.tsv` | One line per entry, qualifying gene, and spanned intron of that gene, with its interval on the retrogene and its phase (step 7). |
+| `family_junctions.tsv` | One line per entry, qualifying gene, and spanned intron of that gene, with its interval on the retrogene, its phase, whether its projection is uncertain, and for each junction of the stated parent the coding distance, the coding path that was used or `no_common_path`, `crosses_retrogene_intron`, and the genome offset (step 7). |
 | `judgments.tsv` | Every judgment the protocol left to you. |
 | `inputs.tsv` | Every input: address, date, size, SHA-256, and for FlyBase the release. |
 | `versions.txt` | Every program with its exact version, and the command lines with all options. |

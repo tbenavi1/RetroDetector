@@ -1,60 +1,167 @@
 #!/usr/bin/env python3
-"""Look again, close up, at places whose sequence is in the other assembly without
-any junction row.
+"""Look again at places whose sequence is in the other assembly without any junction
+row: at what the alignment to the whole assembly held there, and at what an alignment
+to that stretch alone shows.
 
     python local_recheck.py prepare A.at_B.alleles.tsv B.fa TRANSCRIPTS.fa OUT_PREFIX \\
         [--reason sequence_in_other_without_junction_rows] [--pad 2000]
+
+    samtools view -h B.bam | python local_recheck.py original OUT_PREFIX.targets.tsv \\
+        JUNCTIONS.tsv B.summary.json OUT_PREFIX
 
     minimap2 -a -x splice -k 11 -w 3 --eqx -P OUT_PREFIX.targets.fa OUT_PREFIX.transcripts.fa \\
         | python docs/dev/truth-sets/assembly_junctions.py JUNCTIONS.tsv OUT_PREFIX.local
 
     python local_recheck.py report OUT_PREFIX.targets.tsv OUT_PREFIX.local.junctions.tsv \\
-        OUT_PREFIX
+        OUT_PREFIX.local [--original OUT_PREFIX.original.tsv]
 
-It needs Python 3.10 and nothing else. ``TRANSCRIPTS.fa`` is the spliced FASTA of
-``retrodetector prepare-annotation``, and ``B.fa`` the other assembly, uncompressed.
+It needs Python 3.10, and it loads ``assembly_junctions.py`` and ``locus_alleles.py``
+from this checkout, so that their rules are the same code here and not a copy of it.
+``TRANSCRIPTS.fa`` is the spliced FASTA of ``retrodetector prepare-annotation``,
+``B.fa`` the other assembly, uncompressed, ``B.bam`` the alignments of the transcripts
+to B from which the junction rows of B were made, and ``B.summary.json`` the summary
+that the junction script wrote with those rows, which holds its settings.
 
 A place is ``unresolved`` with the reason ``sequence_in_other_without_junction_rows``
 when the other assembly holds the place's sequence between the flanks and the junction
-script has no row there for any junction of the place. Either the aligner did not align
-the transcript there when it had the whole assembly to choose from, or it did and the
-junction script wrote no row for what it saw. This tells the two apart. It is a
-diagnosis. Its rows are made from another alignment than the tables of the run, and
-they replace nothing in them.
+script has no row between the flanks for any junction of the place. Two things are
+asked about such a place, and they are two different things:
+
+*What the alignment to the whole assembly held there* (``original``). This is read
+from the records that the rows were made from. It says why there is no row.
+
+*Whether an alignment to the stretch alone shows the junction* (``report``). This is
+another alignment. It says what can be recovered close up, and nothing about why the
+first alignment has no row. Its rows replace nothing in the tables of the run.
 
 ``prepare`` takes the places with that state and reason that are not set aside, cuts
 the stretch between the flanks out of B with ``--pad`` bases on each side, and writes
 the stretches (``targets.fa``, named ``stretch1``, ``stretch2``, and so on), the
-transcripts of those places (``transcripts.fa``), and a table of which stretch belongs
-to which place (``targets.tsv``).
+transcripts of those places (``transcripts.fa``), and one line per place
+(``targets.tsv``): where the stretch lies in B (``first`` and ``last``), the stretch
+between the flanks (``other_start`` and ``other_end``), the stretch in which a row
+counts for the place (``counted_start`` and ``counted_end``), the junctions that are
+asked about, which are those that are not set aside, and the strand on which each one
+is asked for (``junction_strands``). The last three are what ``locus_alleles.py``
+itself used for the place. They are copied from its table.
 
-``report`` reads the rows that the junction script wrote for the alignment of those
-transcripts to those stretches alone. For each place it looks at the rows on the
-place's own stretch for the junctions of the place that are not set aside, and gives
-the first of these that fits:
+**Where a row or an alignment lies.** Every position is a position in B. A row of the
+close-up alignment is on a stretch, and its two positions are carried back to B. Then
+the same is asked as in ``locus_alleles.py``, with the same function:
+
+``where_the_place_would_lie``
+    Both positions in the stretch in which a row counts, and the row on the strand
+    its junction is asked for. Only such a row is counted.
+``on_the_other_strand``
+    Both positions in that stretch, and the row on the other strand. (The table of
+    records has a column for the strand, and its ``where`` goes by position alone.)
+``beside_the_place``
+    Between the flanks, and not in that stretch: in a margin, as the parent gene is
+    when it lies next to a copy.
+``outside_the_flanks``
+    Anything else on the stretch. The pad lies outside the flanks.
+
+``original`` reads the SAM records of the transcripts of those places. Every record
+that has an aligned base between the flanks of a place is passed to the function of
+the junction script that writes the rows, with the settings of ``B.summary.json``.
+For each junction asked about, the function says which requirement the record did not
+meet first. ``OUT_PREFIX.original.records.tsv`` has one line per record and junction,
+with what was measured. ``OUT_PREFIX.original.tsv`` has one line per place and
+junction with ``original``, the first of these that fits:
+
+``flank_identity``
+    A record on the strand asked for covers the junction between the flanks, with
+    enough aligned bases, and a flank has an identity under ``--min-flank-identity``.
+``exon_not_aligned``
+    The same, and one of the two exons at the junction is not aligned itself.
+``flank_not_aligned``
+    The same, and a flank has fewer than ``--min-aligned`` aligned bases.
+``junction_not_covered``
+    A record on the strand asked for has aligned bases between the flanks and none
+    on one side of the junction.
+``junction_aligned_outside_the_flanks``
+    Such a record holds the junction, with or without a row, at positions that are
+    not between the flanks.
+``alignment_on_the_other_strand_only``
+    Records have aligned bases between the flanks, and all are on the other strand.
+``no_alignment_between_the_flanks``
+    No record of the transcript has an aligned base between the flanks.
+
+A record that gives a row between the flanks contradicts the reason of the place, since
+the table of rows holds none there. Such a junction is ``row_between_the_flanks``, and
+the command ends with an error after it has written its tables. That would be a defect
+of a script, or the records are not those the rows were made from.
+
+``OUT_PREFIX.original.json`` counts the junctions by ``original``, and the places by
+the answer of the junction that came furthest, in the order above.
+
+``report`` gives each place one answer, ``close_up``, the first of these that fits:
 
 ``without_intron``
-    A row without the intron. The junction is there, and the alignment to the whole
-    assembly did not show it.
+    A row without the intron where the place would lie.
 ``with_intron``
-    Rows with the intron and none without.
+    Rows with the intron there and none without.
 ``other_rows``
-    Rows in other states only.
+    Rows in other states there.
+``rows_elsewhere_only``
+    Rows of the place's junctions on the stretch, and none where the place would lie.
+    ``rows`` says where each one lies.
 ``no_row``
-    No row. Close up, too, the script sees no junction of the place.
+    No row of the place's junctions on the stretch.
 
-Writes ``OUT_PREFIX.recheck.tsv``, one line per place, and ``OUT_PREFIX.recheck.json``.
+Writes ``OUT_PREFIX.recheck.tsv``, one line per place with every row of its junctions
+on the stretch (``transcript:junction|state|left|right|strand|where``), and
+``OUT_PREFIX.recheck.json``. With ``--original`` each line also holds ``original`` for
+the place, and the JSON file counts the places by both answers together.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import importlib.util
 import json
 import sys
 from collections import Counter
+from pathlib import Path
+from types import SimpleNamespace
 
 REASON = "sequence_in_other_without_junction_rows"
+TRUTH = Path(__file__).resolve().parents[2] / "truth-sets"
+# from the answer that came furthest toward a row to the one that came least far
+ORIGINAL = (
+    "row_between_the_flanks",
+    "flank_identity",
+    "exon_not_aligned",
+    "flank_not_aligned",
+    "junction_not_covered",
+    "junction_aligned_outside_the_flanks",
+    "alignment_on_the_other_strand_only",
+    "no_alignment_between_the_flanks",
+)
+CLOSE_UP = ("without_intron", "with_intron", "other_rows", "rows_elsewhere_only", "no_row")
+SETTINGS = ("flank", "min_aligned", "max_gap", "max_shift", "min_flank_identity", "short_exon")
+TARGET_COLUMNS = (
+    "stretch",
+    "place_id",
+    "contig",
+    "first",
+    "last",
+    "other_start",
+    "other_end",
+    "other_strand",
+    "counted_start",
+    "counted_end",
+    "junctions",
+    "junction_strands",
+)
+
+
+def load(name: str):
+    spec = importlib.util.spec_from_file_location(name, TRUTH / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def read_table(path: str, needed: set[str]) -> list[dict[str, str]]:
@@ -90,12 +197,62 @@ def members_of(text: str) -> list[tuple[str, str]]:
 
 
 def written(members: list[tuple[str, str]]) -> str:
-    return ";".join(f"{name}:{index}" for name, index in members) or "."
+    grouped: dict[str, list[str]] = {}
+    for name, value in members:
+        grouped.setdefault(name, []).append(value)
+    return ";".join(f"{name}:{','.join(values)}" for name, values in grouped.items()) or "."
+
+
+def read_targets(path: str) -> list[dict]:
+    """The places of ``targets.tsv``, with numbers as numbers and, for each junction
+    asked about, the strands it is asked for."""
+    targets = read_table(path, set(TARGET_COLUMNS))
+    for target in targets:
+        for column in ("first", "last", "other_start", "other_end"):
+            target[column] = int(target[column])
+        target["counted"] = (int(target["counted_start"]), int(target["counted_end"]))
+        members = members_of(target["junctions"])
+        strands = members_of(target["junction_strands"])
+        if [name for name, _ in members] != [name for name, _ in strands]:
+            raise SystemExit(f"{path}: junctions and junction_strands of {target['place_id']}")
+        target["members"] = members
+        target["expected"] = {
+            member: set(found) for member, (_name, found) in zip(members, strands, strict=True)
+        }
+    return targets
+
+
+def lies(positions: tuple[int, int], target: dict) -> str:
+    """Where a pair of positions lies, whatever the strand.
+
+    As ``rows_of_place`` of ``locus_alleles.py`` asks it: between the flanks first, to
+    within 10 bases, and then in the stretch in which a row counts.
+    """
+    low, high = min(positions), max(positions)
+    if not (target["other_start"] - 10 <= low and high <= target["other_end"] + 10):
+        return "outside_the_flanks"
+    if target["counted"][0] <= low and high <= target["counted"][1]:
+        return "where_the_place_would_lie"
+    return "beside_the_place"
+
+
+def where(positions: tuple[int, int], strand: str, member: tuple[str, str], target: dict) -> str:
+    """Where a row lies, with its strand."""
+    found = lies(positions, target)
+    if found == "where_the_place_would_lie" and strand not in target["expected"][member]:
+        return "on_the_other_strand"
+    return found
+
+
+def shown_value(measured: dict, key: str) -> str:
+    value = measured.get(key, ".")
+    return f"{value:.4f}" if isinstance(value, float) else str(value)
 
 
 def prepare(options) -> int:
     needed = {"place_id", "members", "members_set_aside", "set_aside", "state", "reason"}
     needed |= {"other_contig", "other_start", "other_end", "other_strand"}
+    needed |= {"other_counted_start", "other_counted_end", "other_member_strands"}
     places = [
         row
         for row in read_table(options.alleles, needed)
@@ -105,20 +262,44 @@ def prepare(options) -> int:
     for number, place in enumerate(places, start=1):
         by_contig.setdefault(place["other_contig"], []).append((number, place))
     lines = []
+    wanted = set()
     with open(f"{options.prefix}.targets.fa", "w") as fasta:
         for contig, sequence in fasta_records(options.assembly):
             for number, place in by_contig.pop(contig, ()):
                 first = max(1, int(place["other_start"]) - options.pad)
                 last = min(len(sequence), int(place["other_end"]) + options.pad)
                 fasta.write(f">stretch{number}\n{sequence[first - 1 : last]}\n")
+                members = members_of(place["members"])
+                strands = members_of(place["other_member_strands"])
+                if [name for name, _ in members] != [name for name, _ in strands]:
+                    raise SystemExit(
+                        f"{place['place_id']}: members and other_member_strands do not fit"
+                    )
                 aside = set(members_of(place["members_set_aside"]))
-                counted = [member for member in members_of(place["members"]) if member not in aside]
+                kept = [
+                    (member, found)
+                    for member, (_name, found) in zip(members, strands, strict=True)
+                    if member not in aside
+                ]
+                wanted |= {name for (name, _index), _found in kept}
                 lines.append(
-                    (number, place["place_id"], contig, first, last, place["other_strand"], counted)
+                    (
+                        number,
+                        place["place_id"],
+                        contig,
+                        first,
+                        last,
+                        place["other_start"],
+                        place["other_end"],
+                        place["other_strand"],
+                        place["other_counted_start"],
+                        place["other_counted_end"],
+                        written([member for member, _found in kept]),
+                        written([(name, found) for (name, _index), found in kept]),
+                    )
                 )
     if by_contig:
         raise SystemExit(f"{options.assembly} has no contig {sorted(by_contig)[0]}")
-    wanted = {name for *_, counted in lines for name, _ in counted}
     found = set()
     with open(f"{options.prefix}.transcripts.fa", "w") as fasta:
         for name, sequence in fasta_records(options.transcripts):
@@ -128,57 +309,270 @@ def prepare(options) -> int:
     if wanted - found:
         raise SystemExit(f"{options.transcripts} has no transcript {sorted(wanted - found)[0]}")
     with open(f"{options.prefix}.targets.tsv", "w") as out:
-        out.write("stretch\tplace_id\tcontig\tfirst\tlast\tother_strand\tjunctions\n")
-        for number, place_id, contig, first, last, strand, counted in sorted(lines):
-            values = (f"stretch{number}", place_id, contig, first, last, strand, written(counted))
-            out.write("\t".join(map(str, values)) + "\n")
+        out.write("\t".join(TARGET_COLUMNS) + "\n")
+        for number, *values in sorted(lines):
+            out.write("\t".join(map(str, (f"stretch{number}", *values))) + "\n")
     print(f"{len(lines)} places, {len(found)} transcripts", file=sys.stderr)
     return 0
 
 
-def report(options) -> int:
-    targets = read_table(options.targets, {"stretch", "place_id", "junctions"})
-    rows: dict[tuple, Counter] = {}
-    columns = {"transcript_id", "junction_index", "contig", "state"}
-    for row in read_table(options.rows, columns):
-        key = (row["contig"], row["transcript_id"], row["junction_index"])
-        rows.setdefault(key, Counter())[row["state"]] += 1
-    names = {target["stretch"] for target in targets}
-    strangers = sorted({key[0] for key in rows} - names)
-    if strangers:
-        raise SystemExit(
-            f"{options.rows} has rows on {strangers[0]}, which is no stretch of {options.targets}"
-        )
-    counts: Counter = Counter()
-    with open(f"{options.prefix}.recheck.tsv", "w") as out:
-        out.write("stretch\tplace_id\tjunctions\tclose_up\trows_by_state\n")
+def original(options) -> int:
+    junction_script = load("assembly_junctions")
+    targets = read_targets(options.targets)
+    settings = json.loads(Path(options.summary).read_text())
+    missing = [name for name in SETTINGS if name not in settings]
+    if missing:
+        raise SystemExit(f"{options.summary}: no setting {missing[0]}")
+    rules = SimpleNamespace(**{name: settings[name] for name in SETTINGS})
+    junctions = junction_script.read_junctions(options.junctions)
+    asked: dict[str, list[tuple[dict, str]]] = {}
+    for target in targets:
+        for name, index in target["members"]:
+            if name not in junctions:
+                raise SystemExit(f"{options.junctions} has no transcript {name}")
+            if index not in {str(junction["junction_index"]) for junction in junctions[name]}:
+                raise SystemExit(f"{options.junctions} has no junction {index} of {name}")
+            asked.setdefault(name, []).append((target, index))
+    columns = (
+        "stretch",
+        "place_id",
+        "transcript_id",
+        "junction_index",
+        "record",
+        "contig",
+        "strand",
+        "strand_asked_for",
+        "alignment_start",
+        "alignment_end",
+        "found",
+        "left_position",
+        "right_position",
+        "where",
+        "left_aligned",
+        "right_aligned",
+        "left_identity",
+        "right_identity",
+    )
+    answers: dict[tuple, set[str]] = {}
+    records = 0
+    with open(f"{options.prefix}.original.records.tsv", "w") as out:
+        out.write("\t".join(columns) + "\n")
+        for line in sys.stdin:
+            if line.startswith("@"):
+                continue
+            fields = line.rstrip("\n").split("\t")
+            if len(fields) < 11:
+                raise SystemExit(f"SAM record {records + 1} has fewer than 11 columns")
+            records += 1
+            name, flag, contig, cigar = fields[0], int(fields[1]), fields[2], fields[5]
+            if name not in asked or flag & 4 or cigar == "*":
+                continue
+            try:
+                stretches, length = junction_script.segments(cigar, int(fields[3]), bool(flag & 16))
+            except ValueError as error:
+                raise SystemExit(f"SAM record {records}: {error}") from None
+            spans = [
+                tuple(sorted((position, position + step * (last - first))))
+                for first, last, position, step, _kind in stretches
+            ]
+            strand = "-" if flag & 16 else "+"
+            shown = None
+            for target, index in asked[name]:
+                if contig != target["contig"] or not any(
+                    low <= target["other_end"] and high >= target["other_start"]
+                    for low, high in spans
+                ):
+                    continue
+                if shown is None:
+                    # what this record shows at every junction of its transcript, by
+                    # the function that writes the rows
+                    left_out: list[dict] = []
+                    try:
+                        rows, _below = junction_script.junction_rows(
+                            stretches, length, junctions[name], rules, left_out
+                        )
+                    except ValueError as error:
+                        raise SystemExit(f"SAM record {records}: {error}") from None
+                    shown = {str(row["junction_index"]): ("row", row) for row in rows}
+                    for entry in left_out:
+                        shown[str(entry["junction_index"])] = (entry["requirement"], entry)
+                found, measured = shown[index]
+                member = (name, index)
+                on_strand = strand in target["expected"][member]
+                place = "."
+                if "left_position" in measured:
+                    # by position alone, since the strand has its own column
+                    place = lies((measured["left_position"], measured["right_position"]), target)
+                if found == "row" and place != "outside_the_flanks":
+                    answer = "row_between_the_flanks"
+                elif not on_strand:
+                    answer = "alignment_on_the_other_strand_only"
+                elif found == "not_covered":
+                    answer = "junction_not_covered"
+                elif place == "outside_the_flanks":
+                    answer = "junction_aligned_outside_the_flanks"
+                else:
+                    answer = found
+                answers.setdefault((target["stretch"], *member), set()).add(answer)
+                values = (
+                    target["stretch"],
+                    target["place_id"],
+                    name,
+                    index,
+                    records,
+                    contig,
+                    strand,
+                    "yes" if on_strand else "no",
+                    min(low for low, _high in spans),
+                    max(high for _low, high in spans),
+                    f"row:{measured['state']}" if found == "row" else found,
+                    shown_value(measured, "left_position"),
+                    shown_value(measured, "right_position"),
+                    place,
+                    shown_value(measured, "left_aligned"),
+                    shown_value(measured, "right_aligned"),
+                    shown_value(measured, "left_identity"),
+                    shown_value(measured, "right_identity"),
+                )
+                out.write("\t".join(map(str, values)) + "\n")
+    if not records:
+        raise SystemExit("no SAM records on standard input")
+    by_junction: Counter = Counter()
+    by_place: Counter = Counter()
+    with open(f"{options.prefix}.original.tsv", "w") as out:
+        out.write("stretch\tplace_id\ttranscript_id\tjunction_index\toriginal\tall_found\n")
         for target in targets:
-            states: Counter = Counter()
-            for name, index in members_of(target["junctions"]):
-                states.update(rows.get((target["stretch"], name, index), Counter()))
+            furthest = len(ORIGINAL) - 1
+            for member in target["members"]:
+                found = answers.get((target["stretch"], *member), {ORIGINAL[-1]})
+                rank = min(ORIGINAL.index(answer) for answer in found)
+                furthest = min(furthest, rank)
+                by_junction[ORIGINAL[rank]] += 1
+                listed = ",".join(answer for answer in ORIGINAL if answer in found)
+                values = (target["stretch"], target["place_id"], *member, ORIGINAL[rank], listed)
+                out.write("\t".join(values) + "\n")
+            by_place[ORIGINAL[furthest]] += 1
+    summary = {
+        "records": records,
+        "settings": {name: settings[name] for name in SETTINGS},
+        "places": len(targets),
+        "junctions": sum(by_junction.values()),
+        "junctions_by_original": {answer: by_junction[answer] for answer in ORIGINAL},
+        "places_by_the_junction_that_came_furthest": {
+            answer: by_place[answer] for answer in ORIGINAL
+        },
+    }
+    with open(f"{options.prefix}.original.json", "w") as handle:
+        json.dump(summary, handle, indent=2)
+        handle.write("\n")
+    if by_junction["row_between_the_flanks"]:
+        raise SystemExit(
+            f"{by_junction['row_between_the_flanks']} junctions have a row between the flanks "
+            "in these records, and the reason of their places says that the table of rows "
+            f"holds none there. See {options.prefix}.original.records.tsv. Are the records "
+            "those the rows were made from?"
+        )
+    return 0
+
+
+def report(options) -> int:
+    locus = load("locus_alleles")
+    targets = read_targets(options.targets)
+    by_stretch = {target["stretch"]: target for target in targets}
+    columns = {"transcript_id", "junction_index", "contig", "strand", "state"}
+    rows: dict[str, dict[tuple, list[tuple]]] = {name: {} for name in by_stretch}
+    for row in read_table(options.rows, columns | {"left_position", "right_position"}):
+        if row["contig"] not in by_stretch:
+            raise SystemExit(
+                f"{options.rows} has rows on {row['contig']}, which is no stretch of "
+                f"{options.targets}"
+            )
+        # from the stretch back to the assembly it was cut out of
+        shift = by_stretch[row["contig"]]["first"] - 1
+        positions = (int(row["left_position"]) + shift, int(row["right_position"]) + shift)
+        member = (row["transcript_id"], row["junction_index"])
+        entry = (row["contig"], positions, row["state"], row["strand"])
+        rows[row["contig"]].setdefault(member, []).append(entry)
+    first_answers = {}
+    if options.original:
+        for row in read_table(options.original, {"stretch", "original"}):
+            rank = ORIGINAL.index(row["original"])
+            first_answers[row["stretch"]] = min(first_answers.get(row["stretch"], rank), rank)
+        if set(first_answers) != set(by_stretch):
+            raise SystemExit(f"{options.original} is not a table of the places of the targets")
+    counts: Counter = Counter()
+    both: Counter = Counter()
+    with open(f"{options.prefix}.recheck.tsv", "w") as out:
+        header = ["stretch", "place_id", "junctions", "close_up", "rows_by_state", "rows"]
+        header += ["original"] if options.original else []
+        out.write("\t".join(header) + "\n")
+        for target in targets:
+            # the same question as in the comparison of the two assemblies, by the
+            # function that asks it there
+            _between, counted = locus.rows_of_place(
+                target["members"],
+                target["expected"],
+                rows[target["stretch"]],
+                target["stretch"],
+                (target["other_start"], target["other_end"]),
+                target["counted"],
+            )
+            states = Counter(state for _member, _positions, state, _strand in counted)
+            described = []
+            for member in target["members"]:
+                for _contig, positions, state, strand in rows[target["stretch"]].get(member, ()):
+                    lies = where(positions, strand, member, target)
+                    if (lies == "where_the_place_would_lie") != (
+                        (member, positions, state, strand) in counted
+                    ):
+                        raise SystemExit(
+                            f"{target['place_id']}: the two scripts differ on a row of "
+                            f"{member[0]}:{member[1]}"
+                        )
+                    described.append(
+                        f"{member[0]}:{member[1]}|{state}|{positions[0]}|{positions[1]}"
+                        f"|{strand}|{lies}"
+                    )
             if states["no_intron"]:
                 answer = "without_intron"
             elif states["intron_like"]:
                 answer = "with_intron"
             elif states:
                 answer = "other_rows"
+            elif described:
+                answer = "rows_elsewhere_only"
             else:
                 answer = "no_row"
             counts[answer] += 1
             shown = ",".join(f"{state}:{count}" for state, count in sorted(states.items())) or "."
-            values = (target["stretch"], target["place_id"], target["junctions"], answer, shown)
+            values = [
+                target["stretch"],
+                target["place_id"],
+                target["junctions"],
+                answer,
+                shown,
+                ";".join(described) or ".",
+            ]
+            if options.original:
+                first = ORIGINAL[first_answers[target["stretch"]]]
+                both[(first, answer)] += 1
+                values.append(first)
             out.write("\t".join(values) + "\n")
-    answers = ("without_intron", "with_intron", "other_rows", "no_row")
+    summary: dict = {"places": len(targets), "close_up": {a: counts[a] for a in CLOSE_UP}}
+    if options.original:
+        summary["original_and_close_up"] = {
+            first: {answer: both[(first, answer)] for answer in CLOSE_UP}
+            for first in ORIGINAL
+            if any(both[(first, answer)] for answer in CLOSE_UP)
+        }
     with open(f"{options.prefix}.recheck.json", "w") as handle:
-        json.dump(
-            {"places": len(targets), "close_up": {a: counts[a] for a in answers}}, handle, indent=2
-        )
+        json.dump(summary, handle, indent=2)
         handle.write("\n")
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
     first = commands.add_parser("prepare")
     first.add_argument("alleles")
@@ -188,11 +582,18 @@ def main() -> int:
     first.add_argument("--reason", default=REASON)
     first.add_argument("--pad", type=int, default=2000)
     first.set_defaults(run=prepare)
-    second = commands.add_parser("report")
+    second = commands.add_parser("original")
     second.add_argument("targets")
-    second.add_argument("rows")
+    second.add_argument("junctions")
+    second.add_argument("summary")
     second.add_argument("prefix")
-    second.set_defaults(run=report)
+    second.set_defaults(run=original)
+    third = commands.add_parser("report")
+    third.add_argument("targets")
+    third.add_argument("rows")
+    third.add_argument("prefix")
+    third.add_argument("--original")
+    third.set_defaults(run=report)
     options = parser.parse_args()
     return options.run(options)
 

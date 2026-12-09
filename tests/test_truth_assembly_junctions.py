@@ -723,6 +723,57 @@ def test_an_exon_that_is_left_out_shows_neither_of_its_junctions():
     assert rows_for("50=2I53=", 1001, False, junctions) == []
 
 
+def left_out_of(cigar: str, junctions: list[dict], reverse: bool = False) -> list[dict]:
+    stretches, length = assembly_junctions.segments(cigar, 1001, reverse)
+    left_out: list[dict] = []
+    options = SimpleNamespace(**DEFAULTS)
+    with_list = assembly_junctions.junction_rows(stretches, length, junctions, options, left_out)
+    # the list changes nothing about what is returned
+    assert with_list == assembly_junctions.junction_rows(stretches, length, junctions, options)
+    return left_out
+
+
+def test_a_junction_without_a_row_says_which_requirement_it_did_not_meet():
+    """For a diagnosis of why an alignment gave no row. Each junction of the transcript
+    has a row or one entry, with the first requirement that was not met."""
+    # no aligned base after the junction
+    (entry,) = left_out_of("40=60S", [junction(40)])
+    assert entry == {"junction_index": 1, "requirement": "not_covered"}
+    # 15 aligned bases after it, where 20 are asked for
+    (entry,) = left_out_of("40=500N15=45S", [junction(40)])
+    assert (entry["requirement"], entry["left_aligned"], entry["right_aligned"]) == (
+        "flank_not_aligned",
+        30,
+        15,
+    )
+    assert (entry["left_position"], entry["right_position"]) == (1040, 1541)
+    # the exon of 5 bases between two junctions is left out
+    junctions = [junction(50, 500, 1), junction(55, 300, 2)]
+    found = left_out_of("50=5I50=", junctions)
+    assert [(entry["junction_index"], entry["requirement"]) for entry in found] == [
+        (1, "exon_not_aligned"),
+        (2, "exon_not_aligned"),
+    ]
+    # 13 of the 30 bases before the junction are mismatches
+    (entry,) = left_out_of("27=13X60=", [junction(40)])
+    assert entry["requirement"] == "flank_identity"
+    assert (round(entry["left_identity"], 4), entry["right_identity"]) == (0.5667, 1.0)
+    assert (entry["left_position"], entry["right_position"]) == (1040, 1041)
+    # on the reverse strand the positions are those of the transcript's bases
+    (entry,) = left_out_of("60=13X27=", [junction(40)], reverse=True)
+    assert (entry["requirement"], entry["left_position"], entry["right_position"]) == (
+        "flank_identity",
+        1061,
+        1060,
+    )
+    # a junction with a row has no entry, and the two together are every junction
+    found = left_out_of("50=500N5=300N20=30S", [*junctions, junction(90, 400, 3)])
+    assert [(entry["junction_index"], entry["requirement"]) for entry in found] == [
+        (3, "not_covered")
+    ]
+    assert left_out_of("100=", [junction(40)]) == []
+
+
 def test_an_intron_no_longer_than_the_allowed_gap_shows_nothing():
     (with_it, without) = (
         rows_for(cigar, 1001, False, [junction(40, intron=8)])[0] for cigar in ("40=8N60=", "100=")

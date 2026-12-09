@@ -413,11 +413,33 @@ def exon_share(bases: int, options) -> int:
     return -(-bases * options.min_aligned // options.flank)
 
 
-def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], options) -> list:
+def junction_rows(
+    stretches: list[tuple],
+    length: int,
+    junctions: list[dict],
+    options,
+    left_out: list[dict] | None = None,
+) -> list:
     """What one alignment shows at each junction of its transcript that it covers.
 
     Returns (rows, number of junctions left out for the identity of a flank).
+
+    ``left_out``, when a list is given, receives one entry for each junction that gets
+    no row from this alignment: the number of the junction, the first requirement that
+    was not met, and what was measured up to there. The requirements are asked in this
+    order: ``not_covered`` (the alignment has no aligned transcript base on one side of
+    the junction), ``flank_not_aligned`` (fewer than ``--min-aligned`` aligned bases in
+    a flank), ``exon_not_aligned`` (one of the two exons at the junction is not aligned
+    itself), and ``flank_identity`` (a flank under ``--min-flank-identity``). The list
+    changes nothing about the rows. It is there for a diagnosis that must apply these
+    rules and not a copy of them.
     """
+
+    def note(junction: dict, requirement: str, **measured) -> None:
+        if left_out is not None:
+            entry = {"junction_index": junction["junction_index"], "requirement": requirement}
+            left_out.append({**entry, **measured})
+
     starts = [stretch[0] for stretch in stretches]
     ends = [stretch[1] for stretch in stretches]
     marked = any(stretch[4] != "M" for stretch in stretches)
@@ -448,6 +470,7 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
         left_index = bisect_right(starts, before) - 1
         right_index = bisect_left(ends, before + 1)
         if left_index < 0 or right_index >= len(stretches):
+            note(junction, "not_covered")
             continue
         left = stretches[left_index]
         right = stretches[right_index]
@@ -470,7 +493,14 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
         beyond = (flank_low - whole_flank[0], whole_flank[1] - flank_high)
         left_aligned, left_equal = flank_counts(stretches, starts, flank_low, before)
         right_aligned, right_equal = flank_counts(stretches, starts, before + 1, flank_high)
+        measured = {
+            "left_position": left_position,
+            "right_position": right_position,
+            "left_aligned": left_aligned,
+            "right_aligned": right_aligned,
+        }
         if left_aligned < needed[0] or right_aligned < needed[1]:
+            note(junction, "flank_not_aligned", **measured)
             continue
         # each of the two exons that meet here must itself be aligned. A flank reaches
         # across a short exon into the next one, and an alignment that leaves the short
@@ -484,6 +514,7 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
         ) or flank_counts(stretches, starts, before + 1, exon_high)[0] < exon_share(
             exon_high - before, options
         ):
+            note(junction, "exon_not_aligned", **measured)
             continue
         gap = abs(right_position - left_position) - 1
         shift = 0
@@ -523,6 +554,13 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
             )
             if min(identities) < options.min_flank_identity:
                 below += 1
+                note(
+                    junction,
+                    "flank_identity",
+                    **measured,
+                    left_identity=identities[0],
+                    right_identity=identities[1],
+                )
                 continue
         intron = junction["intron_length"]
         if intron <= options.max_gap:

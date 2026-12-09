@@ -146,6 +146,17 @@ state is given only when they agree:
     B holds the place or the gene. They can still keep a place from being called
     ``empty``, for which no row of any junction of the place may lie between the flanks.
 
+    The last four columns hold what was asked and what was found, so that a later step
+    can use the same evidence and need not work it out again. ``other_counted_start``
+    and ``other_counted_end`` give the stretch of B in which a row counts for the
+    place: where the place would lie, with the slack. ``other_member_strands`` gives
+    the strand on which each junction was asked for, written like ``member_strands``.
+    ``other_rows`` lists the rows that were counted, in every state, each as
+    ``transcript:junction|state|left_position|right_position|strand`` and joined by
+    ``;``. The two positions are those of the junction table of B: the base before
+    the junction and the base after it, so that the bases between them are the intron
+    as the alignment shows it in B. All four are a dot when the flanks give no stretch.
+
     ``occupied``
         The size fits, the sequence is there, and B has junctions of the place without
         their introns where the place would lie, and none with. B holds the place too.
@@ -309,6 +320,10 @@ ALLELE_COLUMNS = (
     "other_junctions_with_intron",
     "other_places",
     "at_annotated_gene",
+    "other_counted_start",
+    "other_counted_end",
+    "other_member_strands",
+    "other_rows",
 )
 CIGAR = re.compile(r"(\d+)([MIDNSHP=X])")
 
@@ -775,6 +790,50 @@ def members_of(place: dict, column: str = "members") -> list[tuple[str, str]]:
     return members
 
 
+def rows_of_place(
+    members: list[tuple[str, str]],
+    expected: dict[tuple[str, str], set[str]],
+    other_rows: dict[tuple, list[tuple]],
+    contig: str,
+    flanks: tuple[int, int],
+    counted: tuple[int, int],
+) -> tuple[list[tuple], list[tuple]]:
+    """The rows of the other assembly for the junctions of one place.
+
+    Returns (the rows between the flanks, the rows that count for the place). A row is
+    (member, positions, state, strand). It lies between the flanks when both of its
+    positions do, to within 10 bases. It counts for the place when both positions lie
+    in ``counted``, the stretch where the place would lie with its slack, and the row
+    is on a strand that ``expected`` holds for its junction.
+    """
+    low, high = flanks
+    between = [
+        (member, positions, state, strand)
+        for member in members
+        for row_contig, positions, state, strand in other_rows.get(member, ())
+        if row_contig == contig and low - 10 <= min(positions) and max(positions) <= high + 10
+    ]
+    rows = [
+        (member, positions, state, strand)
+        for member, positions, state, strand in between
+        if strand in expected[member]
+        and counted[0] <= min(positions)
+        and max(positions) <= counted[1]
+    ]
+    return between, rows
+
+
+def written_rows(rows: list[tuple]) -> str:
+    """The rows that were counted, as the column ``other_rows`` holds them."""
+    return (
+        ";".join(
+            f"{name}:{index}|{state}|{positions[0]}|{positions[1]}|{strand}"
+            for (name, index), positions, state, strand in rows
+        )
+        or "."
+    )
+
+
 COMPLEMENT = str.maketrans("ACGTN", "TGCAN")
 
 
@@ -1045,6 +1104,10 @@ def compare(options) -> int:
                 other_junctions_with_intron=".",
                 other_places=".",
                 at_annotated_gene=".",
+                other_counted_start=".",
+                other_counted_end=".",
+                other_member_strands=".",
+                other_rows=".",
             )
             if found["state"] is None:
                 low, high = found["other_start"], found["other_end"]
@@ -1086,21 +1149,10 @@ def compare(options) -> int:
                     member: {turn[strand] for strand in strands}
                     for member, (_name, strands) in zip(members, names, strict=True)
                 }
-                between_flanks_rows = [
-                    (member, positions, state, strand)
-                    for member in members
-                    for row_contig, positions, state, strand in other_rows.get(member, ())
-                    if row_contig == contig
-                    and low - 10 <= min(positions)
-                    and max(positions) <= high + 10
-                ]
-                rows = [
-                    (member, positions, state, strand)
-                    for member, positions, state, strand in between_flanks_rows
-                    if strand in expected[member]
-                    and low + margins[0] - slack <= min(positions)
-                    and max(positions) <= high - margins[1] + slack
-                ]
+                counted_stretch = (low + margins[0] - slack, high - margins[1] + slack)
+                between_flanks_rows, rows = rows_of_place(
+                    members, expected, other_rows, contig, (low, high), counted_stretch
+                )
                 # A junction that is set aside says nothing about the other assembly
                 # either, where the same short exon lies. The place is asked about its
                 # other junctions. A place that has none is asked about all of them, and
@@ -1118,6 +1170,16 @@ def compare(options) -> int:
                     found["shared_without_overhang"] = f"{shared[1]:.2f}"
                 found["other_junctions_without_intron"] = len(without)
                 found["other_junctions_with_intron"] = len(with_introns)
+                found["other_counted_start"], found["other_counted_end"] = counted_stretch
+                # in the order of ``members``, so that the two columns read alike
+                asked: dict[str, list[str]] = {}
+                for member in members:
+                    asked.setdefault(member[0], []).append("".join(sorted(expected[member])))
+                found["other_member_strands"] = (
+                    ";".join(f"{name}:{','.join(strands)}" for name, strands in asked.items())
+                    or "."
+                )
+                found["other_rows"] = written_rows(rows)
                 gap = "N" in between
                 deletion = None
                 if "empty" in found["size_fits"].split(",") and not gap and "N" not in source:

@@ -1,0 +1,42 @@
+{
+  "panel": "panel/a4.panel.tsv",
+  "older": "alleles/a4.at_a4old.alleles.tsv",
+  "places": 175,
+  "state_at_older_by_group": {
+    "concordant_empty": {
+      "occupied": 7,
+      "empty": 0,
+      "with_introns": 0,
+      "unresolved": 1,
+      "unknown": 0
+    },
+    "concordant_occupied": {
+      "occupied": 99,
+      "empty": 0,
+      "with_introns": 0,
+      "unresolved": 0,
+      "unknown": 1
+    },
+    "concordant_with_introns": {
+      "occupied": 27,
+      "empty": 0,
+      "with_introns": 0,
+      "unresolved": 0,
+      "unknown": 1
+    },
+    "discordant": {
+      "occupied": 3,
+      "empty": 0,
+      "with_introns": 0,
+      "unresolved": 0,
+      "unknown": 0
+    },
+    "unresolved": {
+      "occupied": 29,
+      "empty": 0,
+      "with_introns": 0,
+      "unresolved": 7,
+      "unknown": 0
+    }
+  }
+}

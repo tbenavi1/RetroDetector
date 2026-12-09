@@ -1,0 +1,47 @@
+{
+  "junction_table": "ann/fly/fly.junctions.tsv",
+  "rows_table": "rows/k15_w5.a4old.junctions.tsv",
+  "annotated_junctions": 154743,
+  "rows": 166355,
+  "rows_by_state": {
+    "intron_like": 160510,
+    "no_intron": 1987,
+    "other_gap": 3858
+  },
+  "candidates": {
+    "meaning": "rows without the intron (the assembly has no annotation)",
+    "rows": 1987,
+    "rows_with_a_shifted_gap": 0,
+    "junctions": 763,
+    "transcripts": 503,
+    "genes": 234,
+    "stretches": 948,
+    "stretches_by_alignment_identity": {
+      "0.99_and_above": 362,
+      "0.95_and_above": 261,
+      "0.90_and_above": 117,
+      "0.85_and_above": 93,
+      "0.80_and_above": 48,
+      "0.75_and_above": 64,
+      "under_0.75": 3
+    },
+    "stretches_by_rows_in_them": {
+      "1": 701,
+      "2": 137,
+      "3": 23,
+      "4": 35,
+      "5_or_more": 52
+    },
+    "rows_by_identity_of_the_weaker_flank": {
+      "0.6": 422,
+      "0.7": 436,
+      "0.8": 334,
+      "0.9": 497,
+      "1.0": 298
+    },
+    "rows_in_other_states_that_are_not_at_the_annotated_gene": {
+      "intron_like": 160510,
+      "other_gap": 3858
+    }
+  }
+}

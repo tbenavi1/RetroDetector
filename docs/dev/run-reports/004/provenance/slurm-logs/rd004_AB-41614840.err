@@ -1,0 +1,134 @@
+host=g-c-1-4-22 job=41614840 array=none task=none threads=4 start=2026-12-08T14:52:51-07:00
++ [14:52:51] mkdir -p downloads
++ [14:52:51] IFS='	'
++ [14:52:51] read -r name acc url
+++ [14:52:51] basename https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/445/GCA_042606445.1_ASM4260644v1
++ [14:52:51] base=GCA_042606445.1_ASM4260644v1
++ [14:52:51] mkdir -p downloads/iso1
++ [14:52:51] for f in ${base}_genomic.fna.gz md5checksums.txt ${base}_assembly_report.txt ${base}_assembly_stats.txt
++ [14:52:51] '[' '!' -s downloads/iso1/GCA_042606445.1_ASM4260644v1_genomic.fna.gz ']'
++ [14:52:51] wget -nv --tries=20 --waitretry=30 --retry-connrefused --read-timeout=120 -O downloads/iso1/GCA_042606445.1_ASM4260644v1_genomic.fna.gz.part https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/445/GCA_042606445.1_ASM4260644v1/GCA_042606445.1_ASM4260644v1_genomic.fna.gz
+2026-12-08 14:52:52 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/445/GCA_042606445.1_ASM4260644v1/GCA_042606445.1_ASM4260644v1_genomic.fna.gz [47374931/47374931] -> "downloads/iso1/GCA_042606445.1_ASM4260644v1_genomic.fna.gz.part" [1]
++ [14:52:52] mv downloads/iso1/GCA_042606445.1_ASM4260644v1_genomic.fna.gz.part downloads/iso1/GCA_042606445.1_ASM4260644v1_genomic.fna.gz
++ [14:52:52] for f in ${base}_genomic.fna.gz md5checksums.txt ${base}_assembly_report.txt ${base}_assembly_stats.txt
++ [14:52:52] '[' '!' -s downloads/iso1/md5checksums.txt ']'
++ [14:52:52] wget -nv --tries=20 --waitretry=30 --retry-connrefused --read-timeout=120 -O downloads/iso1/md5checksums.txt.part https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/445/GCA_042606445.1_ASM4260644v1/md5checksums.txt
+2026-12-08 14:52:53 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/445/GCA_042606445.1_ASM4260644v1/md5checksums.txt [3563/3563] -> "downloads/iso1/md5checksums.txt.part" [1]
++ [14:52:53] mv downloads/iso1/md5checksums.txt.part downloads/iso1/md5checksums.txt
++ [14:52:53] for f in ${base}_genomic.fna.gz md5checksums.txt ${base}_assembly_report.txt ${base}_assembly_stats.txt
++ [14:52:53] '[' '!' -s downloads/iso1/GCA_042606445.1_ASM4260644v1_assembly_report.txt ']'
++ [14:52:53] wget -nv --tries=20 --waitretry=30 --retry-connrefused --read-timeout=120 -O downloads/iso1/GCA_042606445.1_ASM4260644v1_assembly_report.txt.part https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/445/GCA_042606445.1_ASM4260644v1/GCA_042606445.1_ASM4260644v1_assembly_report.txt
+2026-12-08 14:52:53 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/445/GCA_042606445.1_ASM4260644v1/GCA_042606445.1_ASM4260644v1_assembly_report.txt [20039/20039] -> "downloads/iso1/GCA_042606445.1_ASM4260644v1_assembly_report.txt.part" [1]
++ [14:52:53] mv downloads/iso1/GCA_042606445.1_ASM4260644v1_assembly_report.txt.part downloads/iso1/GCA_042606445.1_ASM4260644v1_assembly_report.txt
++ [14:52:53] for f in ${base}_genomic.fna.gz md5checksums.txt ${base}_assembly_report.txt ${base}_assembly_stats.txt
++ [14:52:53] '[' '!' -s downloads/iso1/GCA_042606445.1_ASM4260644v1_assembly_stats.txt ']'
++ [14:52:53] wget -nv --tries=20 --waitretry=30 --retry-connrefused --read-timeout=120 -O downloads/iso1/GCA_042606445.1_ASM4260644v1_assembly_stats.txt.part https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/445/GCA_042606445.1_ASM4260644v1/GCA_042606445.1_ASM4260644v1_assembly_stats.txt
+2026-12-08 14:52:54 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/445/GCA_042606445.1_ASM4260644v1/GCA_042606445.1_ASM4260644v1_assembly_stats.txt [13913/13913] -> "downloads/iso1/GCA_042606445.1_ASM4260644v1_assembly_stats.txt.part" [1]
++ [14:52:54] mv downloads/iso1/GCA_042606445.1_ASM4260644v1_assembly_stats.txt.part downloads/iso1/GCA_042606445.1_ASM4260644v1_assembly_stats.txt
+++ [14:52:54] awk -v f=./GCA_042606445.1_ASM4260644v1_genomic.fna.gz '$2 == f {print $1}' downloads/iso1/md5checksums.txt
++ [14:52:54] want=05afb3b57d2b9468a0cc71a891f1cfe2
+++ [14:52:54] cut '-d ' -f1
+++ [14:52:54] md5sum downloads/iso1/GCA_042606445.1_ASM4260644v1_genomic.fna.gz
++ [14:52:54] have=05afb3b57d2b9468a0cc71a891f1cfe2
++ [14:52:54] echo 'iso1 GCA_042606445.1 md5 NCBI=05afb3b57d2b9468a0cc71a891f1cfe2 downloaded=05afb3b57d2b9468a0cc71a891f1cfe2'
++ [14:52:54] tee -a logs/stepA.md5.txt
++ [14:52:54] '[' -n 05afb3b57d2b9468a0cc71a891f1cfe2 ']'
++ [14:52:54] '[' 05afb3b57d2b9468a0cc71a891f1cfe2 = 05afb3b57d2b9468a0cc71a891f1cfe2 ']'
++ [14:52:54] gzip -dc downloads/iso1/GCA_042606445.1_ASM4260644v1_genomic.fna.gz
++ [14:52:55] IFS='	'
++ [14:52:55] read -r name acc url
+++ [14:52:55] basename https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/465/GCA_042606465.1_ASM4260646v1
++ [14:52:55] base=GCA_042606465.1_ASM4260646v1
++ [14:52:55] mkdir -p downloads/a4
++ [14:52:55] for f in ${base}_genomic.fna.gz md5checksums.txt ${base}_assembly_report.txt ${base}_assembly_stats.txt
++ [14:52:55] '[' '!' -s downloads/a4/GCA_042606465.1_ASM4260646v1_genomic.fna.gz ']'
++ [14:52:55] wget -nv --tries=20 --waitretry=30 --retry-connrefused --read-timeout=120 -O downloads/a4/GCA_042606465.1_ASM4260646v1_genomic.fna.gz.part https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/465/GCA_042606465.1_ASM4260646v1/GCA_042606465.1_ASM4260646v1_genomic.fna.gz
+2026-12-08 14:52:57 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/465/GCA_042606465.1_ASM4260646v1/GCA_042606465.1_ASM4260646v1_genomic.fna.gz [47352266/47352266] -> "downloads/a4/GCA_042606465.1_ASM4260646v1_genomic.fna.gz.part" [1]
++ [14:52:57] mv downloads/a4/GCA_042606465.1_ASM4260646v1_genomic.fna.gz.part downloads/a4/GCA_042606465.1_ASM4260646v1_genomic.fna.gz
++ [14:52:57] for f in ${base}_genomic.fna.gz md5checksums.txt ${base}_assembly_report.txt ${base}_assembly_stats.txt
++ [14:52:57] '[' '!' -s downloads/a4/md5checksums.txt ']'
++ [14:52:57] wget -nv --tries=20 --waitretry=30 --retry-connrefused --read-timeout=120 -O downloads/a4/md5checksums.txt.part https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/465/GCA_042606465.1_ASM4260646v1/md5checksums.txt
+2026-12-08 14:52:57 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/465/GCA_042606465.1_ASM4260646v1/md5checksums.txt [3563/3563] -> "downloads/a4/md5checksums.txt.part" [1]
++ [14:52:57] mv downloads/a4/md5checksums.txt.part downloads/a4/md5checksums.txt
++ [14:52:57] for f in ${base}_genomic.fna.gz md5checksums.txt ${base}_assembly_report.txt ${base}_assembly_stats.txt
++ [14:52:57] '[' '!' -s downloads/a4/GCA_042606465.1_ASM4260646v1_assembly_report.txt ']'
++ [14:52:57] wget -nv --tries=20 --waitretry=30 --retry-connrefused --read-timeout=120 -O downloads/a4/GCA_042606465.1_ASM4260646v1_assembly_report.txt.part https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/465/GCA_042606465.1_ASM4260646v1/GCA_042606465.1_ASM4260646v1_assembly_report.txt
+2026-12-08 14:52:58 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/465/GCA_042606465.1_ASM4260646v1/GCA_042606465.1_ASM4260646v1_assembly_report.txt [24291/24291] -> "downloads/a4/GCA_042606465.1_ASM4260646v1_assembly_report.txt.part" [1]
++ [14:52:58] mv downloads/a4/GCA_042606465.1_ASM4260646v1_assembly_report.txt.part downloads/a4/GCA_042606465.1_ASM4260646v1_assembly_report.txt
++ [14:52:58] for f in ${base}_genomic.fna.gz md5checksums.txt ${base}_assembly_report.txt ${base}_assembly_stats.txt
++ [14:52:58] '[' '!' -s downloads/a4/GCA_042606465.1_ASM4260646v1_assembly_stats.txt ']'
++ [14:52:58] wget -nv --tries=20 --waitretry=30 --retry-connrefused --read-timeout=120 -O downloads/a4/GCA_042606465.1_ASM4260646v1_assembly_stats.txt.part https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/465/GCA_042606465.1_ASM4260646v1/GCA_042606465.1_ASM4260646v1_assembly_stats.txt
+2026-12-08 14:52:58 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/042/606/465/GCA_042606465.1_ASM4260646v1/GCA_042606465.1_ASM4260646v1_assembly_stats.txt [13840/13840] -> "downloads/a4/GCA_042606465.1_ASM4260646v1_assembly_stats.txt.part" [1]
++ [14:52:58] mv downloads/a4/GCA_042606465.1_ASM4260646v1_assembly_stats.txt.part downloads/a4/GCA_042606465.1_ASM4260646v1_assembly_stats.txt
+++ [14:52:58] awk -v f=./GCA_042606465.1_ASM4260646v1_genomic.fna.gz '$2 == f {print $1}' downloads/a4/md5checksums.txt
++ [14:52:58] want=3b7c9a96e6416f8fbbdd8cb9ea745da1
+++ [14:52:58] cut '-d ' -f1
+++ [14:52:58] md5sum downloads/a4/GCA_042606465.1_ASM4260646v1_genomic.fna.gz
++ [14:52:58] have=3b7c9a96e6416f8fbbdd8cb9ea745da1
++ [14:52:58] tee -a logs/stepA.md5.txt
++ [14:52:58] echo 'a4 GCA_042606465.1 md5 NCBI=3b7c9a96e6416f8fbbdd8cb9ea745da1 downloaded=3b7c9a96e6416f8fbbdd8cb9ea745da1'
++ [14:52:58] '[' -n 3b7c9a96e6416f8fbbdd8cb9ea745da1 ']'
++ [14:52:58] '[' 3b7c9a96e6416f8fbbdd8cb9ea745da1 = 3b7c9a96e6416f8fbbdd8cb9ea745da1 ']'
++ [14:52:58] gzip -dc downloads/a4/GCA_042606465.1_ASM4260646v1_genomic.fna.gz
++ [14:52:59] IFS='	'
++ [14:52:59] read -r name acc url
+++ [14:52:59] basename https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/300/595/GCA_002300595.1_Dmel_A4_1.0
++ [14:52:59] base=GCA_002300595.1_Dmel_A4_1.0
++ [14:52:59] mkdir -p downloads/a4old
++ [14:52:59] for f in ${base}_genomic.fna.gz md5checksums.txt ${base}_assembly_report.txt ${base}_assembly_stats.txt
++ [14:52:59] '[' '!' -s downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_genomic.fna.gz ']'
++ [14:52:59] wget -nv --tries=20 --waitretry=30 --retry-connrefused --read-timeout=120 -O downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_genomic.fna.gz.part https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/300/595/GCA_002300595.1_Dmel_A4_1.0/GCA_002300595.1_Dmel_A4_1.0_genomic.fna.gz
+2026-12-08 14:53:01 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/300/595/GCA_002300595.1_Dmel_A4_1.0/GCA_002300595.1_Dmel_A4_1.0_genomic.fna.gz [43458826/43458826] -> "downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_genomic.fna.gz.part" [1]
++ [14:53:01] mv downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_genomic.fna.gz.part downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_genomic.fna.gz
++ [14:53:01] for f in ${base}_genomic.fna.gz md5checksums.txt ${base}_assembly_report.txt ${base}_assembly_stats.txt
++ [14:53:01] '[' '!' -s downloads/a4old/md5checksums.txt ']'
++ [14:53:01] wget -nv --tries=20 --waitretry=30 --retry-connrefused --read-timeout=120 -O downloads/a4old/md5checksums.txt.part https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/300/595/GCA_002300595.1_Dmel_A4_1.0/md5checksums.txt
+2026-12-08 14:53:01 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/300/595/GCA_002300595.1_Dmel_A4_1.0/md5checksums.txt [3597/3597] -> "downloads/a4old/md5checksums.txt.part" [1]
++ [14:53:01] mv downloads/a4old/md5checksums.txt.part downloads/a4old/md5checksums.txt
++ [14:53:01] for f in ${base}_genomic.fna.gz md5checksums.txt ${base}_assembly_report.txt ${base}_assembly_stats.txt
++ [14:53:01] '[' '!' -s downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_assembly_report.txt ']'
++ [14:53:01] wget -nv --tries=20 --waitretry=30 --retry-connrefused --read-timeout=120 -O downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_assembly_report.txt.part https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/300/595/GCA_002300595.1_Dmel_A4_1.0/GCA_002300595.1_Dmel_A4_1.0_assembly_report.txt
+2026-12-08 14:53:02 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/300/595/GCA_002300595.1_Dmel_A4_1.0/GCA_002300595.1_Dmel_A4_1.0_assembly_report.txt [13619/13619] -> "downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_assembly_report.txt.part" [1]
++ [14:53:02] mv downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_assembly_report.txt.part downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_assembly_report.txt
++ [14:53:02] for f in ${base}_genomic.fna.gz md5checksums.txt ${base}_assembly_report.txt ${base}_assembly_stats.txt
++ [14:53:02] '[' '!' -s downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_assembly_stats.txt ']'
++ [14:53:02] wget -nv --tries=20 --waitretry=30 --retry-connrefused --read-timeout=120 -O downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_assembly_stats.txt.part https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/300/595/GCA_002300595.1_Dmel_A4_1.0/GCA_002300595.1_Dmel_A4_1.0_assembly_stats.txt
+2026-12-08 14:53:02 URL:https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/002/300/595/GCA_002300595.1_Dmel_A4_1.0/GCA_002300595.1_Dmel_A4_1.0_assembly_stats.txt [14942/14942] -> "downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_assembly_stats.txt.part" [1]
++ [14:53:02] mv downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_assembly_stats.txt.part downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_assembly_stats.txt
+++ [14:53:02] awk -v f=./GCA_002300595.1_Dmel_A4_1.0_genomic.fna.gz '$2 == f {print $1}' downloads/a4old/md5checksums.txt
++ [14:53:02] want=5d90400ca1d0777640c0f649703210e9
+++ [14:53:02] md5sum downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_genomic.fna.gz
+++ [14:53:02] cut '-d ' -f1
++ [14:53:02] have=5d90400ca1d0777640c0f649703210e9
++ [14:53:02] tee -a logs/stepA.md5.txt
++ [14:53:02] echo 'a4old GCA_002300595.1 md5 NCBI=5d90400ca1d0777640c0f649703210e9 downloaded=5d90400ca1d0777640c0f649703210e9'
++ [14:53:02] '[' -n 5d90400ca1d0777640c0f649703210e9 ']'
++ [14:53:02] '[' 5d90400ca1d0777640c0f649703210e9 = 5d90400ca1d0777640c0f649703210e9 ']'
++ [14:53:02] gzip -dc downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_genomic.fna.gz
++ [14:53:03] IFS='	'
++ [14:53:03] read -r name acc url
++ [14:53:03] sha256sum -c -
++ [14:53:03] echo 'e69e907b5e87ce756236dcef93e82001cfd08f1a0ed5f22e36cbbd3a87ebc57d  /scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz'
++ [14:53:03] echo '3eb27f65bb48208006ffc4e5d556dfb6a5e4df37b6e340985bb476d75b57f8aa  /scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz'
++ [14:53:03] sha256sum -c -
++ [14:53:03] gzip -dc /scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz
++ [14:53:04] tee logs/stepA.sha256.txt
++ [14:53:04] sha256sum fa/ref.fa fa/iso1.fa fa/a4.fa fa/a4old.fa downloads/a4/GCA_042606465.1_ASM4260646v1_genomic.fna.gz downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_genomic.fna.gz downloads/iso1/GCA_042606445.1_ASM4260644v1_genomic.fna.gz /scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz /scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz
++ [14:53:06] printf 'name\tsequences\ttotal_length\tn_bases\tsequences_with_n\tother_characters\tlongest_sequence\n'
++ [14:53:06] for a in $ASSEMBLIES
++ [14:53:06] python /scratch/rranallo-benavidez/retrodetector-work/run004/hpc/scripts/fasta_stats.py ref fa/ref.fa
++ [14:53:12] for a in $ASSEMBLIES
++ [14:53:12] python /scratch/rranallo-benavidez/retrodetector-work/run004/hpc/scripts/fasta_stats.py iso1 fa/iso1.fa
++ [14:53:19] for a in $ASSEMBLIES
++ [14:53:19] python /scratch/rranallo-benavidez/retrodetector-work/run004/hpc/scripts/fasta_stats.py a4 fa/a4.fa
++ [14:53:25] for a in $ASSEMBLIES
++ [14:53:25] python /scratch/rranallo-benavidez/retrodetector-work/run004/hpc/scripts/fasta_stats.py a4old fa/a4old.fa
++ [14:53:31] cat logs/stepA.fasta_stats.tsv
++ [14:53:31] ls -l fa
++ [14:53:31] echo STEP_A_DONE
++ [14:53:31] tee logs/stepB.prepare-annotation.txt
++ [14:53:31] /usr/bin/time -v -o logs/stepB.prepare-annotation.time retrodetector prepare-annotation -g fa/ref.fa -a /scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz -o ann --prefix fly
++ [14:53:39] ls -l ann ann/fly
++ [14:53:39] tee logs/stepB.check.txt
++ [14:53:39] python -
++ [14:53:39] set +x

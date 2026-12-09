@@ -1,0 +1,305 @@
+host=g-c-1-6-23 job=41615459 array=none task=none threads=32 start=2026-12-08T23:20:40-07:00
++ [23:20:40] echo THREADS=32
++ [23:20:40] '[' no = yes ']'
++ [23:20:40] SECONDS=0
++ [23:20:40] name=k11_w3
++ [23:20:40] for a in $ASSEMBLIES
++ [23:20:40] for b in $ASSEMBLIES
++ [23:20:40] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/ref.fa places/k11_w3.ref.flanks.fa
+[M::mm_idx_gen::2.446*1.21] collected minimizers
+[M::mm_idx_gen::2.516*2.02] sorted minimizers
+[M::main::2.516*2.02] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::2.739*1.93] mid_occ = 97
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::2.904*1.88] distinct minimizers: 21622434 (96.44% are singletons); average occurrences: 1.200; average spacing: 5.541; total length: 143726002
+[M::worker_pipeline::3.174*3.41] mapped 1854 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/ref.fa places/k11_w3.ref.flanks.fa
+[M::main] Real time: 3.212 sec; CPU: 10.865 sec; Peak RSS: 1.290 GB
++ [23:20:44] for b in $ASSEMBLIES
++ [23:20:44] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/iso1.fa places/k11_w3.ref.flanks.fa
+[M::mm_idx_gen::2.543*1.36] collected minimizers
+[M::mm_idx_gen::2.626*2.25] sorted minimizers
+[M::main::2.626*2.25] loaded/built the index for 211 target sequence(s)
+[M::mm_mapopt_update::2.850*2.16] mid_occ = 208
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 211
+[M::mm_idx_stat::3.014*2.09] distinct minimizers: 21744989 (96.16% are singletons); average occurrences: 1.408; average spacing: 5.505; total length: 168557140
+[M::worker_pipeline::3.586*5.64] mapped 1854 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/iso1.fa places/k11_w3.ref.flanks.fa
+[M::main] Real time: 3.628 sec; CPU: 20.254 sec; Peak RSS: 1.488 GB
++ [23:20:47] for b in $ASSEMBLIES
++ [23:20:47] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4.fa places/k11_w3.ref.flanks.fa
+[M::mm_idx_gen::2.471*1.40] collected minimizers
+[M::mm_idx_gen::2.558*2.38] sorted minimizers
+[M::main::2.558*2.38] loaded/built the index for 258 target sequence(s)
+[M::mm_mapopt_update::2.778*2.27] mid_occ = 239
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 258
+[M::mm_idx_stat::2.942*2.20] distinct minimizers: 21744990 (96.05% are singletons); average occurrences: 1.422; average spacing: 5.507; total length: 170239231
+[M::worker_pipeline::3.560*5.68] mapped 1854 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4.fa places/k11_w3.ref.flanks.fa
+[M::main] Real time: 3.606 sec; CPU: 20.275 sec; Peak RSS: 1.501 GB
++ [23:20:51] for b in $ASSEMBLIES
++ [23:20:51] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4old.fa places/k11_w3.ref.flanks.fa
+[M::mm_idx_gen::2.471*1.21] collected minimizers
+[M::mm_idx_gen::2.542*2.03] sorted minimizers
+[M::main::2.542*2.03] loaded/built the index for 160 target sequence(s)
+[M::mm_mapopt_update::2.757*1.95] mid_occ = 154
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 160
+[M::mm_idx_stat::2.922*1.89] distinct minimizers: 21402038 (96.58% are singletons); average occurrences: 1.225; average spacing: 5.498; total length: 144125362
+[M::worker_pipeline::3.402*4.60] mapped 1854 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4old.fa places/k11_w3.ref.flanks.fa
+[M::main] Real time: 3.437 sec; CPU: 15.675 sec; Peak RSS: 1.328 GB
++ [23:20:55] for a in $ASSEMBLIES
++ [23:20:55] for b in $ASSEMBLIES
++ [23:20:55] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/ref.fa places/k11_w3.iso1.flanks.fa
+[M::mm_idx_gen::2.283*1.28] collected minimizers
+[M::mm_idx_gen::2.354*2.15] sorted minimizers
+[M::main::2.354*2.15] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::2.587*2.05] mid_occ = 97
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::2.762*1.98] distinct minimizers: 21622434 (96.44% are singletons); average occurrences: 1.200; average spacing: 5.541; total length: 143726002
+[M::worker_pipeline::3.399*6.19] mapped 3375 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/ref.fa places/k11_w3.iso1.flanks.fa
+[M::main] Real time: 3.451 sec; CPU: 21.101 sec; Peak RSS: 1.325 GB
++ [23:20:58] for b in $ASSEMBLIES
++ [23:20:58] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/iso1.fa places/k11_w3.iso1.flanks.fa
+[M::mm_idx_gen::2.431*1.41] collected minimizers
+[M::mm_idx_gen::2.513*2.34] sorted minimizers
+[M::main::2.513*2.34] loaded/built the index for 211 target sequence(s)
+[M::mm_mapopt_update::2.737*2.23] mid_occ = 208
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 211
+[M::mm_idx_stat::2.902*2.16] distinct minimizers: 21744989 (96.16% are singletons); average occurrences: 1.408; average spacing: 5.505; total length: 168557140
+[M::worker_pipeline::4.035*8.95] mapped 3375 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/iso1.fa places/k11_w3.iso1.flanks.fa
+[M::main] Real time: 4.060 sec; CPU: 36.130 sec; Peak RSS: 1.528 GB
++ [23:21:02] for b in $ASSEMBLIES
++ [23:21:02] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4.fa places/k11_w3.iso1.flanks.fa
+[M::mm_idx_gen::2.447*1.40] collected minimizers
+[M::mm_idx_gen::2.528*2.33] sorted minimizers
+[M::main::2.528*2.33] loaded/built the index for 258 target sequence(s)
+[M::mm_mapopt_update::2.749*2.23] mid_occ = 239
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 258
+[M::mm_idx_stat::2.913*2.16] distinct minimizers: 21744990 (96.05% are singletons); average occurrences: 1.422; average spacing: 5.507; total length: 170239231
+[M::worker_pipeline::3.994*8.72] mapped 3375 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4.fa places/k11_w3.iso1.flanks.fa
+[M::main] Real time: 4.040 sec; CPU: 34.853 sec; Peak RSS: 1.530 GB
++ [23:21:07] for b in $ASSEMBLIES
++ [23:21:07] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4old.fa places/k11_w3.iso1.flanks.fa
+[M::mm_idx_gen::2.321*1.28] collected minimizers
+[M::mm_idx_gen::2.397*2.18] sorted minimizers
+[M::main::2.397*2.18] loaded/built the index for 160 target sequence(s)
+[M::mm_mapopt_update::2.612*2.08] mid_occ = 154
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 160
+[M::mm_idx_stat::2.778*2.01] distinct minimizers: 21402038 (96.58% are singletons); average occurrences: 1.225; average spacing: 5.498; total length: 144125362
+[M::worker_pipeline::3.635*7.79] mapped 3375 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4old.fa places/k11_w3.iso1.flanks.fa
+[M::main] Real time: 3.676 sec; CPU: 28.346 sec; Peak RSS: 1.353 GB
++ [23:21:10] for a in $ASSEMBLIES
++ [23:21:10] for b in $ASSEMBLIES
++ [23:21:10] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/ref.fa places/k11_w3.a4.flanks.fa
+[M::mm_idx_gen::2.298*1.27] collected minimizers
+[M::mm_idx_gen::2.376*2.20] sorted minimizers
+[M::main::2.376*2.20] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::2.598*2.09] mid_occ = 97
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::2.763*2.03] distinct minimizers: 21622434 (96.44% are singletons); average occurrences: 1.200; average spacing: 5.541; total length: 143726002
+[M::worker_pipeline::3.373*6.17] mapped 3348 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/ref.fa places/k11_w3.a4.flanks.fa
+[M::main] Real time: 3.393 sec; CPU: 20.830 sec; Peak RSS: 1.301 GB
++ [23:21:14] for b in $ASSEMBLIES
++ [23:21:14] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/iso1.fa places/k11_w3.a4.flanks.fa
+[M::mm_idx_gen::2.453*1.40] collected minimizers
+[M::mm_idx_gen::2.535*2.30] sorted minimizers
+[M::main::2.535*2.30] loaded/built the index for 211 target sequence(s)
+[M::mm_mapopt_update::2.758*2.20] mid_occ = 208
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 211
+[M::mm_idx_stat::2.922*2.13] distinct minimizers: 21744989 (96.16% are singletons); average occurrences: 1.408; average spacing: 5.505; total length: 168557140
+[M::worker_pipeline::4.047*8.80] mapped 3348 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/iso1.fa places/k11_w3.a4.flanks.fa
+[M::main] Real time: 4.090 sec; CPU: 35.644 sec; Peak RSS: 1.528 GB
++ [23:21:18] for b in $ASSEMBLIES
++ [23:21:18] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4.fa places/k11_w3.a4.flanks.fa
+[M::mm_idx_gen::2.445*1.41] collected minimizers
+[M::mm_idx_gen::2.527*2.33] sorted minimizers
+[M::main::2.527*2.33] loaded/built the index for 258 target sequence(s)
+[M::mm_mapopt_update::2.758*2.21] mid_occ = 239
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 258
+[M::mm_idx_stat::2.933*2.14] distinct minimizers: 21744990 (96.05% are singletons); average occurrences: 1.422; average spacing: 5.507; total length: 170239231
+[M::worker_pipeline::4.179*8.86] mapped 3348 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4.fa places/k11_w3.a4.flanks.fa
+[M::main] Real time: 4.242 sec; CPU: 37.089 sec; Peak RSS: 1.543 GB
++ [23:21:22] for b in $ASSEMBLIES
++ [23:21:22] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4old.fa places/k11_w3.a4.flanks.fa
+[M::mm_idx_gen::2.331*1.28] collected minimizers
+[M::mm_idx_gen::2.400*2.11] sorted minimizers
+[M::main::2.400*2.11] loaded/built the index for 160 target sequence(s)
+[M::mm_mapopt_update::2.613*2.02] mid_occ = 154
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 160
+[M::mm_idx_stat::2.778*1.96] distinct minimizers: 21402038 (96.58% are singletons); average occurrences: 1.225; average spacing: 5.498; total length: 144125362
+[M::worker_pipeline::3.699*7.53] mapped 3348 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4old.fa places/k11_w3.a4.flanks.fa
+[M::main] Real time: 3.741 sec; CPU: 27.912 sec; Peak RSS: 1.363 GB
++ [23:21:26] for a in $ASSEMBLIES
++ [23:21:26] for b in $ASSEMBLIES
++ [23:21:26] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/ref.fa places/k11_w3.a4old.flanks.fa
+[M::mm_idx_gen::2.295*1.28] collected minimizers
+[M::mm_idx_gen::2.372*2.21] sorted minimizers
+[M::main::2.372*2.21] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::2.593*2.10] mid_occ = 97
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::2.756*2.04] distinct minimizers: 21622434 (96.44% are singletons); average occurrences: 1.200; average spacing: 5.541; total length: 143726002
+[M::worker_pipeline::3.186*4.87] mapped 2716 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/ref.fa places/k11_w3.a4old.flanks.fa
+[M::main] Real time: 3.199 sec; CPU: 15.532 sec; Peak RSS: 1.299 GB
++ [23:21:30] for b in $ASSEMBLIES
++ [23:21:30] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/iso1.fa places/k11_w3.a4old.flanks.fa
+[M::mm_idx_gen::2.436*1.40] collected minimizers
+[M::mm_idx_gen::2.519*2.35] sorted minimizers
+[M::main::2.519*2.35] loaded/built the index for 211 target sequence(s)
+[M::mm_mapopt_update::2.743*2.24] mid_occ = 208
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 211
+[M::mm_idx_stat::2.907*2.17] distinct minimizers: 21744989 (96.16% are singletons); average occurrences: 1.408; average spacing: 5.505; total length: 168557140
+[M::worker_pipeline::3.844*7.72] mapped 2716 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/iso1.fa places/k11_w3.a4old.flanks.fa
+[M::main] Real time: 3.888 sec; CPU: 29.712 sec; Peak RSS: 1.504 GB
++ [23:21:34] for b in $ASSEMBLIES
++ [23:21:34] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4.fa places/k11_w3.a4old.flanks.fa
+[M::mm_idx_gen::2.450*1.41] collected minimizers
+[M::mm_idx_gen::2.534*2.36] sorted minimizers
+[M::main::2.534*2.36] loaded/built the index for 258 target sequence(s)
+[M::mm_mapopt_update::2.754*2.25] mid_occ = 239
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 258
+[M::mm_idx_stat::2.919*2.18] distinct minimizers: 21744990 (96.05% are singletons); average occurrences: 1.422; average spacing: 5.507; total length: 170239231
+[M::worker_pipeline::3.864*7.93] mapped 2716 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4.fa places/k11_w3.a4old.flanks.fa
+[M::main] Real time: 3.909 sec; CPU: 30.697 sec; Peak RSS: 1.527 GB
++ [23:21:38] for b in $ASSEMBLIES
++ [23:21:38] minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4old.fa places/k11_w3.a4old.flanks.fa
+[M::mm_idx_gen::2.293*1.28] collected minimizers
+[M::mm_idx_gen::2.366*2.18] sorted minimizers
+[M::main::2.366*2.18] loaded/built the index for 160 target sequence(s)
+[M::mm_mapopt_update::2.580*2.09] mid_occ = 154
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 160
+[M::mm_idx_stat::2.745*2.02] distinct minimizers: 21402038 (96.58% are singletons); average occurrences: 1.225; average spacing: 5.498; total length: 144125362
+[M::worker_pipeline::3.476*7.09] mapped 2716 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 32 fa/a4old.fa places/k11_w3.a4old.flanks.fa
+[M::main] Real time: 3.495 sec; CPU: 24.652 sec; Peak RSS: 1.348 GB
++ [23:21:41] tee logs/stepG.seconds.txt
++ [23:21:41] echo 'step G alignments: 61 seconds'
++ [23:21:41] for a in $ASSEMBLIES
++ [23:21:41] for b in $ASSEMBLIES
++ [23:21:41] '[' ref = ref ']'
++ [23:21:41] continue
++ [23:21:41] for b in $ASSEMBLIES
++ [23:21:41] '[' ref = iso1 ']'
++ [23:21:41] annotation=
++ [23:21:41] '[' iso1 = ref ']'
++ [23:21:41] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.ref.places.tsv alleles/ref.at_iso1 --own-sam flanks/ref.on_ref.sam --other-sam flanks/ref.on_iso1.sam --source-assembly fa/ref.fa --other-assembly fa/iso1.fa --other-junctions rows/k11_w3.iso1.junctions.tsv --other-places places/k11_w3.iso1.places.tsv
+{"occupied": 336, "empty": 0, "with_introns": 0, "unresolved": 13, "unknown": 604}
++ [23:21:45] for b in $ASSEMBLIES
++ [23:21:45] '[' ref = a4 ']'
++ [23:21:45] annotation=
++ [23:21:45] '[' a4 = ref ']'
++ [23:21:45] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.ref.places.tsv alleles/ref.at_a4 --own-sam flanks/ref.on_ref.sam --other-sam flanks/ref.on_a4.sam --source-assembly fa/ref.fa --other-assembly fa/a4.fa --other-junctions rows/k11_w3.a4.junctions.tsv --other-places places/k11_w3.a4.places.tsv
+{"occupied": 296, "empty": 10, "with_introns": 0, "unresolved": 24, "unknown": 623}
++ [23:21:50] for b in $ASSEMBLIES
++ [23:21:50] '[' ref = a4old ']'
++ [23:21:50] annotation=
++ [23:21:50] '[' a4old = ref ']'
++ [23:21:50] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.ref.places.tsv alleles/ref.at_a4old --own-sam flanks/ref.on_ref.sam --other-sam flanks/ref.on_a4old.sam --source-assembly fa/ref.fa --other-assembly fa/a4old.fa --other-junctions rows/k11_w3.a4old.junctions.tsv --other-places places/k11_w3.a4old.places.tsv
+{"occupied": 299, "empty": 10, "with_introns": 0, "unresolved": 17, "unknown": 627}
++ [23:21:53] for a in $ASSEMBLIES
++ [23:21:53] for b in $ASSEMBLIES
++ [23:21:53] '[' iso1 = ref ']'
++ [23:21:53] annotation=
++ [23:21:53] '[' ref = ref ']'
++ [23:21:53] annotation='--annotation ann/fly/fly.junctions.tsv'
++ [23:21:53] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.iso1.places.tsv alleles/iso1.at_ref --own-sam flanks/iso1.on_iso1.sam --other-sam flanks/iso1.on_ref.sam --source-assembly fa/iso1.fa --other-assembly fa/ref.fa --other-junctions rows/k11_w3.ref.junctions.tsv --other-places places/k11_w3.ref.places.tsv --annotation ann/fly/fly.junctions.tsv
+{"occupied": 336, "empty": 2, "with_introns": 3, "unresolved": 19, "unknown": 1333}
++ [23:22:00] for b in $ASSEMBLIES
++ [23:22:00] '[' iso1 = iso1 ']'
++ [23:22:00] continue
++ [23:22:00] for b in $ASSEMBLIES
++ [23:22:00] '[' iso1 = a4 ']'
++ [23:22:00] annotation=
++ [23:22:00] '[' a4 = ref ']'
++ [23:22:00] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.iso1.places.tsv alleles/iso1.at_a4 --own-sam flanks/iso1.on_iso1.sam --other-sam flanks/iso1.on_a4.sam --source-assembly fa/iso1.fa --other-assembly fa/a4.fa --other-junctions rows/k11_w3.a4.junctions.tsv --other-places places/k11_w3.a4.places.tsv
+{"occupied": 306, "empty": 12, "with_introns": 0, "unresolved": 25, "unknown": 1350}
++ [23:22:08] for b in $ASSEMBLIES
++ [23:22:08] '[' iso1 = a4old ']'
++ [23:22:08] annotation=
++ [23:22:08] '[' a4old = ref ']'
++ [23:22:08] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.iso1.places.tsv alleles/iso1.at_a4old --own-sam flanks/iso1.on_iso1.sam --other-sam flanks/iso1.on_a4old.sam --source-assembly fa/iso1.fa --other-assembly fa/a4old.fa --other-junctions rows/k11_w3.a4old.junctions.tsv --other-places places/k11_w3.a4old.places.tsv
+{"occupied": 300, "empty": 12, "with_introns": 0, "unresolved": 27, "unknown": 1354}
++ [23:22:14] for a in $ASSEMBLIES
++ [23:22:14] for b in $ASSEMBLIES
++ [23:22:14] '[' a4 = ref ']'
++ [23:22:14] annotation=
++ [23:22:14] '[' ref = ref ']'
++ [23:22:14] annotation='--annotation ann/fly/fly.junctions.tsv'
++ [23:22:14] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.a4.places.tsv alleles/a4.at_ref --own-sam flanks/a4.on_a4.sam --other-sam flanks/a4.on_ref.sam --source-assembly fa/a4.fa --other-assembly fa/ref.fa --other-junctions rows/k11_w3.ref.junctions.tsv --other-places places/k11_w3.ref.places.tsv --annotation ann/fly/fly.junctions.tsv
+{"occupied": 293, "empty": 8, "with_introns": 31, "unresolved": 35, "unknown": 1313}
++ [23:22:21] for b in $ASSEMBLIES
++ [23:22:21] '[' a4 = iso1 ']'
++ [23:22:21] annotation=
++ [23:22:21] '[' iso1 = ref ']'
++ [23:22:21] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.a4.places.tsv alleles/a4.at_iso1 --own-sam flanks/a4.on_a4.sam --other-sam flanks/a4.on_iso1.sam --source-assembly fa/a4.fa --other-assembly fa/iso1.fa --other-junctions rows/k11_w3.iso1.junctions.tsv --other-places places/k11_w3.iso1.places.tsv
+{"occupied": 302, "empty": 8, "with_introns": 28, "unresolved": 31, "unknown": 1311}
++ [23:22:29] for b in $ASSEMBLIES
++ [23:22:29] '[' a4 = a4 ']'
++ [23:22:29] continue
++ [23:22:29] for b in $ASSEMBLIES
++ [23:22:29] '[' a4 = a4old ']'
++ [23:22:29] annotation=
++ [23:22:29] '[' a4old = ref ']'
++ [23:22:29] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.a4.places.tsv alleles/a4.at_a4old --own-sam flanks/a4.on_a4.sam --other-sam flanks/a4.on_a4old.sam --source-assembly fa/a4.fa --other-assembly fa/a4old.fa --other-junctions rows/k11_w3.a4old.junctions.tsv --other-places places/k11_w3.a4old.places.tsv
+{"occupied": 373, "empty": 0, "with_introns": 0, "unresolved": 9, "unknown": 1298}
++ [23:22:35] for a in $ASSEMBLIES
++ [23:22:35] for b in $ASSEMBLIES
++ [23:22:35] '[' a4old = ref ']'
++ [23:22:35] annotation=
++ [23:22:35] '[' ref = ref ']'
++ [23:22:35] annotation='--annotation ann/fly/fly.junctions.tsv'
++ [23:22:35] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.a4old.places.tsv alleles/a4old.at_ref --own-sam flanks/a4old.on_a4old.sam --other-sam flanks/a4old.on_ref.sam --source-assembly fa/a4old.fa --other-assembly fa/ref.fa --other-junctions rows/k11_w3.ref.junctions.tsv --other-places places/k11_w3.ref.places.tsv --annotation ann/fly/fly.junctions.tsv
+{"occupied": 295, "empty": 7, "with_introns": 31, "unresolved": 32, "unknown": 1004}
++ [23:22:40] for b in $ASSEMBLIES
++ [23:22:40] '[' a4old = iso1 ']'
++ [23:22:40] annotation=
++ [23:22:40] '[' iso1 = ref ']'
++ [23:22:40] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.a4old.places.tsv alleles/a4old.at_iso1 --own-sam flanks/a4old.on_a4old.sam --other-sam flanks/a4old.on_iso1.sam --source-assembly fa/a4old.fa --other-assembly fa/iso1.fa --other-junctions rows/k11_w3.iso1.junctions.tsv --other-places places/k11_w3.iso1.places.tsv
+{"occupied": 295, "empty": 7, "with_introns": 28, "unresolved": 36, "unknown": 1003}
++ [23:22:46] for b in $ASSEMBLIES
++ [23:22:46] '[' a4old = a4 ']'
++ [23:22:46] annotation=
++ [23:22:46] '[' a4 = ref ']'
++ [23:22:46] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.a4old.places.tsv alleles/a4old.at_a4 --own-sam flanks/a4old.on_a4old.sam --other-sam flanks/a4old.on_a4.sam --source-assembly fa/a4old.fa --other-assembly fa/a4.fa --other-junctions rows/k11_w3.a4.junctions.tsv --other-places places/k11_w3.a4.places.tsv
+{"occupied": 373, "empty": 0, "with_introns": 0, "unresolved": 10, "unknown": 986}
++ [23:22:52] for b in $ASSEMBLIES
++ [23:22:52] '[' a4old = a4old ']'
++ [23:22:52] continue
++ [23:22:52] tee -a logs/stepG.seconds.txt
++ [23:22:52] echo 'step G as a whole: 132 seconds'
++ [23:22:52] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/run-specs/004/panel.py choose alleles/a4.at_ref.alleles.tsv alleles/a4.at_iso1.alleles.tsv panel/a4
+{"concordant_empty": 8, "concordant_occupied": 100, "concordant_with_introns": 28, "discordant": 3, "unresolved": 36}
++ [23:22:52] sha256sum panel/a4.panel.tsv
++ [23:22:52] tee logs/stepH.panel.sha256.txt
++ [23:22:52] date -Is
++ [23:22:52] tee logs/stepH.panel.chosen_at.txt
++ [23:22:52] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/run-specs/004/panel.py report panel/a4.panel.tsv alleles/a4.at_a4old.alleles.tsv panel/a4
+{"concordant_empty": {"occupied": 7, "empty": 0, "with_introns": 0, "unresolved": 1, "unknown": 0}, "concordant_occupied": {"occupied": 99, "empty": 0, "with_introns": 0, "unresolved": 0, "unknown": 1}, "concordant_with_introns": {"occupied": 27, "empty": 0, "with_introns": 0, "unresolved": 0, "unknown": 1}, "discordant": {"occupied": 3, "empty": 0, "with_introns": 0, "unresolved": 0, "unknown": 0}, "unresolved": {"occupied": 29, "empty": 0, "with_introns": 0, "unresolved": 7, "unknown": 0}}
++ [23:22:52] set +x

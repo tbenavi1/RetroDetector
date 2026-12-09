@@ -1,0 +1,259 @@
+# Assembly Statistics Report
+# Assembly name:  Dmel_A4_1.0
+# Organism name:  Drosophila melanogaster (fruit fly)
+# Infraspecific name:  strain=A4
+# Sex:  female
+# Taxid:          7227
+# BioSample:      SAMN06628317
+# BioProject:     PRJNA380132
+# Submitter:      University of California, Irvine
+# Date:           2017-09-15
+# Assembly type:  haploid
+# Release type:   major
+# Assembly level: Chromosome
+# Genome representation: full
+# WGS project:    NDWT01
+# Assembly method: WGS v. 8.3rc1; DBG2OLC v. 1
+# Expected final version: Yes
+# Reference guided assembly: GCA_000001215.4
+# Genome coverage: 147.0x
+# Sequencing technology: PacBio
+# GenBank assembly accession: GCA_002300595.1
+#
+## Assembly-Units:
+## GenBank Unit Accession	RefSeq Unit Accession	Assembly-Unit name
+## GCA_002300605.1		Primary Assembly
+## GCA_002300615.1		non-nuclear
+#
+# Statistic Types
+# Statistic	Description
+# component-count	Number of unique components
+# contig-L50	Number of contigs that are longer than, or equal to, the N50 length
+# contig-N50	Contig length at which 50% of total bases in assembly are in contigs of that length or greater
+# contig-count	Number of contigs
+# gc-perc	gc-count/atgc-count as percentage
+# molecule-count	Number of chromosomes and plasmids in full assembly
+# region-count	Number of genomic regions defined in full assembly
+# scaffold-L50	Number of scaffolds that are longer than, or equal to, the N50 length
+# scaffold-N50	Scaffold length at which 50% of total bases in assembly are in scaffolds of that length or greater
+# scaffold-N75	Scaffold length at which 75% of total bases in assembly are in contigs of that length or greater
+# scaffold-N90	scaffold length at which 90% of total bases in assembly are in contigs of that length or greater
+# scaffold-count	Number of scaffolds
+# spanned-gaps	Number of spanned gaps. Spanned gaps are gaps within a scaffold
+# top-level-count	Number of chromosomes or plasmids, unplaced/unlocalized scaffolds, alt-loci scaffolds, and patch scaffolds
+# total-gap-length	Total length of gaps
+# total-length	Total sequence length including bases and gaps
+# ungapped-length	Total length excluding gaps
+# unspanned-gaps	Number of unspanned gaps. Unspanned gaps are gaps between scaffolds
+#
+# Sequence-type Description
+# all	statistic covers all the sequences in the unit-assembly and molecule(s) specified.
+# molecule	statistic covers the specified molecule. molecule-name and molecule-type/loc will be given.
+# unlocalized	statistic covers the sequences assigned to a molecule but with no position. molecule-name and molecule-type/loc will be given.
+# unplaced	statistic covers the sequences not assigned to any molecule in the assembly.
+#
+# unit-name	molecule-name	molecule-type/loc	sequence-type	statistic	value
+all	all	all	all	total-length	144125362
+all	all	all	all	spanned-gaps	34
+all	all	all	all	unspanned-gaps	0
+all	all	all	all	region-count	0
+all	all	all	all	scaffold-count	160
+all	all	all	all	scaffold-N50	25479258
+all	all	all	all	scaffold-L50	3
+all	all	all	all	scaffold-N75	23785505
+all	all	all	all	scaffold-N90	23611144
+all	all	all	all	contig-count	194
+all	all	all	all	contig-N50	22302559
+all	all	all	all	contig-L50	3
+all	all	all	all	total-gap-length	3400
+all	all	all	all	molecule-count	7
+all	all	all	all	top-level-count	160
+all	all	all	all	component-count	160
+all	all	all	all	gc-perc	42
+Primary Assembly	all	all	all	total-length	144107024
+Primary Assembly	all	all	all	ungapped-length	144103624
+Primary Assembly	all	all	all	scaffold-count	159
+Primary Assembly	all	all	all	scaffold-N50	25479258
+Primary Assembly	all	all	all	spanned-gaps	34
+Primary Assembly	all	all	all	unspanned-gaps	0
+Primary Assembly	all	all	all	gc-perc	42
+Primary Assembly	all	all	assembled-molecule	total-length	135505513
+Primary Assembly	all	all	assembled-molecule	ungapped-length	135502113
+Primary Assembly	all	all	assembled-molecule	scaffold-count	6
+Primary Assembly	all	all	assembled-molecule	scaffold-N50	25479258
+Primary Assembly	all	all	assembled-molecule	spanned-gaps	34
+Primary Assembly	all	all	assembled-molecule	unspanned-gaps	0
+Primary Assembly	all	all	assembled-molecule	gc-perc	42
+Primary Assembly	all	all	unlocalized-scaffold	total-length	0
+Primary Assembly	all	all	unlocalized-scaffold	ungapped-length	0
+Primary Assembly	all	all	unlocalized-scaffold	scaffold-count	0
+Primary Assembly	all	all	unlocalized-scaffold	scaffold-N50	0
+Primary Assembly	all	all	unlocalized-scaffold	spanned-gaps	0
+Primary Assembly	all	all	unlocalized-scaffold	unspanned-gaps	0
+Primary Assembly	na	na	unplaced-scaffold	total-length	8601511
+Primary Assembly	na	na	unplaced-scaffold	ungapped-length	8601511
+Primary Assembly	na	na	unplaced-scaffold	scaffold-count	153
+Primary Assembly	na	na	unplaced-scaffold	scaffold-N50	61680
+Primary Assembly	na	na	unplaced-scaffold	spanned-gaps	0
+Primary Assembly	na	na	unplaced-scaffold	unspanned-gaps	0
+Primary Assembly	na	na	unplaced-scaffold	gc-perc	41
+Primary Assembly	X	Chromosome	all	total-length	23611144
+Primary Assembly	X	Chromosome	all	ungapped-length	23610744
+Primary Assembly	X	Chromosome	all	scaffold-count	1
+Primary Assembly	X	Chromosome	all	scaffold-N50	23611144
+Primary Assembly	X	Chromosome	all	spanned-gaps	4
+Primary Assembly	X	Chromosome	all	unspanned-gaps	0
+Primary Assembly	X	Chromosome	all	gc-perc	42.5
+Primary Assembly	X	Chromosome	assembled-molecule	total-length	23611144
+Primary Assembly	X	Chromosome	assembled-molecule	ungapped-length	23610744
+Primary Assembly	X	Chromosome	assembled-molecule	scaffold-count	1
+Primary Assembly	X	Chromosome	assembled-molecule	scaffold-N50	23611144
+Primary Assembly	X	Chromosome	assembled-molecule	spanned-gaps	4
+Primary Assembly	X	Chromosome	assembled-molecule	unspanned-gaps	0
+Primary Assembly	X	Chromosome	assembled-molecule	gc-perc	42.5
+Primary Assembly	X	Chromosome	unlocalized-scaffold	total-length	0
+Primary Assembly	X	Chromosome	unlocalized-scaffold	ungapped-length	0
+Primary Assembly	X	Chromosome	unlocalized-scaffold	scaffold-count	0
+Primary Assembly	X	Chromosome	unlocalized-scaffold	scaffold-N50	0
+Primary Assembly	X	Chromosome	unlocalized-scaffold	spanned-gaps	0
+Primary Assembly	X	Chromosome	unlocalized-scaffold	unspanned-gaps	0
+Primary Assembly	2L	Chromosome	all	total-length	23785505
+Primary Assembly	2L	Chromosome	all	ungapped-length	23784705
+Primary Assembly	2L	Chromosome	all	scaffold-count	1
+Primary Assembly	2L	Chromosome	all	scaffold-N50	23785505
+Primary Assembly	2L	Chromosome	all	spanned-gaps	8
+Primary Assembly	2L	Chromosome	all	unspanned-gaps	0
+Primary Assembly	2L	Chromosome	all	gc-perc	42
+Primary Assembly	2L	Chromosome	assembled-molecule	total-length	23785505
+Primary Assembly	2L	Chromosome	assembled-molecule	ungapped-length	23784705
+Primary Assembly	2L	Chromosome	assembled-molecule	scaffold-count	1
+Primary Assembly	2L	Chromosome	assembled-molecule	scaffold-N50	23785505
+Primary Assembly	2L	Chromosome	assembled-molecule	spanned-gaps	8
+Primary Assembly	2L	Chromosome	assembled-molecule	unspanned-gaps	0
+Primary Assembly	2L	Chromosome	assembled-molecule	gc-perc	42
+Primary Assembly	2L	Chromosome	unlocalized-scaffold	total-length	0
+Primary Assembly	2L	Chromosome	unlocalized-scaffold	ungapped-length	0
+Primary Assembly	2L	Chromosome	unlocalized-scaffold	scaffold-count	0
+Primary Assembly	2L	Chromosome	unlocalized-scaffold	scaffold-N50	0
+Primary Assembly	2L	Chromosome	unlocalized-scaffold	spanned-gaps	0
+Primary Assembly	2L	Chromosome	unlocalized-scaffold	unspanned-gaps	0
+Primary Assembly	2R	Chromosome	all	total-length	25479258
+Primary Assembly	2R	Chromosome	all	ungapped-length	25478158
+Primary Assembly	2R	Chromosome	all	scaffold-count	1
+Primary Assembly	2R	Chromosome	all	scaffold-N50	25479258
+Primary Assembly	2R	Chromosome	all	spanned-gaps	11
+Primary Assembly	2R	Chromosome	all	unspanned-gaps	0
+Primary Assembly	2R	Chromosome	all	gc-perc	42.5
+Primary Assembly	2R	Chromosome	assembled-molecule	total-length	25479258
+Primary Assembly	2R	Chromosome	assembled-molecule	ungapped-length	25478158
+Primary Assembly	2R	Chromosome	assembled-molecule	scaffold-count	1
+Primary Assembly	2R	Chromosome	assembled-molecule	scaffold-N50	25479258
+Primary Assembly	2R	Chromosome	assembled-molecule	spanned-gaps	11
+Primary Assembly	2R	Chromosome	assembled-molecule	unspanned-gaps	0
+Primary Assembly	2R	Chromosome	assembled-molecule	gc-perc	42.5
+Primary Assembly	2R	Chromosome	unlocalized-scaffold	total-length	0
+Primary Assembly	2R	Chromosome	unlocalized-scaffold	ungapped-length	0
+Primary Assembly	2R	Chromosome	unlocalized-scaffold	scaffold-count	0
+Primary Assembly	2R	Chromosome	unlocalized-scaffold	scaffold-N50	0
+Primary Assembly	2R	Chromosome	unlocalized-scaffold	spanned-gaps	0
+Primary Assembly	2R	Chromosome	unlocalized-scaffold	unspanned-gaps	0
+Primary Assembly	3L	Chromosome	all	total-length	29305389
+Primary Assembly	3L	Chromosome	all	ungapped-length	29305189
+Primary Assembly	3L	Chromosome	all	scaffold-count	1
+Primary Assembly	3L	Chromosome	all	scaffold-N50	29305389
+Primary Assembly	3L	Chromosome	all	spanned-gaps	2
+Primary Assembly	3L	Chromosome	all	unspanned-gaps	0
+Primary Assembly	3L	Chromosome	all	gc-perc	41
+Primary Assembly	3L	Chromosome	assembled-molecule	total-length	29305389
+Primary Assembly	3L	Chromosome	assembled-molecule	ungapped-length	29305189
+Primary Assembly	3L	Chromosome	assembled-molecule	scaffold-count	1
+Primary Assembly	3L	Chromosome	assembled-molecule	scaffold-N50	29305389
+Primary Assembly	3L	Chromosome	assembled-molecule	spanned-gaps	2
+Primary Assembly	3L	Chromosome	assembled-molecule	unspanned-gaps	0
+Primary Assembly	3L	Chromosome	assembled-molecule	gc-perc	41
+Primary Assembly	3L	Chromosome	unlocalized-scaffold	total-length	0
+Primary Assembly	3L	Chromosome	unlocalized-scaffold	ungapped-length	0
+Primary Assembly	3L	Chromosome	unlocalized-scaffold	scaffold-count	0
+Primary Assembly	3L	Chromosome	unlocalized-scaffold	scaffold-N50	0
+Primary Assembly	3L	Chromosome	unlocalized-scaffold	spanned-gaps	0
+Primary Assembly	3L	Chromosome	unlocalized-scaffold	unspanned-gaps	0
+Primary Assembly	3R	Chromosome	all	total-length	31815305
+Primary Assembly	3R	Chromosome	all	ungapped-length	31814505
+Primary Assembly	3R	Chromosome	all	scaffold-count	1
+Primary Assembly	3R	Chromosome	all	scaffold-N50	31815305
+Primary Assembly	3R	Chromosome	all	spanned-gaps	8
+Primary Assembly	3R	Chromosome	all	unspanned-gaps	0
+Primary Assembly	3R	Chromosome	all	gc-perc	42.5
+Primary Assembly	3R	Chromosome	assembled-molecule	total-length	31815305
+Primary Assembly	3R	Chromosome	assembled-molecule	ungapped-length	31814505
+Primary Assembly	3R	Chromosome	assembled-molecule	scaffold-count	1
+Primary Assembly	3R	Chromosome	assembled-molecule	scaffold-N50	31815305
+Primary Assembly	3R	Chromosome	assembled-molecule	spanned-gaps	8
+Primary Assembly	3R	Chromosome	assembled-molecule	unspanned-gaps	0
+Primary Assembly	3R	Chromosome	assembled-molecule	gc-perc	42.5
+Primary Assembly	3R	Chromosome	unlocalized-scaffold	total-length	0
+Primary Assembly	3R	Chromosome	unlocalized-scaffold	ungapped-length	0
+Primary Assembly	3R	Chromosome	unlocalized-scaffold	scaffold-count	0
+Primary Assembly	3R	Chromosome	unlocalized-scaffold	scaffold-N50	0
+Primary Assembly	3R	Chromosome	unlocalized-scaffold	spanned-gaps	0
+Primary Assembly	3R	Chromosome	unlocalized-scaffold	unspanned-gaps	0
+Primary Assembly	4	Chromosome	all	total-length	1508912
+Primary Assembly	4	Chromosome	all	ungapped-length	1508812
+Primary Assembly	4	Chromosome	all	scaffold-count	1
+Primary Assembly	4	Chromosome	all	scaffold-N50	1508912
+Primary Assembly	4	Chromosome	all	spanned-gaps	1
+Primary Assembly	4	Chromosome	all	unspanned-gaps	0
+Primary Assembly	4	Chromosome	all	gc-perc	34.5
+Primary Assembly	4	Chromosome	assembled-molecule	total-length	1508912
+Primary Assembly	4	Chromosome	assembled-molecule	ungapped-length	1508812
+Primary Assembly	4	Chromosome	assembled-molecule	scaffold-count	1
+Primary Assembly	4	Chromosome	assembled-molecule	scaffold-N50	1508912
+Primary Assembly	4	Chromosome	assembled-molecule	spanned-gaps	1
+Primary Assembly	4	Chromosome	assembled-molecule	unspanned-gaps	0
+Primary Assembly	4	Chromosome	assembled-molecule	gc-perc	34.5
+Primary Assembly	4	Chromosome	unlocalized-scaffold	total-length	0
+Primary Assembly	4	Chromosome	unlocalized-scaffold	ungapped-length	0
+Primary Assembly	4	Chromosome	unlocalized-scaffold	scaffold-count	0
+Primary Assembly	4	Chromosome	unlocalized-scaffold	scaffold-N50	0
+Primary Assembly	4	Chromosome	unlocalized-scaffold	spanned-gaps	0
+Primary Assembly	4	Chromosome	unlocalized-scaffold	unspanned-gaps	0
+non-nuclear	all	all	all	total-length	18338
+non-nuclear	all	all	all	ungapped-length	18338
+non-nuclear	all	all	all	scaffold-count	1
+non-nuclear	all	all	all	scaffold-N50	18338
+non-nuclear	all	all	all	spanned-gaps	0
+non-nuclear	all	all	all	unspanned-gaps	0
+non-nuclear	all	all	all	gc-perc	18.5
+non-nuclear	all	all	assembled-molecule	total-length	18338
+non-nuclear	all	all	assembled-molecule	ungapped-length	18338
+non-nuclear	all	all	assembled-molecule	scaffold-count	1
+non-nuclear	all	all	assembled-molecule	scaffold-N50	18338
+non-nuclear	all	all	assembled-molecule	spanned-gaps	0
+non-nuclear	all	all	assembled-molecule	unspanned-gaps	0
+non-nuclear	all	all	assembled-molecule	gc-perc	18.5
+non-nuclear	all	all	unlocalized-scaffold	total-length	0
+non-nuclear	all	all	unlocalized-scaffold	ungapped-length	0
+non-nuclear	all	all	unlocalized-scaffold	scaffold-count	0
+non-nuclear	all	all	unlocalized-scaffold	scaffold-N50	0
+non-nuclear	all	all	unlocalized-scaffold	spanned-gaps	0
+non-nuclear	all	all	unlocalized-scaffold	unspanned-gaps	0
+non-nuclear	MT	Mitochondrion	all	total-length	18338
+non-nuclear	MT	Mitochondrion	all	ungapped-length	18338
+non-nuclear	MT	Mitochondrion	all	scaffold-count	1
+non-nuclear	MT	Mitochondrion	all	scaffold-N50	18338
+non-nuclear	MT	Mitochondrion	all	spanned-gaps	0
+non-nuclear	MT	Mitochondrion	all	unspanned-gaps	0
+non-nuclear	MT	Mitochondrion	all	gc-perc	18.5
+non-nuclear	MT	Mitochondrion	assembled-molecule	total-length	18338
+non-nuclear	MT	Mitochondrion	assembled-molecule	ungapped-length	18338
+non-nuclear	MT	Mitochondrion	assembled-molecule	scaffold-count	1
+non-nuclear	MT	Mitochondrion	assembled-molecule	scaffold-N50	18338
+non-nuclear	MT	Mitochondrion	assembled-molecule	spanned-gaps	0
+non-nuclear	MT	Mitochondrion	assembled-molecule	unspanned-gaps	0
+non-nuclear	MT	Mitochondrion	assembled-molecule	gc-perc	18.5
+non-nuclear	MT	Mitochondrion	unlocalized-scaffold	total-length	0
+non-nuclear	MT	Mitochondrion	unlocalized-scaffold	ungapped-length	0
+non-nuclear	MT	Mitochondrion	unlocalized-scaffold	scaffold-count	0
+non-nuclear	MT	Mitochondrion	unlocalized-scaffold	scaffold-N50	0
+non-nuclear	MT	Mitochondrion	unlocalized-scaffold	spanned-gaps	0
+non-nuclear	MT	Mitochondrion	unlocalized-scaffold	unspanned-gaps	0

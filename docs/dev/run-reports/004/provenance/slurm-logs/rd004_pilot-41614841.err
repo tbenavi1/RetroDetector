@@ -1,0 +1,115 @@
+host=g-h-1-8-09 job=41614841 array=none task=none threads=32 start=2026-12-08T14:56:52-07:00
++ [14:56:52] echo THREADS=32
++ [14:56:52] tee logs/pilot.threads.txt
++ [14:56:52] awk '/^>/{n++} n%100==1' ann/fly/fly.multiexon.fa
++ [14:56:52] grep -c '>' pilot/tx.fa
++ [14:56:52] for seeds in "15 5" "13 5" "11 3" "9 3"
++ [14:56:52] set -- 15 5
++ [14:56:52] name=k15_w5
++ [14:56:52] samtools view -b -o pilot/k15_w5.bam -
++ [14:56:52] /usr/bin/time -v -o logs/pilot.k15_w5.minimap2.time minimap2 -a -x splice -k 15 -w 5 --eqx -P -t 32 fa/ref.fa pilot/tx.fa
+[M::mm_idx_gen::3.018*1.30] collected minimizers
+[M::mm_idx_gen::3.153*2.57] sorted minimizers
+[M::main::3.153*2.57] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::3.705*2.33] mid_occ = 117
+[M::mm_idx_stat] kmer size: 15; skip: 5; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::4.122*2.20] distinct minimizers: 32592763 (82.54% are singletons); average occurrences: 1.493; average spacing: 2.954; total length: 143726002
+[M::worker_pipeline::5.278*2.55] mapped 293 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 15 -w 5 --eqx -P -t 32 fa/ref.fa pilot/tx.fa
+[M::main] Real time: 5.310 sec; CPU: 13.508 sec; Peak RSS: 3.678 GB
++ [14:56:57] samtools view -h pilot/k15_w5.bam
++ [14:56:57] /usr/bin/time -v -o logs/pilot.k15_w5.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv pilot/rows.k15_w5 --annotated-assembly
++ [14:56:59] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv pilot/rows.k15_w5.junctions.tsv pilot/summary.k15_w5
+{"rows": 1700, "rows_by_state": {"intron_like": 1672, "no_intron": 7, "other_gap": 21}}
++ [14:57:00] for seeds in "15 5" "13 5" "11 3" "9 3"
++ [14:57:00] set -- 13 5
++ [14:57:00] name=k13_w5
++ [14:57:00] samtools view -b -o pilot/k13_w5.bam -
++ [14:57:00] /usr/bin/time -v -o logs/pilot.k13_w5.minimap2.time minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 32 fa/ref.fa pilot/tx.fa
+[M::mm_idx_gen::2.870*1.35] collected minimizers
+[M::mm_idx_gen::2.995*2.57] sorted minimizers
+[M::main::2.995*2.57] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::3.289*2.43] mid_occ = 193
+[M::mm_idx_stat] kmer size: 13; skip: 5; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::3.493*2.34] distinct minimizers: 13249777 (39.73% are singletons); average occurrences: 3.690; average spacing: 2.940; total length: 143726002
+[M::worker_pipeline::5.677*3.18] mapped 293 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 32 fa/ref.fa pilot/tx.fa
+[M::main] Real time: 5.711 sec; CPU: 18.084 sec; Peak RSS: 5.567 GB
++ [14:57:06] /usr/bin/time -v -o logs/pilot.k13_w5.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv pilot/rows.k13_w5 --annotated-assembly
++ [14:57:06] samtools view -h pilot/k13_w5.bam
++ [14:57:07] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv pilot/rows.k13_w5.junctions.tsv pilot/summary.k13_w5
+{"rows": 1692, "rows_by_state": {"intron_like": 1669, "no_intron": 8, "other_gap": 15}}
++ [14:57:08] for seeds in "15 5" "13 5" "11 3" "9 3"
++ [14:57:08] set -- 11 3
++ [14:57:08] name=k11_w3
++ [14:57:08] samtools view -b -o pilot/k11_w3.bam -
++ [14:57:08] /usr/bin/time -v -o logs/pilot.k11_w3.minimap2.time minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 32 fa/ref.fa pilot/tx.fa
+[M::mm_idx_gen::3.427*1.40] collected minimizers
+[M::mm_idx_gen::3.662*3.28] sorted minimizers
+[M::main::3.662*3.28] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::3.694*3.26] mid_occ = 1654
+[M::mm_idx_stat] kmer size: 11; skip: 3; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::3.715*3.24] distinct minimizers: 1772743 (2.64% are singletons); average occurrences: 40.898; average spacing: 1.982; total length: 143726002
+[M::worker_pipeline::343.925*17.70] mapped 293 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 32 fa/ref.fa pilot/tx.fa
+[M::main] Real time: 344.060 sec; CPU: 6087.525 sec; Peak RSS: 50.328 GB
++ [15:02:52] /usr/bin/time -v -o logs/pilot.k11_w3.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv pilot/rows.k11_w3 --annotated-assembly
++ [15:02:52] samtools view -h pilot/k11_w3.bam
++ [15:02:54] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv pilot/rows.k11_w3.junctions.tsv pilot/summary.k11_w3
+{"rows": 1703, "rows_by_state": {"intron_like": 1673, "no_intron": 7, "other_gap": 23}}
++ [15:02:55] for seeds in "15 5" "13 5" "11 3" "9 3"
++ [15:02:55] set -- 9 3
++ [15:02:55] name=k9_w3
++ [15:02:55] samtools view -b -o pilot/k9_w3.bam -
++ [15:02:55] /usr/bin/time -v -o logs/pilot.k9_w3.minimap2.time minimap2 -a -x splice -k 9 -w 3 --eqx -P -t 32 fa/ref.fa pilot/tx.fa
+[M::mm_idx_gen::3.486*1.39] collected minimizers
+[M::mm_idx_gen::3.762*3.41] sorted minimizers
+[M::main::3.762*3.41] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::3.767*3.40] mid_occ = 18327
+[M::mm_idx_stat] kmer size: 9; skip: 3; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::3.770*3.40] distinct minimizers: 112910 (0.00% are singletons); average occurrences: 650.763; average spacing: 1.956; total length: 143726002
+[M::worker_pipeline::2060.965*24.90] mapped 293 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 9 -w 3 --eqx -P -t 32 fa/ref.fa pilot/tx.fa
+[M::main] Real time: 2061.114 sec; CPU: 51309.899 sec; Peak RSS: 34.799 GB
++ [15:37:16] samtools view -h pilot/k9_w3.bam
++ [15:37:16] /usr/bin/time -v -o logs/pilot.k9_w3.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv pilot/rows.k9_w3 --annotated-assembly
++ [15:37:17] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv pilot/rows.k9_w3.junctions.tsv pilot/summary.k9_w3
+{"rows": 1711, "rows_by_state": {"intron_like": 1671, "no_intron": 13, "other_gap": 27}}
++ [15:37:19] tee logs/pilot.bases.tsv
+++ [15:37:19] grep -c '>' ann/fly/fly.multiexon.fa
++ [15:37:19] printf 'transcripts_all\t%s\n' 29234
+++ [15:37:19] bases ann/fly/fly.multiexon.fa
+++ [15:37:19] awk '!/^>/{n+=length($0)} END{print n+0}' ann/fly/fly.multiexon.fa
++ [15:37:19] printf 'bases_all\t%s\n' 87107904
+++ [15:37:19] grep -c '>' pilot/tx.fa
++ [15:37:19] printf 'transcripts_pilot\t%s\n' 293
+++ [15:37:19] bases pilot/tx.fa
+++ [15:37:19] awk '!/^>/{n+=length($0)} END{print n+0}' pilot/tx.fa
++ [15:37:19] printf 'bases_pilot\t%s\n' 826677
++ [15:37:19] printf 'setting\tbam_records\tbam_bytes\tjunction_rows\n'
++ [15:37:19] for name in k15_w5 k13_w5 k11_w3 k9_w3
+++ [15:37:19] samtools view -c pilot/k15_w5.bam
+++ [15:37:19] stat -c %s pilot/k15_w5.bam
+++ [15:37:19] wc -l
++ [15:37:19] printf '%s\t%s\t%s\t%s\n' k15_w5 514 51614 1700
++ [15:37:19] for name in k15_w5 k13_w5 k11_w3 k9_w3
+++ [15:37:19] samtools view -c pilot/k13_w5.bam
+++ [15:37:19] stat -c %s pilot/k13_w5.bam
+++ [15:37:19] wc -l
++ [15:37:19] printf '%s\t%s\t%s\t%s\n' k13_w5 512 52518 1692
++ [15:37:19] for name in k15_w5 k13_w5 k11_w3 k9_w3
+++ [15:37:19] samtools view -c pilot/k11_w3.bam
+++ [15:37:19] stat -c %s pilot/k11_w3.bam
+++ [15:37:19] wc -l
++ [15:37:19] printf '%s\t%s\t%s\t%s\n' k11_w3 864 79710 1703
++ [15:37:19] for name in k15_w5 k13_w5 k11_w3 k9_w3
+++ [15:37:19] samtools view -c pilot/k9_w3.bam
+++ [15:37:19] stat -c %s pilot/k9_w3.bam
+++ [15:37:19] wc -l
++ [15:37:19] printf '%s\t%s\t%s\t%s\n' k9_w3 875 102536 1711
++ [15:37:19] cat logs/pilot.counts.tsv
++ [15:37:19] set +x

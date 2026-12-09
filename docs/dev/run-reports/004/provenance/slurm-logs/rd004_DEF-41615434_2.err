@@ -1,0 +1,32 @@
+host=g-c-1-4-33 job=41615766 array=41615434 task=2 threads=32 start=2026-12-08T15:27:58-07:00
+++ [15:27:58] sed -n 2p /scratch/rranallo-benavidez/retrodetector-work/run004/hpc/run/def_tasks.tsv
++ [15:27:58] set -- 11 3 iso1
++ [15:27:58] name=k11_w3
++ [15:27:58] a=iso1
+++ [15:27:58] hostname
++ [15:27:58] echo 'k11_w3 iso1 THREADS=32 job=41615434_2 host=g-c-1-4-33'
++ [15:27:58] /usr/bin/time -v -o logs/k11_w3.iso1.minimap2.time minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 32 fa/iso1.fa ann/fly/fly.multiexon.fa
++ [15:27:58] samtools view -b -o aln/k11_w3.iso1.bam -
+[M::mm_idx_gen::3.862*1.46] collected minimizers
+[M::mm_idx_gen::4.134*3.36] sorted minimizers
+[M::main::4.134*3.36] loaded/built the index for 211 target sequence(s)
+[M::mm_mapopt_update::4.160*3.35] mid_occ = 4859
+[M::mm_idx_stat] kmer size: 11; skip: 3; is_hpc: 0; #seq: 211
+[M::mm_idx_stat::4.181*3.34] distinct minimizers: 1772968 (2.62% are singletons); average occurrences: 48.278; average spacing: 1.969; total length: 168557140
+[M::worker_pipeline::24876.548*31.45] mapped 29234 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 32 fa/iso1.fa ann/fly/fly.multiexon.fa
+[M::main] Real time: 24876.629 sec; CPU: 782373.388 sec; Peak RSS: 82.317 GB
++ [22:22:35] annotated=
++ [22:22:35] '[' iso1 = ref ']'
++ [22:22:35] samtools view -h aln/k11_w3.iso1.bam
++ [22:22:35] /usr/bin/time -v -o logs/k11_w3.iso1.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv rows/k11_w3.iso1
++ [22:23:09] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv rows/k11_w3.iso1.junctions.tsv summary/k11_w3.iso1
+{"rows": 177167, "rows_by_state": {"intron_like": 169538, "no_intron": 4294, "other_gap": 3335}}
++ [22:23:10] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py places rows/k11_w3.iso1.junctions.tsv fa/iso1.fa places/k11_w3.iso1 --name iso1
+1693 places, 3375 flanks written
+++ [22:23:11] samtools view -c aln/k11_w3.iso1.bam
+++ [22:23:12] stat -c %s aln/k11_w3.iso1.bam
+++ [22:23:12] wc -l
++ [22:23:12] printf '%s\t%s\t%s\t%s\t%s\n' k11_w3 iso1 161276 16771278 177167
++ [22:23:12] set +x

@@ -1,0 +1,41 @@
+{
+  "places": 1693,
+  "states": {
+    "occupied": 306,
+    "empty": 12,
+    "with_introns": 0,
+    "unresolved": 25,
+    "unknown": 1350
+  },
+  "reasons": {
+    "unknown:left_flank_at_contig_end": 6,
+    "unknown:left_flank_not_placed": 22,
+    "unknown:left_flank_not_placed_in_source": 212,
+    "unknown:left_flank_not_unique": 4,
+    "unknown:left_flank_not_unique_in_source": 971,
+    "unknown:right_flank_not_placed": 8,
+    "unknown:right_flank_not_unique": 2,
+    "unknown:right_flank_not_unique_in_source": 125,
+    "unresolved:junctions_in_other_and_size_differs": 4,
+    "unresolved:not_the_source_with_one_stretch_left_out": 1,
+    "unresolved:place_in_other_at_empty_site": 1,
+    "unresolved:sequence_in_other_without_junction_rows": 18,
+    "unresolved:size_differs": 1
+  },
+  "settings": {
+    "min_placed": 200,
+    "max_inner_clip": 20,
+    "min_identity": 0.9,
+    "rival_share": 0.5,
+    "rival_identity": 0.8,
+    "same_tolerance": 30,
+    "max_extra": 200,
+    "max_overhang": 100,
+    "min_length": 60,
+    "word": 15,
+    "min_shared": 0.5,
+    "max_shared_empty": 0.1,
+    "min_explained": 0.8,
+    "same_score": 10
+  }
+}

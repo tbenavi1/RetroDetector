@@ -1,0 +1,50 @@
+iso1 GCA_042606445.1 md5 NCBI=05afb3b57d2b9468a0cc71a891f1cfe2 downloaded=05afb3b57d2b9468a0cc71a891f1cfe2
+a4 GCA_042606465.1 md5 NCBI=3b7c9a96e6416f8fbbdd8cb9ea745da1 downloaded=3b7c9a96e6416f8fbbdd8cb9ea745da1
+a4old GCA_002300595.1 md5 NCBI=5d90400ca1d0777640c0f649703210e9 downloaded=5d90400ca1d0777640c0f649703210e9
+/scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz: OK
+/scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz: OK
+4e14dbd8ea213a19ebf27057ab62a57ca83951e79ae0c2501ae4c460b7c3d415  fa/ref.fa
+082d0fd6b2b8304c38a1e9d13b0edde2b637a4c97c2baf78d1da95252fc0e8c1  fa/iso1.fa
+e2eda9c91c02b765190d066ba24fd68e761003df2991324cff6e936f97c27a38  fa/a4.fa
+34e801a5d6e7eb8f111f38d755350f832fed56fbe4d0275d3615e53c564d417a  fa/a4old.fa
+9211ac6f14963d380f57e69c2103d1f943e6811f8b483d8ae9191a82c8940a64  downloads/a4/GCA_042606465.1_ASM4260646v1_genomic.fna.gz
+d4bb9218be9ecc3c27626dfc328a11adb4369875c3d6b42b81b97a254c5eb8cd  downloads/a4old/GCA_002300595.1_Dmel_A4_1.0_genomic.fna.gz
+8a49f5631f61e3f4e069e99784cb4796b3dca803fa05062fdde00be4cc25df3a  downloads/iso1/GCA_042606445.1_ASM4260644v1_genomic.fna.gz
+e69e907b5e87ce756236dcef93e82001cfd08f1a0ed5f22e36cbbd3a87ebc57d  /scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.fna.gz
+3eb27f65bb48208006ffc4e5d556dfb6a5e4df37b6e340985bb476d75b57f8aa  /scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz
+name	sequences	total_length	n_bases	sequences_with_n	other_characters	longest_sequence
+ref	1870	143726002	1152978	193	0	32079331
+iso1	211	168557140	24000	6	0	34070894
+a4	258	170239231	18000	5	0	34418861
+a4old	160	144125362	3400	6	0	31815305
+total 619861
+-rw-r--r-- 1 rranallo-benavidez domain users 172393178 Dec  8 14:52 a4.fa
+-rw-r--r-- 1 rranallo-benavidez domain users      6791 Dec  8 14:53 a4.fa.sequences.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users 145940863 Dec  8 14:53 a4old.fa
+-rw-r--r-- 1 rranallo-benavidez domain users      3722 Dec  8 14:53 a4old.fa.sequences.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users 170685809 Dec  8 14:52 iso1.fa
+-rw-r--r-- 1 rranallo-benavidez domain users      5558 Dec  8 14:53 iso1.fa.sequences.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users 145657746 Dec  8 14:53 ref.fa
+-rw-r--r-- 1 rranallo-benavidez domain users     41730 Dec  8 14:53 ref.fa.sequences.tsv
+STEP_A_DONE
+Wrote 29234 multi-exon transcripts and 154743 junctions from 17561 genes to ann/fly. Single-exon transcripts (no junction signal): 6123.
+Left out 9: exons are on both strands
+Transcripts left out: 9 of 35366 (0.0%).
+Distinct introns: 60237. With GT-AG, GC-AG, or AT-AC ends: 99.8%. Introns of 10 bp or shorter: 0.
+ann:
+total 0
+drwxr-xr-x 2 rranallo-benavidez domain users 4096 Dec  8 14:53 fly
+
+ann/fly:
+total 105520
+-rw-r--r-- 1 rranallo-benavidez domain users 10500253 Dec  8 14:53 fly.junctions.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users 90610944 Dec  8 14:53 fly.multiexon.fa
+-rw-r--r-- 1 rranallo-benavidez domain users      362 Dec  8 14:53 fly.skipped.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users     1063 Dec  8 14:53 fly.summary.json
+-rw-r--r-- 1 rranallo-benavidez domain users  6938040 Dec  8 14:53 fly.transcripts.tsv
+transcripts expected 35357 found 35357 same
+multi_exon_transcripts expected 29234 found 29234 same
+junctions expected 154743 found 154743 same
+distinct_introns expected 60237 found 60237 same
+2026-12-08T14:53:39-07:00
+STEP_AB_COMMANDS_DONE

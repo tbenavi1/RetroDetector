@@ -1,0 +1,8 @@
+setup=41614215 step0=41614216
+setup(attempt 2)=41614243 step0=41614244 (41614216, the first step0, never ran: its dependency failed)
+stepAB=41614840 pilot=41614841
+DEF k11_w3 array=41615434 (tasks 1 ref, 2 iso1, 3 a4, 4 a4old; 32 cpus, 384G, 2 days)
+GH=41615459 (after DEF array 41615434; BOTH_SETTINGS=no: k9_w3 pilot alignment had run 837 s unfinished at 15:16:52, limit 820 s)
+DEF extra settings array=41616794 (tasks 5-8 k13_w5, 9-12 k15_w5, in the order ref iso1 a4 a4old; 8 cpus, 32G, 8 h). Asked for by the user on 2026-12-08; not in the specification.
+extraK=41617385 (k13_w5 on ref with -K 20M and -K 2M, 8 threads; outside the specification)
+checksums=41627062

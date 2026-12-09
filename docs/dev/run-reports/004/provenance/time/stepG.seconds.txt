@@ -1,0 +1,2 @@
+step G alignments: 61 seconds
+step G as a whole: 132 seconds

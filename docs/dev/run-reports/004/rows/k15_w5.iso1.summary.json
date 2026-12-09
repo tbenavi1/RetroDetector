@@ -1,0 +1,25 @@
+{
+  "flank": 30,
+  "min_aligned": 20,
+  "max_gap": 10,
+  "max_shift": 10,
+  "min_flank_identity": 0.6,
+  "annotated_assembly": false,
+  "transcripts_in_the_junction_table": 29234,
+  "alignments": 91148,
+  "alignments_covering_no_junction": 51522,
+  "junctions": 154743,
+  "junctions_uninformative": 0,
+  "junctions_with_a_place_without_the_intron": 718,
+  "junctions_without_a_row": 395,
+  "places_left_out_for_the_identity_of_a_flank": 887,
+  "records": 91165,
+  "rows_already_seen_in_another_alignment": 5121,
+  "unmapped_records": 17,
+  "rows": 164003,
+  "rows_by_state": {
+    "intron_like": 160053,
+    "no_intron": 2214,
+    "other_gap": 1736
+  }
+}

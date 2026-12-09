@@ -1,0 +1,4 @@
+Wrote 29234 multi-exon transcripts and 154743 junctions from 17561 genes to ann/fly. Single-exon transcripts (no junction signal): 6123.
+Left out 9: exons are on both strands
+Transcripts left out: 9 of 35366 (0.0%).
+Distinct introns: 60237. With GT-AG, GC-AG, or AT-AC ends: 99.8%. Introns of 10 bp or shorter: 0.

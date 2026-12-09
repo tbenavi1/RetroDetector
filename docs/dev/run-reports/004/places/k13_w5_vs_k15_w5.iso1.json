@@ -1,0 +1,12 @@
+{
+  "first": "places/k13_w5.iso1.places.tsv",
+  "second": "places/k15_w5.iso1.places.tsv",
+  "places_first": 1573,
+  "shared_first": 1143,
+  "only_first": 430,
+  "junctions_in_places_only_first": 453,
+  "places_second": 1210,
+  "shared_second": 1145,
+  "only_second": 65,
+  "junctions_in_places_only_second": 66
+}

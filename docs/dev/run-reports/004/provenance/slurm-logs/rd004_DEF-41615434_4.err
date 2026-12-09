@@ -1,0 +1,32 @@
+host=g-c-1-4-32 job=41615434 array=41615434 task=4 threads=32 start=2026-12-08T15:28:58-07:00
+++ [15:28:58] sed -n 4p /scratch/rranallo-benavidez/retrodetector-work/run004/hpc/run/def_tasks.tsv
++ [15:28:58] set -- 11 3 a4old
++ [15:28:58] name=k11_w3
++ [15:28:58] a=a4old
+++ [15:28:58] hostname
++ [15:28:58] echo 'k11_w3 a4old THREADS=32 job=41615434_4 host=g-c-1-4-32'
++ [15:28:58] samtools view -b -o aln/k11_w3.a4old.bam -
++ [15:28:58] /usr/bin/time -v -o logs/k11_w3.a4old.minimap2.time minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 32 fa/a4old.fa ann/fly/fly.multiexon.fa
+[M::mm_idx_gen::3.382*1.35] collected minimizers
+[M::mm_idx_gen::3.610*3.19] sorted minimizers
+[M::main::3.610*3.19] loaded/built the index for 160 target sequence(s)
+[M::mm_mapopt_update::3.644*3.17] mid_occ = 2078
+[M::mm_idx_stat] kmer size: 11; skip: 3; is_hpc: 0; #seq: 160
+[M::mm_idx_stat::3.665*3.16] distinct minimizers: 1772095 (2.67% are singletons); average occurrences: 41.365; average spacing: 1.966; total length: 144125362
+[M::worker_pipeline::18203.465*31.29] mapped 29234 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 32 fa/a4old.fa ann/fly/fly.multiexon.fa
+[M::main] Real time: 18203.598 sec; CPU: 569530.218 sec; Peak RSS: 78.152 GB
++ [20:32:22] annotated=
++ [20:32:22] '[' a4old = ref ']'
++ [20:32:22] samtools view -h aln/k11_w3.a4old.bam
++ [20:32:22] /usr/bin/time -v -o logs/k11_w3.a4old.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv rows/k11_w3.a4old
++ [20:32:51] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv rows/k11_w3.a4old.junctions.tsv summary/k11_w3.a4old
+{"rows": 170400, "rows_by_state": {"intron_like": 162052, "no_intron": 4104, "other_gap": 4244}}
++ [20:32:53] python /scratch/rranallo-benavidez/retrodetector-work/run004/RetroDetector/docs/dev/truth-sets/locus_alleles.py places rows/k11_w3.a4old.junctions.tsv fa/a4old.fa places/k11_w3.a4old --name a4old
+1369 places, 2716 flanks written
+++ [20:32:54] samtools view -c aln/k11_w3.a4old.bam
+++ [20:32:54] stat -c %s aln/k11_w3.a4old.bam
+++ [20:32:54] wc -l
++ [20:32:54] printf '%s\t%s\t%s\t%s\t%s\n' k11_w3 a4old 122207 14621394 170400
++ [20:32:54] set +x

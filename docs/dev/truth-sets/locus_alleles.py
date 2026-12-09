@@ -49,9 +49,10 @@ prepare-annotation``, given when B is the assembly the annotation belongs to.
     assembly are one place, with every transcript and junction in ``members``, written
     ``transcript:junction,junction`` and joined by ``;``. ``member_strands`` is written
     the same way and gives, in place of each junction's number, the strand of its rows
-    in the place (``+``, ``-``, or ``+-``). ``junctions`` and ``introns``
-    count the junctions of the transcript with the most junctions in the place, and
-    the annotated length of their introns together.
+    in the place (``+``, ``-``, or ``+-``). ``member_introns`` gives the annotated
+    length of its intron. ``junctions`` and ``introns`` describe the place by the
+    transcript with the most junctions in it: their number, and the annotated length
+    of their introns together. Nothing is decided from those two.
     ``junctions_with_introns_in_alignment`` is 0 when the alignments show no junction
     with its intron, as for a copy, and more for an intron lost at a gene that has
     other introns.
@@ -66,9 +67,9 @@ prepare-annotation``, given when B is the assembly the annotation belongs to.
     it its two ends, its flanks, and its strand. A row that is set aside and overlaps
     such a place is named with it (in ``members``, and again in ``members_set_aside``)
     and changes nothing about it. It does not lengthen the place, it cannot join two
-    places into one, and its strand is not the place's. ``junctions_not_set_aside`` and
-    ``introns_not_set_aside`` count the junctions that make the place and their introns,
-    for the transcript that has the most of them, and ``set_aside`` is a dot.
+    places into one, and its strand is not the place's. ``junctions_not_set_aside``
+    counts the junctions that make the place, for the transcript that has the most of
+    them, and ``set_aside`` is a dot.
 
     The rows that are set aside and overlap no such place make places among themselves,
     with ``short_adjacent_exon`` in ``set_aside``. Such a place is compared like any
@@ -111,10 +112,12 @@ state is given only when they agree:
     ``size_fits`` lists every state that the number fits, and can list two.
     ``occupied``: as many bases as A, within ``--same-tolerance`` (30, or 5% of the
     place if that is more). ``with_introns``: as many as A and the annotated introns of
-    the place's junctions together, within 20% of the introns or 20 bases, plus the
-    tolerance. A junction that is set aside may lack its intron in A or only seem to,
-    so the introns of all junctions and the introns of those that are not set aside
-    are both tried. ``empty``: fewer than A by about the length of the place. The difference
+    one transcript's junctions in the place together, within 20% of the introns or 20
+    bases, plus the tolerance. Each transcript is tried by itself, and only if it has
+    a junction here that is not set aside. A junction of the same transcript that is
+    set aside may lack its intron in A or only seem to, so its intron is tried both
+    added and left out. The introns of one transcript are never added to another's.
+    ``empty``: fewer than A by about the length of the place. The difference
     may be up to ``--max-extra`` bases more than the place (200, for a poly-A tail and a
     target-site duplication that B lacks as well), and up to ``--max-overhang`` bases
     less (100, since the alignment that defines the place can run on past the end of a
@@ -150,7 +153,8 @@ state is given only when they agree:
         ``--other-places`` is given, and is ``.`` when there are none.
     ``with_introns``
         The size fits, the sequence is there, and B has junctions of the place with
-        their introns between the flanks, and none without. B holds the same exons with
+        their introns between the flanks, and none without. The size must fit the
+        introns of a transcript that has such a junction there. B holds the same exons with
         their introns: in A the introns were lost at this locus, or B has them at a
         duplicate that kept them.
     ``empty``
@@ -198,6 +202,8 @@ state is given only when they agree:
         ``junctions_in_other_and_size_differs``,
         ``junctions_in_other_and_sequence_differs``,
         ``introns_in_other_and_size_differs``,
+        ``introns_in_other_and_size_fits_another_transcript`` (the size fits the
+        introns of one transcript, and the rows with introns are of another),
         ``introns_in_other_and_sequence_differs``,
         ``junctions_with_and_without_introns_in_other``,
         ``place_in_other_at_empty_site``, or ``place_too_short_to_compare`` (shorter
@@ -257,7 +263,7 @@ PLACE_COLUMNS = (
     "junctions",
     "junctions_not_set_aside",
     "introns",
-    "introns_not_set_aside",
+    "member_introns",
     "junctions_with_introns_in_alignment",
     "at_annotated_locus",
     "left_flank",
@@ -282,7 +288,7 @@ ALLELE_COLUMNS = (
     "junctions",
     "junctions_not_set_aside",
     "introns",
-    "introns_not_set_aside",
+    "member_introns",
     "junctions_with_introns_in_alignment",
     "at_annotated_locus",
     "state",
@@ -434,7 +440,7 @@ def places_of(rows: list[dict[str, str]]) -> list[dict]:
             junctions=len(members[main]),
             junctions_not_set_aside=len(counted[most]) if most else 0,
             introns=sum(members[main].values()),
-            introns_not_set_aside=sum(counted[most].values()) if most else 0,
+            member_introns=written(members, lambda intron: intron),
             junctions_with_introns_in_alignment=max(
                 piece["with_introns"] for piece in place["pieces"]
             ),
@@ -705,8 +711,36 @@ def locate(place: dict, own: dict, other: dict, options) -> dict:
     return {"state": None, "reason": ".", **where}
 
 
-def size_fits(place: dict, found: dict, options) -> list[str]:
-    """The states that the number of bases between the flanks fits. It can fit two."""
+def intron_sums(place: dict) -> dict[str, set[int]]:
+    """For each transcript that can stand for the place, the lengths that its introns
+    here can add up to.
+
+    A transcript stands for the place through its junctions that are not set aside,
+    and a transcript without one stands for nothing. A junction of the same transcript
+    that is set aside may lack its intron in the source or only seem to, so the sum
+    is given with those introns and without them. The introns of another transcript
+    are never added. In a place of which every junction is set aside, each transcript
+    stands with all of its junctions.
+    """
+    members = members_of(place)
+    lengths = members_of(place, "member_introns")
+    if [name for name, _ in lengths] != [name for name, _ in members]:
+        raise SystemExit(f"{place['place_id']}: members and member_introns do not fit each other")
+    aside = set(members_of(place, "members_set_aside")) if place["set_aside"] == "." else set()
+    counted: dict[str, int] = {}
+    every: dict[str, int] = {}
+    for member, (name, length) in zip(members, lengths, strict=True):
+        every[name] = every.get(name, 0) + int(length)
+        if member not in aside:
+            counted[name] = counted.get(name, 0) + int(length)
+    return {name: {counted[name], every[name]} for name in counted}
+
+
+def size_fits(place: dict, found: dict, options) -> tuple[list[str], set[str]]:
+    """The states that the number of bases between the flanks fits. It can fit two.
+
+    Also the transcripts whose introns make the number fit ``with_introns``.
+    """
     length = int(place["length"])
     tolerance = max(options.same_tolerance, 0.05 * length)
     # the bases that A holds between the flanks and B does not
@@ -714,20 +748,20 @@ def size_fits(place: dict, found: dict, options) -> list[str]:
     fits = []
     if abs(more) <= tolerance:
         fits.append("occupied")
-    # A junction that is set aside may lack its intron in A, or only seem to. So B with
-    # the introns has the introns of all junctions of the place, or of those that are
-    # not set aside, and either number fits.
-    sums = {int(place["introns"])}
-    if place["set_aside"] == ".":
-        sums.add(int(place["introns_not_set_aside"]))
-    if any(
-        introns and abs(more + introns) <= max(20, 0.2 * introns) + tolerance for introns in sums
-    ):
+    fitting = {
+        name
+        for name, sums in intron_sums(place).items()
+        if any(
+            introns and abs(more + introns) <= max(20, 0.2 * introns) + tolerance
+            for introns in sums
+        )
+    }
+    if fitting:
         fits.append("with_introns")
     least = max(options.min_length, length - options.max_overhang - tolerance)
     if least <= more <= length + options.max_extra:
         fits.append("empty")
-    return fits
+    return fits, fitting
 
 
 def members_of(place: dict, column: str = "members") -> list[tuple[str, str]]:
@@ -888,13 +922,15 @@ def decide(place: dict, found: dict, evidence: dict, options) -> tuple[str, str]
             else "junctions_in_other_and_sequence_differs"
         )
     if with_introns:
-        if "with_introns" in fits and there:
+        if "with_introns" not in fits:
+            return "unresolved", "introns_in_other_and_size_differs"
+        # the size must fit the introns of a transcript that has such a row here. The
+        # introns of one transcript and the rows of another do not make a state.
+        if not evidence["introns_fit_a_transcript_with_rows"]:
+            return "unresolved", "introns_in_other_and_size_fits_another_transcript"
+        if there:
             return "with_introns", "."
-        return "unresolved", (
-            "introns_in_other_and_size_differs"
-            if "with_introns" not in fits
-            else "introns_in_other_and_sequence_differs"
-        )
+        return "unresolved", "introns_in_other_and_sequence_differs"
     if there:
         if evidence["set_aside_rows"]:
             return "unresolved", "only_junctions_that_are_set_aside_in_other"
@@ -1075,7 +1111,8 @@ def compare(options) -> int:
                     rows = [row for row in rows if row[0] not in aside]
                 without = {member for member, _, state, _ in rows if state == "no_intron"}
                 with_introns = {member for member, _, state, _ in rows if state == "intron_like"}
-                found["size_fits"] = ",".join(size_fits(place, found, options)) or "."
+                fits, fitting = size_fits(place, found, options)
+                found["size_fits"] = ",".join(fits) or "."
                 if shared is not None:
                     found["shared_sequence"] = f"{shared[0]:.2f}"
                     found["shared_without_overhang"] = f"{shared[1]:.2f}"
@@ -1101,6 +1138,9 @@ def compare(options) -> int:
                     "with_introns": with_introns,
                     "rows_between_flanks": bool(between_flanks_rows),
                     "set_aside_rows": in_place > len(rows),
+                    "introns_fit_a_transcript_with_rows": any(
+                        name in fitting for name, _index in with_introns
+                    ),
                     "only_set_aside_between_flanks": place["set_aside"] == "."
                     and all(row[0] in aside for row in between_flanks_rows),
                     "deletion": deletion,

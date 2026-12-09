@@ -1222,6 +1222,18 @@ def test_whether_a_junction_is_set_aside_does_not_depend_on_an_alignment(tmp_pat
         assert (row["right_exon_length"], row["right_exon_short"]) == (".", ".")
         assert row["set_aside"] == "unknown"
         assert (summary["junctions_set_aside"], summary["junctions_set_aside_unknown"]) == (0, 1)
+        # With a limit of 0 no exon is short, whatever its length. The length is still
+        # shown as not known, and whether the junction counts is known.
+        nothing = "t\t4\t*\t0\t0\t*\t*\t0\t0\t*\t*\n"
+        assert run_script(tmp_path, table, nothing, "--short-exon", "0").returncode == 0
+        row = per_junction_row(tmp_path)
+        assert (row["right_exon_length"], row["right_exon_short"], row["set_aside"]) == (
+            ".",
+            "no",
+            ".",
+        )
+        summary = json.loads((tmp_path / "out.summary.json").read_text())
+        assert (summary["junctions_set_aside"], summary["junctions_set_aside_unknown"]) == (0, 0)
     # the sequence of a record without an alignment is checked against the table too
     if new_table:
         done = run_script(tmp_path, table, unmapped.replace("ACGT" * 14, "ACGT" * 13))

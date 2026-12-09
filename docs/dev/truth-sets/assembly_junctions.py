@@ -389,7 +389,9 @@ def short_exons(left: int | None, right: int | None, first: bool, last: bool, op
 
     def kind(length: int | None, terminal: bool) -> str:
         if length is None:
-            return "."
+            # an exon has at least one base, so with a limit of 0 or 1 none is short,
+            # and that is known without its length
+            return "no" if options.short_exon <= 1 else "."
         if length >= options.short_exon:
             return "no"
         return "terminal" if terminal else "internal"

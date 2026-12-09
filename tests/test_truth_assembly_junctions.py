@@ -1090,6 +1090,10 @@ EXON_LENGTHS = {
 }
 
 
+def summary_of(tmp_path) -> dict:
+    return json.loads((tmp_path / "out.summary.json").read_text())
+
+
 @pytest.mark.parametrize("new_table", [False, True])
 def test_the_three_outputs_count_with_and_without_what_is_set_aside(tmp_path, new_table):
     # the gene as an aligner shows it when it lays the 12 bases beside the first exon,
@@ -1147,6 +1151,8 @@ def test_the_three_outputs_count_with_and_without_what_is_set_aside(tmp_path, ne
     assert tuple(second[column] for column in exons) == (
         ("8", "70", "internal", "no") if new_table else ("8", ".", "internal", ".")
     )
+    # the exon before it is short, so it is set aside whatever the last exon is
+    assert summary_of(tmp_path)["junctions_set_aside_unknown"] == 0
     summary = json.loads((tmp_path / "out.summary.json").read_text())
     assert summary["short_exon"] == 20
     assert (summary["junctions"], summary["junctions_set_aside"]) == (5, 4)
@@ -1174,3 +1180,49 @@ def test_alignments_of_other_transcripts_than_the_table_was_written_for_are_refu
     assert done.returncode == 0, done.stderr
     done = run_script(tmp_path, table, sam_record("t", 0, 9001, "192="), "--short-exon", "-1")
     assert done.returncode != 0 and "--short-exon" in done.stderr
+
+
+def per_junction_row(tmp_path) -> dict[str, str]:
+    with open(tmp_path / "out.per_junction.tsv", newline="") as handle:
+        (row,) = csv.DictReader(handle, delimiter="\t")
+    return row
+
+
+@pytest.mark.parametrize("new_table", [False, True])
+def test_whether_a_junction_is_set_aside_does_not_depend_on_an_alignment(tmp_path, new_table):
+    """Found by the review agent. With a table that lacks the exon lengths, a transcript
+    of 50 and 9 bases was set aside where it was aligned, and not where it was not."""
+    table = HEADER + "g\tt\t1\t50\tchr1\t+\t1051\t1550\t500\n"
+    if new_table:
+        table = with_exon_lengths(table, {("t", "1"): (50, 9)})
+    short = {
+        "left_exon_length": "50",
+        "right_exon_length": "9",
+        "left_exon_short": "no",
+        "right_exon_short": "terminal",
+        "set_aside": "short_adjacent_exon",
+    }
+    unmapped = "t\t4\t*\t0\t0\t*\t*\t0\t0\t" + "ACGT" * 14 + "ACG\t*\n"
+    for sam in (sam_record("t", 0, 9001, "59="), unmapped):
+        assert run_script(tmp_path, table, sam).returncode == 0
+        row = per_junction_row(tmp_path)
+        assert {column: row[column] for column in short} == short
+        summary = json.loads((tmp_path / "out.summary.json").read_text())
+        assert (summary["junctions_set_aside"], summary["junctions_set_aside_unknown"]) == (1, 0)
+    # a record that holds neither an alignment nor the sequence. The table of
+    # prepare-annotation still says how long the exons are. An older table cannot, and
+    # the junction is then counted as not known, and not as one that counts.
+    assert run_script(tmp_path, table, "t\t4\t*\t0\t0\t*\t*\t0\t0\t*\t*\n").returncode == 0
+    row = per_junction_row(tmp_path)
+    summary = json.loads((tmp_path / "out.summary.json").read_text())
+    if new_table:
+        assert {column: row[column] for column in short} == short
+        assert (summary["junctions_set_aside"], summary["junctions_set_aside_unknown"]) == (1, 0)
+    else:
+        assert (row["right_exon_length"], row["right_exon_short"]) == (".", ".")
+        assert row["set_aside"] == "unknown"
+        assert (summary["junctions_set_aside"], summary["junctions_set_aside_unknown"]) == (0, 1)
+    # the sequence of a record without an alignment is checked against the table too
+    if new_table:
+        done = run_script(tmp_path, table, unmapped.replace("ACGT" * 14, "ACGT" * 13))
+        assert done.returncode != 0 and "55 bases here and 59 in the junction table" in done.stderr

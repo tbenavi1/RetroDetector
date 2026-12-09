@@ -33,11 +33,13 @@ A junction with an exon of fewer than `--short-exon` bases (20) on either side i
 
 - Its rows are written with the state that the alignment shows, and `set_aside` is `short_adjacent_exon`. `left_exon_short` and `right_exon_short` say which exon is short, and whether it is `internal` or `terminal` (the first or last exon of the transcript).
 - The counts of an alignment, the table per junction, and the summary give every number for all rows and again for the rows that are not set aside.
-- `locus_alleles.py` still makes places from these rows. `members_set_aside` names them, and a place of which every junction is set aside has `short_adjacent_exon` in `set_aside`. Count the places where that column is a dot.
+- In `locus_alleles.py`, only rows that are not set aside make a place and give it its ends and its strand. A row that is set aside and overlaps such a place is named with it (`members_set_aside`) and changes nothing about it. Rows that are set aside and overlap no such place make places among themselves, with `short_adjacent_exon` in `set_aside`. Count the places where that column is a dot.
 
 Whether a junction is set aside follows from the annotation alone. It is the same junction in every assembly, and it does not depend on whether a row is right. A copy of a gene with a short exon is found through its other junctions. A copy of a gene whose every junction lies at a short exon cannot be told from the error, and is not counted.
 
-The length of 20 is not a sharp edge. On constructed genes the errors fade between about 16 and 26 bases, sooner where the splice sites are good (`docs/dev/benchmarks/short_exons/by_length.tsv`). The rate on a real annotation, by exon length, is still to be measured.
+The length of 20 is provisional. On one constructed design the outcome moved with the length of the exon between about 16 and 28 bases, and with the bases at the ends of the introns (`docs/dev/benchmarks/short_exons/by_length.tsv`, 40 genomes a line, in random sequence). The numbers of junctions and of wrong ones on a real annotation, by exon length, are still to be counted.
+
+Use a junction table of the current `prepare-annotation`, which holds the two exon lengths. With an older table the script takes the length of a transcript from its SAM records, and a junction whose last exon it cannot measure is `unknown` in `set_aside` and counted apart.
 
 ### Settings
 
@@ -123,7 +125,7 @@ A state is given when the evidence agrees: the number of bases between the flank
 
 A place that is `unknown` or `unresolved` in B is **not** thereby absent from B. Only `empty` says that, and only for the one site.
 
-Assembly B is asked about the junctions of a place that are not set aside. A row of a junction next to a short exon does not say that B holds the place or the gene, though any row between the flanks keeps the site from being called `empty`. The summary gives the states for all places (`states`) and for those that are not set aside (`states_not_set_aside`).
+Assembly B is asked about the junctions of a place that are not set aside, each on the strand that this junction has in A. A row of a junction next to a short exon does not say that B holds the place or the gene, though any row between the flanks keeps the site from being called `empty`. The summary gives the states for all places (`states`) and for those that are not set aside (`states_not_set_aside`).
 
 A flank lies "once" among the alignments that minimap2 writes. `-P` makes it write every chain. A second copy that is shorter than about 250 bases, or below about 85% identity, is still not written, and the place is then judged as if the flank lay once.
 

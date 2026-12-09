@@ -204,48 +204,111 @@ def load_benchmark():
 
 
 def published() -> tuple[list[int], dict[tuple, dict[str, int]]]:
-    """The seeds of the published table, and its counts by sites, k, w, and length."""
+    """The seeds of the published table, and its counts by introns, sites, k, w, and length."""
     lines = (BENCHMARK.parent / "short_exons/by_length.tsv").read_text().splitlines()
     seeds = [int(seed) for seed in lines[0].split("--seeds ")[1].split()]
     header = lines[2].split("\t")
     table = {}
     for line in lines[3:]:
         row = dict(zip(header, line.split("\t"), strict=True))
-        key = (row["sites"], int(row["k"]), int(row["w"]), int(row["exon_length"]))
-        table[key] = {name: int(row[name]) for name in header[4:]}
+        key = (row["introns"], row["sites"], int(row["k"]), int(row["w"]), int(row["exon_length"]))
+        table[key] = {name: int(row[name]) for name in header[5:]}
     return seeds, table
 
 
 @pytest.mark.parametrize(
-    "cell", [("consensus", 11, 3, 12), ("consensus", 13, 5, 30), ("bare", 11, 3, 20)]
+    "cell",
+    [
+        ("short", "consensus", 11, 3, 12),
+        ("long", "consensus", 13, 5, 30),
+        ("short", "bare", 11, 3, 20),
+        ("long", "bare", 13, 5, 22),
+    ],
 )
 def test_the_published_table_by_exon_length_holds_this_cell(tmp_path, cell):
     pytest.importorskip("mappy", reason="needs minimap2's Python module")
     benchmark = load_benchmark()
     seeds, table = published()
-    sites, k, w, length = cell
+    introns, sites, k, w, length = cell
     counts = dict.fromkeys(benchmark.OUTCOMES, 0)
     for seed in seeds:
-        counts[benchmark.outcome(seed, length, sites, k, w, tmp_path)] += 1
+        counts[benchmark.outcome(seed, length, sites, introns, k, w, tmp_path)] += 1
     assert {"genomes": len(seeds), **counts} == table[cell]
 
 
+LENGTHS_CITED = (12, 16, 18, 19, 20, 21, 22, 24, 26, 28, 30, 40)
+
+
 def test_what_the_published_table_by_exon_length_is_cited_for():
-    """The numbers in DESIGN.md and README.md, read from the table."""
+    """The numbers in DESIGN.md, read from the table."""
     seeds, table = published()
-    assert len(seeds) == 40 and len(table) == 2 * 2 * 14
-    right = {
-        sites: [
-            table[(sites, 11, 3, length)]["both_with_intron"]
-            for length in (12, 16, 18, 19, 20, 21, 22, 24, 26, 28, 30, 40)
+    assert len(seeds) == 40 and len(table) == 2 * 2 * 2 * 14
+    exact = {
+        (introns, sites): [
+            table[(introns, sites, 11, 3, length)]["both_exact"] for length in LENGTHS_CITED
         ]
+        for introns in ("short", "long")
         for sites in ("consensus", "bare")
     }
-    assert right["consensus"] == [0, 3, 23, 31, 31, 36, 36, 39, 40, 40, 40, 40]
-    assert right["bare"] == [0, 0, 2, 3, 11, 10, 18, 30, 34, 39, 39, 40]
-    # the seeds of the alignment make no difference to any count
-    for (sites, _k, _w, length), counts in table.items():
-        assert counts == table[(sites, 11, 3, length)]
+    assert exact[("short", "consensus")] == [0, 4, 16, 26, 35, 34, 37, 39, 39, 40, 40, 40]
+    assert exact[("short", "bare")] == [0, 0, 0, 1, 5, 12, 18, 29, 38, 37, 40, 40]
+    assert exact[("long", "consensus")] == [0, 5, 18, 25, 33, 34, 37, 39, 40, 40, 40, 40]
+    assert exact[("long", "bare")] == [0, 0, 0, 5, 5, 14, 14, 32, 38, 37, 39, 40]
+    # in these runs, both junctions with an intron always meant both at the exact bases
+    assert {counts["both_with_intron"] for counts in table.values()} == {0}
+    # and the two seed settings gave the same counts on every line
+    for (introns, sites, _k, _w, length), counts in table.items():
+        assert counts == table[(introns, sites, 11, 3, length)]
     # every genome is in one of the outcomes
     for counts in table.values():
         assert sum(counts.values()) - counts["genomes"] == counts["genomes"]
+
+
+def test_the_two_kinds_of_site_differ_in_the_site_alone():
+    """The comparison of splice sites holds everything else the same."""
+    benchmark = load_benchmark()
+    for seed, length in ((0, 12), (1, 20), (7, 30)):
+        for introns in ("short", "long"):
+            bare = benchmark.build(seed, length, "bare", introns)
+            consensus = benchmark.build(seed, length, "consensus", introns)
+            # the same transcript, the same places, and genomes of the same length that
+            # differ at 14 bases of each intron at most (GT and AG are in both)
+            assert (bare[1], bare[3]) == (consensus[1], consensus[3])
+            assert len(bare[0]) == len(consensus[0])
+            differing = sum(a != b for a, b in zip(bare[0], consensus[0], strict=True))
+            assert 0 < differing <= 28
+        short, long = (benchmark.build(seed, length, "bare", kind) for kind in ("short", "long"))
+        assert short[1] == long[1] and len(long[0]) > len(short[0])
+    # where the junctions are is what the rows are compared with: on the forward
+    # strand the base before the junction is the one before the intron
+    genome, transcript, table, truth = benchmark.build(0, 12, "consensus", "short")
+    first = table.splitlines()[1].split("\t")
+    assert truth[0] == {
+        "strand": "+",
+        "left": int(first[6]) - 1,
+        "right": int(first[7]) + 1,
+        "gap": int(first[8]),
+    }
+    assert genome[truth[0]["left"] - 200 : truth[0]["left"]] == transcript[:200]
+    assert genome[truth[0]["left"] : truth[0]["left"] + 6] == "GTAAGT"
+    genome, transcript, table, truth = benchmark.build(1, 12, "consensus", "short")
+    first = table.splitlines()[1].split("\t")
+    assert (truth[0]["strand"], truth[0]["left"], truth[0]["right"]) == (
+        "-",
+        int(first[7]) + 1,
+        int(first[6]) - 1,
+    )
+
+
+def test_a_failed_run_of_the_script_stops_the_benchmark(tmp_path, monkeypatch):
+    """Found by the review agent: the result of the genome before could be read as the
+    result of a genome for which the junction script had failed."""
+    pytest.importorskip("mappy", reason="needs minimap2's Python module")
+    benchmark = load_benchmark()
+    assert benchmark.outcome(0, 30, "consensus", "short", 11, 3, tmp_path) == "both_exact"
+    assert (tmp_path / "out.junctions.tsv").exists()
+    monkeypatch.setattr(benchmark, "SCRIPT", tmp_path / "no_such_script.py")
+    with pytest.raises(subprocess.CalledProcessError):
+        benchmark.outcome(0, 12, "consensus", "short", 11, 3, tmp_path)
+    # and the table of the genome before is gone
+    assert not (tmp_path / "out.junctions.tsv").exists()

@@ -47,7 +47,9 @@ prepare-annotation``, given when B is the assembly the annotation belongs to.
     copy this is the copy, as far as it is aligned. For an intron that was lost at the
     gene, it is the two exons that now lie side by side. Stretches that overlap on the
     assembly are one place, with every transcript and junction in ``members``, written
-    ``transcript:junction,junction`` and joined by ``;``. ``junctions`` and ``introns``
+    ``transcript:junction,junction`` and joined by ``;``. ``member_strands`` is written
+    the same way and gives, in place of each junction's number, the strand of its rows
+    in the place (``+``, ``-``, or ``+-``). ``junctions`` and ``introns``
     count the junctions of the transcript with the most junctions in the place, and
     the annotated length of their introns together.
     ``junctions_with_introns_in_alignment`` is 0 when the alignments show no junction
@@ -57,16 +59,24 @@ prepare-annotation``, given when B is the assembly the annotation belongs to.
 *set aside*
     ``assembly_junctions.py`` sets a junction aside when one of its two exons has fewer
     than 20 bases, because an aligner often shows such a junction without its intron
-    where the intron is there (see that script). Those rows still make places here, so
-    that nothing the junction table holds is lost from view. ``members_set_aside`` names
-    the junctions of the place that are set aside, written like ``members``, and
-    ``junctions_not_set_aside`` counts the others, for the transcript that has the most
-    of them. A place of which every junction is set aside has ``short_adjacent_exon`` in
-    ``set_aside``. It is compared like any other place, and its line says what was
-    found, but it is not a place to count: at the gene itself, most such places are
-    errors of the aligner. A place with at least one other junction has a dot there. It
-    stands on that junction, and step 2 asks the other assembly about its junctions
-    that are not set aside only.
+    where the intron is there (see that script). Nothing the junction table holds is
+    lost from view here, and no such row decides anything about a place that counts.
+
+    A place is made by the rows that are not set aside, and by those alone: they give
+    it its two ends, its flanks, and its strand. A row that is set aside and overlaps
+    such a place is named with it (in ``members``, and again in ``members_set_aside``)
+    and changes nothing about it. It does not lengthen the place, it cannot join two
+    places into one, and its strand is not the place's. ``junctions_not_set_aside`` and
+    ``introns_not_set_aside`` count the junctions that make the place and their introns,
+    for the transcript that has the most of them, and ``set_aside`` is a dot.
+
+    The rows that are set aside and overlap no such place make places among themselves,
+    with ``short_adjacent_exon`` in ``set_aside``. Such a place is compared like any
+    other, and its line says what was found, but it is not a place to count: at the
+    gene itself, most such places are errors of the aligner.
+
+    Step 2 asks the other assembly about the junctions that are not set aside only,
+    when the place has any.
 
 *flanks*
     ``--flank`` bases (500) on each side of the place, starting ``--margin`` bases (150)
@@ -102,7 +112,9 @@ state is given only when they agree:
     ``occupied``: as many bases as A, within ``--same-tolerance`` (30, or 5% of the
     place if that is more). ``with_introns``: as many as A and the annotated introns of
     the place's junctions together, within 20% of the introns or 20 bases, plus the
-    tolerance. ``empty``: fewer than A by about the length of the place. The difference
+    tolerance. A junction that is set aside may lack its intron in A or only seem to,
+    so the introns of all junctions and the introns of those that are not set aside
+    are both tried. ``empty``: fewer than A by about the length of the place. The difference
     may be up to ``--max-extra`` bases more than the place (200, for a poly-A tail and a
     target-site duplication that B lacks as well), and up to ``--max-overhang`` bases
     less (100, since the alignment that defines the place can run on past the end of a
@@ -124,7 +136,9 @@ state is given only when they agree:
     row there, with both bases at the junction inside that stretch (``--same-tolerance``
     bases of slack) and on the strand that the flanks give. A row between the flanks
     and outside it does not count for the place. That is how the parent gene is kept
-    apart when it lies next to a copy, in the margin. Junctions that are set aside are
+    apart when it lies next to a copy, in the margin. The strand is asked of each
+    junction for itself: a row counts when it lies on the strand that this junction
+    has in A, turned if the flanks lie reversed in B. Junctions that are set aside are
     not counted in either column when the place has others. Their rows cannot say that
     B holds the place or the gene. They can still keep a place from being called
     ``empty``, for which no row of any junction of the place may lie between the flanks.
@@ -175,6 +189,9 @@ state is given only when they agree:
         only rows where the place would lie are of junctions at a short exon),
         ``part_of_the_sequence_at_an_empty_site``,
         ``junction_rows_at_an_empty_site``,
+        ``only_set_aside_junction_rows_at_an_empty_site`` (the same, when every such
+        row is of a junction at a short exon, so that it can be counted how often
+        these rows alone keep a site from being called empty),
         ``not_the_source_with_one_stretch_left_out``,
         ``bases_left_out_beside_the_place``,
         ``the_place_or_the_same_sequence_beside_it``,
@@ -234,11 +251,13 @@ PLACE_COLUMNS = (
     "strands",
     "gene_ids",
     "members",
+    "member_strands",
     "members_set_aside",
     "set_aside",
     "junctions",
     "junctions_not_set_aside",
     "introns",
+    "introns_not_set_aside",
     "junctions_with_introns_in_alignment",
     "at_annotated_locus",
     "left_flank",
@@ -257,11 +276,13 @@ ALLELE_COLUMNS = (
     "length",
     "gene_ids",
     "members",
+    "member_strands",
     "members_set_aside",
     "set_aside",
     "junctions",
     "junctions_not_set_aside",
     "introns",
+    "introns_not_set_aside",
     "junctions_with_introns_in_alignment",
     "at_annotated_locus",
     "state",
@@ -299,8 +320,47 @@ def read_table(path: str, needed: set[str]) -> list[dict[str, str]]:
 # ---- step 1: places and flanks
 
 
+def merged(pieces: list[dict]) -> list[dict]:
+    """Stretches that overlap on a contig, joined into one, each with its pieces."""
+    places: list[dict] = []
+    for piece in sorted(pieces, key=lambda piece: (piece["contig"], piece["start"], piece["end"])):
+        last = places[-1] if places else None
+        if last and last["contig"] == piece["contig"] and piece["start"] <= last["end"]:
+            last["end"] = max(last["end"], piece["end"])
+            last["pieces"].append(piece)
+        else:
+            places.append(
+                {
+                    "contig": piece["contig"],
+                    "start": piece["start"],
+                    "end": piece["end"],
+                    "pieces": [piece],
+                    "named": [],
+                }
+            )
+    return places
+
+
+def written(junctions: dict[str, dict[int, object]], value=None) -> str:
+    """``transcript:1,2;other:3`` for junctions by transcript. With ``value``, what it
+    gives for each junction is written in place of the junction's number."""
+    if not junctions:
+        return "."
+    return ";".join(
+        f"{name}:{','.join(str(value(found[i]) if value else i) for i in sorted(found))}"
+        for name, found in sorted(junctions.items())
+    )
+
+
 def places_of(rows: list[dict[str, str]]) -> list[dict]:
-    """Group the rows without their intron into places, merged where they overlap."""
+    """Group the rows without their intron into places, merged where they overlap.
+
+    Only rows that are not set aside make a place, and give it its ends and its strand.
+    A row that is set aside and overlaps such a place is named with it and changes
+    nothing about it: it cannot join two places into one, and it cannot lend the place
+    a strand. The rows that are set aside and overlap no such place make places among
+    themselves, which are marked.
+    """
     pieces = []
     for row in rows:
         if row["state"] != "no_intron":
@@ -320,54 +380,61 @@ def places_of(rows: list[dict[str, str]]) -> list[dict]:
                 "set_aside": row["set_aside"] != ".",
             }
         )
-    pieces.sort(key=lambda piece: (piece["contig"], piece["start"], piece["end"]))
-    places: list[dict] = []
-    for piece in pieces:
-        last = places[-1] if places else None
-        if last and last["contig"] == piece["contig"] and piece["start"] <= last["end"]:
-            last["end"] = max(last["end"], piece["end"])
-            last["pieces"].append(piece)
-        else:
-            places.append(
-                {
-                    "contig": piece["contig"],
-                    "start": piece["start"],
-                    "end": piece["end"],
-                    "pieces": [piece],
-                }
-            )
+    places = merged([piece for piece in pieces if not piece["set_aside"]])
+    by_contig: dict[str, list[dict]] = {}
     for place in places:
+        by_contig.setdefault(place["contig"], []).append(place)
+    alone = []
+    for piece in pieces:
+        if not piece["set_aside"]:
+            continue
+        over = [
+            place
+            for place in by_contig.get(piece["contig"], ())
+            if piece["start"] <= place["end"] and piece["end"] >= place["start"]
+        ]
+        for place in over:
+            place["named"].append(piece)
+        if not over:
+            alone.append(piece)
+    aside_places = merged(alone)
+    for place in aside_places:
+        place["set_aside"] = "short_adjacent_exon"
+    places = sorted(
+        places + aside_places, key=lambda place: (place["contig"], place["start"], place["end"])
+    )
+    for place in places:
+        # introns and strands of every junction, and of those that make the place
         members: dict[str, dict[int, int]] = {}
+        strands: dict[str, dict[int, set[str]]] = {}
+        making: dict[str, dict[int, int]] = {}
+        for piece in place["pieces"] + place["named"]:
+            name, index = piece["transcript_id"], piece["index"]
+            members.setdefault(name, {})[index] = piece["intron"]
+            strands.setdefault(name, {}).setdefault(index, set()).add(piece["strand"])
         for piece in place["pieces"]:
-            members.setdefault(piece["transcript_id"], {})[piece["index"]] = piece["intron"]
+            making.setdefault(piece["transcript_id"], {})[piece["index"]] = piece["intron"]
+        aside: dict[str, dict[int, int]] = {}
+        for piece in place["named"] if "set_aside" not in place else place["pieces"]:
+            aside.setdefault(piece["transcript_id"], {})[piece["index"]] = piece["intron"]
         # the transcript with the most junctions here stands for the place where one
         # number is needed
         main = max(members, key=lambda name: (len(members[name]), name))
+        counted = {} if "set_aside" in place else making
+        most = max(counted, key=lambda name: (len(counted[name]), name), default=None)
         answers = {piece["at_annotated_locus"] for piece in place["pieces"]}
-        # whether a junction is set aside is a matter of its two exons, so every row of
-        # one junction says the same
-        aside: dict[str, set[int]] = {}
-        for piece in place["pieces"]:
-            if piece["set_aside"]:
-                aside.setdefault(piece["transcript_id"], set()).add(piece["index"])
-        counted = [len(set(members[name]) - aside.get(name, set())) for name in members]
         place.update(
             length=place["end"] - place["start"] + 1,
             strands="".join(sorted({piece["strand"] for piece in place["pieces"]})),
             gene_ids=";".join(sorted({piece["gene_id"] for piece in place["pieces"]})),
-            members=";".join(
-                f"{name}:{','.join(map(str, sorted(indexes)))}"
-                for name, indexes in sorted(members.items())
-            ),
-            members_set_aside=";".join(
-                f"{name}:{','.join(map(str, sorted(indexes)))}"
-                for name, indexes in sorted(aside.items())
-            )
-            or ".",
-            set_aside="." if max(counted) else "short_adjacent_exon",
+            members=written(members),
+            member_strands=written(strands, lambda found: "".join(sorted(found))),
+            members_set_aside=written(aside),
+            set_aside=place.get("set_aside", "."),
             junctions=len(members[main]),
-            junctions_not_set_aside=max(counted),
+            junctions_not_set_aside=len(counted[most]) if most else 0,
             introns=sum(members[main].values()),
+            introns_not_set_aside=sum(counted[most].values()) if most else 0,
             junctions_with_introns_in_alignment=max(
                 piece["with_introns"] for piece in place["pieces"]
             ),
@@ -640,14 +707,22 @@ def locate(place: dict, own: dict, other: dict, options) -> dict:
 
 def size_fits(place: dict, found: dict, options) -> list[str]:
     """The states that the number of bases between the flanks fits. It can fit two."""
-    length, introns = int(place["length"]), int(place["introns"])
+    length = int(place["length"])
     tolerance = max(options.same_tolerance, 0.05 * length)
     # the bases that A holds between the flanks and B does not
     more = found["source_span"] - found["other_span"]
     fits = []
     if abs(more) <= tolerance:
         fits.append("occupied")
-    if introns and abs(more + introns) <= max(20, 0.2 * introns) + tolerance:
+    # A junction that is set aside may lack its intron in A, or only seem to. So B with
+    # the introns has the introns of all junctions of the place, or of those that are
+    # not set aside, and either number fits.
+    sums = {int(place["introns"])}
+    if place["set_aside"] == ".":
+        sums.add(int(place["introns_not_set_aside"]))
+    if any(
+        introns and abs(more + introns) <= max(20, 0.2 * introns) + tolerance for introns in sums
+    ):
         fits.append("with_introns")
     least = max(options.min_length, length - options.max_overhang - tolerance)
     if least <= more <= length + options.max_extra:
@@ -657,7 +732,8 @@ def size_fits(place: dict, found: dict, options) -> list[str]:
 
 def members_of(place: dict, column: str = "members") -> list[tuple[str, str]]:
     """(transcript, junction index) of every junction of a place. A transcript name
-    can hold a colon, so the junction numbers are what follows the last one."""
+    can hold a colon, so the junction numbers are what follows the last one. For the
+    column ``member_strands`` the second value is the strands of that junction's rows."""
     members = []
     for member in place[column].split(";") if place[column] != "." else ():
         name, _, indexes = member.rpartition(":")
@@ -830,6 +906,8 @@ def decide(place: dict, found: dict, evidence: dict, options) -> tuple[str, str]
         # stretch left out, that stretch must be the place, and nothing of the place
         # may be found there.
         if evidence["rows_between_flanks"]:
+            if evidence["only_set_aside_between_flanks"]:
+                return "unresolved", "only_set_aside_junction_rows_at_an_empty_site"
             return "unresolved", "junction_rows_at_an_empty_site"
         if core > options.max_shared_empty:
             return "unresolved", "part_of_the_sequence_at_an_empty_site"
@@ -956,9 +1034,22 @@ def compare(options) -> int:
                 if found["other_strand"] == "-":
                     margins = margins[::-1]
                 slack = options.same_tolerance
-                strands = set(place["strands"])
-                if found["other_strand"] == "-":
-                    strands = {"-" if strand == "+" else "+" for strand in strands}
+                # the strand on which each junction of the place would lie in the
+                # other assembly: its own strand in the source, turned when the
+                # flanks lie reversed. Each junction for itself, so that no junction
+                # is counted on a strand that only another one has here.
+                turn = (
+                    {"+": "-", "-": "+"} if found["other_strand"] == "-" else {"+": "+", "-": "-"}
+                )
+                names = members_of(place, "member_strands")
+                if [name for name, _ in names] != [name for name, _ in members]:
+                    raise SystemExit(
+                        f"{place['place_id']}: members and member_strands do not fit each other"
+                    )
+                expected = {
+                    member: {turn[strand] for strand in strands}
+                    for member, (_name, strands) in zip(members, names, strict=True)
+                }
                 between_flanks_rows = [
                     (member, positions, state, strand)
                     for member in members
@@ -970,7 +1061,7 @@ def compare(options) -> int:
                 rows = [
                     (member, positions, state, strand)
                     for member, positions, state, strand in between_flanks_rows
-                    if strand in strands
+                    if strand in expected[member]
                     and low + margins[0] - slack <= min(positions)
                     and max(positions) <= high - margins[1] + slack
                 ]
@@ -1010,6 +1101,8 @@ def compare(options) -> int:
                     "with_introns": with_introns,
                     "rows_between_flanks": bool(between_flanks_rows),
                     "set_aside_rows": in_place > len(rows),
+                    "only_set_aside_between_flanks": place["set_aside"] == "."
+                    and all(row[0] in aside for row in between_flanks_rows),
                     "deletion": deletion,
                 }
                 found["state"], found["reason"] = decide(place, found, evidence, options)

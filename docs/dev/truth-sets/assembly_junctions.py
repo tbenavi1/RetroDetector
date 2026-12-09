@@ -136,9 +136,17 @@ the assembly is the one the annotation belongs to. For any other assembly it is 
 also for those that no alignment covers: whether it is informative, the number of
 places found in each state, the lengths of its two exons, and whether it is set aside.
 The exon lengths come from the columns ``left_exon_length`` and ``right_exon_length`` of
-the junction table when it has them, as the tables of ``prepare-annotation`` do. For an
-older table they come from the alignments, which give the length of the transcript.
-The last exon of a transcript that has no alignment is then not known, and is a dot.
+the junction table when it has them, as the tables of ``prepare-annotation`` do. Use
+such a table. Whether a junction is set aside then follows from the table alone, and
+is the same for every assembly.
+
+For an older table the lengths come from the SAM records, which give the length of
+the transcript: from the CIGAR of an alignment, or from the sequence of a record
+without one. The last exon of a transcript that has neither is not known, and is a
+dot. Its junction is then ``unknown`` in ``set_aside`` unless the exon before it is
+short, and the summary counts such junctions apart (``junctions_set_aside_unknown``).
+With such a table the count of junctions that are set aside can differ between
+assemblies, which is why it should not be used where counts are compared.
 A junction for which no place without its intron was found is not thereby known to have
 none. The search can miss a copy, and an assembly can lack it.
 
@@ -387,12 +395,14 @@ def short_exons(left: int | None, right: int | None, first: bool, last: bool, op
         return "terminal" if terminal else "internal"
 
     kinds = kind(left, first), kind(right, last)
-    short = any(found in ("internal", "terminal") for found in kinds)
-    return {
-        "left_exon_short": kinds[0],
-        "right_exon_short": kinds[1],
-        "set_aside": "short_adjacent_exon" if short else ".",
-    }
+    if any(found in ("internal", "terminal") for found in kinds):
+        aside = "short_adjacent_exon"
+    elif "." in kinds:
+        # one exon is not short and the length of the other one is not known
+        aside = "unknown"
+    else:
+        aside = "."
+    return {"left_exon_short": kinds[0], "right_exon_short": kinds[1], "set_aside": aside}
 
 
 def exon_share(bases: int, options) -> int:
@@ -625,8 +635,25 @@ def main() -> int:
             raise SystemExit(f"SAM record {counts['records'] + 1} has fewer than 11 columns")
         counts["records"] += 1
         name, flag, contig, position, cigar = fields[0], int(fields[1]), *fields[2:4], fields[5]
+
+        def measured(length: int, name: str = name) -> None:
+            """Note the length of a transcript, and refuse one that the table contradicts."""
+            last = junctions[name][-1]
+            if last["right_exon_length"] is not None:
+                listed = last["junction_position"] + last["right_exon_length"]
+                if listed != length:
+                    raise SystemExit(
+                        f"SAM record {counts['records']}: {name} has {length} bases here and "
+                        f"{listed} in the junction table. The alignments must be of the "
+                        "transcripts that the table was written for."
+                    )
+            lengths[name] = length
+
         if flag & 4 or cigar == "*":
             counts["unmapped_records"] += 1
+            # a record without an alignment still holds the transcript, and so its length
+            if name in junctions and fields[9] != "*":
+                measured(len(fields[9]))
             continue
         if name not in junctions:
             counts["records_of_transcripts_not_in_the_junction_table"] += 1
@@ -636,16 +663,7 @@ def main() -> int:
             rows, below = junction_rows(stretches, length, junctions[name], options)
         except ValueError as error:
             raise SystemExit(f"SAM record {counts['records']}: {error}") from None
-        last = junctions[name][-1]
-        if last["right_exon_length"] is not None:
-            listed = last["junction_position"] + last["right_exon_length"]
-            if listed != length:
-                raise SystemExit(
-                    f"SAM record {counts['records']}: {name} has {length} bases here and "
-                    f"{listed} in the junction table. The alignments must be of the "
-                    "transcripts that the table was written for."
-                )
-        lengths[name] = length
+        measured(length)
         counts["alignments"] += 1
         counts["places_left_out_for_the_identity_of_a_flank"] += below
         if not rows:
@@ -776,7 +794,8 @@ def main() -> int:
                 counted = flags["set_aside"] == "."
                 counts["junctions"] += 1
                 counts["junctions_uninformative"] += not informative
-                counts["junctions_set_aside"] += not counted
+                counts["junctions_set_aside"] += flags["set_aside"] == "short_adjacent_exon"
+                counts["junctions_set_aside_unknown"] += flags["set_aside"] == "unknown"
                 counts["junctions_without_a_row"] += not found
                 counts["junctions_with_a_place_without_the_intron"] += found["no_intron"] > 0
                 counts["junctions_with_a_place_without_the_intron_not_set_aside"] += (

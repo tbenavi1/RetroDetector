@@ -1,7 +1,7 @@
 # Run specification 005: the short-exon rule, both seed settings, and what run 004 left open
 
 For: the HPC implementation agent
-Written by: Claude, 9 December 2026. Revised the same day after the two reviews of pull request 25.
+Written by: Claude, 9 December 2026. Revised the same day after the three reviews of pull request 25.
 Plan reference: `docs/dev/PLAN.md`, Phase 6 (truth sets and accuracy), `docs/dev/truth-sets/DESIGN.md`, and run report 004
 
 ## Purpose
@@ -98,7 +98,7 @@ done
 
 Expected:
 
-- 410 passed and 3 xfailed. With the `minimap2` program on the PATH, no test is skipped.
+- 412 passed and 3 xfailed. With the `minimap2` program on the PATH, no test is skipped.
 - `same` for all six tables. They took about twelve minutes together on two cores when I made them.
 
 If a table differs, keep both files, put the totals of both in the report, and go on. A different mappy version is the likely cause. Say which version you have.
@@ -341,7 +341,7 @@ done
 
 This step asks two things, and the report must keep them apart.
 
-**What the alignment to the whole assembly held at the place** (`original`). The records of the transcripts are read again from the alignments of run 004, the same that the rows of step C were made from. Every record with an aligned base between the flanks of a place is passed to the function of the junction script that writes the rows, with the settings that `rows/SETTING.B.summary.json` records. For each junction it says which requirement the record did not meet first, and where the junction lies in that record, at the two positions that its row would have had.
+**What the alignment to the whole assembly held at the place** (`original`). The records of the transcripts are read again from the alignments of run 004, the same that the rows of step C were made from. Every record of a transcript of a place, on the contig of that place, is passed to the function of the junction script that writes the rows, with the settings that `rows/SETTING.B.summary.json` records. A record has a line for a junction when it has an aligned base between the flanks or holds the junction there. For each junction it says which requirement the record did not meet first, and where the junction lies in that record, at the two positions that its row would have had.
 
 **Where comes before why.** A record that holds the junction in a margin between a flank and the place, or outside the flanks, could not have given the place a row whatever its flanks were like. Such a record is `alignment_beside_the_place` or `junction_aligned_outside_the_flanks`, and what it failed stays in the table of records. Only a record with the junction where the place would lie, on the strand asked for, is asked which requirement it failed: `flank_identity`, `exon_not_aligned`, `flank_not_aligned`, or `junction_not_covered`. A junction with no record between the flanks is `no_alignment_between_the_flanks`, and one with records on the other strand only is `alignment_on_the_other_strand_only`. This is what says why there is no row. The docstring of the script defines each answer. (In the version before this one a record in the margin that failed the identity of a flank made the place `flank_identity`, and a rejected junction was located without the gap that the junction script moves to it, as the reviewer showed. Both are corrected, and both of the reviewer's records are tests.)
 
@@ -360,7 +360,9 @@ Report:
 
 **Connect the two answers junction by junction.** A place gets the answer of its junction that came furthest as a summary (`places_by_the_furthest_original_and_close_up`). In a place with several junctions, that junction and the one that the close-up shows can be two different ones. So any sentence that connects why there was no row with what the close-up finds, such as "the identity of a flank kept the row out, and the close-up shows the junction", is to be counted from `recheck.junctions.tsv` and `junctions_by_original_and_close_up`, where both answers are of the same place, transcript, and junction.
 
-**`original` must find no row between the flanks.** The reason of these places says that the table of rows holds none there, on either strand and in the margins as well. If a record gives a row there, the script writes its tables, names the junctions `row_between_the_flanks`, and ends with an error, which ends the job script. Report it in full. It would mean a defect of a script, or records that are not those the rows were made from. Only a row that was written does this. A record that failed a requirement does not, wherever it lies.
+**`original` must find no row between the flanks.** The reason of these places says that the table of rows holds no row of any junction of the place there: on either strand, in the margins as well, in any state, and for the junctions that are set aside too. One such row would have given the place another reason. So the command looks for one in every record, for every junction of the place, by the two positions of the row and the rule of the comparison (both between the flanks, to within 10 bases). If a record gives a row there, the script writes its tables, names the junction `row_between_the_flanks`, and ends with an error, which ends the job script. Report it in full, with the lines of `original.records.tsv` that say `row_between_the_flanks`. It would mean a defect of a script, or records that are not those the rows were made from. Only a row that was written does this. A record that failed a requirement does not, wherever it lies.
+
+The reviewer found two ways in which the version before this one could miss such a row and end well, and both are tests now. An alignment can skip from before one flank to beyond the other, with no aligned base between them, and still give a row whose two positions are between the flanks. And a row can belong to a junction of the place that is set aside, which this step does not ask about. Whether either occurs in the fly data is not known.
 
 **This is a diagnosis.** A place with `without_intron` here is still `unresolved` in the tables of step E, and nothing is to be changed there. Say "the close-up alignment shows the junction without its intron where the place would lie", and not that the place is occupied.
 

@@ -42,8 +42,10 @@ transcripts of those places (``transcripts.fa``), and one line per place
 between the flanks (``other_start`` and ``other_end``), the stretch in which a row
 counts for the place (``counted_start`` and ``counted_end``), the junctions that are
 asked about, which are those that are not set aside, and the strand on which each one
-is asked for (``junction_strands``). The last three are what ``locus_alleles.py``
-itself used for the place. They are copied from its table.
+is asked for (``junction_strands``). These are what ``locus_alleles.py`` itself used for
+the place. They are copied from its table. ``junctions_set_aside`` names the other
+junctions of the place. Nothing is asked about them, and ``original`` reads them for
+one check, described below.
 
 **Where a row or an alignment lies.** Every position is a position in B. A row of the
 close-up alignment is on a stretch, and its two positions are carried back to B. Then
@@ -62,12 +64,15 @@ the same is asked as in ``locus_alleles.py``, with the same function:
     Anything else on the stretch. The pad lies outside the flanks.
 
 ``original`` reads the SAM records of the transcripts of those places. Every record
-that has an aligned base between the flanks of a place is passed to the function of
-the junction script that writes the rows, with the settings of ``B.summary.json``.
-For each junction asked about, the function says which requirement the record did not
-meet first, and where the junction lies in that record: the two positions that its row
+of such a transcript on the contig of its place is passed to the function of the
+junction script that writes the rows, with the settings of ``B.summary.json``. For each
+junction, the function gives the row, or says which requirement the record did not
+meet first and where the junction lies in that record: the two positions that its row
 would have had, with a gap that the aligner placed beside the junction moved to it, as
-in a row.
+in a row. A record has a line for a junction when it has an aligned base between the
+flanks, or holds the junction there. An alignment can skip from before one flank to
+beyond the other, so that it has no aligned base between them and still holds a
+junction there.
 
 **Where comes before why.** A record that holds the junction in a margin, or outside
 the flanks, could not have given the place a row whatever its flanks were like. So each
@@ -102,14 +107,21 @@ and junction with ``original``, the first of these that any of its records gives
 ``alignment_on_the_other_strand_only``
     Records have aligned bases between the flanks, and all are on the other strand.
 ``no_alignment_between_the_flanks``
-    No record of the transcript has an aligned base between the flanks.
+    No record of the transcript has an aligned base between the flanks, or holds the
+    junction there.
 
-A record that gives a row between the flanks contradicts the reason of the place, since
-the table of rows holds none there, on either strand and in the margins as well. Such a
-junction is ``row_between_the_flanks``, and the command ends with an error after it has
-written its tables. That would be a defect of a script, or the records are not those
-the rows were made from. Only a row that was written does this. A record that failed a
-requirement never does.
+**The check that the records are those of the table.** The reason of these places says
+that the table of rows holds no row of any junction of the place between the flanks: on
+either strand, in the margins as well, in any state, and for the junctions that are set
+aside too. So a record that gives such a row contradicts the place, and ``original``
+looks for one in every record of every junction of the place, by the two positions of
+the row and the rule of the comparison (both between the flanks, to within 10 bases),
+wherever the aligned bases of the record lie. Such a junction is
+``row_between_the_flanks``. The row is written to the table of records, with
+``junction_set_aside`` saying whether the junction is one that is asked about, and the
+command ends with an error after it has written its tables. That would be a defect of a
+script, or the records are not those the rows were made from. Only a row that was
+written does this. A record that failed a requirement never does.
 
 ``OUT_PREFIX.original.json`` counts the junctions by ``original``, and the places by
 the answer of the junction that came furthest, in the order above.
@@ -183,6 +195,7 @@ TARGET_COLUMNS = (
     "counted_end",
     "junctions",
     "junction_strands",
+    "junctions_set_aside",
 )
 
 
@@ -248,6 +261,9 @@ def read_targets(path: str) -> list[dict]:
         target["expected"] = {
             member: set(found) for member, (_name, found) in zip(members, strands, strict=True)
         }
+        # named with the place and not asked about. Read only for the check that the
+        # records give no row between the flanks.
+        target["set_aside"] = members_of(target["junctions_set_aside"])
     return targets
 
 
@@ -325,6 +341,7 @@ def prepare(options) -> int:
                         place["other_counted_end"],
                         written([member for member, _found in kept]),
                         written([(name, found) for (name, _index), found in kept]),
+                        written([member for member in members if member in aside]),
                     )
                 )
     if by_contig:
@@ -354,19 +371,24 @@ def original(options) -> int:
         raise SystemExit(f"{options.summary}: no setting {missing[0]}")
     rules = SimpleNamespace(**{name: settings[name] for name in SETTINGS})
     junctions = junction_script.read_junctions(options.junctions)
-    asked: dict[str, list[tuple[dict, str]]] = {}
+    # every junction of a place, with whether it is set aside. Those are not asked
+    # about, and a row of one between the flanks contradicts the reason all the same.
+    asked: dict[str, list[tuple[dict, str, bool]]] = {}
     for target in targets:
-        for name, index in target["members"]:
-            if name not in junctions:
-                raise SystemExit(f"{options.junctions} has no transcript {name}")
-            if index not in {str(junction["junction_index"]) for junction in junctions[name]}:
-                raise SystemExit(f"{options.junctions} has no junction {index} of {name}")
-            asked.setdefault(name, []).append((target, index))
+        for members, aside in ((target["members"], False), (target["set_aside"], True)):
+            for name, index in members:
+                if name not in junctions:
+                    raise SystemExit(f"{options.junctions} has no transcript {name}")
+                known = {str(junction["junction_index"]) for junction in junctions[name]}
+                if index not in known:
+                    raise SystemExit(f"{options.junctions} has no junction {index} of {name}")
+                asked.setdefault(name, []).append((target, index, aside))
     columns = (
         "stretch",
         "place_id",
         "transcript_id",
         "junction_index",
+        "junction_set_aside",
         "record",
         "contig",
         "strand",
@@ -386,6 +408,7 @@ def original(options) -> int:
         "right_identity",
     )
     answers: dict[tuple, set[str]] = {}
+    set_aside_rows: set[tuple] = set()
     records = 0
     with open(f"{options.prefix}.original.records.tsv", "w") as out:
         out.write("\t".join(columns) + "\n")
@@ -409,15 +432,15 @@ def original(options) -> int:
             ]
             strand = "-" if flag & 16 else "+"
             shown = None
-            for target, index in asked[name]:
-                if contig != target["contig"] or not any(
-                    low <= target["other_end"] and high >= target["other_start"]
-                    for low, high in spans
-                ):
+            for target, index, aside in asked[name]:
+                if contig != target["contig"]:
                     continue
                 if shown is None:
-                    # what this record shows at every junction of its transcript, by
-                    # the function that writes the rows
+                    # What this record shows at every junction of its transcript, by
+                    # the function that writes the rows. Every record on the contig is
+                    # read, and none is left out for where its aligned bases lie: an
+                    # alignment can jump over the whole stretch and still give a row
+                    # whose two positions lie between the flanks.
                     left_out: list[dict] = []
                     try:
                         rows, _below = junction_script.junction_rows(
@@ -430,12 +453,19 @@ def original(options) -> int:
                         shown[str(entry["junction_index"])] = (entry["requirement"], entry)
                 found, measured = shown[index]
                 member = (name, index)
-                on_strand = strand in target["expected"][member]
+                reaches_in = any(
+                    low <= target["other_end"] and high >= target["other_start"]
+                    for low, high in spans
+                )
                 # Where first, by position alone, since the strand has its own column:
                 # the two positions that a row would have had, or, for a record that
                 # does not cover the junction, where its aligned bases lie.
                 if "left_position" in measured:
                     place = lies((measured["left_position"], measured["right_position"]), target)
+                    if place == "outside_the_flanks" and not reaches_in:
+                        continue
+                elif not reaches_in:
+                    continue
                 elif any(
                     low <= target["counted"][1] and high >= target["counted"][0]
                     for low, high in spans
@@ -443,9 +473,14 @@ def original(options) -> int:
                     place = "where_the_place_would_lie"
                 else:
                     place = "beside_the_place"
+                contradicts = found == "row" and place != "outside_the_flanks"
+                if aside and not contradicts:
+                    # a junction that is set aside is read for that one check only
+                    continue
+                on_strand = not aside and strand in target["expected"][member]
                 # then why. Only a record with the junction where the place would lie is
                 # asked which requirement it failed.
-                if found == "row" and place != "outside_the_flanks":
+                if contradicts:
                     answer = "row_between_the_flanks"
                 elif not on_strand:
                     answer = "alignment_on_the_other_strand_only"
@@ -457,16 +492,20 @@ def original(options) -> int:
                     answer = "junction_not_covered"
                 else:
                     answer = found
-                answers.setdefault((target["stretch"], *member), set()).add(answer)
+                if aside:
+                    set_aside_rows.add((target["stretch"], *member))
+                else:
+                    answers.setdefault((target["stretch"], *member), set()).add(answer)
                 values = (
                     target["stretch"],
                     target["place_id"],
                     name,
                     index,
+                    "yes" if aside else "no",
                     records,
                     contig,
                     strand,
-                    "yes" if on_strand else "no",
+                    "." if aside else "yes" if on_strand else "no",
                     min(low for low, _high in spans),
                     max(high for _low, high in spans),
                     f"row:{measured['state']}" if found == "row" else found,
@@ -487,7 +526,8 @@ def original(options) -> int:
     by_junction: Counter = Counter()
     by_place: Counter = Counter()
     with open(f"{options.prefix}.original.tsv", "w") as out:
-        out.write("stretch\tplace_id\ttranscript_id\tjunction_index\toriginal\tall_found\n")
+        header = ("stretch", "place_id", "transcript_id", "junction_index", "set_aside")
+        out.write("\t".join((*header, "original", "all_found")) + "\n")
         for target in targets:
             furthest = len(ORIGINAL) - 1
             for member in target["members"]:
@@ -496,8 +536,14 @@ def original(options) -> int:
                 furthest = min(furthest, rank)
                 by_junction[ORIGINAL[rank]] += 1
                 listed = ",".join(answer for answer in ORIGINAL if answer in found)
-                values = (target["stretch"], target["place_id"], *member, ORIGINAL[rank], listed)
-                out.write("\t".join(values) + "\n")
+                values = (target["stretch"], target["place_id"], *member, "no")
+                out.write("\t".join((*values, ORIGINAL[rank], listed)) + "\n")
+            # a junction that is set aside has a line only when it contradicts
+            for member in target["set_aside"]:
+                if (target["stretch"], *member) in set_aside_rows:
+                    furthest = 0
+                    values = (target["stretch"], target["place_id"], *member, "yes")
+                    out.write("\t".join((*values, ORIGINAL[0], ORIGINAL[0])) + "\n")
             by_place[ORIGINAL[furthest]] += 1
     summary = {
         "records": records,
@@ -505,6 +551,7 @@ def original(options) -> int:
         "places": len(targets),
         "junctions": sum(by_junction.values()),
         "junctions_by_original": {answer: by_junction[answer] for answer in ORIGINAL},
+        "junctions_set_aside_with_a_row_between_the_flanks": len(set_aside_rows),
         "places_by_the_junction_that_came_furthest": {
             answer: by_place[answer] for answer in ORIGINAL
         },
@@ -512,12 +559,14 @@ def original(options) -> int:
     with open(f"{options.prefix}.original.json", "w") as handle:
         json.dump(summary, handle, indent=2)
         handle.write("\n")
-    if by_junction["row_between_the_flanks"]:
+    contradictions = by_junction["row_between_the_flanks"] + len(set_aside_rows)
+    if contradictions:
         raise SystemExit(
-            f"{by_junction['row_between_the_flanks']} junctions have a row between the flanks "
-            "in these records, and the reason of their places says that the table of rows "
-            f"holds none there. See {options.prefix}.original.records.tsv. Are the records "
-            "those the rows were made from?"
+            f"{contradictions} junctions have a row between the flanks in these records "
+            f"({len(set_aside_rows)} of them junctions that are set aside), and the reason "
+            "of their places says that the table of rows holds none there. See "
+            f"{options.prefix}.original.records.tsv. Are the records those the rows were "
+            "made from?"
         )
     return 0
 
@@ -544,7 +593,11 @@ def report(options) -> int:
     own_answers: dict[tuple, tuple[str, str]] = {}
     if options.original:
         columns = {"stretch", "transcript_id", "junction_index", "original", "all_found"}
-        for row in read_table(options.original, columns):
+        for row in read_table(options.original, columns | {"set_aside"}):
+            if row["set_aside"] == "yes":
+                # there only when the records contradicted the place, which ends
+                # ``original`` with an error. It is no junction that is asked about.
+                continue
             rank = ORIGINAL.index(row["original"])
             first_answers[row["stretch"]] = min(first_answers.get(row["stretch"], rank), rank)
             key = (row["stretch"], row["transcript_id"], row["junction_index"])

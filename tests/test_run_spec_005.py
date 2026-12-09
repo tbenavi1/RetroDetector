@@ -306,13 +306,11 @@ def test_the_threshold_is_asked_of_the_counts(tmp_path):
     assert (two["best_target"], two["best_target_spanned"]) == ("A", "0.8500")
     assert (two["widest_target"], two["widest_target_spanned_bases"]) == ("B", "100")
     assert (two["covered_90_by_one_target"], two["spanned_90_by_one_target"]) == ("no", "yes")
-    # another threshold, as a fraction
+    # The threshold cannot be set. An earlier version took another one and wrote its
+    # answers under the names for 90%, as the review agent pointed out.
     arguments = (tmp_path / "x.paf", tmp_path / "q.fa", tmp_path / "out.tsv")
     done = run("paf_coverage.py", *arguments, "--share", "17/20")
-    assert done.returncode == 0, done.stderr
-    assert by(tmp_path / "out.tsv", "query")[("two",)]["covered_90_by_one_target"] == "yes"
-    done = run("paf_coverage.py", *arguments, "--share", "3/2")
-    assert done.returncode != 0 and "at most 1" in done.stderr
+    assert done.returncode != 0 and "unrecognized arguments" in done.stderr
 
 
 def test_the_coverage_of_an_alignment_that_the_aligner_wrote(tmp_path):
@@ -1141,7 +1139,7 @@ RECHECK = (
 )
 TARGETS = (
     "stretch place_id contig first last other_start other_end other_strand counted_start "
-    "counted_end junctions junction_strands"
+    "counted_end junctions junction_strands junctions_set_aside"
 )
 LOCAL_ROWS = "transcript_id junction_index contig strand left_position right_position state"
 CLOSE_UP = ("without_intron", "with_intron", "other_rows", "rows_elsewhere_only", "no_row")
@@ -1207,6 +1205,8 @@ def test_places_without_a_junction_row_are_cut_out_with_what_was_asked(tmp_path)
     # the junction that is set aside is not asked about, and its strand is left out too
     assert (first["junctions"], first["junction_strands"]) == ("t:1;u:1", "t:+;u:-")
     assert (second["junctions"], second["junction_strands"]) == ("u:1", "u:+-")
+    # it is still named, for the check that the records give no row between the flanks
+    assert (first["junctions_set_aside"], second["junctions_set_aside"]) == ("t:2", ".")
     fasta = (tmp_path / "out.targets.fa").read_text().split()
     assert fasta == [">stretch1", contig[1000:5500], ">stretch2", contig[:2900]]
     assert (tmp_path / "out.transcripts.fa").read_text() == ">t\nAAAA\n>u\nCCCC\n"
@@ -1229,9 +1229,12 @@ def test_places_without_a_junction_row_are_cut_out_with_what_was_asked(tmp_path)
 # One place for the tests below: the stretch between the flanks is 2501 to 3300 of
 # contig c, a row counts from 2621 to 3180, and the stretch that is cut out, with a pad
 # of 2,000 bases, is 501 to 5300.
-def target(number: int, junctions: str = "t:1", strands: str = "t:+") -> tuple:
+def target(
+    number: int, junctions: str = "t:1", strands: str = "t:+", set_aside: str = "."
+) -> tuple:
     name = f"stretch{number}"
-    return (name, f"A:x:{number}", "c", 501, 5300, 2501, 3300, "+", 2621, 3180, junctions, strands)
+    place = (name, f"A:x:{number}", "c", 501, 5300, 2501, 3300, "+", 2621, 3180)
+    return (*place, junctions, strands, set_aside)
 
 
 def close_up(tmp_path, rows: list[tuple], targets: list[tuple] | None = None) -> dict:
@@ -1340,12 +1343,14 @@ def original(
 ) -> subprocess.CompletedProcess:
     """One place per transcript, each asked about its first junction on the forward
     strand. The transcripts have 100 bases and a junction after base 40. ``v`` has
-    two, after bases 50 and 55, and ``w`` two, after bases 40 and 70."""
+    two, after bases 50 and 55, ``w`` two, after bases 40 and 70, and ``y`` two, after
+    bases 40 and 85."""
     if targets is None:
         targets = [target(number, f"{name}:1", f"{name}:+") for number, name in enumerate(names, 1)]
     table(tmp_path / "targets.tsv", TARGETS, targets)
-    annotation = [("g", name, 1, 40, "c", "+", 9041, 9540, 500) for name in "abdefhkmnopqw"]
+    annotation = [("g", name, 1, 40, "c", "+", 9041, 9540, 500) for name in "abdefhkmnopqwy"]
     annotation += [("g", "w", 2, 70, "c", "+", 9571, 9870, 300)]
+    annotation += [("g", "y", 2, 85, "c", "+", 9586, 9885, 300)]
     annotation += [("g", "v", 1, 50, "c", "+", 9051, 9550, 500)]
     annotation += [("g", "v", 2, 55, "c", "+", 9556, 9855, 300)]
     table(tmp_path / "j.tsv", ANNOTATION, annotation)
@@ -1479,8 +1484,8 @@ def test_the_records_say_which_requirement_kept_a_row_from_being_written(tmp_pat
     # a table that is not of these places
     table(
         tmp_path / "other.tsv",
-        "stretch transcript_id junction_index original all_found",
-        [("stretch1", "a", 1, "flank_identity", "flank_identity")],
+        "stretch transcript_id junction_index set_aside original all_found",
+        [("stretch1", "a", 1, "no", "flank_identity", "flank_identity")],
     )
     done = run(
         "local_recheck.py",
@@ -1492,6 +1497,99 @@ def test_the_records_say_which_requirement_kept_a_row_from_being_written(tmp_pat
         tmp_path / "other.tsv",
     )
     assert done.returncode != 0 and "is not a table of the junctions" in done.stderr
+
+
+def test_an_alignment_that_skips_the_whole_stretch_is_still_read(tmp_path):
+    """Found by the review agent. The alignment has 40 bases before the left flank's
+    end and 60 after the right flank's start, and nothing between. Its row lies at
+    2499 and 3302, which is between the flanks as the comparison asks it, to within 10
+    bases. The records were chosen by their aligned bases, so this one was never
+    read, and the command said that there was no alignment and ended well."""
+    done = original(tmp_path, ["a"], record("a", 0, 2460, "40=802N60="))
+    assert done.returncode != 0 and "1 junctions have a row between the flanks" in done.stderr
+    (found,) = read_rows(tmp_path / "out.original.records.tsv")
+    assert (found["found"], found["left_position"], found["right_position"]) == (
+        "row:other_gap",
+        "2499",
+        "3302",
+    )
+    assert (found["where"], found["original"]) == ("beside_the_place", "row_between_the_flanks")
+    assert read_rows(tmp_path / "out.original.tsv")[0]["original"] == "row_between_the_flanks"
+    # with its two positions exactly at the ends of the stretch
+    done = original(tmp_path, ["a"], record("a", 0, 2462, "40=798N60="))
+    assert done.returncode != 0 and "row between the flanks" in done.stderr
+    # and 14 bases beyond them, which the comparison does not count either
+    done = original(tmp_path, ["a"], record("a", 0, 2448, "40=826N60="))
+    assert done.returncode == 0, done.stderr
+    assert read_rows(tmp_path / "out.original.records.tsv") == []
+    (line,) = read_rows(tmp_path / "out.original.tsv")
+    assert line["original"] == "no_alignment_between_the_flanks"
+    # The same skip in a record that fails the identity of a flank gives no row. It
+    # holds the junction between the flanks and beside the place, and has a line.
+    done = original(tmp_path, ["a"], record("a", 0, 2460, "27=13X802N60="))
+    assert done.returncode == 0, done.stderr
+    (found,) = read_rows(tmp_path / "out.original.records.tsv")
+    assert (found["found"], found["where"], found["original"]) == (
+        "flank_identity",
+        "beside_the_place",
+        "alignment_beside_the_place",
+    )
+
+
+def test_a_row_of_a_junction_that_is_set_aside_contradicts_the_place_too(tmp_path):
+    """Found by the review agent. The place has two junctions of one transcript, and
+    the second, next to a last exon of 15 bases, is set aside. A record gives a row for
+    that second junction where the place would lie. The comparison would then have
+    given the place another reason. Only the first junction was read, so the command
+    said that it was not covered and ended well."""
+    targets = [target(1, "y:1", "y:+", "y:2")]
+    done = original(tmp_path, [], record("y", 0, 2680, "65S35="), targets)
+    assert done.returncode != 0, done.stderr
+    assert "1 junctions have a row between the flanks" in done.stderr
+    assert "(1 of them junctions that are set aside)" in done.stderr
+    found = by(tmp_path / "out.original.records.tsv", "junction_index")
+    # the junction that is asked about keeps its own answer
+    assert (found[("1",)]["found"], found[("1",)]["original"]) == (
+        "not_covered",
+        "junction_not_covered",
+    )
+    assert found[("1",)]["junction_set_aside"] == "no"
+    row = found[("2",)]
+    assert (row["found"], row["left_position"], row["right_position"]) == (
+        "row:no_intron",
+        "2699",
+        "2700",
+    )
+    assert (row["junction_set_aside"], row["original"], row["strand_asked_for"]) == (
+        "yes",
+        "row_between_the_flanks",
+        ".",
+    )
+    first, second = read_rows(tmp_path / "out.original.tsv")
+    assert (first["junction_index"], first["set_aside"], first["original"]) == (
+        "1",
+        "no",
+        "junction_not_covered",
+    )
+    assert (second["junction_index"], second["set_aside"], second["original"]) == (
+        "2",
+        "yes",
+        "row_between_the_flanks",
+    )
+    summary = json.loads((tmp_path / "out.original.json").read_text())
+    assert summary["junctions_set_aside_with_a_row_between_the_flanks"] == 1
+    assert summary["junctions_by_original"]["row_between_the_flanks"] == 0
+    assert summary["places_by_the_junction_that_came_furthest"]["row_between_the_flanks"] == 1
+    # also on the other strand and in a margin
+    done = original(tmp_path, [], record("y", 16, 2500, "35=65S"), targets)
+    assert done.returncode != 0 and "row between the flanks" in done.stderr
+    # A record that gives the junction that is set aside no row has no line for it,
+    # and nothing is counted for it.
+    done = original(tmp_path, [], record("y", 0, 2680, "75S25="), targets)
+    assert done.returncode == 0, done.stderr
+    assert [row["junction_index"] for row in read_rows(tmp_path / "out.original.tsv")] == ["1"]
+    lines = read_rows(tmp_path / "out.original.records.tsv")
+    assert {row["junction_index"] for row in lines} == {"1"}
 
 
 def test_where_a_record_holds_the_junction_comes_before_what_it_failed(tmp_path):
@@ -1861,6 +1959,7 @@ def test_the_records_give_the_rows_that_the_table_has(haplotype_in_reference, tm
                 place["other_counted_end"],
                 place["members"],
                 place["other_member_strands"],
+                ".",
             )
         )
         for entry in place["other_rows"].split(";"):

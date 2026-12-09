@@ -41,8 +41,8 @@ with four decimals, and 8,187 of 9,097 bases, which is 89.997%, prints as ``0.90
 ``covered_90_by_one_target`` is ``yes`` when ten times the bases that the best target
 covers are at least nine times the length of the query, in whole numbers, and
 ``spanned_90_by_one_target`` the same for the widest target. Count with these two
-columns. ``--share`` sets another threshold as a fraction, such as ``4/5``, and the two
-columns keep their names.
+columns. The threshold is 90% and cannot be set, so that a column named for 90% never
+holds an answer to another question.
 
 **What the aligner does not write is not counted.** With the presets for assemblies,
 minimap2 2.31 takes the seeds at the end of a chain away before it aligns when a long
@@ -58,7 +58,6 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from fractions import Fraction
 
 CIGAR = re.compile(r"(\d+)([MIDNSHP=X])")
 
@@ -110,10 +109,7 @@ def main() -> int:
     parser.add_argument("queries")
     parser.add_argument("out")
     parser.add_argument("--not-itself", action="store_true")
-    parser.add_argument("--share", type=Fraction, default=Fraction(9, 10))
     options = parser.parse_args()
-    if not 0 < options.share <= 1:
-        parser.error("--share is a fraction above 0 and at most 1, such as 9/10")
     lengths: dict[str, int] = {}
     name = None
     with open(options.queries) as handle:
@@ -179,12 +175,10 @@ def main() -> int:
         return f"{bases / length:.4f}" if length else "."
 
     def reaches(bases: int, length: int) -> str:
-        """Whether a count of bases is the asked share of the query, in whole numbers."""
+        """Whether a count of bases is nine tenths of the query, in whole numbers."""
         if not length:
             return "."
-        return (
-            "yes" if bases * options.share.denominator >= options.share.numerator * length else "no"
-        )
+        return "yes" if 10 * bases >= 9 * length else "no"
 
     with open(options.out, "w") as out:
         out.write("\t".join(columns) + "\n")

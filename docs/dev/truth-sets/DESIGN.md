@@ -81,11 +81,27 @@ What must be observed follows from the question. The numbers are trial settings,
 | Aligned bases in each exon at the junction | The same share, so 4 of 5 for a 5-base exon | Without it, an alignment that leaves a short exon out shows both of its junctions without their introns. From a constructed case of the review agent. The simulated exons are too long to test it. |
 | Largest gap that is no intron | 10 | 3 loses a few junctions next to a deletion. 0 is unusable, because any small deletion near the junction then counts as a gap. |
 | Lowest identity of a flank | 0.6 | Flank bases beyond a jump of the alignment count against it. With 0.5, an alignment that ran on past the end of a truncated copy was reported as one more junction of that copy in 2 of 50 seeds. In those seeds 18 of 1,620 true junctions of copies at 75% had a flank under 0.6, and none at 80% and above. 0.7 loses junctions of copies at 80% and 75%. |
+| Shortest exon next to a junction that is counted | 20 bases | From run 004, on a real genome. See "Short exons" below. |
 | Largest shift of the gap | 10 bases | The largest shift seen was 6. Without the rule, an intron that the aligner placed 2 or 3 bases to the side was reported as missing at the gene itself. |
 
 Identity is measured with insertions and deletions counted. It measures divergence. It does not date a copy.
 
-A junction whose annotated intron is no longer than the allowed gap gets a state of its own, `uninformative`, because a small gap cannot show that such an intron is missing. It is counted apart in the rows, in the table per junction, and in the summary. Both exon lengths are in the table, so that short exons can be judged.
+A junction whose annotated intron is no longer than the allowed gap gets a state of its own, `uninformative`, because a small gap cannot show that such an intron is missing. It is counted apart in the rows, in the table per junction, and in the summary.
+
+**Short exons.** Run 004 aligned the fly transcripts to the assembly they are annotated on, where every junction should come out with its intron at its gene (**ran**, by the cluster agent, and its counts recomputed from the committed tables). 651 of 154,743 junctions did not. 530 of the 651 lie next to an exon of fewer than 20 bases, and only 664 junctions have such an exon. The aligner cannot place a few bases by themselves. It leaves them out, or it lays them directly beside a neighboring exon, inside the intron. One junction of the short exon then shows no gap, and the gene looks as if it had lost an intron. 117 of the 139 junctions reported without their intron at their own gene are of this kind. The same error is made in every assembly, so such a place also comes out as shared between assemblies.
+
+The rule, as the review agent recommended (9 December 2026): a junction with an exon of fewer than 20 bases on either side is **set aside**. Its rows are written as the alignment shows them, with `set_aside` filled, and with whether the short exon is an internal one or the first or last of the transcript. A row that is set aside is not evidence for a copy and not evidence against one. A place stands on its other junctions. A place of which every junction is set aside is still compared, and marked, and is in none of the counts that leave such places out. Whether a junction is set aside follows from the annotation alone, so it is the same junction in every assembly and does not depend on whether a row is right.
+
+The length of 20 was fixed from that one observation, before anything else was looked at. It is not a sharp edge. On constructed genes with one exon of a given length between two exons of 200 bases, 40 genomes per length (**ran**, `docs/dev/benchmarks/short_exons.py`, mappy 2.31):
+
+| Length of the exon | 12 | 16 | 18 | 19 | 20 | 21 | 22 | 24 | 26 | 28 | 30 | 40 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Both junctions right, introns with a consensus splice site | 0 | 3 | 23 | 31 | 31 | 36 | 36 | 39 | 40 | 40 | 40 | 40 |
+| Both junctions right, introns with GT and AG only | 0 | 0 | 2 | 3 | 11 | 10 | 18 | 30 | 34 | 39 | 39 | 40 |
+
+The counts are the same with `-k 11 -w 3` and with `-k 13 -w 5`. So the trouble fades between about 16 and 26 bases, sooner where the splice sites are good, and the seeds of the alignment have no part in it. In run 004, exons of 20 to 29 bases account for 30 more of the 651 junctions, and how many junctions have such an exon was not counted. The control by exon length on Release 6 is a task of the next run. Until then 20 stands, `--short-exon` changes it, and the two exon lengths are on every row, so another length needs no new alignment.
+
+For reads, nothing has been measured. `prepare-annotation` writes the two exon lengths into the junction table and `junction-evidence` copies them into its tables, so that read evidence can be looked at by exon length. No row is left out and no call is changed for them.
 
 ## 6. Freeze and split
 
@@ -177,6 +193,8 @@ The state rests on several things together. Two reviews of PR 20 showed with con
 
 Every transcript and junction that aligns to a place is stored with it, so all candidate parents of a place are kept.
 
+Junctions that are set aside for a short exon (section 5) stay in the places table, named in a column of their own. When a place has other junctions, the other assembly is asked about those only: a row of a junction that is set aside does not say that the other assembly holds the place, or the gene with its introns. It can still keep a site from being called `empty`, for which no row of any junction of the place may lie between the flanks. A place of which every junction is set aside is compared with all of them, as before the rule, and its line and the summary say that it is set aside.
+
 **What "placed once" means.** Once among the alignments that minimap2 writes. With `-P` it writes every chain. Without it, it drops an alignment that scores under 0.8 of the best one, and a second copy of half a flank is not seen (**ran**, minimap2 2.31 and its Python module). A second copy is written only when the seeds of the `asm20` preset find it and its alignment scores 100, which is about 250 bases at 88% identity or 500 at 84%. A shorter or more diverged second copy is not seen, and the place is judged as if the flank lay once.
 
 The comparison with the simulation checks the place as well as the state: the stretch of the other assembly that the script names must be where the simulation put the event in that assembly, or where the copy would be, on the same strand. The tests use every other place of the same state as a decoy.
@@ -197,6 +215,8 @@ Earlier held-out seeds, each run once for the version of its time:
 - **Seeds 81 to 90**, for commit `330a95b`, which added the sequence and the junction rows: 1,388 places, 1,148 stated and all right in state and place, none unresolved, and 240 unknown (142 and 98). The second review then found the diverged copy beside a deletion, the parent gene in the margin, and the second copies of a flank that the aligner did not write.
 - **Seeds 91 to 100**, for commit `07d3bf1`, which asked for one stretch left out and kept every chain of the flanks: 1,394 places, 910 stated and all right, none unresolved, and 484 unknown (126, 60, and 298 with a flank that does not lie once). The third review then found the two copies side by side. The change for it altered no result in any seed run so far.
 
+The rule for short exons came after these seeds were run. The simulated exons are 80 to 400 bases long, so nothing in the simulation is set aside, and all five published tables came out the same to the byte when they were made again with the changed scripts (**ran**). No new seeds were held out for it. It is tested on constructed alignments, and on a constructed gene with a real aligner (`tests/test_truth_short_exons.py`).
+
 None of the cases of the three reviews occurs in the simulation, which is why held-out seeds did not find them. They are covered by constructed tests, and they are the reason not to read "no wrong state" as more than it is.
 
 What the simulation does not show: gaps, deletions beside a copy, other sequence in place of a copy, a copy that differs between the two assemblies, and repeats. The two haplotypes of the simulation differ by the events only, so the rules about sequence have not met ordinary differences between strains. On a real genome many flanks will lie in repeats or duplications and come out `unknown`, and the share has to be measured.
@@ -206,7 +226,7 @@ What the simulation does not show: gaps, deletions beside a copy, other sequence
 1. The three linked tables of section 3, put together from these outputs for more than two assemblies, with one ID for a locus across assemblies.
 2. Scoring at the level of the gene family when several parents fit a place.
 3. The independent nucleotide search of section 7.
-4. The first run on real assemblies. Its specification is `docs/dev/run-specs/004-truth-scripts-on-fly-assemblies.md`. The specification has the cluster agent check the assembly reports of section 2 before anything else, since the accessions could not be checked from where it was written.
+4. The follow-up to the first run on real assemblies. Run 004 (`docs/dev/run-specs/004-truth-scripts-on-fly-assemblies.md`) is done, and its report is in pull request 22. What it leaves open goes into run specification 005: the control by exon length, the places that came out unresolved or unknown, `-k 13 -w 5` carried through the matching, and the 31 junctions of A4 that lack an intron annotated in ISO1.
 
 ## 12. Decisions
 
@@ -215,3 +235,9 @@ Rhyker decided these three points on 8 December 2026, as the review agent recomm
 1. **The design stands**, with the two rule changes of the first review: a strain assembly predicts the F1, and a no-hit is unknown. Confirmation in the sample is kept in its own evidence column. Rules, masks, candidate list, and the whole-family holdout are frozen before tuning.
 2. **The older A4 assembly is in the first run**, as a cross-check on a panel chosen in advance. **The older A4 short reads are in a second run**, for robustness across stocks and library preparations. The first short-read comparison uses the newer A4 library and its ISO1 control.
 3. **All 97 Bai et al. retrogenes are a frozen panel of candidates.** Each is scored only after it is verified, and the panel is kept out of the choice of mapping settings.
+
+Rhyker decided these on 9 December 2026, after run 004 and its review.
+
+4. **Junctions next to a short exon are set aside**, with their rows kept, as described in section 5.
+5. **Three benchmark questions, kept apart**, as the review agent framed them. Copies shared by the assemblies. Two classes that one parent has and the other lacks, as candidate structural contrasts that still have to be verified: the `lncRNA:CR46482` segments, and the joined exons of A4 where ISO1 has an annotated intron. And coding retrocopies private to one parent, for which this F1 gives no recall ("not estimable"), since run 004 found no callable coding-gene place with an empty site in the other strain. That class stays in simulation.
+6. **The Bai et al. panel is curated by a fresh agent** that has seen none of the results, from a protocol of its own, with a method that does not use the two scripts here.

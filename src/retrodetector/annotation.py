@@ -663,7 +663,7 @@ def _fill_outputs(
     )
     handles["junctions"].write(
         "gene_id\ttranscript_id\tjunction_index\tjunction_position\tcontig\tstrand\t"
-        "intron_start\tintron_end\tintron_length\n"
+        "intron_start\tintron_end\tintron_length\tleft_exon_length\tright_exon_length\n"
     )
     handles["skipped"].write("record\treason\n")
     seen_contigs: set[str] = set()
@@ -772,11 +772,15 @@ def _write_transcript(
     )
     if reference != "yes":
         return
-    for junction in transcript.junctions:
+    # the two exons that meet at a junction, in transcript order. A very short one cannot
+    # be aligned on its own, which is what makes a junction next to it hard to judge.
+    ends = [0, *(junction.position for junction in transcript.junctions), transcript.length]
+    for number, junction in enumerate(transcript.junctions, start=1):
         handles["junctions"].write(
             f"{transcript.gene_id}\t{transcript.transcript_id}\t{junction.index}\t"
             f"{junction.position}\t{transcript.contig}\t{transcript.strand}\t"
-            f"{junction.intron_start}\t{junction.intron_end}\t{junction.intron_length}\n"
+            f"{junction.intron_start}\t{junction.intron_end}\t{junction.intron_length}\t"
+            f"{ends[number] - ends[number - 1]}\t{ends[number + 1] - ends[number]}\n"
         )
     handles["fasta"].write(
         f">{transcript.transcript_id} gene_id={transcript.gene_id} "

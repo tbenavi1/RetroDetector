@@ -178,6 +178,8 @@ def test_tables_and_support_counts(tmp_path):
             "junction_position": "20",
             "intron_length": "1000",
             "junction_informative": "yes",
+            "left_exon_length": "",
+            "right_exon_length": "",
             "supporting_molecules": "4",
             "meets_min_support": "yes",
         },
@@ -188,6 +190,8 @@ def test_tables_and_support_counts(tmp_path):
             "junction_position": "60",
             "intron_length": "1000",
             "junction_informative": "yes",
+            "left_exon_length": "",
+            "right_exon_length": "",
             "supporting_molecules": "1",
             "meets_min_support": "no",
         },
@@ -197,7 +201,7 @@ def test_tables_and_support_counts(tmp_path):
     assert summary.junctions_meeting_min_support == 1
     assert summary.genes_meeting_min_support == 1
     written = json.loads((tmp_path / "out/s1/s1.junction_evidence.summary.json").read_text())
-    assert written["schema_version"] == 2
+    assert written["schema_version"] == 3
     assert (written["junction_overhang"], written["max_insertions"], written["min_support"]) == (
         10,
         10,
@@ -481,6 +485,6 @@ def test_identifiers_survive_the_junction_table_unchanged(tmp_path):
         == 0
     )
     junctions = load_junctions(tmp_path / "ref/annotation/annotation.junctions.tsv")
-    assert junctions == {"t1": TranscriptJunctions('"gene"', ((1, 30),), (30,))}
+    assert junctions == {"t1": TranscriptJunctions('"gene"', ((1, 30),), (30,), ((30, 30),))}
     (row,) = evidence(sam("r", "t1", 11, "40M"), junctions)
     assert row.gene_id == '"gene"'

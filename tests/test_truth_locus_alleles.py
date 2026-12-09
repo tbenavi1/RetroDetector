@@ -455,7 +455,10 @@ def place_row(length: int = 500, **changes) -> dict:
         "strands": "+",
         "gene_ids": "g",
         "members": "t:1,2",
+        "members_set_aside": ".",
+        "set_aside": ".",
         "junctions": 2,
+        "junctions_not_set_aside": 2,
         "introns": 700,
         "junctions_with_introns_in_alignment": 0,
         "at_annotated_locus": ".",
@@ -1175,12 +1178,15 @@ def test_input_that_does_not_fit_is_refused(tmp_path):
 
 JUNCTION_COLUMNS = (
     "gene_id transcript_id junction_index intron_length contig strand left_position "
-    "right_position state block_start block_end alignment_intron_like at_annotated_locus"
+    "right_position state block_start block_end alignment_intron_like at_annotated_locus "
+    "set_aside"
 ).split()
 
 
 def junction_table(path, rows: list[tuple]) -> None:
+    """Rows of the junction script. A row without the last value is not set aside."""
     lines = ["\t".join(JUNCTION_COLUMNS)]
+    rows = [(*row, ".") if len(row) < len(JUNCTION_COLUMNS) else row for row in rows]
     lines += ["\t".join(map(str, row)) for row in rows]
     path.write_text("\n".join(lines) + "\n")
 
@@ -1241,3 +1247,109 @@ def test_places_and_their_flanks(tmp_path):
         "places", tmp_path / "A.junctions.tsv", tmp_path / "B.fa", tmp_path / "B"
     )
     assert done.returncode != 0 and "no contig d" in done.stderr
+
+
+# ---- junctions that are set aside for a short exon next to them
+
+
+def test_a_place_stands_on_the_junctions_that_are_not_set_aside(tmp_path):
+    aside = "short_adjacent_exon"
+    rows = [
+        # a copy with three junctions. The second and third lie at an exon of 12 bases.
+        ("g", "t1", 1, 300, "c", "+", 2100, 2101, "no_intron", 2001, 2400, 0, "no", "."),
+        ("g", "t1", 2, 400, "c", "+", 2250, 2251, "no_intron", 2001, 2400, 0, "no", aside),
+        ("g", "t1", 3, 200, "c", "+", 2262, 2263, "no_intron", 2001, 2400, 0, "no", aside),
+        # a second transcript of the gene, of which only the short exon's junction is here
+        ("g", "t2", 1, 400, "c", "+", 2250, 2251, "no_intron", 2051, 2450, 0, "no", aside),
+        # the gene itself as an aligner shows it, with the 12 bases beside the exon before
+        ("g", "t1", 2, 400, "c", "+", 5000, 5001, "no_intron", 4900, 5100, 1, "yes", aside),
+        ("g", "t1", 3, 200, "c", "+", 5012, 5613, "other_gap", 4900, 5700, 1, "yes", aside),
+    ]
+    junction_table(tmp_path / "A.junctions.tsv", rows)
+    write_fasta(tmp_path / "A.fa", {"c": "ACGT" * 2000})
+    done = run_locus_script(
+        "places", tmp_path / "A.junctions.tsv", tmp_path / "A.fa", tmp_path / "A"
+    )
+    assert done.returncode == 0, done.stderr
+    assert "2 places, 1 of them set aside" in done.stderr
+    copy, gene = read_rows(tmp_path / "A.places.tsv")
+    # every junction is still named, and the copy counts through its first one
+    assert (copy["members"], copy["members_set_aside"]) == ("t1:1,2,3;t2:1", "t1:2,3;t2:1")
+    assert (copy["junctions"], copy["junctions_not_set_aside"], copy["set_aside"]) == (
+        "3",
+        "1",
+        ".",
+    )
+    # the place at the gene is written with its flanks, and marked
+    assert (gene["place_id"], gene["members"]) == ("A:c:4900-5100", "t1:2")
+    assert (gene["members_set_aside"], gene["junctions_not_set_aside"]) == ("t1:2", "0")
+    assert (gene["set_aside"], gene["left_flank"]) == (aside, "ok")
+    assert "A:c:4900-5100|left" in fasta(tmp_path / "A.flanks.fa")
+    # a junction table of before the rule has no such column, and is refused
+    lines = (tmp_path / "A.junctions.tsv").read_text().splitlines()
+    (tmp_path / "old.tsv").write_text("\n".join(line.rsplit("\t", 1)[0] for line in lines) + "\n")
+    done = run_locus_script("places", tmp_path / "old.tsv", tmp_path / "A.fa", tmp_path / "old")
+    assert done.returncode != 0 and "set_aside" in done.stderr
+
+
+def one_set_aside(**changes) -> dict:
+    """The place of two junctions, of which the second lies at a short exon."""
+    return place_row(members_set_aside="t:2", junctions_not_set_aside=1, **changes)
+
+
+def test_a_junction_that_is_set_aside_says_nothing_about_the_other_assembly(tmp_path):
+    # The other assembly holds the gene with both introns. For the second junction the
+    # aligner laid the short exon beside its neighbor, and the row says "no intron".
+    between, rows = with_introns()
+    misplaced = (rows[0], ("t", 2, "d", 11600, 11601, "no_intron"))
+    row = compared(tmp_path, between, misplaced)
+    assert (row["state"], row["reason"]) == (
+        "unresolved",
+        "junctions_with_and_without_introns_in_other",
+    )
+    row = compared(tmp_path, between, misplaced, place=one_set_aside())
+    assert (row["state"], row["reason"]) == ("with_introns", ".")
+    assert (row["other_junctions_without_intron"], row["other_junctions_with_intron"]) == ("0", "1")
+    assert (row["members_set_aside"], row["set_aside"]) == ("t:2", ".")
+    # The same bases as the source, and the only row there is of the junction that is
+    # set aside. Nothing says that the other assembly holds the place.
+    only_second = (COPY[1],)
+    row = compared(tmp_path, OCCUPIED, only_second)
+    assert (row["state"], row["other_junctions_without_intron"]) == ("occupied", "1")
+    row = compared(tmp_path, OCCUPIED, only_second, place=one_set_aside())
+    assert (row["state"], row["reason"]) == (
+        "unresolved",
+        "only_junctions_that_are_set_aside_in_other",
+    )
+    assert row["other_junctions_without_intron"] == "0"
+    # the first junction is enough, with or without a row of the second one
+    for rows in (COPY, COPY[:1]):
+        row = compared(tmp_path, OCCUPIED, rows, place=one_set_aside())
+        assert (row["state"], row["other_junctions_without_intron"]) == ("occupied", "1")
+
+
+def test_a_row_that_is_set_aside_still_keeps_a_site_from_being_called_empty(tmp_path):
+    empty = BEFORE + AFTER
+    assert compared(tmp_path, empty, (), place=one_set_aside())["state"] == "empty"
+    # a row of the second junction between the flanks: something of the gene is there
+    stray = (("t", 2, "d", 10990, 10991, "no_intron"),)
+    row = compared(tmp_path, empty, stray, place=one_set_aside())
+    assert (row["state"], row["reason"]) == ("unresolved", "junction_rows_at_an_empty_site")
+
+
+def test_a_place_of_which_every_junction_is_set_aside_is_compared_and_marked(tmp_path):
+    aside = "short_adjacent_exon"
+    place = place_row(members_set_aside="t:1,2", junctions_not_set_aside=0, set_aside=aside)
+    # it is asked about all of its junctions, as before the rule, so that the line
+    # shows what the two assemblies hold
+    row = compared(tmp_path, OCCUPIED, COPY, place=place)
+    assert (row["state"], row["set_aside"]) == ("occupied", aside)
+    assert (row["other_junctions_without_intron"], row["members_set_aside"]) == ("2", "t:1,2")
+    summary = json.loads((tmp_path / "out.summary.json").read_text())
+    assert (summary["places"], summary["places_set_aside"]) == (1, 1)
+    assert summary["states"]["occupied"] == 1
+    # and it is in none of the counts that leave such places out
+    assert set(summary["states_not_set_aside"].values()) == {0}
+    compared(tmp_path, OCCUPIED, COPY)
+    summary = json.loads((tmp_path / "out.summary.json").read_text())
+    assert (summary["places_set_aside"], summary["states_not_set_aside"]["occupied"]) == (0, 1)

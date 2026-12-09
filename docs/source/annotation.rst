@@ -46,8 +46,11 @@ All in ``<outdir>/<prefix>/``:
        strand, span, exon count, length, exon coordinates, and what the
        annotation says about the model (see below).
    * - ``<prefix>.junctions.tsv``
-     - One row per exon junction: its position on the transcript and the
-       genomic interval and length of the intron it replaces.
+     - One row per exon junction: its position on the transcript, the
+       genomic interval and length of the intron it replaces, and the
+       lengths of the two exons that meet there (``left_exon_length`` before
+       the junction and ``right_exon_length`` after it, in transcript
+       orientation).
    * - ``<prefix>.skipped.tsv``
      - Every record that was left out, with the reason.
    * - ``<prefix>.summary.json``
@@ -200,6 +203,12 @@ passes the evidence test as well. This command keeps such junctions, with
 their coordinates and their ``intron_length``. ``junction-evidence`` reads
 that column and, by default, reports their evidence without calling them (see
 :doc:`evidence`).
+
+The two exon lengths are written for a different reason. An aligner cannot
+place an exon of a few bases by itself, and a junction next to such an exon
+is hard to judge when a whole transcript is aligned to a genome. Nothing is
+decided from these columns. ``junction-evidence`` copies them into its
+tables, so that results can be looked at by exon length.
 
 Use with the current workflow
 -----------------------------

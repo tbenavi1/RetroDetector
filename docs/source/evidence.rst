@@ -170,11 +170,15 @@ junction it supports:
        the table does not give it.
    * - ``junction_informative``
      - ``yes``, ``no``, or ``unknown``, as described above.
+   * - ``left_exon_length``, ``right_exon_length``
+     - Annotated lengths of the exon before and after the junction, in
+       transcript orientation, from the junction table. Empty when the table
+       does not give them. See below.
 
 ``<prefix>.junction_support.tsv`` has one row for each junction with any
 support: the junction, its ``intron_length`` and ``junction_informative``
-class, the number of distinct molecules (``supporting_molecules``), and
-``meets_min_support``. That last column is ``yes`` when the count reaches
+class, the two exon lengths, the number of distinct molecules
+(``supporting_molecules``), and ``meets_min_support``. That last column is ``yes`` when the count reaches
 ``--min-support`` (default 10) and the junction is not of class ``no``. With
 ``--count-uninformative-junctions`` the class is not considered, so a row can
 then have ``junction_informative`` ``no`` and ``meets_min_support`` ``yes``.
@@ -185,9 +189,19 @@ matched to other records of the same molecule. Such records are written to the
 evidence table and counted in the summary, but they do not add to the
 molecule count.
 
+The exon lengths are there so that results can be looked at by exon length.
+They change nothing: no row is left out and no junction is called or not
+called because of them. The reason to carry them is a finding from whole
+transcripts aligned to genome assemblies, which is a different measurement
+from this one. There, a junction next to an exon of fewer than 20 bases was
+often shown without its intron at the gene itself, because the aligner laid
+the few bases beside a neighboring exon. Whether reads at such junctions
+behave differently from reads at other junctions has not been measured yet.
+
 ``<prefix>.junction_evidence.summary.json`` records the parameters, the
-schema version, and counts. The schema version is 2 since the two columns
-above were added.
+schema version, and counts. The schema version is 2 since ``intron_length``
+and ``junction_informative`` were added, and 3 since the two exon lengths
+were.
 
 Coordinates are 1-based and inclusive.
 

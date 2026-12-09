@@ -28,7 +28,7 @@ from .cigar import clip_lengths, junction_window, parse_cigar, read_length, refe
 from .errors import RetroDetectorError
 from .outputs import OutputSet
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 MISSING_READ_NAME = "*"  # SAM value for a read name that is not available
 
 _OUTPUTS = {
@@ -70,6 +70,10 @@ class JunctionEvidence:
     window_aligned_right: int
     intron_length: int | str  # annotated length of the intron, or "" when not known
     junction_informative: str  # yes, no, or unknown. See junction_informative().
+    # annotated lengths of the exon before and after the junction, in transcript order,
+    # or "" when the junction table does not give them. Nothing is decided from them.
+    left_exon_length: int | str = ""
+    right_exon_length: int | str = ""
 
     @property
     def molecule(self) -> tuple[str, str] | None:
@@ -92,6 +96,8 @@ SUPPORT_COLUMNS = (
     "junction_position",
     "intron_length",
     "junction_informative",
+    "left_exon_length",
+    "right_exon_length",
     "supporting_molecules",
     "meets_min_support",
 )
@@ -104,12 +110,21 @@ class TranscriptJunctions:
     # annotated intron length of each junction, in the same order. None where the
     # junction table does not give it. Empty when the table has no such column.
     intron_lengths: tuple[int | None, ...] = ()
+    # annotated lengths of the exon before and after each junction, in the same order.
+    # None where the junction table does not give them. Empty when it has no such columns.
+    exon_lengths: tuple[tuple[int | None, int | None], ...] = ()
 
     def intron_length(self, junction_index: int) -> int | None:
         for (index, _position), length in zip(self.junctions, self.intron_lengths, strict=False):
             if index == junction_index:
                 return length
         return None
+
+    def exon_lengths_at(self, junction_index: int) -> tuple[int | None, int | None]:
+        for (index, _position), lengths in zip(self.junctions, self.exon_lengths, strict=False):
+            if index == junction_index:
+                return lengths
+        return None, None
 
 
 def junction_informative(intron_length: int | None, max_insertions: int) -> str:
@@ -172,10 +187,12 @@ def load_junctions(path: Path) -> dict[str, TranscriptJunctions]:
 
     The ``intron_length`` column is used when present. A table without it, or a row
     with an empty value, is accepted, and the intron length of those junctions is
-    unknown.
+    unknown. The same holds for ``left_exon_length`` and ``right_exon_length``, the two
+    exons that meet at the junction. They are passed on to the output tables, so that
+    results can be looked at by exon length. No evidence is left out because of them.
     """
-    # per transcript: junction index -> (position, intron length or None)
-    grouped: dict[str, dict[int, tuple[int, int | None]]] = defaultdict(dict)
+    # per transcript: junction index -> (position, intron length or None, exon lengths)
+    grouped: dict[str, dict[int, tuple]] = defaultdict(dict)
     genes: dict[str, str] = {}
     with open(path, newline="") as handle:
         reader = csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE)
@@ -207,14 +224,26 @@ def load_junctions(path: Path) -> dict[str, TranscriptJunctions]:
                 raise EvidenceError(
                     f"{path}, line {number}: intron_length must be a positive integer or empty"
                 )
-            grouped[transcript_id][index] = (position, int(length) if length else None)
+            exons = []
+            for column in ("left_exon_length", "right_exon_length"):
+                value = (row.get(column) or "").strip()
+                if value and (not value.isdecimal() or int(value) < 1):
+                    raise EvidenceError(
+                        f"{path}, line {number}: {column} must be a positive integer or empty"
+                    )
+                exons.append(int(value) if value else None)
+            grouped[transcript_id][index] = (
+                position,
+                int(length) if length else None,
+                tuple(exons),
+            )
     table = {}
     for transcript_id in list(grouped):
         # taken out one at a time, in file order, so that the two forms of the table do
         # not both exist in full
         by_index = grouped.pop(transcript_id)
         ordered = sorted(by_index.items())
-        junctions = tuple((index, position) for index, (position, _length) in ordered)
+        junctions = tuple((index, position) for index, (position, _length, _exons) in ordered)
         positions = [position for _, position in junctions]
         if any(later <= earlier for earlier, later in zip(positions, positions[1:], strict=False)):
             raise EvidenceError(
@@ -224,7 +253,11 @@ def load_junctions(path: Path) -> dict[str, TranscriptJunctions]:
         table[transcript_id] = TranscriptJunctions(
             genes.pop(transcript_id),
             junctions,
-            tuple(length for _index, (_position, length) in ordered),
+            tuple(length for _index, (_position, length, _exons) in ordered),
+            # empty when the table gives no exon length for this transcript
+            tuple(exons for _index, (_position, _length, exons) in ordered)
+            if any(exons != (None, None) for _index, (_position, _length, exons) in ordered)
+            else (),
         )
     return table
 
@@ -333,8 +366,9 @@ def direct_evidence(
         alignment_end = position + reference_length(operations) - 1
         supported = False
         intron_lengths = transcript.intron_lengths or (None,) * len(transcript.junctions)
-        for (junction_index, junction_position), intron_length in zip(
-            transcript.junctions, intron_lengths, strict=True
+        exon_lengths = transcript.exon_lengths or ((None, None),) * len(transcript.junctions)
+        for (junction_index, junction_position), intron_length, exons in zip(
+            transcript.junctions, intron_lengths, exon_lengths, strict=True
         ):
             if not (
                 position + junction_overhang - 1
@@ -379,6 +413,8 @@ def direct_evidence(
                 window_aligned_right=window.aligned_right,
                 intron_length="" if intron_length is None else intron_length,
                 junction_informative=junction_informative(intron_length, max_insertions),
+                left_exon_length="" if exons[0] is None else exons[0],
+                right_exon_length="" if exons[1] is None else exons[1],
             )
     if not header_checked:
         check_header()
@@ -468,9 +504,12 @@ def write_junction_evidence(
                 summary.junctions_meeting_min_support += 1
                 passing_transcripts.add(transcript_id)
                 passing_genes.add(transcript.gene_id)
+            left_exon, right_exon = transcript.exon_lengths_at(junction_index)
             handles["support"].write(
                 f"{transcript.gene_id}\t{transcript_id}\t{junction_index}\t{position}\t"
-                f"{'' if intron_length is None else intron_length}\t{informative}\t{count}\t"
+                f"{'' if intron_length is None else intron_length}\t{informative}\t"
+                f"{'' if left_exon is None else left_exon}\t"
+                f"{'' if right_exon is None else right_exon}\t{count}\t"
                 f"{'yes' if meets else 'no'}\n"
             )
         summary.supporting_molecules = len(molecules)

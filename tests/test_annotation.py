@@ -188,6 +188,20 @@ def test_junction_positions_round_trip_to_the_genome(tmp_path):
                 revcomp(before_intron),
             )
         assert int(row["intron_length"]) == int(row["intron_end"]) - int(row["intron_start"]) + 1
+    # the two exons that meet at each junction, in the order of the transcript
+    by_name = {model[1]: model for model in models}
+    for row in junctions:
+        _gene, _name, _contig, strand, exons = by_name[row["transcript_id"]]
+        lengths = [end - start + 1 for start, end in exons]
+        if strand == "-":
+            lengths.reverse()
+        index = int(row["junction_index"])
+        assert (int(row["left_exon_length"]), int(row["right_exon_length"])) == (
+            lengths[index - 1],
+            lengths[index],
+        )
+    assert {row["strand"] for row in junctions} == {"+", "-"}
+    assert min(int(row["left_exon_length"]) for row in junctions) < 20
 
 
 def test_gtf_and_gff3_give_identical_tables(tmp_path, genome):

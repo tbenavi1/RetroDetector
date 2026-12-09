@@ -62,8 +62,10 @@ def test_the_legacy_tables_convert_to_the_table_of_prepare_annotation(replay):
     assert len(theirs) == len(ours) > 50
     for mine, legacy in zip(ours, theirs, strict=True):
         assert legacy["strand"] == "."
+        # the legacy tables hold neither the strand nor the length of the transcript,
+        # which the last exon needs
         for column in mine:
-            if column != "strand":
+            if column not in ("strand", "left_exon_length", "right_exon_length"):
                 assert legacy[column] == mine[column], column
 
 

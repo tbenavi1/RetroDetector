@@ -70,6 +70,27 @@ then the row with the better weaker flank, then the one of the longer alignment.
     meet at the junction. A flank that is longer than its exon reaches across the next
     junction, so a short exon is judged together with its neighbor.
 
+*set aside*
+    An aligner cannot place an exon of a few bases by itself. It leaves the exon out,
+    or it lays its bases directly beside a neighboring exon, inside the intron. At the
+    gene itself, one junction of such an exon then shows no gap and the other one a gap
+    as long as both introns together. The first of the two looks like a junction that
+    has lost its intron, and it is none.
+
+    So a junction with an exon of fewer than ``--short-exon`` bases (20 by default) on
+    either side is set aside. Its row is written as for any other junction, with the
+    state that the alignment shows, and ``set_aside`` is ``short_adjacent_exon``. On
+    all other rows it is a dot. ``left_exon_short`` and ``right_exon_short`` say which
+    exon it is: ``no``, ``internal`` for an exon with a junction on both sides, or
+    ``terminal`` for the first or last exon of the transcript. Left and right are in
+    transcript order, as everywhere, so the columns do not depend on the strand.
+
+    Whether a junction is set aside depends on the annotation alone: on the lengths of
+    its two exons, and on nothing that an alignment shows. It is therefore the same
+    junction in every assembly, and the same whether the row is right or wrong. A row
+    that is set aside is not evidence for a copy and not evidence against one. A copy
+    is still found through its other junctions. ``--short-exon 0`` sets nothing aside.
+
 *gap*
     The assembly bases between the last aligned transcript base before the junction
     and the first one after it. ``unaligned`` counts transcript bases between those two
@@ -99,7 +120,10 @@ then the row with the better weaker flank, then the one of the longer alignment.
 rows: its number in the input, its place on the assembly, the transcript bases it
 covers, its identity at aligned bases, and how many of its junctions are in each state.
 A copy has only ``no_intron`` junctions, and the parent gene only ``intron_like`` ones,
-apart from uninformative junctions in both.
+apart from uninformative junctions in both. The four counts by state include the rows
+that are set aside. ``alignment_set_aside`` says how many of the rows those are, and
+``alignment_no_intron_not_set_aside`` how many rows without their intron are left
+without them.
 
 ``at_annotated_locus`` says whether this row lies where its own junction is annotated:
 on the annotated contig and strand, with a block (``block_start`` to ``block_end``) that
@@ -109,13 +133,19 @@ with a copy far away. It is filled only with ``--annotated-assembly``, which sta
 the assembly is the one the annotation belongs to. For any other assembly it is a dot.
 
 ``OUT_PREFIX.per_junction.tsv`` has one row for every junction of the junction table,
-also for those that no alignment covers: whether it is informative, and the number of
-places found in each state.
+also for those that no alignment covers: whether it is informative, the number of
+places found in each state, the lengths of its two exons, and whether it is set aside.
+The exon lengths come from the columns ``left_exon_length`` and ``right_exon_length`` of
+the junction table when it has them, as the tables of ``prepare-annotation`` do. For an
+older table they come from the alignments, which give the length of the transcript.
+The last exon of a transcript that has no alignment is then not known, and is a dot.
 A junction for which no place without its intron was found is not thereby known to have
 none. The search can miss a copy, and an assembly can lack it.
 
 ``OUT_PREFIX.summary.json`` holds the settings and counts, among them the number of
-places that were left out for the identity of a flank.
+places that were left out for the identity of a flank. Every count of rows and of
+junctions is given for all of them and again for those that are not set aside
+(``rows_by_state_not_set_aside``, ``junctions_with_a_place_without_the_intron_not_set_aside``).
 
 All thresholds are trial settings, chosen on simulated genomes. They are compared in
 ``docs/dev/benchmarks/truth_alignment_settings.py``.
@@ -157,6 +187,9 @@ COLUMNS = (
     "right_identity",
     "left_exon_length",
     "right_exon_length",
+    "left_exon_short",
+    "right_exon_short",
+    "set_aside",
     "block_start",
     "block_end",
     "alignment",
@@ -170,6 +203,8 @@ COLUMNS = (
     "alignment_intron_like",
     "alignment_other_gap",
     "alignment_uninformative",
+    "alignment_set_aside",
+    "alignment_no_intron_not_set_aside",
     "at_annotated_locus",
 )
 
@@ -197,6 +232,9 @@ def read_junctions(path: str) -> dict[str, list[dict]]:
             for column in ("junction_index", "junction_position", "intron_start", "intron_end"):
                 row[column] = int(row[column])
             row["intron_length"] = int(row["intron_length"])
+            for column in ("left_exon_length", "right_exon_length"):
+                # tables written before these columns existed do not have them
+                row[column] = int(row[column]) if row.get(column) else None
             by_transcript[row["transcript_id"]].append(row)
     for rows in by_transcript.values():
         rows.sort(key=lambda row: row["junction_position"])
@@ -332,6 +370,31 @@ def flank_within_one_place(breaks: list[dict], low: int, high: int, before: int,
     return low, high
 
 
+def short_exons(left: int | None, right: int | None, first: bool, last: bool, options) -> dict:
+    """The three columns that say whether a junction lies next to a short exon.
+
+    ``left`` and ``right`` are the lengths of the exons before and after the junction,
+    in transcript order, and None when one is not known. ``first`` and ``last`` say
+    whether the junction is the first or the last one of its transcript, which makes
+    the exon before it, or after it, an end of the transcript.
+    """
+
+    def kind(length: int | None, terminal: bool) -> str:
+        if length is None:
+            return "."
+        if length >= options.short_exon:
+            return "no"
+        return "terminal" if terminal else "internal"
+
+    kinds = kind(left, first), kind(right, last)
+    short = any(found in ("internal", "terminal") for found in kinds)
+    return {
+        "left_exon_short": kinds[0],
+        "right_exon_short": kinds[1],
+        "set_aside": "short_adjacent_exon" if short else ".",
+    }
+
+
 def exon_share(bases: int, options) -> int:
     """Aligned bases needed among the flank bases that lie in the exon at the junction:
     the share that --min-aligned is of --flank, rounded up."""
@@ -459,6 +522,8 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
             state = "intron_like"
         else:
             state = "other_gap"
+        left_exon = before - (positions[number - 1] if number else 0)
+        right_exon = (positions[number + 1] if number + 1 < len(positions) else length) - before
         rows.append(
             {
                 "gene_id": junction["gene_id"],
@@ -483,11 +548,11 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
                 "right_identity": f"{identities[1]:.4f}" if marked else ".",
                 "block_start": min(blocks[block_of[left_index]] + blocks[block_of[right_index]]),
                 "block_end": max(blocks[block_of[left_index]] + blocks[block_of[right_index]]),
-                "left_exon_length": before - (positions[number - 1] if number else 0),
-                "right_exon_length": (
-                    positions[number + 1] if number + 1 < len(positions) else length
-                )
-                - before,
+                "left_exon_length": left_exon,
+                "right_exon_length": right_exon,
+                **short_exons(
+                    left_exon, right_exon, number == 0, number + 1 == len(positions), options
+                ),
             }
         )
     return rows, below
@@ -520,6 +585,12 @@ def main() -> int:
         help="lowest matches / (matches + edits) of a flank",
     )
     parser.add_argument(
+        "--short-exon",
+        type=int,
+        default=20,
+        help="a junction next to an exon of fewer bases than this is set aside",
+    )
+    parser.add_argument(
         "--annotated-assembly",
         action="store_true",
         help="the assembly is the one the annotation belongs to",
@@ -529,6 +600,8 @@ def main() -> int:
         parser.error("need 1 <= --min-aligned <= --flank, and --max-gap of 0 or more")
     if options.max_shift < 0 or not 0 <= options.min_flank_identity <= 1:
         parser.error("need --max-shift of 0 or more, and --min-flank-identity from 0 to 1")
+    if options.short_exon < 0:
+        parser.error("need --short-exon of 0 or more")
     junctions = read_junctions(options.junctions)
     annotated = {
         (transcript_id, row["junction_index"]): row
@@ -542,6 +615,8 @@ def main() -> int:
     # several alignments that show the same one, the row that is kept does not depend
     # on the order of the records.
     kept: dict[tuple, tuple] = {}
+    # the length of each transcript, as its alignments give it
+    lengths: dict[str, int] = {}
     for line in sys.stdin:
         if line.startswith("@"):
             continue
@@ -561,6 +636,16 @@ def main() -> int:
             rows, below = junction_rows(stretches, length, junctions[name], options)
         except ValueError as error:
             raise SystemExit(f"SAM record {counts['records']}: {error}") from None
+        last = junctions[name][-1]
+        if last["right_exon_length"] is not None:
+            listed = last["junction_position"] + last["right_exon_length"]
+            if listed != length:
+                raise SystemExit(
+                    f"SAM record {counts['records']}: {name} has {length} bases here and "
+                    f"{listed} in the junction table. The alignments must be of the "
+                    "transcripts that the table was written for."
+                )
+        lengths[name] = length
         counts["alignments"] += 1
         counts["places_left_out_for_the_identity_of_a_flank"] += below
         if not rows:
@@ -591,6 +676,10 @@ def main() -> int:
             "alignment_intron_like": by_state["intron_like"],
             "alignment_other_gap": by_state["other_gap"],
             "alignment_uninformative": by_state["uninformative"],
+            "alignment_set_aside": sum(row["set_aside"] != "." for row in rows),
+            "alignment_no_intron_not_set_aside": sum(
+                row["state"] == "no_intron" and row["set_aside"] == "." for row in rows
+            ),
         }
         for row in rows:
             # each row for itself: one alignment can hold a junction at the gene
@@ -635,46 +724,80 @@ def main() -> int:
             kept[key] = (rank, line)
     if not counts["records"]:
         raise SystemExit("no SAM records on standard input")
-    transcript, index, state = (
-        COLUMNS.index(column) for column in ("transcript_id", "junction_index", "state")
+    transcript, index, state, aside = (
+        COLUMNS.index(column)
+        for column in ("transcript_id", "junction_index", "state", "set_aside")
     )
+    kept_states: Counter = Counter()
     with open(f"{options.prefix}.junctions.tsv", "w") as out:
         out.write("\t".join(COLUMNS) + "\n")
         for _rank, line in kept.values():
             fields = line.split("\t")
             states[fields[state]] += 1
+            kept_states[fields[state]] += fields[aside] == "."
             places[(fields[transcript], int(fields[index]))][fields[state]] += 1
             out.write(line + "\n")
     kinds = ("no_intron", "intron_like", "other_gap", "uninformative")
     with open(f"{options.prefix}.per_junction.tsv", "w") as out:
         header = ("gene_id", "transcript_id", "junction_index", "intron_length")
-        columns = (*header, "junction_informative", *(f"places_{kind}" for kind in kinds))
+        exons = ("left_exon_length", "right_exon_length")
+        short = ("left_exon_short", "right_exon_short", "set_aside")
+        columns = (
+            *header,
+            "junction_informative",
+            *(f"places_{kind}" for kind in kinds),
+            *exons,
+            *short,
+        )
         out.write("\t".join(columns) + "\n")
         for transcript_id, rows in junctions.items():
-            for row in rows:
+            ends = [0, *(row["junction_position"] for row in rows), lengths.get(transcript_id)]
+            for number, row in enumerate(rows, start=1):
                 found = places.get((transcript_id, row["junction_index"]), Counter())
                 informative = row["intron_length"] > options.max_gap
+                # the junction table says how long the two exons are. An older table does
+                # not, and the alignments do, but for the last exon of a transcript that
+                # has no alignment.
+                left, right = row["left_exon_length"], row["right_exon_length"]
+                if left is None:
+                    left = ends[number] - ends[number - 1]
+                if right is None and ends[number + 1] is not None:
+                    right = ends[number + 1] - ends[number]
+                flags = short_exons(left, right, number == 1, number == len(rows), options)
                 values = (
                     *(row[column] for column in header),
                     "yes" if informative else "no",
                     *(found[kind] for kind in kinds),
+                    "." if left is None else left,
+                    "." if right is None else right,
+                    *(flags[column] for column in short),
                 )
                 out.write("\t".join(str(value) for value in values) + "\n")
+                counted = flags["set_aside"] == "."
                 counts["junctions"] += 1
                 counts["junctions_uninformative"] += not informative
+                counts["junctions_set_aside"] += not counted
                 counts["junctions_without_a_row"] += not found
                 counts["junctions_with_a_place_without_the_intron"] += found["no_intron"] > 0
+                counts["junctions_with_a_place_without_the_intron_not_set_aside"] += (
+                    counted and found["no_intron"] > 0
+                )
     summary = {
         "flank": options.flank,
         "min_aligned": options.min_aligned,
         "max_gap": options.max_gap,
         "max_shift": options.max_shift,
         "min_flank_identity": options.min_flank_identity,
+        "short_exon": options.short_exon,
         "annotated_assembly": options.annotated_assembly,
         "transcripts_in_the_junction_table": len(junctions),
         **{name: counts[name] for name in sorted(counts)},
         "rows": sum(states.values()),
         "rows_by_state": dict(sorted(states.items())),
+        "rows_set_aside": sum(states.values()) - sum(kept_states.values()),
+        "rows_by_state_not_set_aside": {
+            name: kept_states[name] for name in sorted(states) if kept_states[name]
+        },
     }
     with open(f"{options.prefix}.summary.json", "w") as handle:
         json.dump(summary, handle, indent=2)

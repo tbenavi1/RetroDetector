@@ -258,7 +258,7 @@ Three questions are answered apart, because an entry can be good for one and not
 | `not_assessable` | A reason from this list, the first that fits: `retrogene_not_resolved`, `parent_not_resolved` (step 2), `no_protein` (the retrogene or the parent has no protein in the annotation), `published_pair_not_reproduced` (step 4), `no_spanned_junction` (step 5). |
 | `joined` | At least one junction shows `retrocopy`. |
 | `intron_present` | No junction shows `retrocopy`, at least one shows `intron`, and every junction that passes its control shows `intron`. A junction that passes its control and is `unclear_between_anchors` shows nothing, so an entry with one is not `intron_present`. A junction whose control is missing does not enter into this, whatever its state at the retrogene. |
-| `not_assessable` | Anything else, with the reason `no_junction_shows_anything`, and in `more_reasons` every `why_nothing` that occurs. |
+| `not_assessable` | Anything else. The reason is `passing_junctions_do_not_agree` when at least one junction shows `intron` and another junction that passes its control shows nothing, and `no_junction_shows_anything` when no junction shows `intron`. In `more_reasons`, every `why_nothing` that occurs. |
 
 `published_pair_not_reproduced` says that the proteins of today's annotation, measured as in step 4, do not reach the published thresholds. It does not say that the published pair is wrong.
 

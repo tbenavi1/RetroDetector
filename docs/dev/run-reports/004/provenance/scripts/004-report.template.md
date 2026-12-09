@@ -1,7 +1,7 @@
 # Run report 004: the truth-set scripts on four fly assemblies
 
 For: Rhyker, the review agent, and the design agent
-Written by: the HPC implementation agent (Claude), 9 December 2026
+Written by: the HPC implementation agent (Claude), 9 December 2026. Revised the same day after the review of pull request 22 (section 18).
 Specification: `docs/dev/run-specs/004-truth-scripts-on-fly-assemblies.md`
 Commit: `bcfa2d17fcb496a968d8724014f2c324630ca6ff` on `dev` (after pull requests 20 and 21)
 
@@ -16,7 +16,7 @@ Every one of the 154,743 annotated junctions gets one outcome at its own gene, o
 - 99.579% of the junctions are `exact` or `exact_after_shift`. That is above the 95% line of the specification, so the tables of steps F to H carry no warning from this rule. **[ran]**
 - `uninformative` cannot occur: the annotation has no intron of 10 bases or fewer. The shortest is 20 bases. **[ran]** (section 7 and section 10.1.)
 - 651 junctions (0.42%) have another outcome. Most of them lie next to an exon of fewer than 20 bases: 117 of the 139 `no_intron_at_gene`, 102 of the 153 `other_gap_at_gene`, 299 of the 327 `no_row_at_gene`, and 12 of the 32 `intron_elsewhere_in_gene`. Of all 154,743 junctions, 664 have such an exon next to them. **[ran]** Examples and what they have in common are in section 10.
-- The 139 junctions that the script reports **without their intron at their own gene** make places like any other. 77 of the 953 places of Release 6 lie at the annotated gene, and 62 of those are `occupied` in the newer ISO1 assembly. **[ran]** So the same error repeats in a second assembly and then counts as agreement. **[inferred]** See section 16, point 3.
+- Junctions that the script reports **without their intron at their own gene** make places like any other. 77 of the 953 places of Release 6 lie at the annotated gene of one of their junctions. 74 of them contain a junction whose control outcome is `no_intron_at_gene`, 2 contain only `exact` junctions, and 1 contains other outcomes. 62 of the 77 are `occupied` in the newer ISO1 assembly, and 53 of those 62 have a member junction next to an exon under 20 bases. **[ran]** So an error of this kind can repeat in a second assembly and then count as agreement. **[inferred]** See section 16, point 3.
 
 Two more seed settings got full runs **outside the specification**, with 8 threads: `k13_w5`, which Rhyker asked for on 8 December, and `k15_w5`, which I added as a baseline (section 15). Their control, for comparison: **[ran]**
 
@@ -26,7 +26,7 @@ Two more seed settings got full runs **outside the specification**, with 8 threa
 
 1. **Cost.** With `k11_w3` on 32 threads, one assembly took 5.1 to 7.9 hours of wall time, 158 to 248 CPU hours, and 73 to 82 GiB of memory. The BAM files are 14 to 18 MB. The junction script took 26 to 36 seconds and 0.3 GiB. **[ran]** `k9_w3` got no full run: its pilot predicts 60 hours for one assembly, over the limit of 24. **[ran]** The pilot predicted 10.1 hours for `k11_w3` on Release 6, and the run took 5.1. **[ran]** The pilot predicted memory badly: 50 GiB for 293 transcripts, 76 GiB for all 29,234. **[ran]**
 2. **The control.** 99.58% of the junctions come out `exact` or `exact_after_shift`. The rest is mostly short exons. 139 junctions (0.09%) are reported without their intron at their own gene, which is wrong on this assembly. **[ran]**
-3. **Candidates.** With `k11_w3`: 2,345 candidate rows in 885 stretches on Release 6 (away from the annotated gene), and 4,294 / 4,388 / 4,104 rows in 1,693 / 1,680 / 1,369 stretches on `iso1` / `a4` / `a4old`. **[ran]** Five groups of genes hold 59% to 76% of the places: two long non-coding RNAs full of transposable-element sequence (`lncRNA:CR46482` and `lncRNA:flam`), two 28S ribosomal RNA pseudogenes, three histone variant genes that align to the histone gene cluster, and the three `Hsc70` genes. **[ran]** These are repeats and gene families, not retrocopies of the gene named. **[inferred]**
+3. **Candidates.** With `k11_w3`: 2,345 candidate rows in 885 stretches on Release 6 (away from the annotated gene), and 4,294 / 4,388 / 4,104 rows in 1,693 / 1,680 / 1,369 stretches on `iso1` / `a4` / `a4old`. **[ran]** Five groups of genes hold 59% to 76% of the places: two long non-coding RNAs full of transposable-element sequence (`lncRNA:CR46482` and `lncRNA:flam`), two 28S ribosomal RNA pseudogenes, three histone variant genes that align to the histone gene cluster, and the three `Hsc70` genes. **[ran]** The first four groups are repeats and gene families, not retrocopies of the gene named. **[inferred]** The 12 places of the `Hsc70` group on Release 6 all overlap an annotated gene of the same family: 6 overlap single-exon `Hsp70` genes, 1 overlaps `Hsp68` (one exon), and 5 overlap `Hsc70-1`, `Hsc70-2` (two places), `Hsc70-3`, or `Hsc70-4`, which have transcripts with two or more exons. **[ran]** (section 11.2.)
 4. **Matching between assemblies.** Only 18% to 35% of the places get a stated answer (`occupied`, `empty`, or `with_introns`) in another assembly. 63% to 80% are `unknown`, and nearly all of those for one reason: a flank does not lie once in its own assembly, or is not placed there at all. **[ran]** The five gene groups above account for most of it. For the places of all other genes (387 to 439 per assembly), 71% to 83% get a stated answer and 15% to 23% are `unknown`. **[ran]**
 5. **The older A4 assembly.** The panel has 175 places of `a4`. The older assembly holds 165 of them (`occupied`), none is `empty` or `with_introns`, 8 are `unresolved`, and 2 are `unknown`. **[ran]** The 8 places that are `empty` in both ISO1 assemblies are all in the panel: 7 are `occupied` in the older A4 assembly and 1 is `unresolved`. **[ran]**
 
@@ -257,7 +257,15 @@ This table is not asked for by the specification. It explains most of sections 1
 - `lncRNA:CR46482` and `lncRNA:flam` (flamenco) are long non-coding RNAs. flamenco is known as a locus full of transposable-element fragments. **[read]** (the GTF for the names; what flamenco is, from my general knowledge, not checked in this run.) Their spliced transcripts hold sequence that lies at hundreds of places in each assembly, with nothing between the two sides of a junction. **[ran]** Those places are copies of a transposable element and not copies of the gene. **[inferred]**
 - `CR40596` and `CR45851` are 28S ribosomal RNA pseudogenes, annotated on the unplaced scaffold `NW_007931121.1`. They have 7 and 9 places on Release 6 and 205 to 314 on the HiFi assemblies. **[ran]** The HiFi assemblies hold much more of the ribosomal DNA. **[inferred]**
 - `His3.3A`, `His3.3B`, and `His4r` are histone variant genes with introns. Each has 23 or 24 places on Release 6 and 111 to 120 on the other three. **[ran]** The example I looked at is a run of identical 500-base flanks about 5,000 bases apart on `NT_033779.5` near position 21,450,000. **[ran]** That is the tandem array of the histone genes, which have no introns: members of the same gene family, and not retrocopies. **[inferred]**
-- `Hsc70-1`, `Hsc70-2`, and `Hsc70-3` have 10 to 13 places each, most of them shared between the three (12 to 15 places name one of them). **[ran]** I take them to be the `Hsp70` genes, which have no introns. **[inferred]**, not checked.
+- `Hsc70-1`, `Hsc70-2`, and `Hsc70-3` have 10 to 13 places each, most of them shared between the three (12 to 15 places name one of them). **[ran]** The 12 places of Release 6, one by one, with the annotated genes they overlap:
+
+<!--INCLUDE:x_hsc70-->
+
+- Read place by place: **[ran]** for what each place overlaps, **[inferred]** for what that means.
+  - **Six places overlap `Hsp70Aa`, `Hsp70Ab`, `Hsp70Ba`, `Hsp70Bb`, `Hsp70Bbb`, and `Hsp70Bc`**, one each. Every transcript of these genes has one exon. Junctions of `Hsc70-1`, `Hsc70-2`, and `Hsc70-3` align to them without the intron. **[ran]** These six are intronless members of the same gene family. **[inferred]** All six are `unknown` in the other three assemblies. **[ran]**
+  - **One place overlaps `Hsp68`**, also a gene with one exon, and is `occupied` in all three other assemblies. **[ran]**
+  - **Five places overlap `Hsc70` genes that have introns themselves:** one at `Hsc70-3` (named by junctions of `Hsc70-1`, `Hsc70-2`, and `Hsc70-5`), two at `Hsc70-2` (one named by a junction of `Hsc70-3`, one by a junction of `Hsc70-1`), one at `Hsc70-4` (transcripts of one and two exons), and one at `Hsc70-1` (named by junctions of `Hsc70-2` and `Hsc70-3`). None lies at the annotated gene of its own junctions. **[ran]** Here a junction of one `Hsc70` gene aligns to another `Hsc70` gene that has no intron at that position. These are not intronless genes. They are other members of the family with a different exon structure. **[inferred]**
+  - So none of the 12 is an unannotated copy, and the group is not simply "the intronless `Hsp70` genes", as the first version of this report said. **[ran]** I did not look at the sequences, and the other three assemblies have no annotation to repeat this with. **[ran]**
 
 <!--INCLUDE:x_groups_places-->
 
@@ -306,7 +314,7 @@ The same states by gene group (not asked for by the specification):
 
 <!--INCLUDE:x_introns-->
 
-- 21 of the 31 annotated introns have one of three lengths: about 5,100, about 7,500, or about 9,100 bases. None of the 31 places has an exon under 20 bases at a member junction (the shortest is 35). **[ran]**
+- 21 of the 31 annotated introns have one of three lengths: about 5,100, about 7,500, or about 9,100 bases. None of the 31 places has an exon under 20 bases at a member junction. **[ran]**
 - Introns of the same few lengths in unrelated genes suggest that the "intron" is a transposable element that sits in an exon in ISO1, annotated as an intron of the reference strain. A4 lacks the insertion, so its two exon parts lie side by side. **[inferred]** I did not check the sequence of these introns. **[proposed]**: align them to each other or to a transposable-element library.
 - If that is right, these places are neither intron losses in A4 nor differences between annotation and assembly in the usual sense. They are insertions in the reference strain. **[inferred]**
 - 27 of the 28 that are `with_introns` in both ISO1 assemblies are `occupied` in the older A4 assembly (section 13). **[ran]**
@@ -398,11 +406,17 @@ Since memory was the obstacle to Rhyker's first aim (under 8 GB), I tested wheth
 
 1. **Most places belong to a few genes that are repeats or gene families** (section 11.2). Two long non-coding RNAs with transposable-element sequence, two ribosomal RNA pseudogenes, three histone variant genes, and the three `Hsc70` genes hold 59% to 76% of the places with `k11_w3`. **[ran]** A truth set of retrocopies built from these tables as they are would consist mostly of transposable-element copies, ribosomal DNA, and histone genes. **[inferred]** No filter was added here, as the specification says. **[proposed]**: decide at the freeze how such transcripts are handled, for example by the biotype or by the number of places of a gene.
 2. **Most places cannot be judged in a second assembly** (section 12): 63% to 80% are `unknown`, nearly all because a flank is not unique or not placed in the place's own assembly. **[ran]** For places outside the five groups it is 15% to 23%. **[ran]**
-3. **Errors at short exons become places, and repeat in the other assemblies.** 139 junctions are reported without their intron at their own gene on Release 6, 117 of them next to an exon under 20 bases (section 10). The rows without the intron at the annotated gene give 77 places of `ref`. In `iso1`, 62 of these are `occupied`, in `a4` 59, and in `a4old` 58, and none is `empty` or `with_introns`. **[ran]**
+3. **Junctions reported without their intron at their own gene become places, and most of those places repeat in the other assemblies.** 139 junctions have the control outcome `no_intron_at_gene` on Release 6, 117 of them next to an exon under 20 bases (section 10). 77 places of `ref` lie at the annotated gene of one of their junctions. **[ran]** The 139 junctions do not account for all 77, and a short exon does not explain all of the ones that repeat:
+   - 74 of the 77 places contain a junction with the outcome `no_intron_at_gene`. 2 contain only `exact` junctions, and 1 contains `exact`, `no_row_at_gene`, and `other_gap_at_gene` junctions. **[ran]** The 2 with only `exact` junctions must come from junctions that have a row with the intron and a row without it at the gene (the control counts 13 such junctions as `also_without_intron_at_gene`). **[inferred]**
+   - In `iso1`, 62 of the 77 are `occupied`, in `a4` 59, and in `a4old` 58. None is `empty` or `with_introns`. All of the `occupied` ones are among the 74. **[ran]**
+   - 55 of the 77 places have a member junction next to an exon under 20 bases, and 22 do not. Of the 62 that are `occupied` in `iso1`, 53 have one and 9 do not (`a4`: 49 and 10, `a4old`: 48 and 10). **[ran]**
 
 <!--INCLUDE:x_artifacts-->
 
-   So agreement between assemblies does not protect against this error: the aligner makes the same choice at the same short exon in each assembly. **[inferred]** On the assemblies without annotation such a place cannot be told from an intron lost at the gene by these tables alone. **[inferred]** 49 to 56 of the `occupied` places in the comparisons of `a4` have a short exon. **[ran]** (49 of 293 in `ref`, 49 of 302 in `iso1`, 56 of 373 in `a4old`: `occupied` places with a member junction next to an exon under 20 bases. `extra_tables.py` does not print this number. I counted it with a few lines of Python on the allele tables and the annotation tables.)
+   So agreement between assemblies does not protect against this error. **[inferred]** For the places with a short exon, I take the cause to be the one of section 10.2: the aligner makes the same choice at the same short exon in each assembly. **[inferred]** For the 9 or 10 `occupied` places without a short exon I did not look for the cause. **[proposed]**: look at them one by one. On the assemblies without annotation such a place cannot be told from an intron lost at the gene by these tables alone. **[inferred]** Among all `occupied` places, 48 to 56 per comparison have a member junction next to an exon under 20 bases:
+
+<!--INCLUDE:x_short_exons-->
+
 4. **Every `empty` place is a `lncRNA:CR46482` place of about 400 bases** (section 12.3). The 8 candidates for copies that A4 has and ISO1 lacks are all of this kind. **[ran]** This run therefore gives no candidate for a retrocopy of a protein-coding gene that is present in A4 and absent from ISO1. **[inferred]** Such copies may exist among the `unknown` and `unresolved` places.
 5. **The `with_introns` places look like transposable-element insertions in the reference strain**, annotated as introns (section 12.3). **[inferred]**
 6. **Two assemblies of the same strain differ in size of the result.** Release 6 has 953 places and the newer ISO1 assembly 1,693. The difference is in the ribosomal RNA pseudogenes (14 against 401 places), the histone group (47 against 225), and the two long non-coding RNAs (493 against 649). Places of all other genes are 387 against 406. **[ran]**
@@ -430,7 +444,7 @@ Nothing in the run stopped with an error after the first attempt at the environm
 | `alleles/` | the twelve `A.at_B.alleles.tsv` and twelve `A.at_B.summary.json` of step G (`k11_w3`) |
 | `panel/` | `a4.panel.tsv`, `a4.panel.json`, `a4.panel_report.tsv`, `a4.panel_report.json` |
 | `extra/` | the batch-size check: time files, counts, and comparison lines |
-| `provenance/scripts/` | job scripts and the scripts that made the tables of this report |
+| `provenance/scripts/` | job scripts and the scripts that made the tables of this report. `assemble_report_dir.sh` is the one to reuse. `assemble_report_dir.first-version.sh` is kept as a record and must not be run (section 18) |
 | `provenance/slurm-logs/` | standard output and standard error of every job |
 | `provenance/time/` | the `/usr/bin/time -v` files and the small files of counts |
 | `provenance/environment/` | versions and package lists |
@@ -457,3 +471,17 @@ Paths are under `/scratch/rranallo-benavidez/retrodetector-work/run004/work/`. *
 Also left there and not in the list: `step0/` with the five reproduced tables (byte for byte the committed ones) and the two small FASTA files that `flank_rival_check.py` writes, and the reports and logs that are copied into `provenance/`. **[ran]**
 
 Scratch is purged on Friday mornings of files older than 30 days. **[read]** (Rhyker, 7 December.) The files of this run date from 8 December 2026, so the first purge that can take them is Friday 8 January 2027. **[inferred]** The three downloaded `fna.gz` files kept the dates NCBI gave them (October 2024 for the two HiFi assemblies, September 2017 for the older A4 assembly), so a purge may take them sooner. **[inferred]** They can be fetched again and checked against the MD5 values of section 4.2, and the uncompressed FASTA files date from 8 December. **[ran]** for the dates.
+
+## 18. Changes after the review of pull request 22
+
+The review of pull request 22 (9 December 2026) asked for three changes. No job was run again, and no output of the run changed. **[ran]**
+
+1. **The 77 places of Release 6 at the annotated gene** (section 1, and section 16, point 3). The first version said that the 139 `no_intron_at_gene` junctions give the 77 places and read the 62 `occupied` ones as errors at short exons. The text now gives the counts: 74, 2, and 1 by control outcome, and 53 of the 62 with a short exon. I counted them from the files of the run with two additions to `provenance/scripts/extra_tables.py` (the second table of its section `artifacts`, and the new section `short_exons`), and they are the numbers the review gives. **[ran]**
+2. **The `Hsc70` group** (section 2, point 3, and section 11.2). The first version took the group to be the `Hsp70` genes without introns, unchecked. The 12 places of Release 6 are now listed with the annotated genes they overlap (new section `hsc70` of `extra_tables.py`): 6 at single-exon `Hsp70` genes, 1 at `Hsp68`, and 5 at `Hsc70` genes with introns. **[ran]**
+3. **`provenance/scripts/assemble_report_dir.sh`** deleted its output directory before it read its inputs, so a second run could erase a result and then fail. The script now refuses a destination that exists, checks that its inputs are there before it writes anything, builds in a new directory beside the destination, and renames it at the end. It deletes nothing. The first version is kept as `assemble_report_dir.first-version.sh`, with a note at its top and an `exit` before its first command. **[ran]** This revision was assembled with the new script into a new directory. **[ran]**
+
+Three smaller changes that came with these:
+
+- **How members with several junctions are read.** A member of a place can name several junctions (`NM_001382061.1:1,2,3`). My first count of `occupied` places with a short exon split each member at its last colon only. The new code splits the junction numbers as well. The counts did not change (49, 49, and 56 for the places of `a4`). **[ran]**
+- **The table of the genes with the most places** (section 11.2) depended on the order in which Python iterates over a set, so two runs could list genes with equal counts in a different order, or a different gene at the cut of twelve. Ties now go by gene identifier. The counts are the same. One row is new (`Hsp83`), and three rows moved. **[ran]**
+- `files.sha256` was written again for the whole directory. **[ran]**

@@ -410,8 +410,10 @@ def test_every_junction_has_a_line_and_no_place_is_not_a_negative(assemblies, tm
     done = run_script(tmp_path, two, sam_record("t", 0, 1001, "40=500N30=30S"))
     assert done.returncode == 0
     lines = (tmp_path / "out.per_junction.tsv").read_text().splitlines()
-    assert lines[1].split("\t")[2:] == ["1", "500", "yes", "0", "1", "0", "0"]
-    assert lines[2].split("\t")[2:] == ["2", "300", "yes", "0", "0", "0", "0"]
+    # then the lengths of the two exons, and that neither is short
+    exons = ["no", "no", "."]
+    assert lines[1].split("\t")[2:] == ["1", "500", "yes", "0", "1", "0", "0", "40", "30", *exons]
+    assert lines[2].split("\t")[2:] == ["2", "300", "yes", "0", "0", "0", "0", "30", "30", *exons]
     summary = json.loads((tmp_path / "out.summary.json").read_text())
     assert (summary["junctions"], summary["junctions_without_a_row"]) == (2, 1)
 
@@ -536,6 +538,7 @@ DEFAULTS = {
     "max_gap": 10,
     "max_shift": 10,
     "min_flank_identity": 0.6,
+    "short_exon": 20,
 }
 
 
@@ -822,9 +825,16 @@ def test_a_tiny_intron_is_set_apart_in_all_three_outputs(tmp_path):
         "places_intron_like",
         "places_other_gap",
         "places_uninformative",
+        "left_exon_length",
+        "right_exon_length",
+        "left_exon_short",
+        "right_exon_short",
+        "set_aside",
     ]
-    assert lines[1].split("\t")[2:] == ["1", "6", "no", "0", "0", "0", "2"]
-    assert lines[2].split("\t")[2:] == ["2", "500", "yes", "1", "1", "0", "0"]
+    assert lines[1].split("\t")[2:9] == ["1", "6", "no", "0", "0", "0", "2"]
+    assert lines[2].split("\t")[2:9] == ["2", "500", "yes", "1", "1", "0", "0"]
+    # a short intron is not a short exon: nothing here is set aside
+    assert {tuple(line.split("\t")[9:]) for line in lines[1:]} == {("50", "50", "no", "no", ".")}
     summary = json.loads((tmp_path / "out.summary.json").read_text())
     assert summary["rows_by_state"] == {"intron_like": 1, "no_intron": 1, "uninformative": 2}
     assert summary["junctions"] == 2 and summary["junctions_uninformative"] == 1
@@ -954,3 +964,277 @@ def test_of_two_alignments_of_one_junction_the_kept_row_does_not_depend_on_order
     sam = direct + direct.replace("\t0\t", "\t256\t", 1)
     (row,) = script_rows(tmp_path, ONE_INTRON, sam, "--annotated-assembly")
     assert row["gap_shift"] == "0"
+
+
+# ---- junctions next to a short exon
+
+
+def around_an_exon(length: int, reverse: bool, kind: str) -> list[dict]:
+    """Rows for exons of 60, ``length``, and 60 bases with introns of 500 and 300 bases.
+
+    ``kind`` says what the alignment is: the gene with both introns, a copy without
+    them, or what an aligner makes of the gene when it cannot place the middle exon by
+    itself and lays its bases directly after the first exon.
+    """
+    junctions = [junction(60, 500, 1), junction(60 + length, 300, 2)]
+    pieces = {
+        "gene": ["60=", "500N", f"{length}=", "300N", "60="],
+        "copy": [f"{120 + length}="],
+        "misplaced": [f"{60 + length}=", "800N", "60="],
+    }[kind]
+    # a transcript that lies reversed on the assembly has its CIGAR written backward
+    cigar = "".join(reversed(pieces) if reverse else pieces)
+    return rows_for(cigar, 1001, reverse, junctions)
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(("length", "short"), [(19, True), (20, False), (21, False)])
+def test_a_junction_next_to_an_exon_of_fewer_than_20_bases_is_set_aside(length, short, reverse):
+    expected = {
+        "gene": ("intron_like", "intron_like"),
+        "copy": ("no_intron", "no_intron"),
+        # the error that the rule is for: the first junction looks like one that has
+        # lost its intron, at the gene itself
+        "misplaced": ("no_intron", "other_gap"),
+    }
+    for kind, states in expected.items():
+        first, second = around_an_exon(length, reverse, kind)
+        # the state is what the alignment shows, set aside or not
+        assert (first["state"], second["state"]) == states, kind
+        assert (first["left_exon_length"], first["right_exon_length"]) == (60, length)
+        # left and right are in transcript order, on either strand
+        assert (first["left_exon_short"], first["right_exon_short"]) == (
+            "no",
+            "internal" if short else "no",
+        )
+        assert (second["left_exon_short"], second["right_exon_short"]) == (
+            "internal" if short else "no",
+            "no",
+        )
+        wanted = "short_adjacent_exon" if short else "."
+        assert (first["set_aside"], second["set_aside"]) == (wanted, wanted), kind
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_only_the_junctions_of_the_short_exon_are_set_aside(reverse):
+    # exons of 60, 12, 60, and 60 bases. A copy holds all three junctions, and the
+    # third one, between two exons of 60 bases, stands for it.
+    junctions = [junction(60, 500, 1), junction(72, 300, 2), junction(132, 400, 3)]
+    rows = rows_for("192=", 1001, reverse, junctions)
+    assert [row["state"] for row in rows] == ["no_intron"] * 3
+    assert [row["set_aside"] for row in rows] == ["short_adjacent_exon"] * 2 + ["."]
+    # the gene, with its three introns: set aside all the same, since the rule asks
+    # the annotation and not the alignment
+    pieces = ["60=", "500N", "12=", "300N", "60=", "400N", "60="]
+    rows = rows_for("".join(reversed(pieces) if reverse else pieces), 1001, reverse, junctions)
+    assert [row["state"] for row in rows] == ["intron_like"] * 3
+    assert [row["set_aside"] for row in rows] == ["short_adjacent_exon"] * 2 + ["."]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_a_short_first_or_last_exon_is_a_terminal_one(reverse):
+    # exons of 12, 60, and 60 bases, then of 60, 60, and 12
+    first, second = rows_for("132=", 1001, reverse, [junction(12, 500, 1), junction(72, 300, 2)])
+    assert (first["left_exon_short"], first["right_exon_short"]) == ("terminal", "no")
+    assert (first["set_aside"], second["set_aside"]) == ("short_adjacent_exon", ".")
+    first, second = rows_for("132=", 1001, reverse, [junction(60, 500, 1), junction(120, 300, 2)])
+    assert (second["left_exon_short"], second["right_exon_short"]) == ("no", "terminal")
+    assert (first["set_aside"], second["set_aside"]) == (".", "short_adjacent_exon")
+    # a transcript of two exons: each is the first or the last one
+    (row,) = rows_for("72=", 1001, reverse, [junction(12, 500, 1)])
+    assert (row["left_exon_short"], row["right_exon_short"]) == ("terminal", "no")
+    # two short exons side by side, the first of them at the start of the transcript
+    first, second = rows_for("84=", 1001, reverse, [junction(12, 500, 1), junction(24, 300, 2)])
+    assert (first["left_exon_short"], first["right_exon_short"]) == ("terminal", "internal")
+    assert (second["left_exon_short"], second["right_exon_short"]) == ("internal", "no")
+
+
+def test_the_length_that_counts_as_short_is_an_option():
+    junctions = [junction(60, 500, 1), junction(81, 300, 2)]
+    for short_exon, wanted in ((20, "."), (21, "."), (22, "short_adjacent_exon"), (0, ".")):
+        rows = rows_for("141=", 1001, False, junctions, short_exon=short_exon)
+        assert {row["set_aside"] for row in rows} == {wanted}, short_exon
+    # with 0 nothing is set aside, however short the exon
+    rows = rows_for("121=", 1001, False, [junction(60, 500, 1), junction(61, 300, 2)], short_exon=0)
+    assert [row["set_aside"] for row in rows] == [".", "."]
+    assert [row["right_exon_short"] for row in rows] == ["no", "no"]
+
+
+SHORT_EXON = (
+    HEADER
+    + "g\tt\t1\t60\tchr1\t+\t1061\t1560\t500\n"
+    + "g\tt\t2\t72\tchr1\t+\t1573\t1872\t300\n"
+    + "g\tt\t3\t132\tchr1\t+\t1933\t2332\t400\n"
+    # a transcript that no alignment shows
+    + "h\tu\t1\t50\tchr1\t+\t5051\t5550\t500\n"
+    + "h\tu\t2\t58\tchr1\t+\t5559\t5858\t300\n"
+)
+
+
+def with_exon_lengths(table: str, lengths: dict[tuple, tuple]) -> str:
+    """The junction table with the two columns that prepare-annotation writes now."""
+    header, *lines = table.splitlines()
+    out = [header + "\tleft_exon_length\tright_exon_length"]
+    for line in lines:
+        fields = line.split("\t")
+        out.append("\t".join([line, *map(str, lengths[(fields[1], fields[2])])]))
+    return "\n".join(out) + "\n"
+
+
+EXON_LENGTHS = {
+    ("t", "1"): (60, 12),
+    ("t", "2"): (12, 60),
+    ("t", "3"): (60, 60),
+    ("u", "1"): (50, 8),
+    ("u", "2"): (8, 70),
+}
+
+
+def summary_of(tmp_path) -> dict:
+    return json.loads((tmp_path / "out.summary.json").read_text())
+
+
+@pytest.mark.parametrize("new_table", [False, True])
+def test_the_three_outputs_count_with_and_without_what_is_set_aside(tmp_path, new_table):
+    # the gene as an aligner shows it when it lays the 12 bases beside the first exon,
+    # and a copy without any intron
+    gene = sam_record("t", 0, 1001, "72=800N60=400N60=")
+    copy = sam_record("t", 256, 9001, "192=")
+    table = with_exon_lengths(SHORT_EXON, EXON_LENGTHS) if new_table else SHORT_EXON
+    rows = script_rows(tmp_path, table, gene + copy, "--annotated-assembly")
+    found = [
+        (row["junction_index"], row["at_annotated_locus"], row["state"], row["set_aside"])
+        for row in rows
+    ]
+    assert found == [
+        ("1", "yes", "no_intron", "short_adjacent_exon"),
+        ("2", "yes", "other_gap", "short_adjacent_exon"),
+        ("3", "yes", "intron_like", "."),
+        ("1", "no", "no_intron", "short_adjacent_exon"),
+        ("2", "no", "no_intron", "short_adjacent_exon"),
+        ("3", "no", "no_intron", "."),
+    ]
+    # the counts of an alignment: by state with every row, then what is set aside
+    at_gene, in_copy = rows[0], rows[3]
+    assert (at_gene["alignment_no_intron"], at_gene["alignment_set_aside"]) == ("1", "2")
+    assert at_gene["alignment_no_intron_not_set_aside"] == "0"
+    assert (in_copy["alignment_no_intron"], in_copy["alignment_set_aside"]) == ("3", "2")
+    assert in_copy["alignment_no_intron_not_set_aside"] == "1"
+    with open(tmp_path / "out.per_junction.tsv", newline="") as handle:
+        table_rows = {
+            (row["transcript_id"], row["junction_index"]): row
+            for row in csv.DictReader(handle, delimiter="\t")
+        }
+    exons = ("left_exon_length", "right_exon_length", "left_exon_short", "right_exon_short")
+    assert [table_rows[("t", str(index))]["places_no_intron"] for index in (1, 2, 3)] == [
+        "2",
+        "1",
+        "1",
+    ]
+    assert [table_rows[("t", str(index))]["set_aside"] for index in (1, 2, 3)] == [
+        "short_adjacent_exon",
+        "short_adjacent_exon",
+        ".",
+    ]
+    assert tuple(table_rows[("t", "2")][column] for column in exons) == (
+        "12",
+        "60",
+        "internal",
+        "no",
+    )
+    # the transcript without an alignment. Its first two exons are known from the
+    # junction positions. The length of its last one is in the table of
+    # prepare-annotation, and an older table does not say it.
+    first, second = table_rows[("u", "1")], table_rows[("u", "2")]
+    assert tuple(first[column] for column in exons) == ("50", "8", "no", "internal")
+    assert first["set_aside"] == second["set_aside"] == "short_adjacent_exon"
+    assert tuple(second[column] for column in exons) == (
+        ("8", "70", "internal", "no") if new_table else ("8", ".", "internal", ".")
+    )
+    # the exon before it is short, so it is set aside whatever the last exon is
+    assert summary_of(tmp_path)["junctions_set_aside_unknown"] == 0
+    summary = json.loads((tmp_path / "out.summary.json").read_text())
+    assert summary["short_exon"] == 20
+    assert (summary["junctions"], summary["junctions_set_aside"]) == (5, 4)
+    assert (summary["rows"], summary["rows_set_aside"]) == (6, 4)
+    assert summary["rows_by_state"] == {"intron_like": 1, "no_intron": 4, "other_gap": 1}
+    assert summary["rows_by_state_not_set_aside"] == {"intron_like": 1, "no_intron": 1}
+    assert summary["junctions_with_a_place_without_the_intron"] == 3
+    assert summary["junctions_with_a_place_without_the_intron_not_set_aside"] == 1
+    # nothing is set aside when the option says so, and the rows are otherwise the same
+    plain = script_rows(tmp_path, table, gene + copy, "--annotated-assembly", "--short-exon", "0")
+    assert {row["set_aside"] for row in plain} == {"."}
+    same = [column for column in rows[0] if "set_aside" not in column and "short" not in column]
+    assert [[row[column] for column in same] for row in plain] == [
+        [row[column] for column in same] for row in rows
+    ]
+
+
+def test_alignments_of_other_transcripts_than_the_table_was_written_for_are_refused(tmp_path):
+    table = with_exon_lengths(SHORT_EXON, EXON_LENGTHS)
+    # 192 bases in the table, and an alignment of a sequence of 190
+    done = run_script(tmp_path, table, sam_record("t", 0, 9001, "190="))
+    assert done.returncode != 0
+    assert "190 bases here and 192 in the junction table" in done.stderr
+    done = run_script(tmp_path, table, sam_record("t", 0, 9001, "190=2S"))
+    assert done.returncode == 0, done.stderr
+    done = run_script(tmp_path, table, sam_record("t", 0, 9001, "192="), "--short-exon", "-1")
+    assert done.returncode != 0 and "--short-exon" in done.stderr
+
+
+def per_junction_row(tmp_path) -> dict[str, str]:
+    with open(tmp_path / "out.per_junction.tsv", newline="") as handle:
+        (row,) = csv.DictReader(handle, delimiter="\t")
+    return row
+
+
+@pytest.mark.parametrize("new_table", [False, True])
+def test_whether_a_junction_is_set_aside_does_not_depend_on_an_alignment(tmp_path, new_table):
+    """Found by the review agent. With a table that lacks the exon lengths, a transcript
+    of 50 and 9 bases was set aside where it was aligned, and not where it was not."""
+    table = HEADER + "g\tt\t1\t50\tchr1\t+\t1051\t1550\t500\n"
+    if new_table:
+        table = with_exon_lengths(table, {("t", "1"): (50, 9)})
+    short = {
+        "left_exon_length": "50",
+        "right_exon_length": "9",
+        "left_exon_short": "no",
+        "right_exon_short": "terminal",
+        "set_aside": "short_adjacent_exon",
+    }
+    unmapped = "t\t4\t*\t0\t0\t*\t*\t0\t0\t" + "ACGT" * 14 + "ACG\t*\n"
+    for sam in (sam_record("t", 0, 9001, "59="), unmapped):
+        assert run_script(tmp_path, table, sam).returncode == 0
+        row = per_junction_row(tmp_path)
+        assert {column: row[column] for column in short} == short
+        summary = json.loads((tmp_path / "out.summary.json").read_text())
+        assert (summary["junctions_set_aside"], summary["junctions_set_aside_unknown"]) == (1, 0)
+    # a record that holds neither an alignment nor the sequence. The table of
+    # prepare-annotation still says how long the exons are. An older table cannot, and
+    # the junction is then counted as not known, and not as one that counts.
+    assert run_script(tmp_path, table, "t\t4\t*\t0\t0\t*\t*\t0\t0\t*\t*\n").returncode == 0
+    row = per_junction_row(tmp_path)
+    summary = json.loads((tmp_path / "out.summary.json").read_text())
+    if new_table:
+        assert {column: row[column] for column in short} == short
+        assert (summary["junctions_set_aside"], summary["junctions_set_aside_unknown"]) == (1, 0)
+    else:
+        assert (row["right_exon_length"], row["right_exon_short"]) == (".", ".")
+        assert row["set_aside"] == "unknown"
+        assert (summary["junctions_set_aside"], summary["junctions_set_aside_unknown"]) == (0, 1)
+        # With a limit of 0 no exon is short, whatever its length. The length is still
+        # shown as not known, and whether the junction counts is known.
+        nothing = "t\t4\t*\t0\t0\t*\t*\t0\t0\t*\t*\n"
+        assert run_script(tmp_path, table, nothing, "--short-exon", "0").returncode == 0
+        row = per_junction_row(tmp_path)
+        assert (row["right_exon_length"], row["right_exon_short"], row["set_aside"]) == (
+            ".",
+            "no",
+            ".",
+        )
+        summary = json.loads((tmp_path / "out.summary.json").read_text())
+        assert (summary["junctions_set_aside"], summary["junctions_set_aside_unknown"]) == (0, 0)
+    # the sequence of a record without an alignment is checked against the table too
+    if new_table:
+        done = run_script(tmp_path, table, unmapped.replace("ACGT" * 14, "ACGT" * 13))
+        assert done.returncode != 0 and "55 bases here and 59 in the junction table" in done.stderr

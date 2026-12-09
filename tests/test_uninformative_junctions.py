@@ -352,3 +352,54 @@ def test_annotation_and_coordinates_are_kept_for_a_two_base_intron(tmp_path):
         "no",
         "yes",
     ]
+
+
+def test_exon_lengths_are_passed_on_and_nothing_is_left_out_for_them(tmp_path):
+    """A junction next to an exon of a few bases is hard to judge from an alignment of
+    the transcript to an assembly. For reads, nothing is known yet either way, so the
+    two lengths go into both tables and every row is kept."""
+    path = tmp_path / "junctions.tsv"
+    header = "gene_id\ttranscript_id\tjunction_index\tjunction_position\tintron_length"
+    rows = ("g\ttx\t1\t50\t800", "g\ttx\t2\t58\t900", "g\ttx\t3\t150\t700")
+    exons = ((50, 8), (8, 92), (92, 50))
+    path.write_text(
+        header
+        + "\tleft_exon_length\tright_exon_length\n"
+        + "".join(
+            f"{row}\t{left}\t{right}\n" for row, (left, right) in zip(rows, exons, strict=True)
+        )
+    )
+    assert load_junctions(path)["tx"].exon_lengths == exons
+    records = "".join(sam(f"copy{i}", "tx", "200M", position=1) for i in range(12))
+    summary = write_junction_evidence(io.StringIO(records), path, tmp_path / "out", "s")
+    support = read_table(tmp_path / "out/s/s.junction_support.tsv")
+    assert [(row["left_exon_length"], row["right_exon_length"]) for row in support] == [
+        ("50", "8"),
+        ("8", "92"),
+        ("92", "50"),
+    ]
+    # all three junctions count, also the two at the exon of 8 bases
+    assert [row["meets_min_support"] for row in support] == ["yes"] * 3
+    assert summary.junctions_meeting_min_support == 3
+    evidence = read_table(tmp_path / "out/s/s.junction_evidence.tsv")
+    assert len(evidence) == 36
+    assert {
+        (row["junction_index"], row["left_exon_length"], row["right_exon_length"])
+        for row in evidence
+    } == {("1", "50", "8"), ("2", "8", "92"), ("3", "92", "50")}
+    # a table without the two columns: empty values, and the same counts
+    path.write_text(header + "\n" + "".join(row + "\n" for row in rows))
+    assert load_junctions(path)["tx"].exon_lengths == ()
+    again = write_junction_evidence(io.StringIO(records), path, tmp_path / "old", "s")
+    support = read_table(tmp_path / "old/s/s.junction_support.tsv")
+    assert {(row["left_exon_length"], row["right_exon_length"]) for row in support} == {("", "")}
+    assert again.junctions_meeting_min_support == 3
+    # one value missing is unknown for that exon, and a bad one is an error
+    path.write_text(header + "\tleft_exon_length\tright_exon_length\n" + rows[0] + "\t50\t\n")
+    assert load_junctions(path)["tx"].exon_lengths == ((50, None),)
+    for bad in ("0", "-3", "ten"):
+        path.write_text(
+            header + "\tleft_exon_length\tright_exon_length\n" + rows[0] + f"\t50\t{bad}\n"
+        )
+        with pytest.raises(EvidenceError, match="line 2: right_exon_length must be a positive"):
+            load_junctions(path)

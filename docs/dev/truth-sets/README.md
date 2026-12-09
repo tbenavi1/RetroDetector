@@ -20,10 +20,26 @@ minimap2 -a -x splice -k 9 -w 3 --eqx -P ASSEMBLY.fa TRANSCRIPTS.fa \
 Three files are written:
 
 - `OUT_PREFIX.junctions.tsv` has one row per junction and place: a contig, a strand, and the two positions on either side of the junction. When several alignments show the same one, the row that is kept does not depend on the order of the records.
-- `OUT_PREFIX.per_junction.tsv` has one row for every junction of the junction table, with whether it is informative and the number of places found in each state. A junction with no place without its intron is **not** thereby known to have none. The search can miss a copy, and an assembly can lack it.
+- `OUT_PREFIX.per_junction.tsv` has one row for every junction of the junction table, with whether it is informative, the number of places found in each state, the lengths of its two exons, and whether it is set aside. A junction with no place without its intron is **not** thereby known to have none. The search can miss a copy, and an assembly can lack it.
 - `OUT_PREFIX.summary.json` has the settings and counts.
 
 A retrocopy shows up as an alignment whose junctions are all `no_intron`. The parent gene, and a duplicate that kept its introns, show up as `intron_like`. An intron that is deleted at the parent gene is a single `no_intron` junction in an alignment that is otherwise `intron_like`. A row in the state `other_gap` says that the alignment cannot tell. A junction whose annotated intron is no longer than the allowed gap is `uninformative` in every output, because a small gap cannot show that such an intron is missing.
+
+### Junctions next to a short exon
+
+An aligner cannot place an exon of a few bases by itself. At the gene itself it often lays the bases beside a neighboring exon, and one junction of the short exon then shows no gap, as if the gene had lost an intron. In run 004 this was 530 of the 651 junctions that did not come out right on the annotated assembly.
+
+A junction with an exon of fewer than `--short-exon` bases (20) on either side is therefore **set aside**. Nothing is removed:
+
+- Its rows are written with the state that the alignment shows, and `set_aside` is `short_adjacent_exon`. `left_exon_short` and `right_exon_short` say which exon is short, and whether it is `internal` or `terminal` (the first or last exon of the transcript).
+- The counts of an alignment, the table per junction, and the summary give every number for all rows and again for the rows that are not set aside.
+- In `locus_alleles.py`, only rows that are not set aside make a place and give it its ends and its strand. A row that is set aside and overlaps such a place is named with it (`members_set_aside`) and changes nothing about it. Rows that are set aside and overlap no such place make places among themselves, with `short_adjacent_exon` in `set_aside`. Count the places where that column is a dot.
+
+Whether a junction is set aside follows from the annotation alone. It is the same junction in every assembly, and it does not depend on whether a row is right. A copy of a gene with a short exon is found through its other junctions. A copy of a gene whose every junction lies at a short exon cannot be told from the error, and is not counted.
+
+The length of 20 is provisional. On one constructed design the outcome moved with the length of the exon between about 16 and 28 bases, and with the bases at the ends of the introns (`docs/dev/benchmarks/short_exons/by_length.tsv`, 40 genomes a line, in random sequence). The numbers of junctions and of wrong ones on a real annotation, by exon length, are still to be counted.
+
+Use a junction table of the current `prepare-annotation`, which holds the two exon lengths. With an older table the script takes the length of a transcript from its SAM records, and a junction whose last exon it cannot measure is `unknown` in `set_aside` and counted apart.
 
 ### Settings
 
@@ -72,7 +88,7 @@ The tables per seed are in `docs/dev/benchmarks/truth_alignment_settings/`, writ
 
 - **Repeats and gene families.** The simulated genome is random sequence. On a real genome, `-k 9 -w 3 -P` will produce many more chains, and some will be paralogs. Time, memory, and the number of wrong rows have to be measured on the real assemblies.
 - **Real splice sites.** The simulated introns start with GT and end with AG, and nothing else about them resembles a splice site. How often an aligner places a real intron beside the annotated junction is not known.
-- **Short exons and tiny introns.** The simulated exons are 80 to 400 bases long and the introns 60 to 1,500. The rules for a short exon and for an intron no longer than the allowed gap are tested on constructed alignments only.
+- **Short exons and tiny introns.** The simulated exons are 80 to 400 bases long and the introns 60 to 1,500. The rules for a short exon and for an intron no longer than the allowed gap are tested on constructed alignments, and the one for a short exon also on a constructed gene with a real aligner.
 - **Position.** In a diverged copy the aligner can place a junction a few bases to the side, since an insertion or deletion next to it can be written on either side. The comparison counts a junction found 4 to 10 bases aside in a column of its own.
 
 ## `locus_alleles.py`
@@ -94,6 +110,7 @@ python docs/dev/truth-sets/locus_alleles.py compare A.places.tsv A_at_B \
 
 - `A.junctions.tsv` and `B.junctions.tsv` are the tables of `assembly_junctions.py` for the two assemblies, made with the same annotation and settings.
 - `--other-places` is the places table of assembly B, and `--annotation` the junction table of `prepare-annotation`, given when B is the annotated assembly.
+- Step 1 refuses a table of `assembly_junctions.py` that was made before the rule for short exons, and step 2 a places table from before it, since both lack its columns. Run the junction script again on the alignments, and then both steps.
 - The states, the reasons, and every threshold are in the docstring of the script.
 
 A state is given when the evidence agrees: the number of bases between the flanks (`size_fits` lists the states it fits, and it can fit two), whether the place's sequence lies between them in B (`shared_sequence`), and what `assembly_junctions.py` found in B for the junctions of the place, where the place would lie there.
@@ -107,6 +124,8 @@ A state is given when the evidence agrees: the number of bases between the flank
 | `unknown` | A flank is missing, cannot be placed, or can be placed more than once, or an N lies between the flanks. |
 
 A place that is `unknown` or `unresolved` in B is **not** thereby absent from B. Only `empty` says that, and only for the one site.
+
+Assembly B is asked about the junctions of a place that are not set aside, each on the strand that this junction has in A. A row of a junction next to a short exon does not say that B holds the place or the gene, though any row between the flanks keeps the site from being called `empty`. The summary gives the states for all places (`states`) and for those that are not set aside (`states_not_set_aside`).
 
 A flank lies "once" among the alignments that minimap2 writes. `-P` makes it write every chain. A second copy that is shorter than about 250 bases, or below about 85% identity, is still not written, and the place is then judged as if the flank lay once.
 

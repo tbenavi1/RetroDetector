@@ -413,11 +413,35 @@ def exon_share(bases: int, options) -> int:
     return -(-bases * options.min_aligned // options.flank)
 
 
-def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], options) -> list:
+def junction_rows(
+    stretches: list[tuple],
+    length: int,
+    junctions: list[dict],
+    options,
+    left_out: list[dict] | None = None,
+) -> list:
     """What one alignment shows at each junction of its transcript that it covers.
 
     Returns (rows, number of junctions left out for the identity of a flank).
+
+    ``left_out``, when a list is given, receives one entry for each junction that gets
+    no row from this alignment: the number of the junction, the first requirement that
+    was not met, and what was measured up to there: the two positions, the gap, and
+    ``gap_shift`` as a row would have had them, so with a gap that the aligner placed
+    beside the junction moved to it. The requirements are asked in this
+    order: ``not_covered`` (the alignment has no aligned transcript base on one side of
+    the junction), ``flank_not_aligned`` (fewer than ``--min-aligned`` aligned bases in
+    a flank), ``exon_not_aligned`` (one of the two exons at the junction is not aligned
+    itself), and ``flank_identity`` (a flank under ``--min-flank-identity``). The list
+    changes nothing about the rows. It is there for a diagnosis that must apply these
+    rules and not a copy of them.
     """
+
+    def note(junction: dict, requirement: str, **measured) -> None:
+        if left_out is not None:
+            entry = {"junction_index": junction["junction_index"], "requirement": requirement}
+            left_out.append({**entry, **measured})
+
     starts = [stretch[0] for stretch in stretches]
     ends = [stretch[1] for stretch in stretches]
     marked = any(stretch[4] != "M" for stretch in stretches)
@@ -448,6 +472,7 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
         left_index = bisect_right(starts, before) - 1
         right_index = bisect_left(ends, before + 1)
         if left_index < 0 or right_index >= len(stretches):
+            note(junction, "not_covered")
             continue
         left = stretches[left_index]
         right = stretches[right_index]
@@ -470,21 +495,6 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
         beyond = (flank_low - whole_flank[0], whole_flank[1] - flank_high)
         left_aligned, left_equal = flank_counts(stretches, starts, flank_low, before)
         right_aligned, right_equal = flank_counts(stretches, starts, before + 1, flank_high)
-        if left_aligned < needed[0] or right_aligned < needed[1]:
-            continue
-        # each of the two exons that meet here must itself be aligned. A flank reaches
-        # across a short exon into the next one, and an alignment that leaves the short
-        # exon out would otherwise show both of its junctions without their introns.
-        exon_low = max(flank_low, positions[number - 1] + 1 if number else 1)
-        exon_high = min(
-            flank_high, positions[number + 1] if number + 1 < len(positions) else length
-        )
-        if flank_counts(stretches, starts, exon_low, before)[0] < exon_share(
-            before - exon_low + 1, options
-        ) or flank_counts(stretches, starts, before + 1, exon_high)[0] < exon_share(
-            exon_high - before, options
-        ):
-            continue
         gap = abs(right_position - left_position) - 1
         shift = 0
         # a skip that the aligner placed to the side of this junction is its gap too. The
@@ -506,6 +516,33 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
             shift = max(beside, key=lambda entry: entry["skip"])["shift"]
             gap += sum(entry["skip"] for entry in beside)
             left_position, right_position = pieces[0][1], pieces[-1][2]
+        # what a junction without a row is described by. The two positions are those
+        # that its row would have had, with a gap beside the junction moved to it.
+        measured = {
+            "left_position": left_position,
+            "right_position": right_position,
+            "gap": gap,
+            "gap_shift": shift,
+            "left_aligned": left_aligned,
+            "right_aligned": right_aligned,
+        }
+        if left_aligned < needed[0] or right_aligned < needed[1]:
+            note(junction, "flank_not_aligned", **measured)
+            continue
+        # each of the two exons that meet here must itself be aligned. A flank reaches
+        # across a short exon into the next one, and an alignment that leaves the short
+        # exon out would otherwise show both of its junctions without their introns.
+        exon_low = max(flank_low, positions[number - 1] + 1 if number else 1)
+        exon_high = min(
+            flank_high, positions[number + 1] if number + 1 < len(positions) else length
+        )
+        if flank_counts(stretches, starts, exon_low, before)[0] < exon_share(
+            before - exon_low + 1, options
+        ) or flank_counts(stretches, starts, before + 1, exon_high)[0] < exon_share(
+            exon_high - before, options
+        ):
+            note(junction, "exon_not_aligned", **measured)
+            continue
         # differences in each flank: flank bases that are not marked equal (mismatched or
         # left out), and assembly bases skipped inside the flank
         left_edits = (before - flank_low + 1 - left_equal) + flank_skips(breaks, flank_low, before)
@@ -523,6 +560,13 @@ def junction_rows(stretches: list[tuple], length: int, junctions: list[dict], op
             )
             if min(identities) < options.min_flank_identity:
                 below += 1
+                note(
+                    junction,
+                    "flank_identity",
+                    **measured,
+                    left_identity=identities[0],
+                    right_identity=identities[1],
+                )
                 continue
         intron = junction["intron_length"]
         if intron <= options.max_gap:

@@ -56,9 +56,13 @@ def build(root, seed: int, strand: str) -> str:
             f"c\tsim\texon\t{position + 1}\t{position + length}\t.\t{strand}\t.\t"
             'gene_id "g"; transcript_id "t";\n'
         )
-        position += length + (602 if number < len(lengths) - 1 else 0)
+        position += length + (len(introns[0]) if number < len(lengths) - 1 else 0)
     (root / "annotation.gtf").write_text("".join(lines))
     prepare_annotation(root / "reference.fa", root / "annotation.gtf", root / "ref")
+    # the annotation must describe the gene as it was built: the transcript that
+    # prepare-annotation splices from the genome is the one that is aligned below
+    lines = (root / "ref/annotation/annotation.multiexon.fa").read_text().splitlines()
+    assert "".join(lines[1:]) == transcript
     return transcript
 
 

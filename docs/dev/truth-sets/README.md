@@ -125,6 +125,8 @@ A state is given when the evidence agrees: the number of bases between the flank
 
 A place that is `unknown` or `unresolved` in B is **not** thereby absent from B. Only `empty` says that, and only for the one site.
 
+The table also holds what was asked of the junction rows of B and what was found, so that a later step uses the same evidence and does not work it out a second time: `other_counted_start` and `other_counted_end` (the stretch of B in which a row counts for the place: where the place would lie, with the slack), `other_member_strands` (the strand each junction was asked for), and `other_rows` (the rows that were counted, in every state, each as `transcript:junction|state|left_position|right_position|strand`). `at_annotated_gene` is `yes` when one row or more has the annotated intron exactly. It says nothing about the other rows, which is why they are listed one by one.
+
 Assembly B is asked about the junctions of a place that are not set aside, each on the strand that this junction has in A. A row of a junction next to a short exon does not say that B holds the place or the gene, though any row between the flanks keeps the site from being called `empty`. The summary gives the states for all places (`states`) and for those that are not set aside (`states_not_set_aside`).
 
 A flank lies "once" among the alignments that minimap2 writes. `-P` makes it write every chain. A second copy that is shorter than about 250 bases, or below about 85% identity, is still not written, and the place is then judged as if the flank lay once.

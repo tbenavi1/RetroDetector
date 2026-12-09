@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare two tables of places of one assembly, for run 004.
 
-    python compare_places.py FIRST.places.tsv SECOND.places.tsv OUT_PREFIX
+    python compare_places.py FIRST.places.tsv SECOND.places.tsv OUT_PREFIX [--not-set-aside]
 
 Both tables come from ``docs/dev/truth-sets/locus_alleles.py places`` for the same
 assembly, for example from alignments made with two seed settings. A place of one table
@@ -9,6 +9,14 @@ is shared when it overlaps a place of the other table on the same contig. Writes
 ``OUT_PREFIX.json`` with the counts, and ``OUT_PREFIX.only_first.tsv`` and
 ``OUT_PREFIX.only_second.tsv`` with the places that the other table lacks. It needs
 Python 3.10 and nothing else.
+
+``--not-set-aside`` (added for run 005) compares the places that count only: the
+places that are set aside are taken out of **both** tables before any overlap is
+looked for. Without it, a place that counts in one table is called shared when the
+other table has nothing there but a place that is set aside. Taking the places that
+are set aside out of the list of unshared places afterward does not bring such a
+place back. With the option, ``junctions_in_places_only_*`` adds up the junctions
+that are not set aside.
 """
 
 from __future__ import annotations
@@ -61,10 +69,23 @@ def main() -> int:
     parser.add_argument("first")
     parser.add_argument("second")
     parser.add_argument("prefix")
+    parser.add_argument("--not-set-aside", action="store_true")
     options = parser.parse_args()
     header, first = read_places(options.first)
-    _, second = read_places(options.second)
+    second_header, second = read_places(options.second)
     summary: dict = {"first": options.first, "second": options.second}
+    junctions = "junctions"
+    if options.not_set_aside:
+        for path, columns in ((options.first, header), (options.second, second_header)):
+            if not {"set_aside", "junctions_not_set_aside"} <= set(columns):
+                raise SystemExit(f"{path}: --not-set-aside needs the column set_aside")
+        summary["places_set_aside_left_out"] = {
+            name: sum(place["set_aside"] != "." for place in places)
+            for name, places in (("first", first), ("second", second))
+        }
+        first = [place for place in first if place["set_aside"] == "."]
+        second = [place for place in second if place["set_aside"] == "."]
+        junctions = "junctions_not_set_aside"
     for name, places, others in (("first", first, second), ("second", second, first)):
         alone = unshared(places, others)
         with open(f"{options.prefix}.only_{name}.tsv", "w") as out:
@@ -74,7 +95,7 @@ def main() -> int:
         summary[f"places_{name}"] = len(places)
         summary[f"shared_{name}"] = len(places) - len(alone)
         summary[f"only_{name}"] = len(alone)
-        summary[f"junctions_in_places_only_{name}"] = sum(int(p["junctions"]) for p in alone)
+        summary[f"junctions_in_places_only_{name}"] = sum(int(p[junctions]) for p in alone)
     Path(f"{options.prefix}.json").write_text(json.dumps(summary, indent=2) + "\n")
     json.dump(summary, sys.stderr)
     print(file=sys.stderr)

@@ -1532,3 +1532,60 @@ def test_the_introns_of_one_transcript_and_the_rows_of_another_give_no_state(tmp
     write_places(tmp_path / "A.places.tsv", [place_row(members="t:1,2", member_introns="u:3,4")])
     done = run_locus_script(*compare_arguments(tmp_path))
     assert done.returncode != 0 and "member_introns do not fit" in done.stderr
+
+
+def test_the_rows_that_were_counted_are_written_with_the_place(tmp_path):
+    """A later step can use the evidence of a place as it was used here: the stretch
+    in which a row counts, the strand each junction was asked for, and the rows."""
+    row = compared(tmp_path)
+    # the stretch between the flanks is 10851 to 11650, the margins are 150 bases, and
+    # the slack is 30
+    assert (row["other_counted_start"], row["other_counted_end"]) == ("10971", "11530")
+    assert row["other_member_strands"] == "t:+,+"
+    listed = "t:1|no_intron|11100|11101|+;t:2|no_intron|11300|11301|+"
+    assert row["other_rows"] == listed
+    # a row in the margin and a row on the other strand are not counted, and not listed
+    more = (
+        *COPY,
+        ("t", 1, "d", 10900, 10901, "no_intron"),
+        ("t", 2, "d", 11200, 11201, "no_intron", "-"),
+    )
+    assert compared(tmp_path, OCCUPIED, more)["other_rows"] == listed
+    # rows in every state are listed, with the two bases next to the intron
+    between, rows = with_introns()
+    row = compared(tmp_path, between, (*rows, ("t", 1, "d", 11500, 11560, "other_gap")))
+    assert row["other_rows"] == (
+        "t:1|intron_like|11100|11401|+;t:1|other_gap|11500|11560|+;t:2|intron_like|11600|12001|+"
+    )
+    # the row of a junction that is set aside is not counted when the place has others
+    misplaced = (rows[0], ("t", 2, "d", 11600, 11601, "no_intron"))
+    row = compared(tmp_path, between, misplaced, place=one_set_aside())
+    assert row["other_rows"] == "t:1|intron_like|11100|11401|+"
+    assert row["other_member_strands"] == "t:+,+"
+    # reversed flanks turn the strand that is asked for
+    contig = {"d": bases(20000) + reverse(LEFT + OCCUPIED + right_flank()) + END}
+    other = sam("right", "d", 20001, flag=16) + sam("left", "d", 21301, flag=16)
+    turned = (("t", 1, "d", 21051, 21050, "no_intron", "-"),)
+    row = compared(tmp_path, rows=turned, other=other, contigs=contig)
+    assert (row["other_counted_start"], row["other_counted_end"]) == ("20621", "21180")
+    assert (row["other_member_strands"], row["other_rows"]) == (
+        "t:-,-",
+        "t:1|no_intron|21051|21050|-",
+    )
+    # a transcript name with a colon is written whole
+    place = place_row(members="transcript:FBtr1:1,2;gene:x:rna:7:2")
+    rows = (("gene:x:rna:7", 2, "d", 11300, 11301, "no_intron"),)
+    row = compared(tmp_path, OCCUPIED, rows, place=place)
+    assert row["other_member_strands"] == "transcript:FBtr1:+,+;gene:x:rna:7:+"
+    assert row["other_rows"] == "gene:x:rna:7:2|no_intron|11300|11301|+"
+    # no row, and no stretch
+    assert compared(tmp_path, OCCUPIED, ())["other_rows"] == "."
+    row = compared(
+        tmp_path,
+        other=sam("right", "d", 11651),
+        own=sam("right", "c", 1651),
+        place=place_row(left_flank="contig_end"),
+    )
+    for column in ("other_counted_start", "other_counted_end", "other_member_strands"):
+        assert row[column] == ".", column
+    assert row["other_rows"] == "."

@@ -140,6 +140,41 @@ Places of one assembly looked up in another, over the six pairs of the simulated
 
 "Right in place" means that the stretch of B that the script names is where the simulation put the event in B, or where the copy would be, on the same strand. The 423 unknown places have a flank at the end of a contig (108), a flank that could not be placed (64), or a flank that does not lie once (251). Most simulated events lie a few hundred bases after a gene, so a flank often covers the last exon of a gene that has a copy elsewhere. The simulated contigs are short and crowded, and the two haplotypes differ by the events only. So neither the share of unknown places nor the absence of wrong ones carries over to a real genome. Gaps, a deletion beside a copy, a copy that differs between the assemblies, the parent gene next to a copy, two copies side by side, and other sequence in place of a copy are covered by constructed tests, not by the simulation. The tables per seed are in `docs/dev/benchmarks/locus_matching/`.
 
+## The Bai et al. panel, as curated
+
+[`bai-panel-curation/`](bai-panel-curation/) is the curation of the 97 candidate retrogenes of Bai and others (2007), as a fresh agent froze it on 9 December 2026 (local time) by [`bai-panel-curation-protocol.md`](bai-panel-curation-protocol.md). The curator saw no file and no result of this project. Start with `report.md`. The table with one line for each entry is `entries.tsv`.
+
+**The folder is kept byte for byte.** It was copied from the curator's folder on the cluster (`/scratch/rranallo-benavidez/bai-panel/bai-panel-curation/`), all 213 files of it, with nothing added, changed, or left out. The curator's scripts in it are not held to the checks of this repository. The SHA-256 of its `SHA256SUMS` is `9da285ca0ae37e9c032ad00f9fc47a1b8716ef71e20c281299f04ebeb692eb0c`, which is the digest the curator gave Rhyker. `tests/test_bai_panel_curation.py` fails when the list, a listed file, or the set of files differs. To check by hand:
+
+```
+cd docs/dev/truth-sets/bai-panel-curation
+sha256sum SHA256SUMS
+sha256sum -c SHA256SUMS
+```
+
+**Its result.** Of 97 entries, 65 are `verified`, 13 `ambiguous`, none `intron_present`, and 19 `not_assessable`. These are the curator's numbers, recounted from `entries.tsv`.
+
+**One decision, taken outside the folder.** Four parental symbols of the published table (`Rpl37a`, `Robl`, `Genel(2)01810`, and `Cr1`, entries 17, 37, 47, and 82) are in no FlyBase list as written. The curator took each gene from the CG identifier in Additional data file 2 of the same paper, recorded that as a judgment in `judgments.tsv`, and left the decision to Rhyker. Rhyker accepted the curator's resolution on 10 December 2026. The table is as the curator wrote it, so nothing in the folder changed with this decision.
+
+**The curation check.** The review agent checked the curation on 10 December 2026, at commit `bd8c2e4`, and accepts it as version one of an external panel of candidates. It verified the digest above against the curator's folder on the cluster, all 212 listed files, and the checksum of the protocol. It recounted the outcomes and the junction counts of every entry, and it read the cases below. It kept its check apart from every call of the detector.
+
+**How version one is to be reported.** These points come from the curation check, and they bind the comparison that is still to come.
+
+- The 97 entries are published candidates for functional retrogenes, and some are tandem relatives of each other. Recovery on this panel measures that population.
+- Three denominators are kept apart: all 97 entries, the 78 with joined junction evidence (parent clear for 74, placement unique for 69), and the 65 that are `verified`. 23 of the 65 rest on a single joined junction.
+- Entry 36 stays `verified`, by the frozen definition: one junction that passes its control is joined at the retrogene. Its second junction shows an intron of 57 bases there. The comparison flags it as mixed junction evidence. It supports no claim that every parental junction was lost.
+- The four parents that were resolved from the paper's second data file agree with that file because they were taken from it, so the agreement confirms nothing by itself. Read strictly, the panel would be 62 `verified`, 13 `ambiguous`, and 22 `not_assessable`.
+- `not_assessable` is a limit of the evidence, and it is reported apart from a biological negative. That holds for the entries without a spanned junction (1, 24, 26, 29, 55, 57, 58, 77), those without an alignment at the retrogene (37, 43, 45, 49, 73), entry 42 with an alignment off target, entry 53 without its control, and the published pairs that are not reproduced (48, 51, 62, 88), with entry 51 at a coverage of 0.6882 against 0.70.
+- Entry 31 stays `ambiguous` for its placement. That says the place is not unique. It says nothing about the history of the two genes.
+
+**What has not happened yet.** The panel has been compared with no result of this project: not with a table of run 004 or 005, and not with a call. Before the one comparison, the settings of the detector and the rule for matching an entry to a place are frozen (`DESIGN.md`). A fixed script then compares the two, once. The panel stays out of the choice of mapping settings and of the length below which an exon counts as short.
+
+**If the protocol is revised,** the revision is a named second protocol and a second curation in a folder of its own. No outcome in this folder is edited, and the protocol file keeps its bytes, with its header that still reads "draft". The review agent's proposals for a version two, none of them applied here:
+
+- Allow the second data file of the same paper for a name that FlyBase does not hold, when it gives one gene for the published pair and that gene agrees with the current gene and chromosome.
+- Choose the protein pair by a rule that prefers a pair with a junction to look at, fixed before the genome is consulted and applied to the stated parent and to its rivals alike. Entries 26, 29, and 55 each have such a pair.
+- Name a second protein-to-genome aligner beforehand for every entry without an alignment at the retrogene, run the control at the parent with it as well, and say how two aligners that disagree are reported.
+
 ## Still to come
 
 - The three linked tables of the design (junction, locus allele, and evidence) for more than two assemblies, with one ID for a locus across assemblies.

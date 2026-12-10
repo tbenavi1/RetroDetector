@@ -1,0 +1,17 @@
+entries	97 (original_entries.tsv: 97; same order: yes; all four columns of step 9 filled: yes)
+spanned junctions	200
+controls	exact 198, shifted 0, missing 2; exact or shifted 99.0%; check on the method passed
+names, retrogene	CG_identifier/current/rule: 63; symbol/current_symbol/rule: 21; symbol/earlier_symbol/rule: 13
+earlier IDs of the resolved gene (column merged), retrogene	{'none': 54, 'earlier IDs listed': 43}
+names, parent	CG_identifier/current/rule: 42; symbol/ambiguous_symbol/judgment: 4; symbol/current_symbol/rule: 22; symbol/earlier_symbol/rule: 25; symbol/not_found/judgment: 4
+earlier IDs of the resolved gene (column merged), parent	{'earlier IDs listed': 58, 'none': 39}
+published_pair_reproduced	{'yes': 93, 'no': 4}
+junction_evidence (of 97)	joined/.: 78; not_assessable/no_junction_shows_anything: 7; not_assessable/no_spanned_junction: 8; not_assessable/published_pair_not_reproduced: 4
+parent (of 78 joined)	{'clear': 74, 'family': 4}
+placement (of 78 joined)	{'unique': 69, 'tandem_copies': 7, 'flank_not_unique': 2}
+outcome (of 97)	{'not_assessable': 19, 'verified': 65, 'ambiguous': 13}
+junction_shows	{'retrocopy': 185, 'nothing': 14, 'intron': 1}
+why_nothing	{'control_missing': 2, 'not_aligned': 9, 'off_target': 2, 'unclear_between_anchors': 1}
+state_at_retrogene	{'joined': 187, 'intron_there': 1, 'not_aligned': 9, 'off_target': 2, 'unclear_between_anchors': 1}
+parent_here (junctions that show retrocopy)	{'only_candidate': 171, 'clear': 4, 'uncertain': 1, 'family': 9}
+families	90; with more than one entry: family 56: entries 56,66; family 59: entries 59,75; family 63: entries 63,76; family 68: entries 69,92,93; family 89: entries 94,95; family 90: entries 96,97

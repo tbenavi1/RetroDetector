@@ -1,0 +1,6 @@
+junctions checked	200
+(a) expected codons translate to the retrogene's amino acids of the pair	200
+(b) annotated parent intron begins GT or GC and ends AG	200
+(c) parent coding sequence translates to the protein, and anchors and phase follow from the coding bases before the intron	200
+(d) expected_between is 3 x the retrogene amino acids between the pair	200
+junctions that fail a check	none

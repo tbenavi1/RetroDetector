@@ -17,7 +17,7 @@ R=${RUN_DIR:-/scratch/rranallo-benavidez/retrodetector-work/run005}
 W=$R/work
 C=$R/RetroDetector
 GTF=/scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz
-JOBS=41647575,41647576,41648399,41650039
+JOBS=41647575,41647576,41648399,41650039,41653720,41653727,41653764
 
 if [ $# -ne 1 ] || [ -z "$1" ]; then
     echo "usage: assemble_report_dir.sh OUT   (OUT must not exist)" >&2
@@ -56,6 +56,9 @@ INPUTS=(
     "$W/introns/*.introns.tsv" "$W/introns/*.links.tsv" "$W/introns/*.places.tsv" "$W/introns/*.introns.json"
     "$W/introns/*.each_other.tsv" "$W/introns/*.elements.tsv" "$W/introns/*.crosswalk.tsv" "$W/introns/*.crosswalk.json"
     "$W/introns/library.txt" "$W/introns/library.records.tsv" "$W/introns/check.tsv"
+    "$W/introns/flybase/*.elements.tsv" "$W/introns/flybase/library.txt" "$W/introns/flybase/library.records.tsv"
+    "$W/introns/flybase-source/transposon_sequence_set.fa.gz" "$W/introns/bergman-source/transposon_sequence_set.fa"
+    "$W/introns/bergman-source/D_mel_transposon_sequence_set.fa" "$W/introns/library.dfam_drosophila.fa"
 )
 missing=0
 for pattern in "${INPUTS[@]}"; do
@@ -78,7 +81,7 @@ fi
 # ---- build, in a new directory beside the destination ----
 trap 'status=$?; if [ $status -ne 0 ]; then echo "failed with status $status; the partial directory is left at $TMP, and $OUT was not created" >&2; fi' EXIT
 mkdir "$TMP"
-mkdir "$TMP"/{step0,stepA,rows,summary,control,places,alleles,alleles/k11_w3,alleles/k13_w5,strata,diagnosis,recheck,introns,provenance}
+mkdir "$TMP"/{step0,stepA,rows,summary,control,places,alleles,alleles/k11_w3,alleles/k13_w5,strata,diagnosis,recheck,introns,introns/flybase,provenance}
 mkdir "$TMP"/provenance/{scripts,slurm,run-logs,environment,ann,recheck,report,report/tables}
 
 export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 LC_ALL=C
@@ -111,6 +114,8 @@ cp $W/recheck/*.targets.tsv $W/recheck/*.original.tsv $W/recheck/*.original.reco
 cp $W/introns/*.introns.tsv $W/introns/*.links.tsv $W/introns/*.places.tsv $W/introns/*.introns.json \
     $W/introns/*.each_other.tsv $W/introns/*.elements.tsv $W/introns/*.crosswalk.tsv $W/introns/*.crosswalk.json \
     $W/introns/library.txt $W/introns/library.records.tsv $W/introns/check.tsv "$TMP"/introns/
+# step I again with the set that FlyBase distributes: the tables and the record of the library
+cp $W/introns/flybase/*.elements.tsv $W/introns/flybase/library.txt $W/introns/flybase/library.records.tsv "$TMP"/introns/flybase/
 
 # provenance. The .gitignore of the repository leaves out folders named "logs", so the logs of the run
 # go under run-logs here, and logs/inputs.check.txt of step A under stepA.

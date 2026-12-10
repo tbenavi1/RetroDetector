@@ -34,3 +34,7 @@ serve scripted requests from the cluster. https://s3ftp.flybase.org/releases/cur
 answered HTTP 202 with an empty body (a challenge for browsers), ftp://ftp.flybase.net timed out,
 http://ftp.flybase.net answered 403, and https://ftp.flybase.net failed in the TLS handshake. I did not try to get
 around the challenge.
+
+Added after the main job, 2026-12-09 evening: Rhyker downloaded the FlyBase set with a browser, and the
+two library commands of step I were run again with it. See introns/flybase/library.txt. The tables made
+with the Dfam library above are unchanged.

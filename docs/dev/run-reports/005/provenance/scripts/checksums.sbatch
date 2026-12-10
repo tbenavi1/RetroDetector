@@ -23,6 +23,9 @@ for f in ann/fly/fly.* rows/*.junctions.tsv rows/*.per_junction.tsv places/*.fla
     recheck/*.local_*.summary.json \
     introns/*.introns.fa introns/*.paf introns/check.element.fa introns/check.query.fa \
     introns/library.dfam_drosophila.fa introns/library-source/Dfam-curated_only-1.embl.gz \
+    introns/library.flybase.fa introns/flybase-source/transposon_sequence_set.fa.gz introns/flybase/*.paf \
+    introns/bergman-source/transposon_sequence_set.fa introns/bergman-source/D_mel_transposon_sequence_set.fa \
+    introns/bergman-source/transposon_sequence_set.gff introns/bergman-source/transposon_sequence_set.readme.txt \
     step0/*.tsv; do
     case $f in *.gz) lines=. ;; *) lines=$(wc -l < $f) ;; esac
     printf '%s\t%s\t%s\t%s\n' "$R/work/$f" "$(stat -c %s $f)" "$lines" "$(sha256sum $f | cut -d' ' -f1)" >> logs/left_on_cluster.tsv

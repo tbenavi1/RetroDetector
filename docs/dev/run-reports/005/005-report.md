@@ -1,14 +1,14 @@
 # Run report 005: the short-exon rule, both seed settings, and what run 004 left open
 
 For: Rhyker, the review agent, and the design agent
-Written by: the HPC implementation agent (Claude), 9 December 2026
+Written by: the HPC implementation agent (Claude), 9 December 2026. Extended the same evening with the library of FlyBase for step I (section 16.1).
 Specification: `docs/dev/run-specs/005-short-exons-strata-and-follow-ups.md`
 
 Commit: `1c9721320b5155e1c7ab549049867d6f1c78c6d5` on `dev`, the merge of pull request 25, in a new clone. **[ran]**
 
 Labels: **[ran]** I ran it on the cluster and the number comes from a file of this run. **[read]** I read it in a file or a tool's output and did not measure it. **[inferred]** my conclusion from what I ran or read. **[proposed]** a suggestion, not done. Every table in this report is **[ran]** unless the line above it says otherwise. All files named without a leading `/` are in this directory, `docs/dev/run-reports/005/`.
 
-No check ended a job script. Step 0 and steps A to I ran once each, in the order of the specification, and every check that can end the script passed (section 3). **[ran]**
+No check ended a job script. Step 0 and steps A to I ran once each, in the order of the specification, and every check that can end the script passed (section 3). After that, the two library commands of step I were run once more with the set that FlyBase distributes, which Rhyker downloaded by browser (section 16.1). **[ran]**
 
 This run builds no truth set and measures no accuracy. This report does not say which cutoff for short exons is right, and it does not choose between the two seed settings. **[read]** (the specification)
 
@@ -192,7 +192,7 @@ Each answer carries the label of the section that establishes it. **[read]**
 3. **Which kinds of place can be judged.** All four assembly files are soft-masked, with 22% to 30% of their bases in lowercase. Of the 1,616 places of `a4` that are not set aside (`k11_w3`), 1,226 belong to a gene with more than 20 places, and 1,212 of those are `unknown` in `ref`. Of the 203 places of a gene with one place, 21 are `unknown`. Of 1,037 places with half or more of their flanks in lowercase, 1,031 are `unknown`, and of 115 with under a tenth, 22 are. The places that are not set aside, `protein_coding`, and of a gene with at most 5 places number 327: 225 `occupied`, 0 `empty`, 29 `with_introns`, 27 `unresolved`, and 46 `unknown` in `ref`. With `k13_w5` they number 246: 161, 0, 30, 15, and 40. **[ran]** (section 13)
 4. **Why flanks fail in their own assembly.** Of the 3,348 flanks of `k11_w3.a4`, 1,056 are `placed_once`, 1,860 lie in full at several places (926 of them at more than 100), 115 have a second copy of part of the flank, and 317 got no alignment at all. The four outcomes in which the alignment at the flank's own place fails do not occur in any of the eight tables. Of the 317 flanks without an alignment, 302 belong to places of the two 28S rRNA pseudogenes. **[ran]** (section 14)
 5. **Places whose sequence is in the other assembly without a junction row.** Step H did not stop: no record gives a row between the flanks, in any of the eight comparisons. For the 25 places of `a4` in `ref` that are not set aside (`k11_w3`), with 49 junctions, the alignment to the whole assembly has no aligned base between the flanks for 23 junctions, holds the junction outside the flanks for 14, covers one side only for 6, has too few aligned bases in a flank for 3, a flank identity under the threshold for 2, and lies beside the place for 1. The close-up alignment shows the junction without its intron where the place would lie for 14 of the 49 junctions, in 5 of the 25 places, and none with its intron. Junction by junction, those 14 are 3 of the 3 `flank_not_aligned`, 8 of the 14 `junction_aligned_outside_the_flanks`, and 3 of the 23 `no_alignment_between_the_flanks`. For the table of `k13_w5`, the close-up with `-k 13 -w 5` shows 5 of 48 junctions without the intron there, and the second pass with `-k 11 -w 3` shows 29. **[ran]** (section 15)
-6. **The introns that A4 lacks.** The list of run 004 is read as expected: 31 places, none with a note, 32 distinct introns, 46 links, 44 of them `annotated` and 2 `shifted`, which are the lines of `CG2637` and `CG1358`. The list of this run for `k11_w3` holds the same 31 places, and that of `k13_w5` holds them and one more. Of the 32 introns, 16 have `yes` in `covered_90_by_one_target` against the elements, 20 against one other intron of the list, and 6 have `no` in both. `spanned_90_by_one_target` gives the same three numbers. The library I could get is Dfam's, which holds the internal part and the terminal repeat of an LTR retrotransposon as two records. All 16 introns with `no` have a record that ends in `_LTR` among their other elements, and all 32 have 90% or more of their bases opposite bases of the library's records taken together. The check of the aligner printed what the specification expects. **[ran]** (section 16). That the 16 say `no` because of how the library is cut, and not because the introns are something else than elements, is my reading. **[inferred]** (section 16, point 6)
+6. **The introns that A4 lacks.** The list of run 004 is read as expected: 31 places, none with a note, 32 distinct introns, 46 links, 44 of them `annotated` and 2 `shifted`, which are the lines of `CG2637` and `CG1358`. The list of this run for `k11_w3` holds the same 31 places, and that of `k13_w5` holds them and one more. Two libraries were used. Against Dfam's curated *Drosophila* records, the library of the main job, 16 of the 32 introns have `yes` in `covered_90_by_one_target`. Against the set that FlyBase distributes, 31 have. 20 have `yes` against one other intron of the list. `spanned_90_by_one_target` gives the same numbers in all three cases. Every one of the 32 introns has `yes` against one record of at least one of the two libraries. The check of the aligner printed what the specification expects. **[ran]** (sections 16 and 16.1) Why the two libraries differ: Dfam holds the internal part and the terminal repeat of an LTR retrotransposon as two records, and the FlyBase set holds such an element as one. All 16 introns with `no` against Dfam have an LTR element as their best record there, and all 16 have `yes` against the FlyBase set, with 98.7% to 100% of their bases opposite one record. The one intron with `no` against the FlyBase set has `yes` against Dfam. **[ran]** (section 16.1)
 
 ## 3. The checks that can end a job script
 
@@ -210,7 +210,7 @@ Each answer carries the label of the section that establishes it. **[read]**
 | I | 31 places of run 004, none with a note | `"places": 31`, `"places_by_note": {".": 31}` | section 16 |
 | I | the aligner check: 0.8000, 1.0000, `no`, `yes` | the same | section 16 |
 
-Exit code of every job: 0. **[ran]** (`sacct`, section 6)
+Exit code of the jobs of step 0 and of steps A to I: 0. One later job of mine, for the FlyBase library, ended with an error in a helper script that I wrote, before any alignment, and ran through after I corrected the helper (section 6.1). **[ran]** (`sacct`, section 6)
 
 ## 4. Code revision, tools, and environment
 
@@ -265,7 +265,7 @@ The thirteen checksums of step A are those of `docs/dev/run-reports/004/left-on-
 
 Two tables of run 004 are read from the checkout: `docs/dev/run-reports/004/alleles/a4.at_ref.alleles.tsv` and `docs/dev/run-reports/004/places/k11_w3.a4.places.tsv`. **[ran]**
 
-The library of transposable elements for step I, as `introns/library.txt` records it: **[ran]**
+The library of transposable elements of the main job, as `introns/library.txt` records it: **[ran]**
 
 ```
 Library of transposable-element sequences for step I of run 005
@@ -304,6 +304,56 @@ serve scripted requests from the cluster. https://s3ftp.flybase.org/releases/cur
 answered HTTP 202 with an empty body (a challenge for browsers), ftp://ftp.flybase.net timed out,
 http://ftp.flybase.net answered 403, and https://ftp.flybase.net failed in the TLS handshake. I did not try to get
 around the challenge.
+
+Added after the main job, 2026-12-09 evening: Rhyker downloaded the FlyBase set with a browser, and the
+two library commands of step I were run again with it. See introns/flybase/library.txt. The tables made
+with the Dfam library above are unchanged.
+```
+
+
+The second library, as `introns/flybase/library.txt` records it: **[ran]**
+
+```
+Second library of transposable-element sequences for step I of run 005: the set that FlyBase distributes
+
+Source: FlyBase, the canonical set of transposon sequences, file transposon_sequence_set.fa.gz
+How it came here: the FlyBase download server does not serve scripted requests from the cluster
+    (introns/library.txt). Rhyker downloaded the file with a browser on 2026-12-09 and put it on scratch
+    at 19:41 local time. I moved it, unchanged, to introns/flybase-source/. I did not see the address
+    or the name of the FlyBase release it was taken from, so neither is recorded here.
+Downloaded file: 244,407 bytes
+    SHA-256 eaef0f2f782108a78395c5eff12381d0b11373c60a9b8a294cad6e2f5e56c6fd
+    MD5 c448fcf0cb5f43d10c7b6b63e4627aeb
+    The gzip header names transposon_sequence_set.fa, last modified 2026-08-31.
+
+The library used (TE): introns/library.flybase.fa, the downloaded file uncompressed and nothing else
+    Sequences: 180
+    Bases: 798,364 (longest record 13,424, shortest 227)
+    SHA-256 8dff7f6c25b357d64184f232eff7e533058492ca7b118a06dac7d54bce13a922
+    Letters: A, C, G, T, N, and eight other IUPAC codes.
+
+Which version it is: the file is byte for byte current/transposon_sequence_set.fa of
+    https://github.com/bergmanlab/drosophila-transposons at commit
+    9b28cdbe9d2b3ef895df37f8495b33104677e516 (2022-07-11), fetched on 2026-12-09 into
+    introns/bergman-source/. The readme of that repository calls it version 10.2 of 8 August 2021,
+    under CC0 1.0. That readme also says FlyBase stopped at version 9.42 of 2009. The file
+    downloaded from FlyBase on 2026-12-09 is version 10.2, so that sentence looks out of date.
+    The repository's D_mel_transposon_sequence_set.fa holds 127 of the 180 sequences, the same
+    sequences under family names.
+
+What a reader of the tables needs to know about this library:
+    - Each record is named by its FlyBase identifier (FBte...). introns/flybase/library.records.tsv
+      gives the name, type, subtype, and source of each record from the GFF file of the repository,
+      and the header of the same sequence in the D. melanogaster file. 8 records have no line in the
+      GFF file.
+    - An LTR retrotransposon is one record, with its terminal repeats joined to the internal part.
+      That is the difference to the Dfam library that matters for step I.
+    - 53 of the 180 records are of 22 other Drosophila species. None was left out.
+
+Run: job 41653727 (hpc/scripts/stepI_flybase.sbatch), the two library commands of step I for the three
+    lists, with the introns that the main job wrote. Output: introns/flybase/NAME.a4.at_ref.elements.paf
+    and .tsv. A first submission, 41653720, ended in my helper flybase_records.py, which had assumed
+    that every record has a line in the GFF file. No alignment had been run by then.
 ```
 
 
@@ -317,8 +367,13 @@ around the challenge.
 | `rd005_step0` | 41647576 | 4 | 16G | 16:58:38 | 00:26:50 | COMPLETED, 0:0 | 873,356 kB | `provenance/scripts/step0.sbatch` |
 | `rd005_main` | 41648399 | 16 | 64G | 17:28:18 | 00:13:17 | COMPLETED, 0:0 | 3,709,840 kB | `provenance/scripts/main.sbatch` |
 | `rd005_sha` | 41650039 | 4 | 8G | 17:46:29 | 00:00:07 | COMPLETED, 0:0 | not recorded here | `provenance/scripts/checksums.sbatch` |
+| `rd005_stepI_fb` | 41653720 | 4 | 8G | 19:45:34 | 00:00:00 | FAILED, 1:0 | not recorded here | `provenance/scripts/stepI_flybase.sbatch` |
+| `rd005_stepI_fb` | 41653727 | 4 | 8G | 19:46:02 | 00:00:02 | COMPLETED, 0:0 | not recorded here | `provenance/scripts/stepI_flybase.sbatch` |
+| `rd005_sha` | 41653764 | 4 | 8G | 19:47:21 | 00:00:08 | COMPLETED, 0:0 | not recorded here | `provenance/scripts/checksums.sbatch` |
 
 The main job was submitted with `sbatch --parsable --dependency=afterok:41647576 --kill-on-invalid-dep=yes --export=ALL,TE=/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa hpc/scripts/main.sbatch`, so it could start only after step 0 had ended with exit code 0. `THREADS` was 16 in the main job and 4 in step 0. The standard output and standard error of each job are in `provenance/slurm/`. **[ran]**
+
+Job 41653720 is the first submission for the FlyBase library. It stopped in `flybase_records.py`, a helper of mine that writes the table of record names: the helper took for granted that every record of the set has a line in the GFF file of the repository, and 8 have none. Its message was `FBte0000400 has no line in the GFF file`. No alignment had been run. I changed the helper to write a dot for such records and submitted the same job again as 41653727. The second `rd005_sha` job wrote the table of files left on the cluster again, with the new files in it. **[ran]**
 
 ### 6.2 The commands
 
@@ -329,10 +384,10 @@ The commands are those of the specification, copied into two job scripts. `prove
 1. **Two conda environments in place of one.** samtools 1.16.1 and minimap2 2.31 cannot be solved into one bioconda environment, as in run 004, so samtools and bwa are in a second one. Both are on the `PATH`. **[ran]**
 2. **Step 0 is its own job, and steps A to I are one job.** The specification leaves the split open. **[ran]**
 3. **Lines added to the job scripts that measure and change nothing:** a line that says which step starts and ends with its seconds (`provenance/run-logs/steps.seconds.41648399.txt`), the number of threads, `/usr/bin/time -v` around `retrodetector prepare-annotation` in step B, the seconds of the 16 flank alignments per setting in step E, the seconds of the six tables of step 0, `tee` behind the test run and behind the comparison of the six tables so that what they print is kept, and `git status --porcelain` at the end of each job. A variable `STEPS` names the steps to run and held all nine. **[ran]**
-4. **The library of step I is Dfam's and not FlyBase's.** The specification names FlyBase first. Its download server did not serve scripted requests from the cluster on the day of the run, and I did not try to get around that (the record above). Dfam distributes EMBL and not FASTA, so I wrote `provenance/scripts/dfam_drosophila.py`, which takes every curated record that names the genus *Drosophila* in its taxon or lineage and writes it as FASTA. That is my reading of "the *Drosophila* part of Dfam's curated library". The download and the conversion ran in the login shell with the system Python 3.9.25 and `python -I`, before the main job. **[ran]**
+4. **The main job used Dfam's library, and FlyBase's set was added afterwards.** The specification names FlyBase first. Its download server did not serve scripted requests from the cluster on the day of the run, and I did not try to get around that (the records in section 5). So the main job ran with the second choice of the specification. Dfam distributes EMBL and not FASTA, so I wrote `provenance/scripts/dfam_drosophila.py`, which takes every curated record that names the genus *Drosophila* in its taxon or lineage and writes it as FASTA. That is my reading of "the *Drosophila* part of Dfam's curated library". The download and the conversion ran in the login shell with the system Python 3.9.25 and `python -I`, before the main job. After the report was written, Rhyker downloaded the FlyBase file with a browser. Job 41653727 then ran the two library commands of step I again for the three lists, with that file as `TE` and the introns that the main job had written, into `introns/flybase/`. No file of the main job was written over, and both sets of tables are in this report. **[ran]**
 5. **`TE` was passed to the job with `--export`,** and is the absolute path of the library. **[ran]**
 6. **A fourth job, `rd005_sha`,** computed the sizes, line counts, and checksums of the files that stay on the cluster and of the inputs, after the run. **[ran]**
-7. **Tables that the specification does not ask for** are marked "not asked for" where they stand: the places against run 004 place by place (section 12), the flanks by lowercase share and gene group (section 14), each junction in the two passes of `k13_w5` (section 15), and the best element of each intron with the count over the library's records taken together (section 16). They describe files of the run and change none. **[ran]**
+7. **Tables that the specification does not ask for** are marked "not asked for" where they stand: the places against run 004 place by place (section 12), the flanks by lowercase share and gene group (section 14), each junction in the two passes of `k13_w5` (section 15), and the best element of each intron with the count over the library's records taken together (section 16). The comparison of the library files record by record and the tables that set the two libraries side by side (section 16.1) are not asked for either. They describe files of the run and change none. **[ran]**
 
 8. **Two folders have another name here than in the run directory.** The `.gitignore` of the repository leaves out every folder named `logs`. So `logs/inputs.check.txt` of step A is `stepA/inputs.check.txt` in this directory, and the other logs of the run are under `provenance/run-logs/`. The files themselves are unchanged. **[ran]**
 
@@ -3949,7 +4004,7 @@ What the tables of this section show. **[ran]** for each point, from the table n
 
 ## 16. Step I: the introns that A4 lacks
 
-The library is described in section 5. `TE` was set, so every table of this step was made, for the three lists. The lists are kept apart below: first the 31 places as run 004 listed them (`run004`), then the places of this run for `k11_w3` and for `k13_w5`. **[ran]**
+The two libraries are described in section 5. This section holds the step as the main job ran it, with Dfam's curated *Drosophila* records as `TE`, so every "element" in its tables is a record of Dfam. Section 16.1 holds the tables of the elements again with the set that FlyBase distributes. `TE` was set, so every table of this step was made, for the three lists. The lists are kept apart below: first the 31 places as run 004 listed them (`run004`), then the places of this run for `k11_w3` and for `k13_w5`. **[ran]**
 
 What the check of the aligner printed, with `minimap2` 2.31-r1302: **[ran]**
 
@@ -4481,6 +4536,7 @@ Not asked for by the specification: of the 33 introns of list `k13_w5`, 33 have 
 | `k13_w5` | `covered_90_by_one_target` | 33 | 17 | 21 | 6 |
 | `k13_w5` | `spanned_90_by_one_target` | 33 | 17 | 21 | 6 |
 
+
 ### The crosswalks from the 31 places of run 004 to the places of this run
 
 #### `introns/run004_and_k11_w3.a4.at_ref.crosswalk.json`, as it is
@@ -4634,13 +4690,327 @@ What the tables of this section show. **[ran]** for each point, from the table n
 1. The list of run 004 (I1): 31 places, none with a note, 29 of them `yes` in `at_annotated_gene`. The 46 links are 44 `annotated` and 2 `shifted`, none `elsewhere`. **[ran]**
 2. The two places that were not at the annotated gene in run 004 are those of the two `shifted` lines. The line of `CG2637` (`NM_001259179.2`, junction 7) holds a row whose stretch is `NT_033779.5:20740301-20748119` on the strand of the gene, where the annotated intron of that junction is `20740299-20748119`: the start differs by 2 bases and the end is the same. The line of `CG1358` (`NM_136457.6`, junction 1) holds `NT_033778.4:7608458-7613608`, where the annotated intron is `7608459-7613608`: the start differs by 1 base. So in both places the row shows the annotated intron of its own junction with one end moved by one or two bases, and not an intron somewhere else. Their `ends` in `introns.tsv` are `GG..CT` and `GC..AG`. **[ran]**
 3. The three lists against each other (the crosswalks): all 31 old places are `retained` in both new lists, none is `regrouped` or `lost`. The list of `k13_w5` has one place that is new in the state, `a4:CM090840.1:22381078-22383417`. With `k11_w3` it has seven junctions of two transcripts as members and is `unresolved`. With `k13_w5` it has one, `NM_136285.3:1`, and is `with_introns`. **[ran]**
-4. The counts by the columns that say `yes` or `no` (I3), for the list of run 004 and the same for `k11_w3`: 16 of 32 introns have `yes` in `covered_90_by_one_target` against the elements, 20 against one other intron, 10 in both, and 6 in neither. `spanned_90_by_one_target` gives the same numbers, so for these introns the widest element spans 90% exactly where the best one covers 90%. For `k13_w5` it is 17, 21, and 6 of 33. **[ran]**
+4. The counts by the columns that say `yes` or `no` (I3), with the Dfam library, for the list of run 004 and the same for `k11_w3`: 16 of 32 introns have `yes` in `covered_90_by_one_target` against the elements, 20 against one other intron, 10 in both, and 6 in neither. `spanned_90_by_one_target` gives the same numbers, so for these introns the widest element spans 90% exactly where the best one covers 90%. For `k13_w5` it is 17, 21, and 6 of 33. **[ran]**
 5. What was measured for the introns with `yes`: for example, 90% or more of the bases of 7 introns of the list of run 004 lie opposite bases of the record `Roo_I`, at identities with gaps from 0.9834 to 0.9876, and of 2 opposite `I_DM`, of 2 opposite `G2_DM`, and of one each opposite `DMRT1B`, `DOC`, `ProtoP_A`, `Rover_DM_I`, and `hobo`. The identities of each are in table I2. The intron opposite `hobo` has an identity of 1.0000 over aligned bases and 0.4752 over alignment columns: it is 1,414 bases long, the record is 2,959, and the alignment leaves a long stretch of the record out. **[ran]**
-6. The 16 introns with `no` all have an LTR retrotransposon as their best element: the internal record covers 86% to 90% of the intron, and a record that ends in `_LTR` is among the other elements with 10% to 14%. Dfam holds such an element as two records (section 5), so a whole copy cannot have 90% of its bases opposite one record when its two terminal repeats make up more than 10% of it. For `Roo_I` the line falls inside one family: 7 introns are just over 90% and 2 are under. All 32 introns have 90% or more of their bases opposite bases of the library's records taken together. **[ran]** for the counts, **[inferred]** for the reading that the `no` comes from how the library is cut
+6. The 16 introns with `no` all have an LTR retrotransposon as their best element: the internal record covers 86% to 90% of the intron, and a record that ends in `_LTR` is among the other elements with 10% to 14%. Dfam holds such an element as two records (section 5), so a whole copy cannot have 90% of its bases opposite one record when its two terminal repeats make up more than 10% of it. For `Roo_I` the line falls inside one family: 7 introns are just over 90% and 2 are under. All 32 introns have 90% or more of their bases opposite bases of the library's records taken together. **[ran]** for the counts. That the `no` comes from how Dfam cuts these elements was my reading when I wrote this point, and section 16.1 has since measured it: all 16 have `yes` against a library that holds each element whole. **[ran]**
 7. The introns as copies of each other: the 20 with `yes` against one other intron are the 9 whose best element is `Roo_I`, the 8 of `DM412_I`, the 2 of `I_DM`, and one of the 2 of `G2_DM`. The 6 with `no` in both columns each have a best element that no other intron of the list has (`Springer_I`, `Blastopia_I`, `Blood_I`, `Tirant_I`, `MDG1_I`, `Nomad_I`), and each is covered to 99% or more by the library's records together. **[ran]**
 8. Whether any of these sequences was inserted in the reference strain, and when, is not shown by this step. **[read]** (the specification)
 
-**[proposed]**: run step I once more with a library that holds each element whole, such as the FlyBase set, if someone can download it by hand. Only the two `minimap2` commands against the library and `paf_coverage.py` need to run again, which takes seconds. Until then the 16 and the 6 above describe Dfam's records and not elements.
+### 16.1 The elements again, with the set that FlyBase distributes
+
+This part was added after the main job, and it is the proposal with which the first version of this section ended, carried out. Rhyker downloaded `transposon_sequence_set.fa.gz` from FlyBase with a browser. Job 41653727 ran the two commands of the specification that use the library, `minimap2 -c --eqx -x asm20 -P --no-end-flt` against it and `paf_coverage.py`, for the same three FASTA files of introns that the main job wrote. The tables of the introns against each other do not depend on the library and were not made again. **[ran]**
+
+#### The files of the libraries, record by record
+
+What `provenance/scripts/library_compare.py` printed for the file from FlyBase, the two files of `bergmanlab/drosophila-transposons`, and the Dfam library of the main job. Sequences are compared with case ignored: **[ran]**
+
+```
+flybase	records 180	bases 798364	longest 13424	shortest 227	letters ACDGHKMNRSTWY
+flybase	first headers: FBte0000104 | FBte0000109 | FBte0000003
+repository_all	records 180	bases 798364	longest 13424	shortest 227	letters ACDGHKMNRSTWY
+repository_all	first headers: FBte0000104 | FBte0000109 | FBte0000003
+repository_dmel	records 127	bases 627652	longest 13424	shortest 372	letters ACDGHKMNRSTWY
+repository_dmel	first headers: Tc3#DNA/Tc1-Mariner | 1731#LTR/Copia | mdg3#LTR/Gypsy
+dfam	records 387	bases 1152773	longest 15681	shortest 52	letters ACGNT
+dfam	first headers: ZAM_LTR DF000001525.3 | ZAM_I DF000001526.4 | XDMR_DM DF000001527.1
+flybase and repository_all	same first word of the header 180	of them same sequence 180	sequences of flybase found in repository_all under any name 180	only in flybase 0	only in repository_all 0
+flybase and repository_dmel	same first word of the header 0	of them same sequence 0	sequences of flybase found in repository_dmel under any name 127	only in flybase 53	only in repository_dmel 0
+flybase and dfam	same first word of the header 0	of them same sequence 0	sequences of flybase found in dfam under any name 4	only in flybase 176	only in dfam 383
+repository_all and repository_dmel	same first word of the header 0	of them same sequence 0	sequences of repository_all found in repository_dmel under any name 127	only in repository_all 53	only in repository_dmel 0
+repository_all and dfam	same first word of the header 0	of them same sequence 0	sequences of repository_all found in dfam under any name 4	only in repository_all 176	only in dfam 383
+repository_dmel and dfam	same first word of the header 6	of them same sequence 1	sequences of repository_dmel found in dfam under any name 4	only in repository_dmel 123	only in dfam 383
+```
+
+`introns/flybase/library.records.tsv` lists the 180 records with the name, type, and subtype that the GFF file of the repository gives them. 8 records have no line in the GFF file, and 127 have the same sequence as a record of the *D. melanogaster* file. By `type`: LTR 60, ? 53, LINE 36, DNA 22, . 8, RC 1. **[ran]**
+
+#### One row per intron against the FlyBase set, list `run004`: 32 introns (`introns/flybase/run004.a4.at_ref.elements.tsv`)
+
+| Intron | Genes | Length | `covered` | Best element | `best_target_covered_bases` | `best_target_covered` | `best_target_spanned` | `best_target_identity` | `best_target_identity_with_gaps` | Widest element | `widest_target_spanned` | `covered_90_by_one_target` | `spanned_90_by_one_target` | `other_targets` | Dfam: best record | Dfam: `best_target_covered` | Dfam: `covered_90_by_one_target` | One other intron: `covered_90_by_one_target` |
+|---|---|---:|---:|---|---:|---:|---:|---:|---:|---|---:|---|---|---|---|---:|---|---|
+| `NC_004354.4:1033402-1040981` | su(w[a]) | 7580 | 0.9980 | `FBte0000007` (Dmel\412) | 7565 | 0.9980 | 0.9993 | 0.9980 | 0.9961 | `FBte0000007` (Dmel\412) | 0.9993 | yes | yes | . | `DM412_I` | 0.8627 | no | yes |
+| `NC_004354.4:1033408-1040986` | su(w[a]) | 7579 | 0.9984 | `FBte0000007` (Dmel\412) | 7567 | 0.9984 | 0.9997 | 0.9980 | 0.9961 | `FBte0000007` (Dmel\412) | 0.9997 | yes | yes | . | `DM412_I` | 0.8628 | no | yes |
+| `NC_004354.4:1737164-1746273` | Scgdelta | 9110 | 0.9978 | `FBte0000100` (Dmel\roo) | 9090 | 0.9978 | 0.9997 | 0.9976 | 0.9956 | `FBte0000100` (Dmel\roo) | 0.9997 | yes | yes | . | `Roo_I` | 0.9056 | yes | yes |
+| `NC_004354.4:10267358-10276454` | alpha-Man-Ia | 9097 | 0.9993 | `FBte0000100` (Dmel\roo) | 9091 | 0.9993 | 0.9995 | 0.9981 | 0.9978 | `FBte0000100` (Dmel\roo) | 0.9995 | yes | yes | . | `Roo_I` | 0.9052 | yes | yes |
+| `NC_004354.4:10348855-10356366` | l(1)G0289 | 7512 | 0.9996 | `FBte0000333` (Dmel\springer) | 7508 | 0.9995 | 0.9996 | 0.9971 | 0.9929 | `FBte0000333` (Dmel\springer) | 0.9996 | yes | yes | `FBte000XXXX` (gypsy1#LTR/Gypsy):0.91, `FBte0001030` (Dmel\gypsy3):0.72 | `Springer_I` | 0.8919 | no | no |
+| `NC_004354.4:15034141-15041615` | be | 7475 | 0.9787 | `FBte0000692` (Dmel\rover) | 7316 | 0.9787 | 0.9992 | 0.9995 | 0.9807 | `FBte0000692` (Dmel\rover) | 0.9992 | yes | yes | . | `Rover_DM_I` | 0.9011 | yes | no |
+| `NC_004354.4:17195254-17200286` | baz | 5033 | 0.9992 | `FBte0000660` (Dmel\flea) | 5029 | 0.9992 | 0.9992 | 0.9973 | 0.9944 | `FBte0000660` (Dmel\flea) | 0.9992 | yes | yes | . | `Blastopia_I` | 0.8895 | no | no |
+| `NC_004354.4:19136606-19143472` | RhoGAP18B | 6867 | 0.9984 | `FBte0000007` (Dmel\412) | 6856 | 0.9984 | 0.9993 | 0.9972 | 0.9064 | `FBte0000007` (Dmel\412) | 0.9993 | yes | yes | . | `DM412_I` | 0.8586 | no | yes |
+| `NT_033779.5:347937-355383` | Plc21C | 7447 | 0.9950 | `FBte0000279` (Dmel\blood) | 7410 | 0.9950 | 0.9995 | 0.9984 | 0.9902 | `FBte0000279` (Dmel\blood) | 0.9995 | yes | yes | . | `Blood_I` | 0.8879 | no | no |
+| `NT_033779.5:6426912-6445118` | Acox3 | 18207 | 0.9983 | `FBte0000100` (Dmel\roo) | 18176 | 0.9983 | 0.9997 | 0.9974 | 0.9955 | `FBte0000100` (Dmel\roo) | 0.9997 | yes | yes | . | `Roo_I` | 0.9058 | yes | yes |
+| `NT_033779.5:10862902-10864461` | lncRNA:CR43807 | 1560 | 0.9821 | `FBte0000603` (Dmel\Rt1b) | 1532 | 0.9821 | 0.9821 | 0.9993 | 0.9993 | `FBte0000603` (Dmel\Rt1b) | 0.9821 | yes | yes | . | `DMRT1B` | 0.9788 | yes | no |
+| `NT_033779.5:20740301-20748119` | Fs(2)Ket | 7819 | 0.9996 | `FBte0000179` (Dmel\Tirant) | 7816 | 0.9996 | 0.9997 | 0.9995 | 0.9238 | `FBte0000179` (Dmel\Tirant) | 0.9997 | yes | yes | . | `Tirant_I` | 0.8924 | no | no |
+| `NT_033778.4:7608458-7613608` | HisT | 5151 | 0.9965 | `FBte0000133` (Dmel\I-element) | 5132 | 0.9963 | 0.9965 | 0.9988 | 0.9984 | `FBte0000133` (Dmel\I-element) | 0.9965 | yes | yes | `FBte0000242` (Dtei\I-element):0.95 | `I_DM` | 0.9977 | yes | yes |
+| `NT_033778.4:12789350-12797654` | asRNA:CR45137 | 8305 | 0.9980 | `FBte0000100` (Dmel\roo) | 8288 | 0.9980 | 1.0000 | 0.9979 | 0.9156 | `FBte0000100` (Dmel\roo) | 1.0000 | yes | yes | . | `Roo_I` | 0.8968 | no | yes |
+| `NT_033778.4:14497445-14498557` | Cpsf160 | 1113 | 0.8805 | `FBte0000559` (Dmel\1360) | 980 | 0.8805 | 0.8832 | 0.9582 | 0.9197 | `FBte0000559` (Dmel\1360) | 0.8832 | no | no | . | `ProtoP_A` | 0.9919 | yes | no |
+| `NT_033778.4:23529627-23537148` | bw | 7522 | 0.9971 | `FBte0000007` (Dmel\412) | 7500 | 0.9971 | 0.9996 | 0.9979 | 0.9803 | `FBte0000007` (Dmel\412) | 0.9996 | yes | yes | . | `DM412_I` | 0.8693 | no | yes |
+| `NT_033778.4:24177292-24184722` | Nop60B | 7431 | 0.9988 | `FBte0000007` (Dmel\412) | 7422 | 0.9988 | 0.9995 | 0.9977 | 0.9727 | `FBte0000007` (Dmel\412) | 0.9995 | yes | yes | . | `DM412_I` | 0.8697 | no | yes |
+| `NT_033778.4:24763666-24765588` | CG3894 | 1923 | 0.9958 | `FBte0000800` (Dmel\G2) | 1915 | 0.9958 | 0.9974 | 0.9937 | 0.9922 | `FBte0000800` (Dmel\G2) | 0.9974 | yes | yes | . | `G2_DM` | 0.9932 | yes | yes |
+| `NT_037436.4:7916885-7926002` | syd | 9118 | 0.9961 | `FBte0000100` (Dmel\roo) | 9082 | 0.9961 | 0.9996 | 0.9979 | 0.9935 | `FBte0000100` (Dmel\roo) | 0.9996 | yes | yes | . | `Roo_I` | 0.9038 | yes | yes |
+| `NT_037436.4:9076979-9084485` | teq | 7507 | 0.9993 | `FBte0000007` (Dmel\412) | 7502 | 0.9993 | 0.9995 | 0.9985 | 0.9908 | `FBte0000007` (Dmel\412) | 0.9995 | yes | yes | . | `DM412_I` | 0.8625 | no | yes |
+| `NT_037436.4:9130609-9134316` | bol | 3708 | 1.0000 | `FBte0000007` (Dmel\412) | 3708 | 1.0000 | 1.0000 | 0.9979 | 0.9950 | `FBte0000007` (Dmel\412) | 1.0000 | yes | yes | . | `DM412_I` | 0.8633 | no | yes |
+| `NT_037436.4:11564833-11572404` | CG33267 | 7572 | 0.9991 | `FBte0000007` (Dmel\412) | 7565 | 0.9991 | 0.9995 | 0.9970 | 0.9962 | `FBte0000007` (Dmel\412) | 0.9995 | yes | yes | . | `DM412_I` | 0.8634 | no | yes |
+| `NT_037436.4:13525211-13532953` | bru3 | 7743 | 0.9978 | `FBte0000100` (Dmel\roo) | 7726 | 0.9978 | 0.9994 | 0.9966 | 0.8586 | `FBte0000100` (Dmel\roo) | 0.9994 | yes | yes | . | `Roo_I` | 0.8888 | no | yes |
+| `NT_037436.4:16945780-16954879` | Obp73a | 9100 | 0.9992 | `FBte0000100` (Dmel\roo) | 9093 | 0.9992 | 0.9995 | 0.9986 | 0.9982 | `FBte0000100` (Dmel\roo) | 0.9995 | yes | yes | . | `Roo_I` | 0.9052 | yes | yes |
+| `NT_037436.4:21306199-21315305` | Pc | 9107 | 0.9977 | `FBte0000100` (Dmel\roo) | 9086 | 0.9977 | 0.9993 | 0.9969 | 0.9947 | `FBte0000100` (Dmel\roo) | 0.9993 | yes | yes | . | `Roo_I` | 0.9038 | yes | yes |
+| `NT_037436.4:22866035-22867115` | CG33170 | 1081 | 0.9889 | `FBte0000341` (Dmel\Doc) | 1069 | 0.9889 | 0.9935 | 0.9991 | 0.9944 | `FBte0000341` (Dmel\Doc) | 0.9935 | yes | yes | . | `DOC` | 0.9898 | yes | no |
+| `NT_033777.3:8101814-8104845` | CG7900 | 3032 | 0.9987 | `FBte0000800` (Dmel\G2) | 3028 | 0.9987 | 0.9997 | 0.9974 | 0.9964 | `FBte0000800` (Dmel\G2) | 0.9997 | yes | yes | . | `G2_DM` | 0.9987 | yes | no |
+| `NT_033777.3:10255427-10260813` | Sirt6 | 5387 | 0.9955 | `FBte0000133` (Dmel\I-element) | 5361 | 0.9952 | 0.9955 | 0.9983 | 0.9978 | `FBte0000133` (Dmel\I-element) | 0.9955 | yes | yes | `FBte0000242` (Dtei\I-element):0.96 | `I_DM` | 0.9954 | yes | yes |
+| `NT_033777.3:21761178-21768516` | CG42335 | 7339 | 0.9984 | `FBte0000015` (Dmel\mdg1) | 7327 | 0.9984 | 0.9993 | 0.9901 | 0.9713 | `FBte0000015` (Dmel\mdg1) | 0.9993 | yes | yes | . | `MDG1_I` | 0.8787 | no | no |
+| `NT_033777.3:23851113-23858726` | CG34355 | 7614 | 0.9873 | `FBte0000918` (Dmel\opus) | 7517 | 0.9873 | 0.9995 | 0.9991 | 0.9876 | `FBte0000918` (Dmel\opus) | 0.9995 | yes | yes | . | `Nomad_I` | 0.8634 | no | no |
+| `NT_033777.3:25832743-25841871` | alpha4GT2 | 9129 | 0.9957 | `FBte0000100` (Dmel\roo) | 9090 | 0.9957 | 0.9995 | 0.9980 | 0.9943 | `FBte0000100` (Dmel\roo) | 0.9995 | yes | yes | . | `Roo_I` | 0.9036 | yes | yes |
+| `NT_033777.3:29738315-29739728` | Gnpnat | 1414 | 0.9943 | `FBte0000154` (Dmel\hobo) | 1406 | 0.9943 | 0.9943 | 1.0000 | 0.4752 | `FBte0000154` (Dmel\hobo) | 0.9943 | yes | yes | . | `hobo` | 0.9943 | yes | no |
+
+##### `covered_90_by_one_target`: one record of the FlyBase set (rows) against one record of the Dfam library (columns), list `run004`
+
+| FlyBase / Dfam | `yes` | `no` | total |
+|---|---:|---:|---:|
+| `yes` | 15 | 16 | 31 |
+| `no` | 1 | 0 | 1 |
+| total | 16 | 16 | 32 |
+
+##### `covered_90_by_one_target`: one record of the FlyBase set (rows) against one other intron (columns), list `run004`
+
+| FlyBase / one other intron | `yes` | `no` | total |
+|---|---:|---:|---:|
+| `yes` | 20 | 11 | 31 |
+| `no` | 0 | 1 | 1 |
+| total | 20 | 12 | 32 |
+
+##### `spanned_90_by_one_target`: one record of the FlyBase set (rows) against one record of the Dfam library (columns), list `run004`
+
+| FlyBase / Dfam | `yes` | `no` | total |
+|---|---:|---:|---:|
+| `yes` | 15 | 16 | 31 |
+| `no` | 1 | 0 | 1 |
+| total | 16 | 16 | 32 |
+
+##### `spanned_90_by_one_target`: one record of the FlyBase set (rows) against one other intron (columns), list `run004`
+
+| FlyBase / one other intron | `yes` | `no` | total |
+|---|---:|---:|---:|
+| `yes` | 20 | 11 | 31 |
+| `no` | 0 | 1 | 1 |
+| total | 20 | 12 | 32 |
+
+##### Best element of each intron in the FlyBase set, list `run004`
+
+| Best element | Type and subtype (GFF file) | Length of the record | Introns | `covered_90_by_one_target` `yes` | Lowest and highest `best_target_identity_with_gaps` |
+|---|---|---:|---:|---:|---|
+| `FBte0000100` (Dmel\roo) | LTR Bel-Pao | 9092 | 9 | 9 | 0.8586 to 0.9982 |
+| `FBte0000007` (Dmel\412) | LTR Gypsy | 7567 | 8 | 8 | 0.9064 to 0.9962 |
+| `FBte0000133` (Dmel\I-element) | LINE I | 5371 | 2 | 2 | 0.9978 to 0.9984 |
+| `FBte0000800` (Dmel\G2) | LINE Jockey | 3102 | 2 | 2 | 0.9922 to 0.9964 |
+| `FBte0000015` (Dmel\mdg1) | LTR Gypsy | 7480 | 1 | 1 | 0.9713 to 0.9713 |
+| `FBte0000154` (Dmel\hobo) | DNA hAT | 2959 | 1 | 1 | 0.4752 to 0.4752 |
+| `FBte0000179` (Dmel\Tirant) | LTR Gypsy | 8526 | 1 | 1 | 0.9238 to 0.9238 |
+| `FBte0000279` (Dmel\blood) | LTR Gypsy | 7410 | 1 | 1 | 0.9902 to 0.9902 |
+| `FBte0000333` (Dmel\springer) | LTR Gypsy | 7546 | 1 | 1 | 0.9929 to 0.9929 |
+| `FBte0000341` (Dmel\Doc) | LINE Jockey | 4725 | 1 | 1 | 0.9944 to 0.9944 |
+| `FBte0000559` (Dmel\1360) | DNA P | 3409 | 1 | 0 | 0.9197 to 0.9197 |
+| `FBte0000603` (Dmel\Rt1b) | LINE R1 | 5171 | 1 | 1 | 0.9993 to 0.9993 |
+| `FBte0000660` (Dmel\flea) | LTR Gypsy | 5034 | 1 | 1 | 0.9944 to 0.9944 |
+| `FBte0000692` (Dmel\rover) | LTR Gypsy | 7318 | 1 | 1 | 0.9807 to 0.9807 |
+| `FBte0000918` (Dmel\opus) | LTR Gypsy | 7521 | 1 | 1 | 0.9876 to 0.9876 |
+
+#### One row per intron against the FlyBase set, list `k11_w3`: 32 introns (`introns/flybase/k11_w3.a4.at_ref.elements.tsv`)
+
+| Intron | Genes | Length | `covered` | Best element | `best_target_covered_bases` | `best_target_covered` | `best_target_spanned` | `best_target_identity` | `best_target_identity_with_gaps` | Widest element | `widest_target_spanned` | `covered_90_by_one_target` | `spanned_90_by_one_target` | `other_targets` | Dfam: best record | Dfam: `best_target_covered` | Dfam: `covered_90_by_one_target` | One other intron: `covered_90_by_one_target` |
+|---|---|---:|---:|---|---:|---:|---:|---:|---:|---|---:|---|---|---|---|---:|---|---|
+| `NC_004354.4:1033402-1040981` | su(w[a]) | 7580 | 0.9980 | `FBte0000007` (Dmel\412) | 7565 | 0.9980 | 0.9993 | 0.9980 | 0.9961 | `FBte0000007` (Dmel\412) | 0.9993 | yes | yes | . | `DM412_I` | 0.8627 | no | yes |
+| `NC_004354.4:1033408-1040986` | su(w[a]) | 7579 | 0.9984 | `FBte0000007` (Dmel\412) | 7567 | 0.9984 | 0.9997 | 0.9980 | 0.9961 | `FBte0000007` (Dmel\412) | 0.9997 | yes | yes | . | `DM412_I` | 0.8628 | no | yes |
+| `NC_004354.4:1737164-1746273` | Scgdelta | 9110 | 0.9978 | `FBte0000100` (Dmel\roo) | 9090 | 0.9978 | 0.9997 | 0.9976 | 0.9956 | `FBte0000100` (Dmel\roo) | 0.9997 | yes | yes | . | `Roo_I` | 0.9056 | yes | yes |
+| `NC_004354.4:10267358-10276454` | alpha-Man-Ia | 9097 | 0.9993 | `FBte0000100` (Dmel\roo) | 9091 | 0.9993 | 0.9995 | 0.9981 | 0.9978 | `FBte0000100` (Dmel\roo) | 0.9995 | yes | yes | . | `Roo_I` | 0.9052 | yes | yes |
+| `NC_004354.4:10348855-10356366` | l(1)G0289 | 7512 | 0.9996 | `FBte0000333` (Dmel\springer) | 7508 | 0.9995 | 0.9996 | 0.9971 | 0.9929 | `FBte0000333` (Dmel\springer) | 0.9996 | yes | yes | `FBte000XXXX` (gypsy1#LTR/Gypsy):0.91, `FBte0001030` (Dmel\gypsy3):0.72 | `Springer_I` | 0.8919 | no | no |
+| `NC_004354.4:15034141-15041615` | be | 7475 | 0.9787 | `FBte0000692` (Dmel\rover) | 7316 | 0.9787 | 0.9992 | 0.9995 | 0.9807 | `FBte0000692` (Dmel\rover) | 0.9992 | yes | yes | . | `Rover_DM_I` | 0.9011 | yes | no |
+| `NC_004354.4:17195254-17200286` | baz | 5033 | 0.9992 | `FBte0000660` (Dmel\flea) | 5029 | 0.9992 | 0.9992 | 0.9973 | 0.9944 | `FBte0000660` (Dmel\flea) | 0.9992 | yes | yes | . | `Blastopia_I` | 0.8895 | no | no |
+| `NC_004354.4:19136606-19143472` | RhoGAP18B | 6867 | 0.9984 | `FBte0000007` (Dmel\412) | 6856 | 0.9984 | 0.9993 | 0.9972 | 0.9064 | `FBte0000007` (Dmel\412) | 0.9993 | yes | yes | . | `DM412_I` | 0.8586 | no | yes |
+| `NT_033779.5:347937-355383` | Plc21C | 7447 | 0.9950 | `FBte0000279` (Dmel\blood) | 7410 | 0.9950 | 0.9995 | 0.9984 | 0.9902 | `FBte0000279` (Dmel\blood) | 0.9995 | yes | yes | . | `Blood_I` | 0.8879 | no | no |
+| `NT_033779.5:6426912-6445118` | Acox3 | 18207 | 0.9983 | `FBte0000100` (Dmel\roo) | 18176 | 0.9983 | 0.9997 | 0.9974 | 0.9955 | `FBte0000100` (Dmel\roo) | 0.9997 | yes | yes | . | `Roo_I` | 0.9058 | yes | yes |
+| `NT_033779.5:10862902-10864461` | lncRNA:CR43807 | 1560 | 0.9821 | `FBte0000603` (Dmel\Rt1b) | 1532 | 0.9821 | 0.9821 | 0.9993 | 0.9993 | `FBte0000603` (Dmel\Rt1b) | 0.9821 | yes | yes | . | `DMRT1B` | 0.9788 | yes | no |
+| `NT_033779.5:20740301-20748119` | Fs(2)Ket | 7819 | 0.9996 | `FBte0000179` (Dmel\Tirant) | 7816 | 0.9996 | 0.9997 | 0.9995 | 0.9238 | `FBte0000179` (Dmel\Tirant) | 0.9997 | yes | yes | . | `Tirant_I` | 0.8924 | no | no |
+| `NT_033778.4:7608458-7613608` | HisT | 5151 | 0.9965 | `FBte0000133` (Dmel\I-element) | 5132 | 0.9963 | 0.9965 | 0.9988 | 0.9984 | `FBte0000133` (Dmel\I-element) | 0.9965 | yes | yes | `FBte0000242` (Dtei\I-element):0.95 | `I_DM` | 0.9977 | yes | yes |
+| `NT_033778.4:12789350-12797654` | asRNA:CR45137 | 8305 | 0.9980 | `FBte0000100` (Dmel\roo) | 8288 | 0.9980 | 1.0000 | 0.9979 | 0.9156 | `FBte0000100` (Dmel\roo) | 1.0000 | yes | yes | . | `Roo_I` | 0.8968 | no | yes |
+| `NT_033778.4:14497445-14498557` | Cpsf160 | 1113 | 0.8805 | `FBte0000559` (Dmel\1360) | 980 | 0.8805 | 0.8832 | 0.9582 | 0.9197 | `FBte0000559` (Dmel\1360) | 0.8832 | no | no | . | `ProtoP_A` | 0.9919 | yes | no |
+| `NT_033778.4:23529627-23537148` | bw | 7522 | 0.9971 | `FBte0000007` (Dmel\412) | 7500 | 0.9971 | 0.9996 | 0.9979 | 0.9803 | `FBte0000007` (Dmel\412) | 0.9996 | yes | yes | . | `DM412_I` | 0.8693 | no | yes |
+| `NT_033778.4:24177292-24184722` | Nop60B | 7431 | 0.9988 | `FBte0000007` (Dmel\412) | 7422 | 0.9988 | 0.9995 | 0.9977 | 0.9727 | `FBte0000007` (Dmel\412) | 0.9995 | yes | yes | . | `DM412_I` | 0.8697 | no | yes |
+| `NT_033778.4:24763666-24765588` | CG3894 | 1923 | 0.9958 | `FBte0000800` (Dmel\G2) | 1915 | 0.9958 | 0.9974 | 0.9937 | 0.9922 | `FBte0000800` (Dmel\G2) | 0.9974 | yes | yes | . | `G2_DM` | 0.9932 | yes | yes |
+| `NT_037436.4:7916885-7926002` | syd | 9118 | 0.9961 | `FBte0000100` (Dmel\roo) | 9082 | 0.9961 | 0.9996 | 0.9979 | 0.9935 | `FBte0000100` (Dmel\roo) | 0.9996 | yes | yes | . | `Roo_I` | 0.9038 | yes | yes |
+| `NT_037436.4:9076979-9084485` | teq | 7507 | 0.9993 | `FBte0000007` (Dmel\412) | 7502 | 0.9993 | 0.9995 | 0.9985 | 0.9908 | `FBte0000007` (Dmel\412) | 0.9995 | yes | yes | . | `DM412_I` | 0.8625 | no | yes |
+| `NT_037436.4:9130609-9134316` | bol | 3708 | 1.0000 | `FBte0000007` (Dmel\412) | 3708 | 1.0000 | 1.0000 | 0.9979 | 0.9950 | `FBte0000007` (Dmel\412) | 1.0000 | yes | yes | . | `DM412_I` | 0.8633 | no | yes |
+| `NT_037436.4:11564833-11572404` | CG33267 | 7572 | 0.9991 | `FBte0000007` (Dmel\412) | 7565 | 0.9991 | 0.9995 | 0.9970 | 0.9962 | `FBte0000007` (Dmel\412) | 0.9995 | yes | yes | . | `DM412_I` | 0.8634 | no | yes |
+| `NT_037436.4:13525211-13532953` | bru3 | 7743 | 0.9978 | `FBte0000100` (Dmel\roo) | 7726 | 0.9978 | 0.9994 | 0.9966 | 0.8586 | `FBte0000100` (Dmel\roo) | 0.9994 | yes | yes | . | `Roo_I` | 0.8888 | no | yes |
+| `NT_037436.4:16945780-16954879` | Obp73a | 9100 | 0.9992 | `FBte0000100` (Dmel\roo) | 9093 | 0.9992 | 0.9995 | 0.9986 | 0.9982 | `FBte0000100` (Dmel\roo) | 0.9995 | yes | yes | . | `Roo_I` | 0.9052 | yes | yes |
+| `NT_037436.4:21306199-21315305` | Pc | 9107 | 0.9977 | `FBte0000100` (Dmel\roo) | 9086 | 0.9977 | 0.9993 | 0.9969 | 0.9947 | `FBte0000100` (Dmel\roo) | 0.9993 | yes | yes | . | `Roo_I` | 0.9038 | yes | yes |
+| `NT_037436.4:22866035-22867115` | CG33170 | 1081 | 0.9889 | `FBte0000341` (Dmel\Doc) | 1069 | 0.9889 | 0.9935 | 0.9991 | 0.9944 | `FBte0000341` (Dmel\Doc) | 0.9935 | yes | yes | . | `DOC` | 0.9898 | yes | no |
+| `NT_033777.3:8101814-8104845` | CG7900 | 3032 | 0.9987 | `FBte0000800` (Dmel\G2) | 3028 | 0.9987 | 0.9997 | 0.9974 | 0.9964 | `FBte0000800` (Dmel\G2) | 0.9997 | yes | yes | . | `G2_DM` | 0.9987 | yes | no |
+| `NT_033777.3:10255427-10260813` | Sirt6 | 5387 | 0.9955 | `FBte0000133` (Dmel\I-element) | 5361 | 0.9952 | 0.9955 | 0.9983 | 0.9978 | `FBte0000133` (Dmel\I-element) | 0.9955 | yes | yes | `FBte0000242` (Dtei\I-element):0.96 | `I_DM` | 0.9954 | yes | yes |
+| `NT_033777.3:21761178-21768516` | CG42335 | 7339 | 0.9984 | `FBte0000015` (Dmel\mdg1) | 7327 | 0.9984 | 0.9993 | 0.9901 | 0.9713 | `FBte0000015` (Dmel\mdg1) | 0.9993 | yes | yes | . | `MDG1_I` | 0.8787 | no | no |
+| `NT_033777.3:23851113-23858726` | CG34355 | 7614 | 0.9873 | `FBte0000918` (Dmel\opus) | 7517 | 0.9873 | 0.9995 | 0.9991 | 0.9876 | `FBte0000918` (Dmel\opus) | 0.9995 | yes | yes | . | `Nomad_I` | 0.8634 | no | no |
+| `NT_033777.3:25832743-25841871` | alpha4GT2 | 9129 | 0.9957 | `FBte0000100` (Dmel\roo) | 9090 | 0.9957 | 0.9995 | 0.9980 | 0.9943 | `FBte0000100` (Dmel\roo) | 0.9995 | yes | yes | . | `Roo_I` | 0.9036 | yes | yes |
+| `NT_033777.3:29738315-29739728` | Gnpnat | 1414 | 0.9943 | `FBte0000154` (Dmel\hobo) | 1406 | 0.9943 | 0.9943 | 1.0000 | 0.4752 | `FBte0000154` (Dmel\hobo) | 0.9943 | yes | yes | . | `hobo` | 0.9943 | yes | no |
+
+##### `covered_90_by_one_target`: one record of the FlyBase set (rows) against one record of the Dfam library (columns), list `k11_w3`
+
+| FlyBase / Dfam | `yes` | `no` | total |
+|---|---:|---:|---:|
+| `yes` | 15 | 16 | 31 |
+| `no` | 1 | 0 | 1 |
+| total | 16 | 16 | 32 |
+
+##### `covered_90_by_one_target`: one record of the FlyBase set (rows) against one other intron (columns), list `k11_w3`
+
+| FlyBase / one other intron | `yes` | `no` | total |
+|---|---:|---:|---:|
+| `yes` | 20 | 11 | 31 |
+| `no` | 0 | 1 | 1 |
+| total | 20 | 12 | 32 |
+
+##### `spanned_90_by_one_target`: one record of the FlyBase set (rows) against one record of the Dfam library (columns), list `k11_w3`
+
+| FlyBase / Dfam | `yes` | `no` | total |
+|---|---:|---:|---:|
+| `yes` | 15 | 16 | 31 |
+| `no` | 1 | 0 | 1 |
+| total | 16 | 16 | 32 |
+
+##### `spanned_90_by_one_target`: one record of the FlyBase set (rows) against one other intron (columns), list `k11_w3`
+
+| FlyBase / one other intron | `yes` | `no` | total |
+|---|---:|---:|---:|
+| `yes` | 20 | 11 | 31 |
+| `no` | 0 | 1 | 1 |
+| total | 20 | 12 | 32 |
+
+##### Best element of each intron in the FlyBase set, list `k11_w3`
+
+| Best element | Type and subtype (GFF file) | Length of the record | Introns | `covered_90_by_one_target` `yes` | Lowest and highest `best_target_identity_with_gaps` |
+|---|---|---:|---:|---:|---|
+| `FBte0000100` (Dmel\roo) | LTR Bel-Pao | 9092 | 9 | 9 | 0.8586 to 0.9982 |
+| `FBte0000007` (Dmel\412) | LTR Gypsy | 7567 | 8 | 8 | 0.9064 to 0.9962 |
+| `FBte0000133` (Dmel\I-element) | LINE I | 5371 | 2 | 2 | 0.9978 to 0.9984 |
+| `FBte0000800` (Dmel\G2) | LINE Jockey | 3102 | 2 | 2 | 0.9922 to 0.9964 |
+| `FBte0000015` (Dmel\mdg1) | LTR Gypsy | 7480 | 1 | 1 | 0.9713 to 0.9713 |
+| `FBte0000154` (Dmel\hobo) | DNA hAT | 2959 | 1 | 1 | 0.4752 to 0.4752 |
+| `FBte0000179` (Dmel\Tirant) | LTR Gypsy | 8526 | 1 | 1 | 0.9238 to 0.9238 |
+| `FBte0000279` (Dmel\blood) | LTR Gypsy | 7410 | 1 | 1 | 0.9902 to 0.9902 |
+| `FBte0000333` (Dmel\springer) | LTR Gypsy | 7546 | 1 | 1 | 0.9929 to 0.9929 |
+| `FBte0000341` (Dmel\Doc) | LINE Jockey | 4725 | 1 | 1 | 0.9944 to 0.9944 |
+| `FBte0000559` (Dmel\1360) | DNA P | 3409 | 1 | 0 | 0.9197 to 0.9197 |
+| `FBte0000603` (Dmel\Rt1b) | LINE R1 | 5171 | 1 | 1 | 0.9993 to 0.9993 |
+| `FBte0000660` (Dmel\flea) | LTR Gypsy | 5034 | 1 | 1 | 0.9944 to 0.9944 |
+| `FBte0000692` (Dmel\rover) | LTR Gypsy | 7318 | 1 | 1 | 0.9807 to 0.9807 |
+| `FBte0000918` (Dmel\opus) | LTR Gypsy | 7521 | 1 | 1 | 0.9876 to 0.9876 |
+
+#### One row per intron against the FlyBase set, list `k13_w5`: 33 introns (`introns/flybase/k13_w5.a4.at_ref.elements.tsv`)
+
+| Intron | Genes | Length | `covered` | Best element | `best_target_covered_bases` | `best_target_covered` | `best_target_spanned` | `best_target_identity` | `best_target_identity_with_gaps` | Widest element | `widest_target_spanned` | `covered_90_by_one_target` | `spanned_90_by_one_target` | `other_targets` | Dfam: best record | Dfam: `best_target_covered` | Dfam: `covered_90_by_one_target` | One other intron: `covered_90_by_one_target` |
+|---|---|---:|---:|---|---:|---:|---:|---:|---:|---|---:|---|---|---|---|---:|---|---|
+| `NC_004354.4:1033402-1040981` | su(w[a]) | 7580 | 0.9980 | `FBte0000007` (Dmel\412) | 7565 | 0.9980 | 0.9993 | 0.9980 | 0.9961 | `FBte0000007` (Dmel\412) | 0.9993 | yes | yes | . | `DM412_I` | 0.8627 | no | yes |
+| `NC_004354.4:1033408-1040986` | su(w[a]) | 7579 | 0.9984 | `FBte0000007` (Dmel\412) | 7567 | 0.9984 | 0.9997 | 0.9980 | 0.9961 | `FBte0000007` (Dmel\412) | 0.9997 | yes | yes | . | `DM412_I` | 0.8628 | no | yes |
+| `NC_004354.4:1737164-1746273` | Scgdelta | 9110 | 0.9978 | `FBte0000100` (Dmel\roo) | 9090 | 0.9978 | 0.9997 | 0.9976 | 0.9956 | `FBte0000100` (Dmel\roo) | 0.9997 | yes | yes | . | `Roo_I` | 0.9056 | yes | yes |
+| `NC_004354.4:10267358-10276454` | alpha-Man-Ia | 9097 | 0.9993 | `FBte0000100` (Dmel\roo) | 9091 | 0.9993 | 0.9995 | 0.9981 | 0.9978 | `FBte0000100` (Dmel\roo) | 0.9995 | yes | yes | . | `Roo_I` | 0.9052 | yes | yes |
+| `NC_004354.4:10348855-10356366` | l(1)G0289 | 7512 | 0.9996 | `FBte0000333` (Dmel\springer) | 7508 | 0.9995 | 0.9996 | 0.9971 | 0.9929 | `FBte0000333` (Dmel\springer) | 0.9996 | yes | yes | `FBte000XXXX` (gypsy1#LTR/Gypsy):0.91, `FBte0001030` (Dmel\gypsy3):0.72 | `Springer_I` | 0.8919 | no | no |
+| `NC_004354.4:15034141-15041615` | be | 7475 | 0.9787 | `FBte0000692` (Dmel\rover) | 7316 | 0.9787 | 0.9992 | 0.9995 | 0.9807 | `FBte0000692` (Dmel\rover) | 0.9992 | yes | yes | . | `Rover_DM_I` | 0.9011 | yes | no |
+| `NC_004354.4:17195254-17200286` | baz | 5033 | 0.9992 | `FBte0000660` (Dmel\flea) | 5029 | 0.9992 | 0.9992 | 0.9973 | 0.9944 | `FBte0000660` (Dmel\flea) | 0.9992 | yes | yes | . | `Blastopia_I` | 0.8895 | no | no |
+| `NC_004354.4:19136606-19143472` | RhoGAP18B | 6867 | 0.9984 | `FBte0000007` (Dmel\412) | 6856 | 0.9984 | 0.9993 | 0.9972 | 0.9064 | `FBte0000007` (Dmel\412) | 0.9993 | yes | yes | . | `DM412_I` | 0.8586 | no | yes |
+| `NT_033779.5:347937-355383` | Plc21C | 7447 | 0.9950 | `FBte0000279` (Dmel\blood) | 7410 | 0.9950 | 0.9995 | 0.9984 | 0.9902 | `FBte0000279` (Dmel\blood) | 0.9995 | yes | yes | . | `Blood_I` | 0.8879 | no | no |
+| `NT_033779.5:6426912-6445118` | Acox3 | 18207 | 0.9983 | `FBte0000100` (Dmel\roo) | 18176 | 0.9983 | 0.9997 | 0.9974 | 0.9955 | `FBte0000100` (Dmel\roo) | 0.9997 | yes | yes | . | `Roo_I` | 0.9058 | yes | yes |
+| `NT_033779.5:10862902-10864461` | lncRNA:CR43807 | 1560 | 0.9821 | `FBte0000603` (Dmel\Rt1b) | 1532 | 0.9821 | 0.9821 | 0.9993 | 0.9993 | `FBte0000603` (Dmel\Rt1b) | 0.9821 | yes | yes | . | `DMRT1B` | 0.9788 | yes | no |
+| `NT_033779.5:20740301-20748119` | Fs(2)Ket | 7819 | 0.9996 | `FBte0000179` (Dmel\Tirant) | 7816 | 0.9996 | 0.9997 | 0.9995 | 0.9238 | `FBte0000179` (Dmel\Tirant) | 0.9997 | yes | yes | . | `Tirant_I` | 0.8924 | no | no |
+| `NT_033779.5:21981737-21990848` | CG2528 | 9112 | 0.9976 | `FBte0000100` (Dmel\roo) | 9090 | 0.9976 | 0.9993 | 0.9977 | 0.9958 | `FBte0000100` (Dmel\roo) | 0.9993 | yes | yes | . | `Roo_I` | 0.9053 | yes | yes |
+| `NT_033778.4:7608458-7613608` | HisT | 5151 | 0.9965 | `FBte0000133` (Dmel\I-element) | 5132 | 0.9963 | 0.9965 | 0.9988 | 0.9984 | `FBte0000133` (Dmel\I-element) | 0.9965 | yes | yes | `FBte0000242` (Dtei\I-element):0.95 | `I_DM` | 0.9977 | yes | yes |
+| `NT_033778.4:12789350-12797654` | asRNA:CR45137 | 8305 | 0.9980 | `FBte0000100` (Dmel\roo) | 8288 | 0.9980 | 1.0000 | 0.9979 | 0.9156 | `FBte0000100` (Dmel\roo) | 1.0000 | yes | yes | . | `Roo_I` | 0.8968 | no | yes |
+| `NT_033778.4:14497445-14498557` | Cpsf160 | 1113 | 0.8805 | `FBte0000559` (Dmel\1360) | 980 | 0.8805 | 0.8832 | 0.9582 | 0.9197 | `FBte0000559` (Dmel\1360) | 0.8832 | no | no | . | `ProtoP_A` | 0.9919 | yes | no |
+| `NT_033778.4:23529627-23537148` | bw | 7522 | 0.9971 | `FBte0000007` (Dmel\412) | 7500 | 0.9971 | 0.9996 | 0.9979 | 0.9803 | `FBte0000007` (Dmel\412) | 0.9996 | yes | yes | . | `DM412_I` | 0.8693 | no | yes |
+| `NT_033778.4:24177292-24184722` | Nop60B | 7431 | 0.9988 | `FBte0000007` (Dmel\412) | 7422 | 0.9988 | 0.9995 | 0.9977 | 0.9727 | `FBte0000007` (Dmel\412) | 0.9995 | yes | yes | . | `DM412_I` | 0.8697 | no | yes |
+| `NT_033778.4:24763666-24765588` | CG3894 | 1923 | 0.9958 | `FBte0000800` (Dmel\G2) | 1915 | 0.9958 | 0.9974 | 0.9937 | 0.9922 | `FBte0000800` (Dmel\G2) | 0.9974 | yes | yes | . | `G2_DM` | 0.9932 | yes | yes |
+| `NT_037436.4:7916885-7926002` | syd | 9118 | 0.9961 | `FBte0000100` (Dmel\roo) | 9082 | 0.9961 | 0.9996 | 0.9979 | 0.9935 | `FBte0000100` (Dmel\roo) | 0.9996 | yes | yes | . | `Roo_I` | 0.9038 | yes | yes |
+| `NT_037436.4:9076979-9084485` | teq | 7507 | 0.9993 | `FBte0000007` (Dmel\412) | 7502 | 0.9993 | 0.9995 | 0.9985 | 0.9908 | `FBte0000007` (Dmel\412) | 0.9995 | yes | yes | . | `DM412_I` | 0.8625 | no | yes |
+| `NT_037436.4:9130609-9134316` | bol | 3708 | 1.0000 | `FBte0000007` (Dmel\412) | 3708 | 1.0000 | 1.0000 | 0.9979 | 0.9950 | `FBte0000007` (Dmel\412) | 1.0000 | yes | yes | . | `DM412_I` | 0.8633 | no | yes |
+| `NT_037436.4:11564833-11572404` | CG33267 | 7572 | 0.9991 | `FBte0000007` (Dmel\412) | 7565 | 0.9991 | 0.9995 | 0.9970 | 0.9962 | `FBte0000007` (Dmel\412) | 0.9995 | yes | yes | . | `DM412_I` | 0.8634 | no | yes |
+| `NT_037436.4:13525211-13532953` | bru3 | 7743 | 0.9978 | `FBte0000100` (Dmel\roo) | 7726 | 0.9978 | 0.9994 | 0.9966 | 0.8586 | `FBte0000100` (Dmel\roo) | 0.9994 | yes | yes | . | `Roo_I` | 0.8888 | no | yes |
+| `NT_037436.4:16945780-16954879` | Obp73a | 9100 | 0.9992 | `FBte0000100` (Dmel\roo) | 9093 | 0.9992 | 0.9995 | 0.9986 | 0.9982 | `FBte0000100` (Dmel\roo) | 0.9995 | yes | yes | . | `Roo_I` | 0.9052 | yes | yes |
+| `NT_037436.4:21306199-21315305` | Pc | 9107 | 0.9977 | `FBte0000100` (Dmel\roo) | 9086 | 0.9977 | 0.9993 | 0.9969 | 0.9947 | `FBte0000100` (Dmel\roo) | 0.9993 | yes | yes | . | `Roo_I` | 0.9038 | yes | yes |
+| `NT_037436.4:22866035-22867115` | CG33170 | 1081 | 0.9889 | `FBte0000341` (Dmel\Doc) | 1069 | 0.9889 | 0.9935 | 0.9991 | 0.9944 | `FBte0000341` (Dmel\Doc) | 0.9935 | yes | yes | . | `DOC` | 0.9898 | yes | no |
+| `NT_033777.3:8101814-8104845` | CG7900 | 3032 | 0.9987 | `FBte0000800` (Dmel\G2) | 3028 | 0.9987 | 0.9997 | 0.9974 | 0.9964 | `FBte0000800` (Dmel\G2) | 0.9997 | yes | yes | . | `G2_DM` | 0.9987 | yes | no |
+| `NT_033777.3:10255427-10260813` | Sirt6 | 5387 | 0.9955 | `FBte0000133` (Dmel\I-element) | 5361 | 0.9952 | 0.9955 | 0.9983 | 0.9978 | `FBte0000133` (Dmel\I-element) | 0.9955 | yes | yes | `FBte0000242` (Dtei\I-element):0.96 | `I_DM` | 0.9954 | yes | yes |
+| `NT_033777.3:21761178-21768516` | CG42335 | 7339 | 0.9984 | `FBte0000015` (Dmel\mdg1) | 7327 | 0.9984 | 0.9993 | 0.9901 | 0.9713 | `FBte0000015` (Dmel\mdg1) | 0.9993 | yes | yes | . | `MDG1_I` | 0.8787 | no | no |
+| `NT_033777.3:23851113-23858726` | CG34355 | 7614 | 0.9873 | `FBte0000918` (Dmel\opus) | 7517 | 0.9873 | 0.9995 | 0.9991 | 0.9876 | `FBte0000918` (Dmel\opus) | 0.9995 | yes | yes | . | `Nomad_I` | 0.8634 | no | no |
+| `NT_033777.3:25832743-25841871` | alpha4GT2 | 9129 | 0.9957 | `FBte0000100` (Dmel\roo) | 9090 | 0.9957 | 0.9995 | 0.9980 | 0.9943 | `FBte0000100` (Dmel\roo) | 0.9995 | yes | yes | . | `Roo_I` | 0.9036 | yes | yes |
+| `NT_033777.3:29738315-29739728` | Gnpnat | 1414 | 0.9943 | `FBte0000154` (Dmel\hobo) | 1406 | 0.9943 | 0.9943 | 1.0000 | 0.4752 | `FBte0000154` (Dmel\hobo) | 0.9943 | yes | yes | . | `hobo` | 0.9943 | yes | no |
+
+##### `covered_90_by_one_target`: one record of the FlyBase set (rows) against one record of the Dfam library (columns), list `k13_w5`
+
+| FlyBase / Dfam | `yes` | `no` | total |
+|---|---:|---:|---:|
+| `yes` | 16 | 16 | 32 |
+| `no` | 1 | 0 | 1 |
+| total | 17 | 16 | 33 |
+
+##### `covered_90_by_one_target`: one record of the FlyBase set (rows) against one other intron (columns), list `k13_w5`
+
+| FlyBase / one other intron | `yes` | `no` | total |
+|---|---:|---:|---:|
+| `yes` | 21 | 11 | 32 |
+| `no` | 0 | 1 | 1 |
+| total | 21 | 12 | 33 |
+
+##### `spanned_90_by_one_target`: one record of the FlyBase set (rows) against one record of the Dfam library (columns), list `k13_w5`
+
+| FlyBase / Dfam | `yes` | `no` | total |
+|---|---:|---:|---:|
+| `yes` | 16 | 16 | 32 |
+| `no` | 1 | 0 | 1 |
+| total | 17 | 16 | 33 |
+
+##### `spanned_90_by_one_target`: one record of the FlyBase set (rows) against one other intron (columns), list `k13_w5`
+
+| FlyBase / one other intron | `yes` | `no` | total |
+|---|---:|---:|---:|
+| `yes` | 21 | 11 | 32 |
+| `no` | 0 | 1 | 1 |
+| total | 21 | 12 | 33 |
+
+##### Best element of each intron in the FlyBase set, list `k13_w5`
+
+| Best element | Type and subtype (GFF file) | Length of the record | Introns | `covered_90_by_one_target` `yes` | Lowest and highest `best_target_identity_with_gaps` |
+|---|---|---:|---:|---:|---|
+| `FBte0000100` (Dmel\roo) | LTR Bel-Pao | 9092 | 10 | 10 | 0.8586 to 0.9982 |
+| `FBte0000007` (Dmel\412) | LTR Gypsy | 7567 | 8 | 8 | 0.9064 to 0.9962 |
+| `FBte0000133` (Dmel\I-element) | LINE I | 5371 | 2 | 2 | 0.9978 to 0.9984 |
+| `FBte0000800` (Dmel\G2) | LINE Jockey | 3102 | 2 | 2 | 0.9922 to 0.9964 |
+| `FBte0000015` (Dmel\mdg1) | LTR Gypsy | 7480 | 1 | 1 | 0.9713 to 0.9713 |
+| `FBte0000154` (Dmel\hobo) | DNA hAT | 2959 | 1 | 1 | 0.4752 to 0.4752 |
+| `FBte0000179` (Dmel\Tirant) | LTR Gypsy | 8526 | 1 | 1 | 0.9238 to 0.9238 |
+| `FBte0000279` (Dmel\blood) | LTR Gypsy | 7410 | 1 | 1 | 0.9902 to 0.9902 |
+| `FBte0000333` (Dmel\springer) | LTR Gypsy | 7546 | 1 | 1 | 0.9929 to 0.9929 |
+| `FBte0000341` (Dmel\Doc) | LINE Jockey | 4725 | 1 | 1 | 0.9944 to 0.9944 |
+| `FBte0000559` (Dmel\1360) | DNA P | 3409 | 1 | 0 | 0.9197 to 0.9197 |
+| `FBte0000603` (Dmel\Rt1b) | LINE R1 | 5171 | 1 | 1 | 0.9993 to 0.9993 |
+| `FBte0000660` (Dmel\flea) | LTR Gypsy | 5034 | 1 | 1 | 0.9944 to 0.9944 |
+| `FBte0000692` (Dmel\rover) | LTR Gypsy | 7318 | 1 | 1 | 0.9807 to 0.9807 |
+| `FBte0000918` (Dmel\opus) | LTR Gypsy | 7521 | 1 | 1 | 0.9876 to 0.9876 |
+
+#### The counts of the three lists side by side, both libraries
+
+| List | Column | Introns | `yes` for one record of the FlyBase set | `yes` for one record of the Dfam library | `yes` for either | `yes` for one other intron | `no` for all three |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `run004` | `covered_90_by_one_target` | 32 | 31 | 16 | 32 | 20 | 0 |
+| `run004` | `spanned_90_by_one_target` | 32 | 31 | 16 | 32 | 20 | 0 |
+| `k11_w3` | `covered_90_by_one_target` | 32 | 31 | 16 | 32 | 20 | 0 |
+| `k11_w3` | `spanned_90_by_one_target` | 32 | 31 | 16 | 32 | 20 | 0 |
+| `k13_w5` | `covered_90_by_one_target` | 33 | 32 | 17 | 33 | 21 | 0 |
+| `k13_w5` | `spanned_90_by_one_target` | 33 | 32 | 17 | 33 | 21 | 0 |
+
+
+What the tables of this part show. **[ran]** for each point, from the table named
+
+1. The file from FlyBase, uncompressed, is byte for byte `current/transposon_sequence_set.fa` of the public repository `bergmanlab/drosophila-transposons`, which its readme calls version 10.2 of August 2021. So there is one whole-element library to report, not two. The *D. melanogaster* file of the repository holds 127 of its 180 sequences under family names. Only 4 sequences of the set are also records of the Dfam library, letter for letter. **[ran]**
+2. The list of run 004, and the same for `k11_w3`: 31 of 32 introns have `yes` in `covered_90_by_one_target` against the FlyBase set, and the same 31 in `spanned_90_by_one_target`. With Dfam it was 16. For `k13_w5` it is 32 of 33. **[ran]**
+3. All 16 introns that have `no` against Dfam have `yes` against the FlyBase set. What was measured for them: 98.7% to 100% of their bases lie opposite bases of one record, which is `Dmel\412` for 8, `Dmel\roo` for 2, and `Dmel\springer`, `Dmel\flea`, `Dmel\blood`, `Dmel\Tirant`, `Dmel\mdg1`, and `Dmel\opus` for one each. Their identities are in the table per intron. **[ran]**
+4. One intron has `no` against the FlyBase set: `NT_033778.4:14497445-14498557`, 1,113 bases, in `Cpsf160`. 980 of its bases (88.05%) lie opposite bases of `Dmel\1360`, at an identity of 0.9582 over aligned bases. Against Dfam, 99.19% of its bases lie opposite the record `ProtoP_A`. So each of the 32 introns has `yes` against one record of at least one of the two libraries, and none has `no` in all three columns. **[ran]**
+5. The identity over alignment columns is well under the identity over aligned bases for a few introns, for example 0.8586 against 0.9966 for one intron opposite `Dmel\roo`, 0.9064 for one opposite `Dmel\412`, and 0.4752 against 1.0000 for the intron opposite `Dmel\hobo`. In those alignments one of the two sequences has a stretch that the other lacks. **[ran]** for the numbers, **[inferred]** for the last sentence
+6. Whether any of these sequences was inserted in the reference strain, and when, is not shown by this part either. **[read]** (the specification)
 
 ## 17. Step J: resources
 
@@ -4686,9 +5056,10 @@ What the tables of this section show. **[ran]** for each point, from the table n
 1. **The places did not change.** The specification says of step E: "So the number of places differs from run 004, and that is expected." In all eight tables the number, the identifiers, and every shared column of the places are those of run 004 (section 12). **[ran]** The rule can only change a place when a row that is set aside overlaps a place of rows that count, and in this data that never happens. **[inferred]** from the columns `members_set_aside` and `set_aside`
 2. **The junctions that are not right between 30 and 39 bases are mostly tRNA genes** with no row at all (section 11): they are not right for another reason than a short exon next to a longer one. **[ran]** for the count, **[inferred]** for the reading
 3. **Flanks that do not align to their own assembly at all:** 317 of 3,348 for `k11_w3.a4`, and 66 to 476 in the other tables (section 14). A flank is a copy of 300 to 500 bases of the assembly, so I expected every flank to have at least one alignment. **[ran]** for the counts, **[inferred]** for the expectation
-4. **The count of introns covered to 90% by one element depends on how the library cuts LTR elements** (section 16). **[inferred]**
+4. **The count of introns covered to 90% by one element depends on how the library cuts LTR elements:** 16 of 32 with Dfam's records, 31 of 32 with the FlyBase set, where each such element is one record (section 16.1). **[ran]**
 5. **Step 0 took 23 minutes for the six tables on four cores,** about twice what the specification says for two cores (section 7). The tables are the same. **[ran]**
 6. **Smaller seeds in the close-up find 24 more junctions without their intron** in the places of `a4` for the table of `k13_w5`, and lose one in the places of `ref` (section 15). **[ran]**
+7. **The file from FlyBase is version 10.2 of the canonical set.** The readme of the repository it comes from still says that FlyBase stopped at version 9.42 of 2009. The file that Rhyker downloaded on the day of the run is the repository's current file, byte for byte (section 16.1). **[ran]** for the comparison. That it was taken from FlyBase is what Rhyker told me, and I did not see the address. **[read]**
 
 What I did not do: I opened no output of RetroDetector on any sample, compared nothing with run 001 or run 003, changed no threshold or setting, and added no filter. I opened nothing that belongs to the curation of the Bai et al. panel and did not look for it. From the directory of run 004 I read the input files of section 5 and, as models, my own scripts of that run, and I changed nothing there. **[ran]**
 
@@ -4708,7 +5079,8 @@ What I did not do: I opened no output of RetroDetector on any sample, compared n
 | `diagnosis/*.flanks.json`, `diagnosis/k11_w3.a4.flanks.tsv` | step G |
 | `recheck/*.targets.tsv`, `*.original.tsv`, `*.original.records.tsv`, `*.original.json`, `*.recheck.tsv`, `*.recheck.junctions.tsv`, `*.recheck.json` | step H |
 | `introns/*.introns.tsv`, `*.links.tsv`, `*.places.tsv`, `*.introns.json`, `*.each_other.tsv`, `*.elements.tsv`, `*.crosswalk.tsv`, `*.crosswalk.json`, `library.txt`, `check.tsv` | step I |
-| `introns/library.records.tsv` | not asked for: the 387 records of the library, with name, accession, length, and taxon |
+| `introns/library.records.tsv` | not asked for: the 387 records of the Dfam library, with name, accession, length, and taxon |
+| `introns/flybase/*.elements.tsv`, `introns/flybase/library.txt`, `introns/flybase/library.records.tsv` | step I again with the set that FlyBase distributes (section 16.1): the three tables of the elements, the record of the library, and its 180 records with their names |
 | `left-on-cluster.tsv` | path, bytes, lines, and SHA-256 of every file left on cluster storage |
 | `files.sha256` | SHA-256 of every other file in this directory |
 | `provenance/scripts/` | the job scripts, the conversion script of the library, and the scripts that made this report and this directory |
@@ -4723,7 +5095,7 @@ No file of the list of deliverables is over 5 MB, so none was skipped. No FASTA,
 
 ### 19.2 Left on cluster storage
 
-145 files, 1,512,260,204 bytes stay under `/scratch/rranallo-benavidez/retrodetector-work/run005/work`: the annotation files of step B, the junction rows and the tables per junction of step C, the FASTA files of the flanks and the SAM files of step E, the FASTA files and the close-up junction rows of step H, the FASTA and PAF files of step I, the library of elements with the file it was made from, and the six tables of step 0. The same table is `left-on-cluster.tsv`. Scratch on this cluster is purged of files that have not been read for 30 days. **[ran]** for the table, **[read]** for the purge
+154 files, 1,515,067,424 bytes stay under `/scratch/rranallo-benavidez/retrodetector-work/run005/work`: the annotation files of step B, the junction rows and the tables per junction of step C, the FASTA files of the flanks and the SAM files of step E, the FASTA files and the close-up junction rows of step H, the FASTA and PAF files of step I, the two libraries of elements with the files they were made from, the files fetched from the repository `bergmanlab/drosophila-transposons`, and the six tables of step 0. The same table is `left-on-cluster.tsv`. Scratch on this cluster is purged of files that have not been read for 30 days. **[ran]** for the table, **[read]** for the purge
 
 | Path | Bytes | Lines | SHA-256 |
 |---|---:|---:|---|
@@ -4866,6 +5238,15 @@ No file of the list of deliverables is over 5 MB, so none was skipped. No FASTA,
 | `/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/check.query.fa` | 1,516 | 2 | `6d0a97677720bd555fe3eabafff7ed98cca1de8d4e35636f6b7570ed7641cbfd` |
 | `/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa` | 1,182,378 | 19,787 | `7998fca73e83234a195bb32735efe05309b08e7d14d8097e4cf25242c1036bd5` |
 | `/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library-source/Dfam-curated_only-1.embl.gz` | 30,902,108 | . | `d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54` |
+| `/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.flybase.fa` | 814,098 | 13,574 | `8dff7f6c25b357d64184f232eff7e533058492ca7b118a06dac7d54bce13a922` |
+| `/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/flybase-source/transposon_sequence_set.fa.gz` | 244,407 | . | `eaef0f2f782108a78395c5eff12381d0b11373c60a9b8a294cad6e2f5e56c6fd` |
+| `/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/flybase/k11_w3.a4.at_ref.elements.paf` | 27,093 | 90 | `c2536ec3debff453a2bf04a07907bdaf724a98c6985d7c63e87c9bf315d8656b` |
+| `/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/flybase/k13_w5.a4.at_ref.elements.paf` | 27,750 | 93 | `6a40f4520d7f508f8ffb6af7e2d2e13b0e14a9a8486e619f2a82fccf2520b361` |
+| `/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/flybase/run004.a4.at_ref.elements.paf` | 27,093 | 90 | `c2536ec3debff453a2bf04a07907bdaf724a98c6985d7c63e87c9bf315d8656b` |
+| `/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/bergman-source/transposon_sequence_set.fa` | 814,098 | 13,574 | `8dff7f6c25b357d64184f232eff7e533058492ca7b118a06dac7d54bce13a922` |
+| `/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/bergman-source/D_mel_transposon_sequence_set.fa` | 640,581 | 10,650 | `8f06ef5d5010f9caa08938d4b62e8d8f11cdba821765e274c9c13df68c88612d` |
+| `/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/bergman-source/transposon_sequence_set.gff` | 188,966 | 924 | `e68526fca03e23b73869f56779dbd49aeef092de6c4d760339d24d4174e15e42` |
+| `/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/bergman-source/transposon_sequence_set.readme.txt` | 23,134 | 464 | `d649efa4a99b2549b37bdf34fdf67d80ade1ac937630973258442243cf286e57` |
 | `/scratch/rranallo-benavidez/retrodetector-work/run005/work/step0/locus_matching.held_out_seeds.tsv` | 41,195 | 610 | `a7d7f2bf4ac642b8a8af3a88d60272eec5417c4dc20774eaab288355d92d5917` |
 | `/scratch/rranallo-benavidez/retrodetector-work/run005/work/step0/locus_matching.places.tsv` | 261,564 | 3,890 | `2bb9f80e5acbd77073b4d9e774fb17661d2b71fc9757f48b64b2c2914d21f01b` |
 | `/scratch/rranallo-benavidez/retrodetector-work/run005/work/step0/short_exons.by_length.tsv` | 4,294 | 115 | `70920dc99690304bf7a1d7f6ddc9c2f9460ec7ff357312f197aeb38b56f9982c` |

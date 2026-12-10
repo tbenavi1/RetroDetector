@@ -138,6 +138,15 @@ path	bytes	lines	sha256
 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/check.query.fa	1516	2	6d0a97677720bd555fe3eabafff7ed98cca1de8d4e35636f6b7570ed7641cbfd
 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa	1182378	19787	7998fca73e83234a195bb32735efe05309b08e7d14d8097e4cf25242c1036bd5
 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library-source/Dfam-curated_only-1.embl.gz	30902108	.	d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.flybase.fa	814098	13574	8dff7f6c25b357d64184f232eff7e533058492ca7b118a06dac7d54bce13a922
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/flybase-source/transposon_sequence_set.fa.gz	244407	.	eaef0f2f782108a78395c5eff12381d0b11373c60a9b8a294cad6e2f5e56c6fd
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/flybase/k11_w3.a4.at_ref.elements.paf	27093	90	c2536ec3debff453a2bf04a07907bdaf724a98c6985d7c63e87c9bf315d8656b
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/flybase/k13_w5.a4.at_ref.elements.paf	27750	93	6a40f4520d7f508f8ffb6af7e2d2e13b0e14a9a8486e619f2a82fccf2520b361
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/flybase/run004.a4.at_ref.elements.paf	27093	90	c2536ec3debff453a2bf04a07907bdaf724a98c6985d7c63e87c9bf315d8656b
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/bergman-source/transposon_sequence_set.fa	814098	13574	8dff7f6c25b357d64184f232eff7e533058492ca7b118a06dac7d54bce13a922
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/bergman-source/D_mel_transposon_sequence_set.fa	640581	10650	8f06ef5d5010f9caa08938d4b62e8d8f11cdba821765e274c9c13df68c88612d
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/bergman-source/transposon_sequence_set.gff	188966	924	e68526fca03e23b73869f56779dbd49aeef092de6c4d760339d24d4174e15e42
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/bergman-source/transposon_sequence_set.readme.txt	23134	464	d649efa4a99b2549b37bdf34fdf67d80ade1ac937630973258442243cf286e57
 /scratch/rranallo-benavidez/retrodetector-work/run005/work/step0/locus_matching.held_out_seeds.tsv	41195	610	a7d7f2bf4ac642b8a8af3a88d60272eec5417c4dc20774eaab288355d92d5917
 /scratch/rranallo-benavidez/retrodetector-work/run005/work/step0/locus_matching.places.tsv	261564	3890	2bb9f80e5acbd77073b4d9e774fb17661d2b71fc9757f48b64b2c2914d21f01b
 /scratch/rranallo-benavidez/retrodetector-work/run005/work/step0/short_exons.by_length.tsv	4294	115	70920dc99690304bf7a1d7f6ddc9c2f9460ec7ff357312f197aeb38b56f9982c

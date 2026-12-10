@@ -670,6 +670,74 @@ def step_i():
     parts.append("#### I3. The counts of the three lists side by side\n")
     parts.append(md(["List", "Column", "Introns", "`yes` for one element", "`yes` for one other intron", "`no` for both"], summary_rows, right=(2, 3, 4, 5)))
 
+    write("I", parts)
+    parts = []
+
+    # ---- the two library commands once more, with the set that FlyBase distributes ----
+    records = {r["record"]: r for r in table(work / "introns/flybase/library.records.tsv")}
+
+    def fb_name(record):
+        if record == ".":
+            return "."
+        r = records[record]
+        return f"`{record}` ({r['name'] if r['name'] != '.' else r['dmel_file_header']})"
+
+    def fb_others(text):
+        if text == ".":
+            return "."
+        return ", ".join(f"{fb_name(x.rsplit(':', 1)[0])}:{x.rsplit(':', 1)[1]}" for x in text.split(","))
+
+    parts.append("#### The files of the libraries, record by record\n")
+    compare = subprocess.run(["/usr/bin/python3", "-I", str(Path(__file__).with_name("library_compare.py")), "flybase=introns/flybase-source/transposon_sequence_set.fa.gz",
+                              "repository_all=introns/bergman-source/transposon_sequence_set.fa", "repository_dmel=introns/bergman-source/D_mel_transposon_sequence_set.fa",
+                              "dfam=introns/library.dfam_drosophila.fa"], cwd=work, capture_output=True, text=True, check=True).stdout
+    parts.append("What `provenance/scripts/library_compare.py` printed for the file from FlyBase, the two files of `bergmanlab/drosophila-transposons`, and the Dfam library of the main job. Sequences are compared with case ignored: **[ran]**\n")
+    parts.append(code(compare))
+    by_kind = Counter((r["type"], r["dmel_file_header"] != ".") for r in records.values())
+    parts.append(f"`introns/flybase/library.records.tsv` lists the {len(records)} records with the name, type, and subtype that the GFF file of the repository gives them. {sum(r['name'] == '.' for r in records.values())} records have no line in the GFF file, and {sum(r['dmel_file_header'] != '.' for r in records.values())} have the same sequence as a record of the *D. melanogaster* file. By `type`: " + ", ".join(f"{k} {v}" for k, v in sorted(Counter(r['type'] for r in records.values()).items(), key=lambda i: -i[1])) + ". **[ran]**\n")
+    fb_summary = []
+    for name, what in lists:
+        prefix = work / f"introns/{name}.a4.at_ref"
+        introns = table(f"{prefix}.introns.tsv")
+        each = {r["query"]: r for r in table(f"{prefix}.each_other.tsv")}
+        dfam = {r["query"]: r for r in table(f"{prefix}.elements.tsv")}
+        fly = {r["query"]: r for r in table(work / f"introns/flybase/{name}.a4.at_ref.elements.tsv")}
+        if set(fly) != {r["intron"] for r in introns}:
+            raise SystemExit(f"the FlyBase table of {name} does not list the introns of the list")
+        parts.append(f"#### One row per intron against the FlyBase set, list `{name}`: {len(introns)} introns (`introns/flybase/{name}.a4.at_ref.elements.tsv`)\n")
+        header = ["Intron", "Genes", "Length", "`covered`", "Best element", "`best_target_covered_bases`", "`best_target_covered`", "`best_target_spanned`", "`best_target_identity`", "`best_target_identity_with_gaps`",
+                  "Widest element", "`widest_target_spanned`", "`covered_90_by_one_target`", "`spanned_90_by_one_target`", "`other_targets`",
+                  "Dfam: best record", "Dfam: `best_target_covered`", "Dfam: `covered_90_by_one_target`", "One other intron: `covered_90_by_one_target`"]
+        rows = []
+        for r in introns:
+            t, d, e = fly[r["intron"]], dfam[r["intron"]], each[r["intron"]]
+            rows.append([f"`{r['intron']}`", symbols(r["genes"]), r["length"], t["covered"], fb_name(t["best_target"]), t["best_target_covered_bases"], t["best_target_covered"], t["best_target_spanned"], t["best_target_identity"],
+                         t["best_target_identity_with_gaps"], fb_name(t["widest_target"]), t["widest_target_spanned"], t["covered_90_by_one_target"], t["spanned_90_by_one_target"], fb_others(t["other_targets"]),
+                         f"`{d['best_target']}`", d["best_target_covered"], d["covered_90_by_one_target"], e["covered_90_by_one_target"]])
+        parts.append(md(header, rows, right=(2, 3, 5, 6, 7, 8, 9, 11, 16)))
+        for column in ("covered_90_by_one_target", "spanned_90_by_one_target"):
+            cross = Counter((fly[q][column], dfam[q][column]) for q in fly)
+            parts.append(f"##### `{column}`: one record of the FlyBase set (rows) against one record of the Dfam library (columns), list `{name}`\n")
+            parts.append(md(["FlyBase / Dfam", "`yes`", "`no`", "total"],
+                            [[f"`{x}`", cross[(x, "yes")], cross[(x, "no")], cross[(x, "yes")] + cross[(x, "no")]] for x in ("yes", "no")] + [["total", cross[("yes", "yes")] + cross[("no", "yes")], cross[("yes", "no")] + cross[("no", "no")], len(fly)]], right=(1, 2, 3)))
+            cross2 = Counter((fly[q][column], each[q][column]) for q in fly)
+            parts.append(f"##### `{column}`: one record of the FlyBase set (rows) against one other intron (columns), list `{name}`\n")
+            parts.append(md(["FlyBase / one other intron", "`yes`", "`no`", "total"],
+                            [[f"`{x}`", cross2[(x, "yes")], cross2[(x, "no")], cross2[(x, "yes")] + cross2[(x, "no")]] for x in ("yes", "no")] + [["total", cross2[("yes", "yes")] + cross2[("no", "yes")], cross2[("yes", "no")] + cross2[("no", "no")], len(fly)]], right=(1, 2, 3)))
+            fb_summary.append([f"`{name}`", f"`{column}`", len(fly), cross[("yes", "yes")] + cross[("yes", "no")], cross[("yes", "yes")] + cross[("no", "yes")], len(fly) - cross[("no", "no")],
+                               cross2[("yes", "yes")] + cross2[("no", "yes")], sum(1 for q in fly if fly[q][column] == "no" and dfam[q][column] == "no" and each[q][column] == "no")])
+        best = Counter(t["best_target"] for t in fly.values())
+        yes = Counter(t["best_target"] for t in fly.values() if t["covered_90_by_one_target"] == "yes")
+        parts.append(f"##### Best element of each intron in the FlyBase set, list `{name}`\n")
+        parts.append(md(["Best element", "Type and subtype (GFF file)", "Length of the record", "Introns", "`covered_90_by_one_target` `yes`", "Lowest and highest `best_target_identity_with_gaps`"],
+                        [[fb_name(x), f"{records[x]['type']} {records[x]['subtype']}", records[x]["length"], c, yes[x],
+                          f"{min(t['best_target_identity_with_gaps'] for t in fly.values() if t['best_target'] == x)} to {max(t['best_target_identity_with_gaps'] for t in fly.values() if t['best_target'] == x)}"]
+                         for x, c in sorted(best.items(), key=lambda i: (-i[1], i[0]))], right=(2, 3, 4)))
+    parts.append("#### The counts of the three lists side by side, both libraries\n")
+    parts.append(md(["List", "Column", "Introns", "`yes` for one record of the FlyBase set", "`yes` for one record of the Dfam library", "`yes` for either", "`yes` for one other intron", "`no` for all three"], fb_summary, right=range(2, 8)))
+    write("I_flybase", parts)
+    parts = []
+
     parts.append("### The crosswalks from the 31 places of run 004 to the places of this run\n")
     for s in SETTINGS:
         prefix = work / f"introns/run004_and_{s}.a4.at_ref"
@@ -680,7 +748,7 @@ def step_i():
     parts.append("### The check of the aligner\n")
     parts.append("`introns/check.tsv`, as it is:\n")
     parts.append(tsv_md(work / "introns/check.tsv"))
-    write("I", parts)
+    write("I_crosswalk", parts)
 
 
 # ---------------------------------------------------------------------------------- step J

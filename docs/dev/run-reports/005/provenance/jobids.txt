@@ -1,3 +1,6 @@
 setup=41647575 step0=41647576
 main=41648399 (after step0 41647576; TE=work/introns/library.dfam_drosophila.fa; 16 cpus, 64G)
 checksums=41650039
+stepI_flybase=41653720
+stepI_flybase_second=41653727 (the first, 41653720, failed in my helper flybase_records.py: 8 records have no line in the GFF file)
+checksums_second=41653764 (after the FlyBase files were added to the list)

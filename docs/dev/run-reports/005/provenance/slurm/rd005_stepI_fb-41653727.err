@@ -1,0 +1,55 @@
+host=g-c-1-7-29 job=41653727 threads=4 start=2026-12-09T19:46:02-07:00
++ [19:46:02] mkdir -p introns/flybase
++ [19:46:02] zcat introns/flybase-source/transposon_sequence_set.fa.gz
++ [19:46:02] cmp introns/library.flybase.fa introns/bergman-source/transposon_sequence_set.fa
++ [19:46:02] echo 'FlyBase file same as current/transposon_sequence_set.fa of bergmanlab/drosophila-transposons'
++ [19:46:02] /usr/bin/python3 -I /scratch/rranallo-benavidez/retrodetector-work/run005/hpc/scripts/flybase_records.py introns/library.flybase.fa introns/bergman-source/transposon_sequence_set.gff introns/bergman-source/D_mel_transposon_sequence_set.fa introns/flybase/library.records.tsv
++ [19:46:02] TE=/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.flybase.fa
++ [19:46:02] for name in $SETTINGS run004
++ [19:46:02] prefix=introns/k11_w3.a4.at_ref
++ [19:46:02] out=introns/flybase/k11_w3.a4.at_ref
++ [19:46:02] minimap2 -c --eqx -x asm20 -P --no-end-flt -t 4 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.flybase.fa introns/k11_w3.a4.at_ref.introns.fa
+[M::mm_idx_gen::0.025*1.05] collected minimizers
+[M::mm_idx_gen::0.037*1.37] sorted minimizers
+[M::main::0.038*1.37] loaded/built the index for 180 target sequence(s)
+[M::mm_mapopt_update::0.040*1.34] mid_occ = 50
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 180
+[M::mm_idx_stat::0.042*1.33] distinct minimizers: 131710 (91.53% are singletons); average occurrences: 1.096; average spacing: 5.530; total length: 798364
+[M::worker_pipeline::0.117*2.63] mapped 32 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -c --eqx -x asm20 -P --no-end-flt -t 4 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.flybase.fa introns/k11_w3.a4.at_ref.introns.fa
+[M::main] Real time: 0.123 sec; CPU: 0.314 sec; Peak RSS: 0.181 GB
++ [19:46:02] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/paf_coverage.py introns/flybase/k11_w3.a4.at_ref.elements.paf introns/k11_w3.a4.at_ref.introns.fa introns/flybase/k11_w3.a4.at_ref.elements.tsv
++ [19:46:02] for name in $SETTINGS run004
++ [19:46:02] prefix=introns/k13_w5.a4.at_ref
++ [19:46:02] out=introns/flybase/k13_w5.a4.at_ref
++ [19:46:02] minimap2 -c --eqx -x asm20 -P --no-end-flt -t 4 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.flybase.fa introns/k13_w5.a4.at_ref.introns.fa
+[M::mm_idx_gen::0.026*0.99] collected minimizers
+[M::mm_idx_gen::0.036*1.76] sorted minimizers
+[M::main::0.036*1.76] loaded/built the index for 180 target sequence(s)
+[M::mm_mapopt_update::0.038*1.71] mid_occ = 50
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 180
+[M::mm_idx_stat::0.040*1.68] distinct minimizers: 131710 (91.53% are singletons); average occurrences: 1.096; average spacing: 5.530; total length: 798364
+[M::worker_pipeline::0.139*2.38] mapped 33 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -c --eqx -x asm20 -P --no-end-flt -t 4 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.flybase.fa introns/k13_w5.a4.at_ref.introns.fa
+[M::main] Real time: 0.143 sec; CPU: 0.335 sec; Peak RSS: 0.185 GB
++ [19:46:03] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/paf_coverage.py introns/flybase/k13_w5.a4.at_ref.elements.paf introns/k13_w5.a4.at_ref.introns.fa introns/flybase/k13_w5.a4.at_ref.elements.tsv
++ [19:46:03] for name in $SETTINGS run004
++ [19:46:03] prefix=introns/run004.a4.at_ref
++ [19:46:03] out=introns/flybase/run004.a4.at_ref
++ [19:46:03] minimap2 -c --eqx -x asm20 -P --no-end-flt -t 4 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.flybase.fa introns/run004.a4.at_ref.introns.fa
+[M::mm_idx_gen::0.026*1.00] collected minimizers
+[M::mm_idx_gen::0.039*1.00] sorted minimizers
+[M::main::0.039*1.00] loaded/built the index for 180 target sequence(s)
+[M::mm_mapopt_update::0.042*1.00] mid_occ = 50
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 180
+[M::mm_idx_stat::0.044*1.00] distinct minimizers: 131710 (91.53% are singletons); average occurrences: 1.096; average spacing: 5.530; total length: 798364
+[M::worker_pipeline::0.133*2.53] mapped 32 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -c --eqx -x asm20 -P --no-end-flt -t 4 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.flybase.fa introns/run004.a4.at_ref.introns.fa
+[M::main] Real time: 0.140 sec; CPU: 0.344 sec; Peak RSS: 0.164 GB
++ [19:46:03] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/paf_coverage.py introns/flybase/run004.a4.at_ref.elements.paf introns/run004.a4.at_ref.introns.fa introns/flybase/run004.a4.at_ref.elements.tsv
++ [19:46:03] cd /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector
++ [19:46:03] git status --porcelain
++ [19:46:04] set +x

@@ -1,0 +1,7 @@
+host=g-c-1-4-16 job=41653720 threads=4 start=2026-12-09T19:45:34-07:00
++ [19:45:34] mkdir introns/flybase
++ [19:45:34] zcat introns/flybase-source/transposon_sequence_set.fa.gz
++ [19:45:34] cmp introns/library.flybase.fa introns/bergman-source/transposon_sequence_set.fa
++ [19:45:34] echo 'FlyBase file same as current/transposon_sequence_set.fa of bergmanlab/drosophila-transposons'
++ [19:45:34] /usr/bin/python3 -I /scratch/rranallo-benavidez/retrodetector-work/run005/hpc/scripts/flybase_records.py introns/library.flybase.fa introns/bergman-source/transposon_sequence_set.gff introns/flybase/library.records.tsv
+FBte0000400 has no line in the GFF file

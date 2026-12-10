@@ -113,7 +113,7 @@ done
 - the genome records read, used, secondary, of other reads, and **of another length**. That last count should be zero. If it is not, report ten such records beside the `read_length` of their reads in the evidence table, and go on.
 - the molecules, and the molecules with a genome record
 - the rows and the molecule-junction pairs in each of the five categories
-- the rows that one record explains and that two explain, the rows with explanations that disagree, and the rows with too many records
+- the rows that one record explains and that two explain, the rows with two records that cannot be taken together (`rows_with_two_records_that_do_not_fit`, which are `unclear` and are not counted as explained), the rows with explanations that disagree, and the rows with too many records
 - the junctions and genes that meet the minimum support before and after, and `junctions_meeting_min_support_on_resolved_molecules`
 
 `junctions_meeting_min_support_before` must be 1,501 and `junctions_with_support_before` 3,196, as in run 003. If not, stop and report.

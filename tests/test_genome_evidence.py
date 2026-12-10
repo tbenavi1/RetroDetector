@@ -22,6 +22,8 @@ from retrodetector.genome_evidence import (
     GenomeEvidenceError,
     allowance,
     explain,
+    intron_held,
+    jump_where_they_meet,
     not_covered,
     one_record,
     probes,
@@ -138,7 +140,25 @@ EVERY_BASE = ((1, 10**6),)
 def found(
     before, after, aligned=0, skipped=0, contig="chr1", reverse=False, record=1, covered=EVERY_BASE
 ):
+    """What a record shows. A number of intron bases stands for that many from 1101 on,
+    or up to 1600 for skipped ones. Stretches of the genome can be given instead."""
+    if isinstance(aligned, int):
+        aligned = ((1101, 1100 + aligned),) if aligned else ()
+    if isinstance(skipped, int):
+        skipped = ((1601 - skipped, 1600),) if skipped else ()
     return Found(record, contig, reverse, before, after, aligned, skipped, covered)
+
+
+def straight(pair, first, second):
+    """Give two records their ends, as records without a gap around their read base."""
+    low, high = sorted(pair)
+
+    def ends(record, base, place):
+        step = -1 if record.reverse else 1
+        reads = [max(record.covered[0][0], low), min(record.covered[-1][1], high)]
+        return record._replace(ends=tuple((read, place + (read - base) * step) for read in reads))
+
+    return ends(first, pair[0], first.before), ends(second, pair[1], second.after)
 
 
 @pytest.mark.parametrize(
@@ -209,9 +229,9 @@ def test_what_may_be_aligned_or_skipped_goes_by_the_length_of_the_intron():
         record = found(1050, 1151 + 11 - aligned, aligned=aligned, skipped=11 - aligned)
         assert one_record((150, 251), 50, record, *tiny)[0] == "unclear", aligned
     # the same for two records: three bases of the intron aligned at an end of one
-    first, second = found(1050, None, aligned=3), found(None, 1162, record=2)
+    first, second = straight((150, 251), *halves(1050, 1162, first={"aligned": 3}))
     assert two_records((150, 251), 50, first, second, *tiny) == ("unclear", 11, True)
-    first = found(1050, None, aligned=2)
+    first, second = straight((150, 251), *halves(1050, 1162, first={"aligned": 2}))
     assert two_records((150, 251), 50, first, second, *tiny)[0] == "parent_without_intron"
 
 
@@ -244,7 +264,7 @@ def test_an_intron_no_longer_than_the_slack_cannot_be_judged():
         one_record((150, 251), 50, found(1050, 1151, aligned=8), "chr1", 1101, 1108, 10)[0]
         == "unclear"
     )
-    first, second = found(1050, None), found(None, 1159, record=2)
+    first, second = straight((150, 251), *halves(1050, 1159))
     assert two_records((150, 251), 50, first, second, "chr1", 1101, 1108, 10)[0] == "unclear"
     # with a slack of 0 nothing is allowed
     record = found(1550, 1652, aligned=51, skipped=1)
@@ -293,11 +313,38 @@ OTHER = {"contig": "c"}
         # in order and straight on through the intron
         (
             (150, 251),
-            halves(1550, 1651, first={"aligned": 40}, second={"aligned": 11}),
+            halves(
+                1550,
+                1651,
+                first={"aligned": ((1550, 1589),)},
+                second={"aligned": ((1590, 1600),)},
+            ),
             ("parent_with_intron", 0, True),
         ),
         # through the intron, with a jump that is not the intron
         ((150, 251), halves(1350, 1651, first={"aligned": 40}), ("unclear", 200, True)),
+        # the two records overlap in the read by seven bases, and both align 1594 to
+        # 1600: those seven bases of the intron are counted once, 44 and not 51
+        (
+            (150, 251),
+            halves(
+                1550,
+                1651,
+                first={"aligned": ((1550, 1600),), "covered": ((1, 200),)},
+                second={"aligned": ((1594, 1600),), "covered": ((194, 400),)},
+            ),
+            ("parent_with_intron", 0, True),
+        ),
+        (
+            (150, 251),
+            halves(
+                1565,
+                1666,
+                first={"aligned": ((1565, 1600),), "covered": ((1, 192),)},
+                second={"aligned": ((1594, 1600),), "covered": ((179, 400),)},
+            ),
+            ("unclear", 0, True),
+        ),
         # both at the same base
         ((150, 251), halves(1050, 1050), ("unclear", -101, False)),
         # the junction is aligned in neither: 55 read bases at one end and 55 at the other
@@ -343,7 +390,7 @@ OTHER = {"contig": "c"}
     ],
 )
 def test_the_category_of_a_row_that_two_records_explain(pair, records, wanted):
-    assert two_records(pair, 50, *records, *INTRON) == wanted
+    assert two_records(pair, 50, *straight(pair, *records), *INTRON) == wanted
 
 
 def test_the_read_bases_that_no_record_aligns():
@@ -364,12 +411,13 @@ def test_the_read_bases_that_no_record_aligns():
     first, second = halves(1050, 1651, first={"covered": ((1, 160), (190, 200))})
     assert not_covered((150, 251), first, second) == 29
     # with a slack of 0, two records side by side are still taken together
-    assert two_records((150, 251), 50, *halves(1050, 1651), "chr1", 1101, 1600, 0) == (
+    beside = straight((150, 251), *halves(1050, 1651))
+    assert two_records((150, 251), 50, *beside, "chr1", 1101, 1600, 0) == (
         "parent_without_intron",
         500,
         True,
     )
-    apart = halves(1050, 1651, second={"covered": ((202, 400),)})
+    apart = straight((150, 251), *halves(1050, 1651, second={"covered": ((202, 400),)}))
     assert two_records((150, 251), 50, *apart, "chr1", 1101, 1600, 0)[2] is False
 
 
@@ -428,24 +476,63 @@ def test_two_records_that_cannot_be_taken_together_are_no_explanation():
     pairs = {(150, 251): 50, (149, 252): 51}
     near, further = pairs
     # two records side by side at the gene, straight on through the intron
-    first = found(1550, None, aligned=40, record=1)
-    second = found(None, 1651, aligned=11, record=2)
+    first, second = straight(
+        near,
+        *halves(
+            1550, 1651, first={"aligned": ((1550, 1589),)}, second={"aligned": ((1590, 1600),)}
+        ),
+    )
     stray = found(7150, None, contig="chr9", record=3)
     for records in ([first, second, stray], [stray, second, first]):
         result = explain(pairs, {near: records}, set(), *INTRON)
-        assert (result.category, result.disagree) == ("parent_with_intron", False)
+        assert (result.category, result.disagree, result.fits) == (
+            "parent_with_intron",
+            False,
+            True,
+        )
         assert (result.first, result.second, result.explanations) == (first, second, 1)
     # two pairs that can both be taken together, and do not agree
-    rival = found(1050, None, record=4)
+    rival, _ = straight(near, *halves(1050, 1651))
+    rival = rival._replace(record=4)
     result = explain(pairs, {near: [first, second, rival]}, set(), *INTRON)
     assert (result.category, result.disagree, result.explanations) == ("unclear", True, 2)
     # no pair that can be taken together at the nearest distance, and one further out
     result = explain(pairs, {near: [stray, second], further: [first, second]}, set(), *INTRON)
     assert (result.category, result.pair) == ("parent_with_intron", further)
-    # none at any distance: unclear, and shown with the nearest
+    # none at any distance: unclear, shown with the nearest, and marked as not fitting
     result = explain(pairs, {near: [stray, second], further: [stray, second]}, set(), *INTRON)
     assert (result.category, result.pair, result.explanations) == ("unclear", near, 1)
-    assert not result.disagree
+    assert (result.disagree, result.fits) == (False, False)
+
+
+def test_the_second_record_must_not_lie_back_behind_the_end_of_the_first():
+    pair = (150, 251)
+    # side by side in the read and in the genome: nothing between them
+    first, second = straight(pair, *halves(5150, 5251, first=OTHER, second=OTHER))
+    assert jump_where_they_meet(pair, first, second) == 0
+    # the intron between them
+    first, second = straight(pair, *halves(1050, 1651))
+    assert jump_where_they_meet(pair, first, second) == 500
+    # seven read bases in both records, at the same place in the genome
+    first, second = straight(pair, *halves(5150, 5251, second={"covered": ((194, 400),)}))
+    assert jump_where_they_meet(pair, first, second) == 0
+    # the same on the other strand, where the genome runs back as the read runs on
+    turned = {"reverse": True}
+    first, second = straight(pair, *halves(1651, 1050, first=turned, second=turned))
+    assert jump_where_they_meet(pair, first, second) == 500
+    assert two_records(pair, 50, first, second, *INTRON) == ("parent_without_intron", 500, True)
+    # The first record skips 630 bases before its end, and the second starts 129 bases
+    # back from there. The two read bases are apart by the intron all the same.
+    first, second = straight(pair, *halves(1050, 1651))
+    first = first._replace(ends=((150, 1050), (200, 1730)), skipped_at=((1101, 1600),))
+    second = second._replace(ends=((201, 1601), (251, 1651)))
+    assert jump_where_they_meet(pair, first, second) == -130
+    assert two_records(pair, 50, first, second, *INTRON) == ("unclear", 500, False)
+    # ten bases back is within the slack, and eleven is not
+    for back, fits in ((10, True), (11, False)):
+        first, second = straight(pair, *halves(5150, 5251, first=OTHER, second=OTHER))
+        second = second._replace(ends=((201, 5201 - back), (251, 5251)))
+        assert two_records(pair, 50, first, second, *INTRON)[2] is fits
 
 
 # ---- the stage on constructed reads
@@ -581,7 +668,14 @@ def test_only_a_read_that_holds_the_intron_is_left_out(tmp_path):
     assert (junction["resolved_molecules"], junction["unresolved_molecules"]) == ("5", "2")
     assert junction["resolved_meets_min_support"] == "no"
     assert summary.rows_explained_by_one_record == 6
-    assert summary.rows_explained_by_two_records == 2
+    # the copy that the reference lacks, in two records. The read on two contigs has
+    # two records that cannot be taken together, and is not counted as explained.
+    assert summary.rows_explained_by_two_records == 1
+    assert summary.rows_with_two_records_that_do_not_fit == 1
+    by_name = {row["read_name"]: row for row in rows}
+    assert (by_name["novel"]["records"], by_name["novel"]["taken_together"]) == ("2", "yes")
+    assert (by_name["split"]["records"], by_name["split"]["taken_together"]) == ("2", "no")
+    assert (by_name["copy"]["records"], by_name["copy"]["taken_together"]) == ("1", ".")
     assert summary.junctions_meeting_min_support_before == 1
     assert summary.junctions_meeting_min_support == 0
     assert summary.junctions_no_longer_meeting_min_support == 1
@@ -807,6 +901,9 @@ def test_read_bases_that_a_record_inserts_are_not_aligned(tmp_path):
         genome, table, tmp_path / "out/tx/tx.junction_evidence.tsv", tmp_path / "out", "genome"
     )
     assert summary.molecule_junctions_by_category["unclear"] == 10
+    # the two records of each are shown, and are not counted as an explanation
+    assert summary.rows_explained_by_two_records == 0
+    assert summary.rows_with_two_records_that_do_not_fit == 10
     # they stay in the count of what is not shown to hold the intron, and are not resolved
     assert summary.junctions_meeting_min_support == 1
     assert summary.junctions_meeting_min_support_on_resolved_molecules == 0
@@ -819,9 +916,94 @@ def test_read_bases_that_a_record_inserts_are_not_aligned(tmp_path):
     assert {(row["genome_before"], row["genome_after"], row["extra"]) for row in rows} == {
         ("chr1:1050", "chr1:1651", "500")
     }
+    assert {(row["records"], row["taken_together"]) for row in rows} == {("2", "no")}
     # one record away from the gene that inserts 40 read bases and skips as many
     row, _summary = whole_read(tmp_path / "one", [record("r", 0, "chr2", 5001, "60M40I40D100M")])
     assert (row["records"], row["extra"], row["category"]) == ("1", "0", "unclear")
+
+
+def ten_reads(tmp_path, records, junctions=JUNCTIONS):
+    """The stage for ten reads of 200 bases that are the transcript, each with the same
+    genome records. Returns the rows, the one line of support, and the summary."""
+    tmp_path.mkdir(exist_ok=True)
+    table = tmp_path / "junctions.tsv"
+    table.write_text(junctions)
+    names = [f"r{number}" for number in range(10)]
+    write_junction_evidence(
+        [record(name, 0, "t", 1, "200M") for name in names], table, tmp_path / "out", "tx"
+    )
+    genome = [record(name, *fields) for name in names for fields in records]
+    summary = write_genome_evidence(
+        genome, table, tmp_path / "out/tx/tx.junction_evidence.tsv", tmp_path / "out", "genome"
+    )
+    tables = []
+    for name in ("genome_evidence.tsv", "genome_support.tsv"):
+        with open(tmp_path / f"out/genome/genome.{name}", newline="") as handle:
+            tables.append(list(csv.DictReader(handle, delimiter="\t")))
+    return tables[0], tables[1][0], summary
+
+
+def test_a_second_record_that_lies_back_in_the_genome_is_not_taken_with_the_first(tmp_path):
+    # Every read base is aligned. The first record has read bases 1 to 80 at 1001, skips
+    # 630 bases, and has bases 81 to 100 at 1711 to 1730. The second has bases 101 to
+    # 200 at 1601, which is 129 bases back from where the first one ends. The two read
+    # bases are apart by the intron, 1101 to 1600, all the same.
+    back = [(0, "chr1", 1001, "80M630D20M100S"), (2048, "chr1", 1601, "100H100M")]
+    rows, support, summary = ten_reads(tmp_path / "back", back)
+    assert {(row["genome_before"], row["genome_after"], row["extra"]) for row in rows} == {
+        ("chr1:1050", "chr1:1651", "500")
+    }
+    assert {(row["category"], row["taken_together"]) for row in rows} == {("unclear", "no")}
+    assert (support["supporting_molecules"], support["resolved_molecules"]) == ("10", "0")
+    assert (support["meets_min_support"], support["resolved_meets_min_support"]) == ("yes", "no")
+    assert summary.rows_with_two_records_that_do_not_fit == 10
+    # the same away from the gene
+    away = [(0, "chr2", 5001, "80M130D20M100S"), (2048, "chr2", 5101, "100H100M")]
+    rows, support, _summary = ten_reads(tmp_path / "away", away)
+    assert {(row["extra"], row["category"]) for row in rows} == {("0", "unclear")}
+    assert support["resolved_molecules"] == "0"
+    # two records in order, on either strand, are still a read without the intron
+    forward = [(0, "chr1", 1001, "100M100S"), (2048, "chr1", 1601, "100H100M")]
+    rows, support, _summary = ten_reads(tmp_path / "forward", forward)
+    assert {(row["category"], row["taken_together"]) for row in rows} == {
+        ("parent_without_intron", "yes")
+    }
+    assert support["resolved_meets_min_support"] == "yes"
+    # a record of the other strand gives the read reversed: bases 101 to 200 first
+    reverse = [(16, "chr1", 1001, "100M100S"), (2064, "chr1", 1601, "100H100M")]
+    rows, support, _summary = ten_reads(tmp_path / "reverse", reverse)
+    assert {(row["genome_before"], row["genome_after"], row["category"]) for row in rows} == {
+        ("chr1:1651", "chr1:1050", "parent_without_intron")
+    }
+    assert support["resolved_meets_min_support"] == "yes"
+
+
+def test_a_base_of_the_intron_that_two_records_align_is_counted_once(tmp_path):
+    assert intron_held(found(1, 2, aligned=((1101, 1107),)), found(1, 2, aligned=35)) == (35, 0)
+    assert intron_held(found(1, 2, aligned=7, skipped=20), found(1, 2, skipped=30)) == (7, 30)
+    # A read that runs on from the exon into the intron, from 985 on: 35 bases of the
+    # intron lie between the two read bases, which is fewer than the 40 that are asked.
+    whole = [(0, "chr1", 985, "200M")]
+    # the same in two records side by side, and in two that share seven read bases,
+    # 117 to 123, which both have at 1101 to 1107
+    beside = [(0, "chr1", 985, "116M84S"), (2048, "chr1", 1101, "116H84M")]
+    shared = [(0, "chr1", 985, "123M77S"), (2048, "chr1", 1101, "116H84M")]
+    for name, records in (("whole", whole), ("beside", beside), ("shared", shared)):
+        rows, support, _summary = ten_reads(tmp_path / name, records)
+        assert {(row["intron_aligned"], row["intron_skipped"], row["extra"]) for row in rows} == {
+            ("35", "0", "0")
+        }, name
+        assert {row["category"] for row in rows} == {"unclear"}, name
+        assert support["supporting_molecules"] == "10", name
+    # five bases more of the intron, and the read holds it, in one record or in two
+    whole = [(0, "chr1", 990, "200M")]
+    shared = [(0, "chr1", 990, "118M82S"), (2048, "chr1", 1101, "111H89M")]
+    for name, records in (("whole40", whole), ("shared40", shared)):
+        rows, support, _summary = ten_reads(tmp_path / name, records)
+        assert {(row["intron_aligned"], row["category"]) for row in rows} == {
+            ("40", "parent_with_intron")
+        }, name
+        assert support["supporting_molecules"] == "0", name
 
 
 def test_how_much_of_the_read_two_records_may_leave_between_them(tmp_path):

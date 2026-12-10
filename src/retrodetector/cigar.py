@@ -166,43 +166,63 @@ def _read_end(piece: Piece) -> int:
     return piece[0] + piece[2] if piece[3] else piece[0]
 
 
-def reference_cover(
+Stretch = tuple[int, int]
+
+
+def reference_stretches(
     pieces: list[Piece], first: int, last: int, start: int, end: int
-) -> tuple[int, int]:
-    """How much of a stretch of reference some read bases of a record hold.
+) -> tuple[list[Stretch], list[Stretch]]:
+    """Which bases of a stretch of reference some read bases of a record hold.
 
     The read bases are those with an index from ``first`` to ``last``, and the stretch
-    runs from ``start`` to ``end``. The first value is the number of its bases that have
-    one of those read bases aligned to them. The second is the number of its bases in a
-    deletion or a skip that lies between two of those read bases.
+    runs from ``start`` to ``end``. The first list has the parts of it that have one of
+    those read bases aligned to them, each with its first and last base. The second has
+    the parts in a deletion or a skip that lies between two of those read bases.
     """
-    aligned = skipped = 0
+    aligned, skipped = [], []
     for index in range(bisect_right(pieces, first, key=_read_end), len(pieces)):
         read, reference, length, is_aligned = pieces[index]
         if read > last:
             break
         if is_aligned:
-            low = reference + max(first - read, 0)
-            high = reference + min(last - read, length - 1)
-            aligned += max(0, min(high, end) - max(low, start) + 1)
+            low = max(reference + max(first - read, 0), start)
+            high = min(reference + min(last - read, length - 1), end)
+            if high >= low:
+                aligned.append((low, high))
         elif first < read:
-            skipped += max(0, min(reference + length - 1, end) - max(reference, start) + 1)
+            low, high = max(reference, start), min(reference + length - 1, end)
+            if high >= low:
+                skipped.append((low, high))
     return aligned, skipped
 
 
-def read_cover(pieces: list[Piece], first: int, last: int) -> list[tuple[int, int]]:
+def reference_cover(
+    pieces: list[Piece], first: int, last: int, start: int, end: int
+) -> tuple[int, int]:
+    """How much of a stretch of reference some read bases of a record hold: the number
+    of bases in each of the two lists of ``reference_stretches``."""
+    aligned, skipped = reference_stretches(pieces, first, last, start, end)
+    return (
+        sum(high - low + 1 for low, high in aligned),
+        sum(high - low + 1 for low, high in skipped),
+    )
+
+
+def read_cover(pieces: list[Piece], first: int, last: int) -> list[tuple[int, int, int]]:
     """The read bases with an index from ``first`` to ``last`` that a record aligns.
 
-    Returned as stretches of indices, first and last included, in rising order. An
-    inserted or clipped read base is in none of them.
+    Returned as stretches in rising order: the index of the first read base and of the
+    last one, and the reference base of the first. An inserted or clipped read base is
+    in none of them.
     """
     found = []
     for index in range(bisect_right(pieces, first, key=_read_end), len(pieces)):
-        read, _reference, length, is_aligned = pieces[index]
+        read, reference, length, is_aligned = pieces[index]
         if read > last:
             break
         if is_aligned:
-            found.append((max(read, first), min(read + length - 1, last)))
+            begin = max(read, first)
+            found.append((begin, min(read + length - 1, last), reference + begin - read))
     return found
 
 

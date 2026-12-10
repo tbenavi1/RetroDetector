@@ -57,7 +57,9 @@ Which records explain a row
    together only when they lie in the genome as the read does: on one contig,
    on the same strand, in the order of the read, and with no more of the read
    bases from one of the two to the other aligned in neither than ``--slack``.
-   A base that a record inserts is not aligned. Two records that each hold a
+   A base that a record inserts is not aligned. Where the two records meet in
+   the read, the second must not lie back in the genome behind the end of the
+   first by more than ``--slack``. Two records that each hold a
    base far from the junction, with the junction aligned in neither, say
    nothing about it. The nearest distance that has such a pair is used. A pair
    that cannot be taken together is no explanation, and does not stand against
@@ -74,8 +76,10 @@ What is asked of the records
 Between the two read bases, the command reads the operations of the record or
 records. ``intron_aligned`` is the number of bases of the annotated intron that
 have one of those read bases aligned to them. ``intron_skipped`` is the number
-that lie in a deletion or a skip between them. ``extra`` is the distance
-between the two bases in the genome minus their distance in the read.
+that lie in a deletion or a skip between them. For two records each base of
+the intron is counted once, also when the records overlap in the read and both
+align it. ``extra`` is the distance between the two bases in the genome minus
+their distance in the read.
 
 What is asked of the intron goes by its length. The *allowance* is
 ``--slack``, and no more than a fifth of the intron: 10 bases for an intron of
@@ -194,6 +198,10 @@ table that has a read name. It repeats the columns that identify the row
    * - ``record_before``, ``record_after``
      - The numbers of those records in the input, counted from 1 over the
        alignment records. The same number twice for one record.
+   * - ``taken_together``
+     - For two records: ``yes`` when they explain the row together, and ``no``
+       when they are shown and cannot be taken together, so that the row is
+       ``unclear``. A dot for one record.
    * - ``intron_aligned``, ``intron_skipped``
      - As above, summed over the two records when there are two.
    * - ``explanations``
@@ -215,8 +223,9 @@ whether the junction met the minimum when every molecule counted.
 
 ``<prefix>.genome_evidence.summary.json`` has the settings, how many genome
 records were read and used, the rows and the molecules in each category, how
-many rows one record explains and how many two, how many rows have
-explanations that disagree or too many records, and how many junctions and
+many rows one record explains and how many two, how many rows have two records
+that cannot be taken together (these are not counted as explained), how many
+rows have explanations that disagree or too many records, and how many junctions and
 genes meet the minimum support before and after, and with the resolved
 molecules alone.
 

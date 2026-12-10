@@ -91,7 +91,7 @@ Each of these is settled before the freeze, without these lines.
 2. **Transcripts that share an intron, and competing paralogs, off these lines.** The simulation has no gene with several transcripts and no close paralog. Both are to be simulated before the freeze, so that the mapping and the policy on other places of a read are chosen on data that are not these.
 3. **Pairs that span a junction by no mate.** The package does not count them. The review agent advised to report them apart: the cutoff of ten stays a cutoff of direct molecules, and such pairs add nothing to it. If the detector reports them at the freeze, this rule gets a column for them. Their absence alone need not delay a run that is said to be of direct support only. Whether the first publication needs them is Rhyker's decision.
 4. **T01.** Somebody looks for sequence of the copy across an exact junction, in the published assemblies. Until then it is not assessable.
-5. **The scoring script and the specification of the scored run** are not written yet. The preflight is run specification 008 (`docs/dev/run-specs/008-preflight-of-the-tan-2016-reads.md`), which comes in the pull request after this one.
+5. **The scoring script and the specification of the scored run** are not written yet. The preflight is run specification 008 (`docs/dev/run-specs/008-preflight-of-the-tan-2016-reads.md`).
 
 ## What the first review changed (10 December 2026)
 

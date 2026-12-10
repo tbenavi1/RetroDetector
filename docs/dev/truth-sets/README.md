@@ -156,9 +156,24 @@ sha256sum -c SHA256SUMS
 
 **One decision, taken outside the folder.** Four parental symbols of the published table (`Rpl37a`, `Robl`, `Genel(2)01810`, and `Cr1`, entries 17, 37, 47, and 82) are in no FlyBase list as written. The curator took each gene from the CG identifier in Additional data file 2 of the same paper, recorded that as a judgment in `judgments.tsv`, and left the decision to Rhyker. Rhyker accepted the curator's resolution on 10 December 2026. The table is as the curator wrote it, so nothing in the folder changed with this decision.
 
-**What has not happened yet.** The review agent has not checked the curation. The panel has been compared with no result of this project: not with a table of run 004 or 005, and not with a call. That comparison comes after the check, once, by a fixed script, with the rule for matching an entry to a place frozen beforehand (`DESIGN.md`). The panel stays out of the choice of mapping settings.
+**The curation check.** The review agent checked the curation on 10 December 2026, at commit `bd8c2e4`, and accepts it as version one of an external panel of candidates. It verified the digest above against the curator's folder on the cluster, all 212 listed files, and the checksum of the protocol. It recounted the outcomes and the junction counts of every entry, and it read the cases below. It kept its check apart from every call of the detector.
 
-**If the protocol is revised,** the revision is a second curation in a folder of its own. No outcome in this folder is edited.
+**How version one is to be reported.** These points come from the curation check, and they bind the comparison that is still to come.
+
+- The 97 entries are published candidates for functional retrogenes, and some are tandem relatives of each other. Recovery on this panel measures that population.
+- Three denominators are kept apart: all 97 entries, the 78 with joined junction evidence (parent clear for 74, placement unique for 69), and the 65 that are `verified`. 23 of the 65 rest on a single joined junction.
+- Entry 36 stays `verified`, by the frozen definition: one junction that passes its control is joined at the retrogene. Its second junction shows an intron of 57 bases there. The comparison flags it as mixed junction evidence. It supports no claim that every parental junction was lost.
+- The four parents that were resolved from the paper's second data file agree with that file because they were taken from it, so the agreement confirms nothing by itself. Read strictly, the panel would be 62 `verified`, 13 `ambiguous`, and 22 `not_assessable`.
+- `not_assessable` is a limit of the evidence, and it is reported apart from a biological negative. That holds for the entries without a spanned junction (1, 24, 26, 29, 55, 57, 58, 77), those without an alignment at the retrogene (37, 43, 45, 49, 73), entry 42 with an alignment off target, entry 53 without its control, and the published pairs that are not reproduced (48, 51, 62, 88), with entry 51 at a coverage of 0.6882 against 0.70.
+- Entry 31 stays `ambiguous` for its placement. That says the place is not unique. It says nothing about the history of the two genes.
+
+**What has not happened yet.** The panel has been compared with no result of this project: not with a table of run 004 or 005, and not with a call. Before the one comparison, the settings of the detector and the rule for matching an entry to a place are frozen (`DESIGN.md`). A fixed script then compares the two, once. The panel stays out of the choice of mapping settings and of the length below which an exon counts as short.
+
+**If the protocol is revised,** the revision is a named second protocol and a second curation in a folder of its own. No outcome in this folder is edited, and the protocol file keeps its bytes, with its header that still reads "draft". The review agent's proposals for a version two, none of them applied here:
+
+- Allow the second data file of the same paper for a name that FlyBase does not hold, when it gives one gene for the published pair and that gene agrees with the current gene and chromosome.
+- Choose the protein pair by a rule that prefers a pair with a junction to look at, fixed before the genome is consulted and applied to the stated parent and to its rivals alike. Entries 26, 29, and 55 each have such a pair.
+- Name a second protein-to-genome aligner beforehand for every entry without an alignment at the retrogene, run the control at the parent with it as well, and say how two aligners that disagree are reported.
 
 ## Still to come
 

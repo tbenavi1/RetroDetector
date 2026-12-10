@@ -48,6 +48,12 @@ usual case, and it is not the only one:
 So a supporting read is evidence that should be weighed with the columns of
 the evidence table, and not proof that an intron is missing.
 
+For the second case there is a separate command. :doc:`genome_evidence` looks
+up each supporting read in its alignment to the genome, and leaves out the
+reads that hold the intron there. No rule on the transcript alignment alone
+was found that does this on real reads. Asking for a longer reach past the
+junction removed most of these reads and many reads of copies with them.
+
 These are the rules of the original workflow script, reproduced exactly. One
 known weakness is kept for now: deleted or skipped reference bases cover the
 window without any read base being aligned there. The evidence table records
@@ -174,6 +180,14 @@ junction it supports:
      - Annotated lengths of the exon before and after the junction, in
        transcript orientation, from the junction table. Empty when the table
        does not give them. See below.
+   * - ``read_base_before``, ``read_base_after``
+     - Where the junction lies in the read: the positions, counted from 1 in
+       the read as it was sequenced, of the read bases aligned to the
+       transcript bases nearest the junction on each side. ``before`` is the
+       side of ``junction_position``. For a read of the other strand it is
+       the larger of the two. Empty when the alignment has no aligned base on
+       that side. Nothing is decided from them here. :doc:`genome_evidence`
+       uses them to find the same read bases in the genome alignment.
 
 ``<prefix>.junction_support.tsv`` has one row for each junction with any
 support: the junction, its ``intron_length`` and ``junction_informative``

@@ -13,6 +13,7 @@ candidate genomic intervals and consensus sequences.
    config
    annotation
    evidence
+   genome_evidence
    outputs
    simulation
    example

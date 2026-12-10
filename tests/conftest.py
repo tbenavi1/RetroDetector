@@ -176,9 +176,10 @@ def copy_tally(run, label: str) -> dict[str, int]:
 def not_spanning_tally(run) -> dict[str, int]:
     """Reads that are reported for a junction they do not span, over all junctions.
 
-    ``reads_not_spanning`` counts (read, junction). ``junctions_called_only_by_them``
+    ``reads_not_spanning`` counts (read, junction). ``junctions_whose_call_needs_them``
     counts junctions with READ_SUPPORT reported reads and fewer than that many reported
-    reads that span.
+    reads that span: the call depends on reads that do not span, and the junction can
+    have reads that span as well.
     """
     reads = junctions = 0
     for where, names in run.reported.items():
@@ -186,7 +187,7 @@ def not_spanning_tally(run) -> dict[str, int]:
         wrong = names - spanning
         reads += len(wrong)
         junctions += len(names) >= READ_SUPPORT > len(names - wrong)
-    return {"reads_not_spanning": reads, "junctions_called_only_by_them": junctions}
+    return {"reads_not_spanning": reads, "junctions_whose_call_needs_them": junctions}
 
 
 @pytest.fixture(scope="session")

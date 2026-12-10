@@ -20,8 +20,10 @@ that identity.
 
 *What it lets through.* On the ``all_junctions`` row, ``reads_not_spanning`` counts
 (read, junction) for reads that are reported for a junction they do not span, which in
-these simulations are reads of the parent gene. ``junctions_called_only_by_them`` counts
-junctions with 10 reported reads and fewer than 10 that span.
+these simulations are reads of the parent gene. ``junctions_whose_call_needs_them``
+counts junctions with 10 reported reads and fewer than 10 that span: the call depends
+on reads that do not span. Until 10 December 2026 the column was named
+``junctions_called_only_by_them``, which said more than it counts.
 
 ``indel_share`` is the share of the changes in a diverged copy that are insertions or
 deletions of one to three bases, each counted once whatever its length. The identity of
@@ -80,7 +82,7 @@ COLUMNS = (
     "spanning_reads",
     "spanning_reads_reported",
     "reads_not_spanning",
-    "junctions_called_only_by_them",
+    "junctions_whose_call_needs_them",
 )
 NOT_COPIES = ("control_dna_duplication", "control_intron_deletion")
 
@@ -106,7 +108,7 @@ def tally(run) -> dict[str, Counter]:
 
 def line(key: tuple, counts: Counter) -> str:
     if key[3] == "all_junctions":
-        values = (".", ".", counts["reads_not_spanning"], counts["junctions_called_only_by_them"])
+        values = (".", ".", counts["reads_not_spanning"], counts["junctions_whose_call_needs_them"])
     else:
         values = (counts["spanning_reads"], counts["spanning_reads_reported"], ".", ".")
     return "\t".join(str(value) for value in (*key, *values))

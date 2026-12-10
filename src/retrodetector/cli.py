@@ -11,6 +11,7 @@ from pathlib import Path
 from . import __version__
 from .annotation import CANONICAL_SPLICE_SITES, prepare_annotation
 from .errors import RetroDetectorError
+from .genome_evidence import write_genome_evidence
 from .junction_evidence import write_junction_evidence
 from .simulate import Scenario, write_simulation
 
@@ -143,6 +144,88 @@ def _build_parser() -> argparse.ArgumentParser:
             "their evidence and are not called, because a read that still holds the "
             "intron passes the same test"
         ),
+    )
+
+    genome = commands.add_parser(
+        "genome-evidence",
+        help="say for each supporting read whether its genome alignment holds the intron",
+        description=(
+            "Read the evidence table of junction-evidence and the alignments of the same "
+            "reads to the genome. For every evidence row, look up the two read bases at "
+            "the junction in the genome alignment and say what they show: a copy elsewhere, "
+            "the parent gene without the intron, or the parent gene with the intron. A read "
+            "that holds the intron does not count as support. Example: samtools view "
+            "genome.bam | retrodetector genome-evidence --junctions ref/dmel/dmel.junctions.tsv "
+            "--evidence out/s1/s1.junction_evidence.tsv --outdir out --prefix s1.genome"
+        ),
+    )
+    genome.add_argument(
+        "-j",
+        "--junctions",
+        required=True,
+        type=Path,
+        help="junction table from prepare-annotation, with the place of each intron",
+    )
+    genome.add_argument(
+        "-e",
+        "--evidence",
+        required=True,
+        type=Path,
+        help="evidence table from junction-evidence (<prefix>.junction_evidence.tsv)",
+    )
+    genome.add_argument(
+        "-s",
+        "--sam",
+        default="-",
+        help=(
+            "alignments of the same reads to the genome as SAM text (default: standard "
+            "input). Records of other reads are passed over"
+        ),
+    )
+    genome.add_argument(
+        "-o",
+        "--outdir",
+        required=True,
+        type=Path,
+        help="directory in which the run directory <prefix>/ is created",
+    )
+    genome.add_argument(
+        "--prefix",
+        required=True,
+        help=(
+            "name of the run directory and start of every file name in it. The run "
+            "directory must not hold anything yet"
+        ),
+    )
+    genome.add_argument(
+        "--probe",
+        type=int,
+        default=50,
+        help=(
+            "read bases out from the junction, on each side, at which a read is looked "
+            "up in its genome alignment (default: 50)"
+        ),
+    )
+    genome.add_argument(
+        "--slack",
+        type=int,
+        default=10,
+        help=(
+            "genome bases by which the two read bases may be further apart or closer than "
+            "in the read and still run straight on, and by which a jump may differ from the "
+            "length of the intron (default: 10)"
+        ),
+    )
+    genome.add_argument(
+        "--min-support",
+        type=int,
+        default=10,
+        help="distinct molecules for a junction to count as supported (default: 10)",
+    )
+    genome.add_argument(
+        "--count-uninformative-junctions",
+        action="store_true",
+        help="as for junction-evidence: let a junction with a very short intron meet the minimum",
     )
 
     simulate = commands.add_parser(
@@ -311,6 +394,47 @@ def _run(args: argparse.Namespace) -> int:
             f"{len(simulation.events)} events to {args.outdir}.",
             file=sys.stderr,
         )
+        return 0
+    if args.command == "genome-evidence":
+        try:
+            stream = sys.stdin if args.sam == "-" else open(args.sam)
+            try:
+                found = write_genome_evidence(
+                    stream,
+                    junction_table=args.junctions,
+                    evidence_table=args.evidence,
+                    outdir=args.outdir,
+                    prefix=args.prefix,
+                    probe=args.probe,
+                    slack=args.slack,
+                    min_support=args.min_support,
+                    count_uninformative=args.count_uninformative_junctions,
+                )
+            finally:
+                if stream is not sys.stdin:
+                    stream.close()
+        except (RetroDetectorError, OSError) as error:
+            print(f"retrodetector: error: {error}", file=sys.stderr)
+            return 2
+        with_intron = found.molecule_junctions_by_category.get("parent_with_intron", 0)
+        print(
+            f"Looked up {found.evidence_rows} evidence rows of {found.molecules} molecules in "
+            f"{found.genome_records_used} genome alignment records. {with_intron} pairs of a "
+            "molecule and a junction hold the intron at the parent gene and do not count. "
+            f"Junctions with at least {found.min_support} supporting molecules: "
+            f"{found.junctions_meeting_min_support}, of "
+            f"{found.junctions_meeting_min_support_before} before. "
+            f"{found.junctions_meeting_min_support_on_resolved_molecules} of them meet it with "
+            "the molecules that are shown to lack the intron there.",
+            file=sys.stderr,
+        )
+        if found.molecules_with_a_genome_record < found.molecules:
+            print(
+                f"Warning: {found.molecules - found.molecules_with_a_genome_record} of "
+                f"{found.molecules} molecules have no genome alignment record that could be "
+                "used. Their rows are not_aligned and count as support.",
+                file=sys.stderr,
+            )
         return 0
     if args.command == "junction-evidence":
         try:

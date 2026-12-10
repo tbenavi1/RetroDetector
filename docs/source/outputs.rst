@@ -4,7 +4,7 @@ Run directories and interrupted runs
 Every command writes the files of one run into one directory of its own, the
 run directory.
 
-* ``prepare-annotation`` and ``junction-evidence`` take ``--outdir`` and
+* ``prepare-annotation``, ``junction-evidence``, and ``genome-evidence`` take ``--outdir`` and
   ``--prefix``, and write to ``<outdir>/<prefix>/``. The file names inside
   start with the prefix too, so a file stays recognizable when it is copied
   elsewhere::

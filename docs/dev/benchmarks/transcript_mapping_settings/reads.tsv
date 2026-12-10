@@ -1,6 +1,6 @@
 # made by docs/dev/benchmarks/transcript_mapping_settings.py --seeds 11 12 13 14 15
 # mappy 2.31, every chain kept
-seed	indel_share	setting	group	spanning_reads	spanning_reads_reported	reads_not_spanning	junctions_called_only_by_them
+seed	indel_share	setting	group	spanning_reads	spanning_reads_reported	reads_not_spanning	junctions_whose_call_needs_them
 11	0	-x map-ont	all_junctions	.	.	0	0
 11	0	-x map-ont	diverged_75	94	0	.	.
 11	0	-x map-ont	diverged_80	193	182	.	.

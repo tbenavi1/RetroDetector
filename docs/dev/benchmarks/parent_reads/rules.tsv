@@ -1,6 +1,6 @@
 # made by docs/dev/benchmarks/parent_reads.py --seeds 11 12 13 14 15 16 17 18 19 20
 # mappy 2.31, reads to transcripts with map-ont and every chain kept
-scenario	seed	rule	spanning	spanning_counted	junctions_with_10_spanning	junctions_called_from_spanning	not_spanning_counted	junctions_with_reads_not_spanning	junctions_called_only_by_them
+scenario	seed	rule	spanning	spanning_counted	junctions_with_10_spanning	junctions_called_from_spanning	not_spanning_counted	junctions_with_reads_not_spanning	junctions_whose_call_needs_them
 exact_copies	11	present	697	690	23	22	0	0	0
 exact_copies	11	reach_16	697	687	23	22	0	0	0
 exact_copies	11	reach_25	697	685	23	22	0	0	0

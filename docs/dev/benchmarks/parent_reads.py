@@ -41,7 +41,10 @@ on each side of a junction, and ``spanning_counted`` those that the rule counts.
 ``junctions_called_from_spanning`` those with 10 counted reads that span.
 ``not_spanning_counted`` counts (read, junction) for reads that the rule counts for a
 junction they do not span, at ``junctions_with_reads_not_spanning`` junctions.
-``junctions_called_only_by_them`` have 10 counted reads and fewer than 10 that span.
+``junctions_whose_call_needs_them`` have 10 counted reads and fewer than 10 of them
+span: the call depends on reads that do not span. Such a junction can have nine reads
+that span and one that does not, so this is not the number of junctions that only such
+reads support.
 In these simulations a read that does not span is a read of the parent gene.
 
 The simulated genome is random sequence, the simulated reads are short beside real
@@ -87,7 +90,7 @@ COUNTS = (
     "junctions_called_from_spanning",
     "not_spanning_counted",
     "junctions_with_reads_not_spanning",
-    "junctions_called_only_by_them",
+    "junctions_whose_call_needs_them",
 )
 COLUMNS = ("scenario", "seed", "rule", *COUNTS)
 
@@ -128,7 +131,7 @@ def tally(counted: dict, spanning: dict, support: int) -> Counter:
         wrong = names - spanning.get(where, set())
         counts["not_spanning_counted"] += len(wrong)
         counts["junctions_with_reads_not_spanning"] += bool(wrong)
-        counts["junctions_called_only_by_them"] += len(names) >= support > len(names - wrong)
+        counts["junctions_whose_call_needs_them"] += len(names) >= support > len(names - wrong)
     return counts
 
 

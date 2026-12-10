@@ -8,14 +8,16 @@ Plan reference: `docs/dev/PLAN.md`, Phase 3 (the parent-read defect)
 
 `retrodetector genome-evidence` is new. It looks up each read that supports a junction in the alignment of that read to the genome, and leaves out the reads that hold the intron there. On simulated reads it left out every read of a parent gene and kept every read of a copy, and it agrees with run 003 on the twenty reads that run looked at by hand (`docs/dev/benchmarks/parent_reads/`). It has not been run on a whole real sample.
 
+This specification was revised on 10 December 2026 after the review of the stage, before any part of it was run. The stage now reads what a genome record covers between the two read bases, and the comparison with run 003 is made read by read on the same reads (step E).
+
 Run 001 left the alignments of the public fly HiFi sample on cluster storage, to the transcripts and to the genome. Run 003 classed the reads of each of the 1,501 called junctions by their genome alignments, with another rule. This run puts the new stage on the same reads and answers four questions.
 
 1. **Does it run, and what does it cost?** Wall time and peak memory on the reads of 3,196 junctions.
 2. **What does it leave out?** How many junctions meet the minimum support before and after, and how many molecules are in each category.
-3. **Does it agree with run 003?** Run 003 found 867 called junctions whose reads hold the intron, 574 whose reads align elsewhere, and 45 whose reads lack the intron at the gene. If the two rules agree, the new stage leaves out the 867 and keeps the others. The junctions where they disagree are listed.
+3. **Does it agree with run 003?** Run 003 labeled each called junction by the majority of at most 200 of its reads: 867 whose reads hold the intron, 574 whose reads align elsewhere, and 45 whose reads lack the intron at the gene. The new stage calls a junction when ten molecules are left. Those are two decisions, so the two rules are compared read by read, on the reads that run 003 looked at.
 4. **Does the probe distance matter?** The stage looks 50 read bases out from the junction, and that distance is not calibrated. The same step is repeated at 25 and at 100.
 
-**This run does not measure accuracy.** Run 003's classes are labels of junctions by a majority of at most 200 reads each. Neither rule is truth. Nothing here is compared with the Bai et al. panel, and nobody opens `docs/dev/truth-sets/bai-panel-curation/` for this run.
+**This run does not measure accuracy.** Run 003's classes are labels of junctions by a majority of at most 200 reads each. Neither rule is truth, and agreement between two rules that read the same genome alignments does not show that either is right. Nothing here is compared with the Bai et al. panel, and nobody opens `docs/dev/truth-sets/bai-panel-curation/` for this run.
 
 ## Rules
 
@@ -60,7 +62,7 @@ Run every `retrodetector` and `samtools` command under `/usr/bin/time -v`, and r
 set -euo pipefail
 S=$C/docs/dev/run-specs/006
 B=$C/docs/dev/benchmarks
-mkdir -p evidence genome compare reach
+mkdir -p evidence genome compare reads reach
 ```
 
 ### A. The evidence table again, with the place of the junction in each read
@@ -111,11 +113,12 @@ done
 - the genome records read, used, secondary, of other reads, and **of another length**. That last count should be zero. If it is not, report ten such records beside the `read_length` of their reads in the evidence table, and go on.
 - the molecules, and the molecules with a genome record
 - the rows and the molecule-junction pairs in each of the five categories
-- the junctions and genes that meet the minimum support before and after
+- the rows that one record explains and that two explain, the rows with explanations that disagree, and the rows with too many records
+- the junctions and genes that meet the minimum support before and after, and `junctions_meeting_min_support_on_resolved_molecules`
 
 `junctions_meeting_min_support_before` must be 1,501 and `junctions_with_support_before` 3,196, as in run 003. If not, stop and report.
 
-### D. Beside the classes of run 003
+### D. Which junctions keep their call, by the majority of run 003
 
 ```sh
 for probe in 50 25 100; do
@@ -125,32 +128,69 @@ for probe in 50 25 100; do
 done
 ```
 
-Put `compare/probe50.by_class.tsv` in the report, whole. For 25 and 100, give the `all` lines. State for each probe distance:
+Put `compare/probe50.by_class.tsv` in the report, whole. For 25 and 100, give the `all` lines. State for each probe distance, for the majorities `intron_present` (867 junctions), `mapped_elsewhere` (574), and `intron_deleted` (45), and for the groups `parent_only` (952) and `distant` (542):
 
-- of the 867 junctions that run 003 called `intron_present`, how many still meet the minimum
-- of the 574 `mapped_elsewhere` and the 45 `intron_deleted`, how many no longer do
-- the same for the groups `parent_only` (952 junctions) and `distant` (542)
+- how many junctions still meet the minimum (`still_called`)
+- how many meet it with the resolved molecules alone (`still_called_on_resolved`)
+- how many meet it only because molecules of which nothing is known were kept (`still_called_only_with_unresolved`)
 
-**I expect** nearly all of the 867 to stop meeting the minimum, and nearly all of the others to keep meeting it, and I have no number to offer. Run 003 counted a read as `intron_present` when any of its genome alignments had intron bases aligned. The new stage asks it of the read bases that give the evidence. So the two can differ for a read that holds both a copy and the gene, and I expect the new stage to keep some junctions of the 867 for that reason. Report what you find and do not explain a difference away.
+**This table describes. It is not a measure of agreement.** A junction that run 003 called `intron_present` can keep its call while the two rules agree on every one of its reads. CG32744 junction 1 has 184 supporting reads, all examined in run 003: 158 hold the intron and 26 lie elsewhere. Its majority is `intron_present`, and 26 molecules are more than ten. In the table of run 003, 82 junctions with that majority, all of whose reads were examined, have ten or more reads that are `mapped_elsewhere` or `intron_deleted`. So do not count a kept call among the 867 as a disagreement, and do not count a lost call of a junction that run 003 labeled `conflicting`, `unclear`, or `none` as one either. **I expect** most of the 867 to stop meeting the minimum and most of the others to keep meeting it, and I have no number to offer.
 
-### E. Twenty junctions where the two disagree, by hand
+### E. The two rules on the same reads
 
-From `compare/probe50.disagree.tsv`, take the ten junctions with the most molecules among those that run 003 called `intron_present` and that still meet the minimum, and the ten with the most molecules among the others that no longer do. If a set has fewer than ten, take all of it. For each junction, show five rows of `genome/ont_run001.probe50/ont_run001.probe50.genome_evidence.tsv` in the category that decided it, with the genome records of those reads (name, flag, contig, position, and the CIGAR shortened to its first and last five operations). Say for each junction what you see. Do not change a result.
+Run 003 kept no table of its reads. Its choice of reads is a rule (the named supporting reads of each called junction in name order, and the first 200), so the script makes the choice again, classes each chosen read with the functions of run 003, and checks its counts against the table of run 003 for every junction before it compares anything.
 
-### F. The reach rules, made again
+```sh
+for probe in 50 25 100; do
+    python $S/read_by_read.py $REP3/introns/ont_run001.junctions.tsv \
+        evidence/ont_run001/ont_run001.junction_evidence.tsv genome/supporting.sam \
+        genome/ont_run001.probe$probe/ont_run001.probe$probe.genome_evidence.tsv \
+        reads/probe$probe
+done
+```
+
+If the script stops because a count differs from run 003, report the message and stop this step. Do not change a file to make it pass.
+
+Put `reads/probe50.cross.tsv` and `reads/probe50.summary.json` in the report, whole. For 25 and 100, give the summary. The table of run 003 has 1,274 junctions of which every read was examined and 227 where it stopped at 200, and the cross table keeps the two apart: for a capped junction the reads compared are a part of its reads, and the call of the new stage rests on all of them. State for each probe distance:
+
+- the readings that are the same, opposed, and other, for the two groups of junctions
+- of the reads that run 003 called `intron_present`, how many the new stage puts in each category
+- of the reads that the new stage puts in `parent_with_intron`, how many run 003 called something else, by class
+
+**I expect** few opposed readings, and those mostly reads that hold both a copy and the gene, which run 003 called `intron_present` from any of their alignments. I have no number to offer. Report what you find and do not explain a difference away.
+
+### F. Twenty opposed readings, by hand
+
+`reads/probe50.for_review.tsv` holds up to twenty opposed readings: ten where run 003 says `intron_present`, and ten where the new stage says `parent_with_intron`. They are twenty molecules at twenty junctions, taken in a fixed order and not chosen by anyone.
+
+```sh
+python $S/show_records.py reads/probe50.for_review.tsv $J genome/supporting.sam > reads/probe50.for_review.records.txt
+```
+
+For each of them the output shows every genome record of the read, with the CIGAR operations that lie at the two ends of the intron and at the two read bases that the stage looked up. The first and last operations of a long CIGAR would leave those places out. Say for each reading what you see: which record holds the two read bases, whether bases of the intron are aligned between them, and what the other records of the read do at the intron. Do not change a result, and do not choose other reads. If a set has fewer than ten, say so.
+
+### G. The reach rules, made again
 
 ```sh
 python $B/junction_reach_rules.py evidence/ont_run001/ont_run001.junction_evidence.tsv \
     $REP3/introns/ont_run001.junctions.tsv --out reach/run003_reach_rules.tsv
-tail -n +4 reach/run003_reach_rules.tsv | cmp - <(tail -n +4 $B/parent_reads/run003_reach_rules.tsv)
+if cmp <(tail -n +4 reach/run003_reach_rules.tsv) <(tail -n +4 $B/parent_reads/run003_reach_rules.tsv); then
+    echo "the reach table equals the committed one"
+else
+    echo "the reach table differs from the committed one" >&2
+    diff <(tail -n +4 reach/run003_reach_rules.tsv) <(tail -n +4 $B/parent_reads/run003_reach_rules.tsv) \
+        > reach/difference.txt || true
+fi
 ```
 
-The table must equal the committed one from its header line on. The three lines above it name the inputs, and the evidence table of this run has another checksum than that of run 003, since it has more columns. If the tables differ, report the difference and go on.
+The table must equal the committed one from its header line on. The three lines above it name the inputs, and the evidence table of this run has another checksum than that of run 003, since it has more columns. If the tables differ, put `reach/difference.txt` in the report and go on. The comparison stands inside a condition so that a difference does not end the script under `set -e`.
 
 ## Known limits of this run
 
 - One sample, one technology, and the alignments of run 001: minimap2 2.24, `map-ont` for the transcripts.
 - Run 003's classes are labels and not truth. Agreement between two rules that read the same genome alignments does not show that either is right.
+- Run 003 named a read by its name alone, and step E does the same. The stage counts molecules by read group and name. Report the number of read groups in the evidence table (`cut -f2` of it). With more than one, a read name could stand for two molecules, and step E would count them as one.
+- `elsewhere` says where a read aligned, away from the intron. It does not establish a copy.
 - The stage does not use secondary genome records.
 - A read without a genome record is `not_aligned` and counts. `GENOME_BAM` holds mapped records only.
 - Nothing here says whether a junction that keeps its support is a copy.
@@ -163,13 +203,14 @@ Open a pull request against `dev` from a branch named `hpc/006-genome-evidence-o
    - the commit, tool versions, and the checksum checks of the inputs
    - the exact commands, the Slurm scripts, and every deviation from this specification
    - wall time and peak memory of each step
-   - the results of steps A to F, with the tables asked for above
-   - the twenty junctions of step E
+   - the results of steps A to G, with the tables asked for above
+   - the twenty readings of step F
    - anything surprising
 2. The summary JSON of step A and the three of step C.
 3. The three `genome_support.tsv` files of step C, if each is under 5 MB. Otherwise their sizes, line counts, and checksums.
-4. `compare/probe{50,25,100}.by_class.tsv` and `.disagree.tsv`.
-5. `reach/run003_reach_rules.tsv`.
-6. `files.sha256` over everything in the folder but itself, and `left-on-cluster.tsv` with the path, size, line count, and checksum of each file that stays on the cluster: the evidence table, `genome/supporting.sam`, `genome/read_names.txt`, and the three `genome_evidence.tsv` files.
+4. `compare/probe{50,25,100}.by_class.tsv` and `.junctions.tsv`.
+5. `reads/probe{50,25,100}.cross.tsv`, `.junctions.tsv`, `.summary.json`, and `.for_review.tsv`, `reads/probe50.for_review.records.txt`, and each `.opposed.tsv` if it is under 5 MB.
+6. `reach/run003_reach_rules.tsv`, and `reach/difference.txt` if there is one.
+7. `files.sha256` over everything in the folder but itself, and `left-on-cluster.tsv` with the path, size, line count, and checksum of each file that stays on the cluster: the evidence table, `genome/supporting.sam`, `genome/read_names.txt`, the three `genome_evidence.tsv` files, and any `.opposed.tsv` that is not in the folder.
 
 The pull request must not change any tracked file outside `docs/dev/run-reports/006/`.

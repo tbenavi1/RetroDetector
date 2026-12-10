@@ -423,7 +423,9 @@ def _run(args: argparse.Namespace) -> int:
             "molecule and a junction hold the intron at the parent gene and do not count. "
             f"Junctions with at least {found.min_support} supporting molecules: "
             f"{found.junctions_meeting_min_support}, of "
-            f"{found.junctions_meeting_min_support_before} before.",
+            f"{found.junctions_meeting_min_support_before} before. "
+            f"{found.junctions_meeting_min_support_on_resolved_molecules} of them meet it with "
+            "the molecules that are shown to lack the intron there.",
             file=sys.stderr,
         )
         if found.molecules_with_a_genome_record < found.molecules:

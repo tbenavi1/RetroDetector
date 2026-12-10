@@ -21,16 +21,19 @@ same read names, read groups, and read lengths. Records of other reads are
 passed over, so the whole alignment file can be given. Giving only the records
 of the reads that the evidence table names is faster.
 
-The junction table must be the one written by ``prepare-annotation``, which
-says where each intron lies in the genome. The genome must be the one that
-table was made for.
+The junction table must be the one the evidence table was made with, written
+by ``prepare-annotation``, which says where each intron lies in the genome. The
+genome must be the one that table was made for. The command compares the two
+tables: the position of each junction in its transcript, its gene, and the
+length of its intron. If they differ, or the junction table lists a junction
+twice with different values, it stops with an error.
 
 The question
 ------------
 
-For each row of the evidence table the command asks one thing: **does the read
-run straight on in the genome where the transcript alignment has the junction,
-or does it jump?**
+For each row of the evidence table the command asks one thing: **between the
+read bases on the two sides of the junction, does a genome record of the read
+hold the intron, skip it, or lie somewhere else?**
 
 The evidence table says where in the read the junction lies
 (``read_base_before`` and ``read_base_after``). The command takes two read
@@ -40,8 +43,35 @@ adds a few bases past the point where an alignment should stop, in the genome
 as on the transcript. Right at the junction, a read of a copy and a read of
 the gene can look the same.
 
-It then compares how far apart the two bases are in the genome with how far
-apart they are in the read. The difference is ``extra``.
+Which records explain a row
+---------------------------
+
+1. **One record.** A record that aligns both bases explains the row by itself.
+   When a probe base is not aligned, because it is an inserted base for
+   example, the next three distances are tried. If the read has a record with
+   both bases at any of the four, the nearest one is used, and records that
+   align only one of the two bases are not looked at. A supplementary record
+   somewhere else that happens to cover one of the bases changes nothing.
+2. **Two records.** Otherwise the command takes the nearest distance at which
+   each base is aligned in some record, and looks at every pair of a record
+   with the first base and a record with the second. Two records explain the
+   row only when they lie in the genome as the two bases lie in the read: on
+   one contig, on the same strand, and in the same order. Any other pair is
+   ``unclear``.
+
+If several records or pairs explain a row and they do not give the same
+category, the row is ``unclear``. So is a row for which more than eight records
+align one of the two bases. Neither depends on the order of the records in the
+input.
+
+What is asked of the records
+----------------------------
+
+Between the two read bases, the command reads the operations of the record or
+records. ``intron_aligned`` is the number of bases of the annotated intron that
+have one of those read bases aligned to them. ``intron_skipped`` is the number
+that lie in a deletion or a skip between them. ``extra`` is the distance
+between the two bases in the genome minus their distance in the read.
 
 .. list-table::
    :header-rows: 1
@@ -50,43 +80,67 @@ apart they are in the read. The difference is ``extra``.
      - What was found
      - What it means
    * - ``elsewhere``
-     - The read runs straight on (``extra`` is within ``--slack``), away from
-       the intron of the junction.
-     - A read of a copy that the reference has at another place.
+     - The read runs straight on (``extra`` is within ``--slack``) at a place
+       that does not touch the intron of the junction.
+     - What a read of a copy at another place of the reference looks like. It
+       says where the read aligned, away from this intron. By itself it does
+       not establish a copy.
    * - ``parent_without_intron``
-     - The two bases lie on either side of the intron of the junction, and
-       ``extra`` is the length of the intron, in one record that skips the
-       intron or in two.
+     - The two bases lie on either side of the intron, at the gene. One record
+       skips the intron (all of it but ``--slack``), or two records in order
+       leave it out between them and align no more of it than ``--slack``.
+       ``extra`` is the length of the intron, to within ``--slack``.
      - The read lacks the intron and its exons were placed at the gene: a
-       copy that the reference does not have, or an allele of the gene that
-       lost the intron.
+       copy that the reference does not have, or an allele of the gene
+       without the intron.
    * - ``unclear``
      - Both bases are aligned and no other category holds.
-     - Not known. For example, a neighboring exon is shorter than the probe
-       distance, and the jump holds two introns.
+     - Not known. Two contigs, two strands, records out of order, a jump that
+       is not the intron, an intron that is skipped while as many bases are
+       inserted beside it, or explanations that disagree.
    * - ``not_aligned``
      - At no distance are both bases aligned in a genome record that is not
        secondary.
-     - Not known. The read ends too soon, the base is clipped, or the read has
-       no genome record.
+     - Not known. The read ends too soon, the base is clipped, the read is
+       unmapped, or it has no genome record.
    * - ``parent_with_intron``
-     - The read runs straight on, and the stretch between the two bases
-       overlaps the intron of the junction.
+     - Bases of the intron are aligned between the two read bases, and no more
+       of the intron than ``--slack`` is skipped there. For two records, the
+       read must also run straight on from one to the other.
      - A read of the gene itself. Its support for the junction comes from the
        alignment.
 
+The two parent categories go by what the operations of a record cover, and not
+by the distance between the two ends alone. A record that deletes 60 bases of
+an exon and aligns a whole intron of 60 bases holds the intron. A record that
+skips the intron and inserts as many bases beside it has the distance of a
+read that runs straight on, and it does not hold the intron. It is
+``unclear``.
+
+What counts
+-----------
+
 **Only** ``parent_with_intron`` **is left out.** Every other category counts
-as support, so a read about which nothing is known stays in.
+as support (``supporting_molecules``), so a read about which nothing is known
+stays in.
 
-A molecule can have several evidence rows for one junction. It takes the
-first category of the table above that any of its rows has. One row that
-counts is enough. A read that holds a copy and also the gene the copy came
-from is therefore counted: each row is judged by the part of the read that
-gives the evidence.
+Beside that count, the support table says how many molecules are *resolved*:
+``elsewhere`` or ``parent_without_intron``, which are the two categories that
+show the read without the intron at this place. ``unresolved_molecules`` are
+those that are ``unclear`` or ``not_aligned``. ``resolved_meets_min_support``
+says whether the resolved molecules alone meet the minimum. A junction that
+meets the minimum only with its unresolved molecules has not been shown to
+have that much support.
 
-When a probe base is not aligned, because it is an inserted base for example,
-the next three distances are tried. ``--slack`` (default 10) is how far
-``extra`` may be from zero, or from the length of the intron.
+A molecule can have several evidence rows for one junction: different parts
+of one read, or the two mates of a pair. It takes the first category of the
+table above that any of its rows has. One row that counts is enough. A read
+that holds a copy and also the gene the copy came from is therefore counted:
+each row is judged by the part of the read that gives the evidence.
+
+``--slack`` (default 10) is how far ``extra`` may be from zero or from the
+length of the intron, and how much of the intron may be skipped in a read that
+holds it, or aligned in a read that lacks it.
 
 Outputs
 -------
@@ -115,6 +169,17 @@ table that has a read name. It repeats the columns that identify the row
    * - ``extra``
      - Their distance in the genome minus their distance in the read. A dot
        when they lie on two contigs.
+   * - ``records``
+     - ``1`` when one record explains the row, ``2`` when two do.
+   * - ``record_before``, ``record_after``
+     - The numbers of those records in the input, counted from 1 over the
+       alignment records. The same number twice for one record.
+   * - ``intron_aligned``, ``intron_skipped``
+     - As above, summed over the two records when there are two.
+   * - ``explanations``
+     - How many records, or pairs of records, were looked at for the row. When
+       there are several, the columns before this one show the first of them
+       in the order of the input.
    * - ``category``
      - As above.
 
@@ -122,12 +187,16 @@ table that has a read name. It repeats the columns that identify the row
 support: the junction, its ``intron_length`` and ``junction_informative``
 class, ``molecules`` (all of them), the number in each category,
 ``supporting_molecules`` (all but ``parent_with_intron``),
-``meets_min_support``, and ``met_min_support_before``, which says whether the
-junction met the minimum when every molecule counted.
+``resolved_molecules``, ``unresolved_molecules``, ``meets_min_support``,
+``resolved_meets_min_support``, and ``met_min_support_before``, which says
+whether the junction met the minimum when every molecule counted.
 
 ``<prefix>.genome_evidence.summary.json`` has the settings, how many genome
-records were read and used, the rows and the molecules in each category, and
-how many junctions and genes meet the minimum support before and after.
+records were read and used, the rows and the molecules in each category, how
+many rows one record explains and how many two, how many rows have
+explanations that disagree or too many records, and how many junctions and
+genes meet the minimum support before and after, and with the resolved
+molecules alone.
 
 What it does not do
 -------------------
@@ -143,6 +212,11 @@ What it does not do
   reads the command changes little unless ``--probe`` is made smaller, and no
   smaller value has been tested.
 * **Secondary genome records are not used.**
+* **It reads the operations of a record and not its sequence.** A base that is
+  aligned to the intron counts as a base of the intron, also when it does not
+  match.
+* **A read that is unmapped** in the genome alignments is ``not_aligned`` and
+  counts.
 * **A copy inside the intron of its own parent** would be taken for the gene.
 * **A junction with an intron no longer than** ``--slack`` cannot be judged,
   and its rows are ``unclear``. Such a junction is uninformative for

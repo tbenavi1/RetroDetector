@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The genome evidence of each called junction, beside what run 003 said of its reads.
+"""Which called junctions keep their call, by what run 003 said of most of their reads.
 
     python by_class_of_run_003.py GENOME_SUPPORT.tsv INTRONS.junctions.tsv \\
         REACH.junctions.tsv OUT_PREFIX
@@ -11,20 +11,23 @@ junction, ``majority`` is the class of more than half of its reads by what their
 alignments show at the intron, and ``group`` says where the legacy workflow put the
 best cluster of the gene (``parent_only``, ``distant``, or ``none``).
 
-Run 003 and the new stage read the same genome alignments with different rules. Run 003
-asked whether any genome alignment of a read has intron bases aligned. The new stage
-asks whether the read runs straight on through the intron at the read bases that give
-the evidence. Neither is truth. Where they agree, the new stage leaves out the
-junctions that run 003 called ``intron_present`` and keeps the others, and the
-junctions where they disagree are the ones to look at.
+**This table describes, and does not compare the two rules.** Run 003 labeled a
+junction by the majority of at most 200 of its reads. The new stage calls a junction
+when ten molecules are left. A junction with 158 reads that hold the intron and 26 that
+lie elsewhere is ``intron_present`` by its majority, and keeps its call with the 26,
+and the two rules can agree on every one of its reads. Whether they agree is asked read
+by read, in ``read_by_read.py``.
 
 ``OUT_PREFIX.by_class.tsv``
-    One line per class of run 003 and group, and a line ``all`` for each class: the
-    junctions, how many still meet the minimum support, the molecules, and the
-    molecules in each category of the new stage.
-``OUT_PREFIX.disagree.tsv``
-    The junctions that run 003 called ``intron_present`` and that still meet the
-    minimum, and the junctions of any other class that no longer do, with their counts.
+    One line per majority class of run 003 and group, and a line ``all`` for each
+    class: the junctions, how many still meet the minimum support
+    (``still_called``), how many meet it with the resolved molecules alone
+    (``still_called_on_resolved``, those that are ``elsewhere`` or
+    ``parent_without_intron``), how many meet it only with molecules of which nothing
+    is known (``still_called_only_with_unresolved``), the molecules, and the molecules
+    in each category of the new stage.
+``OUT_PREFIX.junctions.tsv``
+    The same for every called junction of run 003, one line each.
 
 Every junction of ``INTRONS.junctions.tsv`` must be in the two other tables, and must
 have met the minimum before. The script stops when one is not, since the tables would
@@ -39,7 +42,8 @@ import sys
 from collections import Counter
 
 CATEGORIES = ("elsewhere", "parent_without_intron", "unclear", "not_aligned", "parent_with_intron")
-COUNTS = ("junctions", "still_called", "molecules", *CATEGORIES)
+CALLS = ("still_called", "still_called_on_resolved", "still_called_only_with_unresolved")
+COUNTS = ("junctions", *CALLS, "molecules", *CATEGORIES)
 KEY = ("transcript_id", "junction_index")
 
 
@@ -59,7 +63,8 @@ def main() -> int:
     parser.add_argument("reach")
     parser.add_argument("prefix")
     options = parser.parse_args()
-    needed = ("molecules", "meets_min_support", "met_min_support_before", *CATEGORIES)
+    needed = ("molecules", "meets_min_support", "resolved_meets_min_support")
+    needed += ("met_min_support_before", *CATEGORIES)
     support = read_table(options.support, needed)
     introns = read_table(options.introns, ("gene_id", "majority"))
     reach = read_table(options.reach, ("group",))
@@ -78,32 +83,39 @@ def main() -> int:
             f"{not_called[0][1]}. The tables must be of the same evidence and the same minimum."
         )
     counts: dict[tuple[str, str], Counter] = {}
-    disagree = []
+    lines = []
     for where, row in introns.items():
         found = support[where]
         still = found["meets_min_support"] == "yes"
+        resolved = found["resolved_meets_min_support"] == "yes"
+        if resolved and not still:
+            raise SystemExit(
+                f"{options.support}: {where[0]} junction {where[1]} meets the minimum with its "
+                "resolved molecules and not with all that count"
+            )
+        calls = (still, resolved, still and not resolved)
         for group in (reach[where]["group"], "all"):
             here = counts.setdefault((row["majority"], group), Counter())
             here["junctions"] += 1
-            here["still_called"] += still
+            here.update(dict(zip(CALLS, calls, strict=True)))
             here["molecules"] += int(found["molecules"])
             for category in CATEGORIES:
                 here[category] += int(found[category])
-        if (row["majority"] == "intron_present") == still:
-            disagree.append(
-                [row["gene_id"], *where, row["majority"], reach[where]["group"]]
-                + ["yes" if still else "no", found["molecules"]]
-                + [found[category] for category in CATEGORIES]
-            )
+        lines.append(
+            [row["gene_id"], *where, row["majority"], reach[where]["group"]]
+            + ["yes" if flag else "no" for flag in calls]
+            + [found["molecules"]]
+            + [found[category] for category in CATEGORIES]
+        )
     with open(f"{options.prefix}.by_class.tsv", "w") as out:
         out.write("\t".join(("majority_in_run_003", "group", *COUNTS)) + "\n")
         for majority, group in sorted(counts, key=lambda k: (k[0], k[1] != "all", k[1])):
             here = counts[(majority, group)]
             out.write("\t".join([majority, group, *(str(here[name]) for name in COUNTS)]) + "\n")
-    with open(f"{options.prefix}.disagree.tsv", "w") as out:
-        header = ("gene_id", *KEY, "majority_in_run_003", "group", "still_called", "molecules")
+    with open(f"{options.prefix}.junctions.tsv", "w") as out:
+        header = ("gene_id", *KEY, "majority_in_run_003", "group", *CALLS, "molecules")
         out.write("\t".join((*header, *CATEGORIES)) + "\n")
-        for line in sorted(disagree):
+        for line in sorted(lines):
             out.write("\t".join(line) + "\n")
     return 0
 

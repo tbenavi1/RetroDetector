@@ -29,7 +29,7 @@ The classes are labels of junctions by a majority of at most 200 reads each, fro
 
 `rules.tsv`, made by `docs/dev/benchmarks/parent_reads.py` with seeds 11 to 20 and mappy 2.31. Totals over the ten samples:
 
-| Rule | Reads counted of 6,726 that span a junction of a copy | Junctions called of 269 with ten such reads | Reads counted for a junction they do not span | Junctions called only by those |
+| Rule | Reads counted of 6,726 that span a junction of a copy | Junctions called of 269 with ten such reads | Reads counted for a junction they do not span | Junctions whose call needs those reads |
 |---|---|---|---|---|
 | The rule now | 6,713 | 268 | 120 | 3 |
 | 16 bases on each side | 6,682 | 268 | 74 | 2 |
@@ -44,8 +44,9 @@ On these reads two rules are perfect: the reach of 25 bases that forgives a read
 
 ## What the fix is, and what is not known
 
-`retrodetector genome-evidence` looks up, in the genome alignment of each supporting read, two read bases 50 bases out on either side of the place where the transcript alignment has the junction. A read that runs straight on there, through the intron of the junction, holds the intron and does not count. Everything else counts (`docs/source/genome_evidence.rst`).
+`retrodetector genome-evidence` looks up, in the genome alignment of each supporting read, two read bases 50 bases out on either side of the place where the transcript alignment has the junction. A read with bases of the intron aligned between those two, and no more of the intron skipped than the slack, holds the intron and does not count. Everything else counts (`docs/source/genome_evidence.rst`). The support table also says how many of the molecules that count are shown to lack the intron there, and how many are unknown.
 
+- **The rule was revised after its first review (10 December 2026).** The first version went by the distance between the two bases alone, and paired a base from one genome record with a base from any other. The review showed a read that deletes exon bases and aligns the intron counted as lacking it, a read that skips the intron beside an insertion left out as holding it, and a parent read counted because a supplementary record elsewhere covered one of the two bases. The stage now reads what the record covers between the two bases, prefers one record that holds both, and takes two records together only when they lie in the genome as the read does. The table above was made again with the revised rule.
 - **On real reads, twenty so far (ran).** Run 003 looked at twenty reads of the run 001 sample by hand: ten at junctions of genes whose best cluster is at the parent, and ten at junctions of genes with a distant cluster. Their alignments are in `tests/data/run003_hand_reads/`. The stage puts the first ten in `parent_with_intron`, each with its two probe bases on either side of an end of the intron, and the other ten in `elsewhere`. That is what run 003 found read by read.
 - **Not yet run on the whole sample.** The 867 junctions above were labeled by another script with another rule, from the same genome alignments. That the new stage leaves them out, and keeps the others, is expected and not measured. Run specification 006 (`docs/dev/run-specs/006-genome-evidence-on-run-001.md`) asks for it on the cluster.
 - **The distance of 50 bases is not calibrated.** It was chosen to lie beyond the bases that an aligner adds past the point where it should stop. On the simulated reads it works with either genome preset. The first version of the stage looked at the two bases right at the junction, and on the first two samples it left out 84 of 1,549 spanning reads, because the genome aligner makes the same small extension: it carries a read of a copy that the reference lacks a few bases into the intron of the gene.

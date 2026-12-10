@@ -8,64 +8,105 @@ not have. Runs 001 and 003 found this for 867 of 1,501 called junctions of a fly
 and no rule on the transcript alignment alone told them apart from copies (see
 ``docs/dev/benchmarks/parent_reads``).
 
-The genome alignment of the same read does. This stage asks one thing of it, for every
-evidence row: **does the read run straight on in the genome where the transcript
-alignment has the junction, or does it jump?**
+The genome alignment of the same read can. This stage asks one thing of it, for every
+evidence row: **between the read bases on the two sides of the junction, does a genome
+record of the read hold the intron, skip it, or lie somewhere else?**
 
 It is asked of the same bases of the same read. The evidence table says where in the
 read the junction lies (``read_base_before`` and ``read_base_after``). Two read bases
-are taken ``probe`` bases further out on either side (50 by default), and looked up in
-the genome records of the read. Further out, because an aligner extends an alignment a
-few bases past the point where it should stop, in the genome as on the transcript, and
-right at the junction a read of a copy and a read of the gene can look the same. If
-one of the two is not aligned, the next three distances are tried. A read that holds a
-copy and also the gene the copy came from is judged by the part of it that gives the
-evidence.
+are taken ``probe`` bases further out on either side (50 by default). Further out,
+because an aligner extends an alignment a few bases past the point where it should
+stop, in the genome as on the transcript, and right at the junction a read of a copy
+and a read of the gene can look the same.
 
-``extra`` is the distance between the two bases in the genome minus their distance in
-the read. Categories of an evidence row, and of a molecule for a junction:
+**Which records explain a row.** The two bases are looked up in the genome records of
+the read that are not secondary.
+
+1. *One record.* A record that aligns both bases explains the row by itself. If the
+   read has such a record at any of four distances (``probe`` and the next three), the
+   nearest distance that has one is used, and records that align only one of the two
+   bases are not looked at. A supplementary record elsewhere that happens to cover one
+   of the bases therefore changes nothing.
+2. *Two records.* Otherwise, at the nearest distance at which each base is aligned in
+   some record, every pair of a record with the first base and a record with the second
+   is looked at. Two records explain the row only when they lie in the genome as the
+   two bases lie in the read: on one contig, on the same strand, and in the same
+   order. Any other pair is ``unclear``.
+
+If several records or pairs explain a row and do not give the same category, the row is
+``unclear``. So is a row for which more than eight records align one of the two bases
+(``MOST_RECORDS``). Neither depends on the order of the records in the input.
+
+**What is asked of the records.** Between the two read bases, the records are read
+operation by operation: ``intron_aligned`` is the number of bases of the annotated
+intron that have one of those read bases aligned to them, and ``intron_skipped`` the
+number that lie in a deletion or a skip between them. ``extra`` is the distance between
+the two bases in the genome minus their distance in the read. Categories of an evidence
+row, and of a molecule for a junction:
 
 ``elsewhere``
-    The read runs straight on (``extra`` is within the slack), away from the intron of
-    the junction. That is a read of a copy that the reference has at another place.
+    The read runs straight on (``extra`` is within the slack) at a place that does not
+    touch the intron of the junction. That is what a read of a copy at another place of
+    the reference looks like. It says where the read aligned, away from this intron,
+    and by itself it does not establish a copy.
 ``parent_without_intron``
-    The two bases lie on either side of the intron of the junction, and ``extra`` is
-    the length of the intron, to within the slack: in one record that skips the intron
-    or in two. The read lacks the intron, and its exons were placed at the gene. That
-    is a read of a copy that the reference does not have, or of an allele of the gene
-    that lost the intron.
+    The two bases lie on either side of the intron, at the gene, and the intron is not
+    there: one record skips it (all of it but the slack), or two records in order leave
+    it out between them and align no more of it than the slack. In both cases ``extra``
+    is the length of the intron, to within the slack. That is what a read of a copy
+    that the reference lacks looks like, or of an allele of the gene without the
+    intron.
 ``unclear``
-    Both bases are aligned and none of the other categories holds: they lie on two
-    contigs, or the jump is not that of the intron, as when a neighboring exon is
-    shorter than the probe distance and the jump holds two introns.
+    Both bases are aligned and none of the other categories holds: two contigs, two
+    strands, records out of order, a jump that is not the intron, an intron that is
+    skipped while as many bases are inserted beside it, or explanations that disagree.
 ``not_aligned``
     At none of the distances are both bases aligned in a genome record that is not
-    secondary: the read ends too soon, the base is clipped or inserted, or the read
-    has no such record.
+    secondary: the read ends too soon, the base is clipped or inserted, the read is
+    unmapped, or it has no record.
 ``parent_with_intron``
-    The read runs straight on, and the stretch between the two bases overlaps the
-    intron of the junction. The read holds the intron, or part of it. That is a read
-    of the gene itself, and its support for the junction comes from the alignment.
+    Bases of the intron are aligned between the two read bases, and no more of the
+    intron than the slack is skipped there. The read holds the intron, or the part of
+    it that it reaches. That is a read of the gene itself, and its support for the
+    junction comes from the alignment. For two records, the read must also run straight
+    on from one to the other.
 
-**What counts.** Every category but ``parent_with_intron`` counts as support. Only a
-read that is shown to hold the intron is left out, and what is unknown stays in. A
-molecule has the category of its records in the order above: one record that counts is
-enough, and a molecule is ``parent_with_intron`` only when every record of it for that
-junction is.
+The parent categories go by what the operations of the record cover, and not by the
+distance between the two ends alone. A record that deletes 60 bases of an exon and
+aligns a whole intron of 60 bases holds the intron. A record that skips the intron and
+inserts as many bases beside it has the distance of a read that runs straight on, and
+does not hold the intron: it is ``unclear``.
 
-**Slack.** ``slack`` genome bases (10 by default, the insertion allowance of the
-evidence stage) are allowed between "straight on" and what is found, and between the
-length of the intron and the jump. A junction whose intron is no longer than the slack
-cannot be judged this way, and its rows are ``unclear``. Such a junction is
-uninformative for the evidence stage as well.
+**What counts.** Every category but ``parent_with_intron`` counts as support
+(``supporting_molecules``). Only a read that is shown to hold the intron is left out,
+and what is unknown stays in. Beside that count the support table gives
+``resolved_molecules``, those that are ``elsewhere`` or ``parent_without_intron``, and
+``unresolved_molecules``, those that are ``unclear`` or ``not_aligned``, and says
+whether the resolved ones alone meet the minimum (``resolved_meets_min_support``). A
+junction that meets the minimum only with its unresolved molecules has not been shown
+to have that much support.
+
+A molecule has the category of its rows in the order above: one row that counts is
+enough, and a molecule is ``parent_with_intron`` only when every row of it for that
+junction is. The rows of a molecule are different parts of a read, or the two mates of
+a pair. A read that holds a copy and also the gene the copy came from has a row for
+each, and is judged by the part that gives the evidence.
+
+**Slack.** ``slack`` bases (10 by default, the insertion allowance of the evidence
+stage) are allowed between "straight on" and what is found, between the length of the
+intron and the jump, and in how much of the intron may be skipped or aligned. A
+junction whose intron is no longer than the slack cannot be judged this way, and its
+rows are ``unclear``. Such a junction is uninformative for the evidence stage as well.
 
 **Limits.** The genome records must be of the same reads: same read group, name, mate,
-and length. A base that several records align (two supplementary records that
-overlap) is looked at in each, and the row takes the first category of the order above
-that any pair of them gives. Secondary genome records are not used. A read of fewer
-bases than the probes need on both sides of a junction is ``not_aligned`` and counts,
-so for short reads the stage changes little unless ``probe`` is made smaller. A copy
-that lies inside the intron of its own parent would be ``parent_with_intron``.
+and length. The junction table must be the one the evidence was made with: the
+position of each junction in its transcript, its gene, and the length of its intron
+are compared, and a difference is an error. Secondary genome records are not used. A
+read of fewer bases than the probes need on both sides of a junction is ``not_aligned``
+and counts, so for short reads the stage changes little unless ``probe`` is made
+smaller. A copy that lies inside the intron of its own parent would be
+``parent_with_intron``. An aligned base is not thereby a matching base: the stage reads
+the operations of a record and not its sequence.
 """
 
 from __future__ import annotations
@@ -76,9 +117,17 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import NamedTuple
 
 from . import __version__
-from .cigar import parse_cigar, read_length, reference_positions
+from .cigar import (
+    alignment_pieces,
+    parse_cigar,
+    read_length,
+    reference_cover,
+    reference_length,
+    reference_positions,
+)
 from .errors import RetroDetectorError
 from .junction_evidence import MISSING_READ_NAME, SCHEMA_VERSION
 from .outputs import OutputSet
@@ -92,7 +141,8 @@ CATEGORIES = (
     "parent_with_intron",
 )
 NOT_COUNTED = "parent_with_intron"
-MOST_PLACES = 8  # places kept for one read base that several records align
+RESOLVED = ("elsewhere", "parent_without_intron")  # the read is shown to lack the intron here
+MOST_RECORDS = 8  # records looked at for the two read bases of one row
 PROBE_STEPS = (0, 1, 2, 3)  # tried in turn when a probe base is not aligned
 
 _OUTPUTS = {
@@ -135,6 +185,12 @@ ROW_COLUMNS = (
     "genome_before",
     "genome_after",
     "extra",
+    "records",
+    "record_before",
+    "record_after",
+    "intron_aligned",
+    "intron_skipped",
+    "explanations",
     "category",
 )
 SUPPORT_COLUMNS = (
@@ -147,7 +203,10 @@ SUPPORT_COLUMNS = (
     "molecules",
     *CATEGORIES,
     "supporting_molecules",
+    "resolved_molecules",
+    "unresolved_molecules",
     "meets_min_support",
+    "resolved_meets_min_support",
     "met_min_support_before",
 )
 
@@ -173,17 +232,23 @@ class GenomeEvidenceSummary:
     molecules: int = 0
     genome_records: int = 0
     genome_records_unmapped: int = 0
+    genome_records_unmapped_of_these_reads: int = 0
     genome_records_secondary: int = 0
     genome_records_of_other_reads: int = 0
     genome_records_of_another_length: int = 0
     genome_records_used: int = 0
     molecules_with_a_genome_record: int = 0
     rows_by_category: dict[str, int] = field(default_factory=dict)
+    rows_explained_by_one_record: int = 0
+    rows_explained_by_two_records: int = 0
+    rows_with_explanations_that_disagree: int = 0
+    rows_with_too_many_records: int = 0
     molecule_junctions_by_category: dict[str, int] = field(default_factory=dict)
     junctions_with_support_before: int = 0
     junctions_meeting_min_support_before: int = 0
     junctions_meeting_min_support: int = 0
     junctions_no_longer_meeting_min_support: int = 0
+    junctions_meeting_min_support_on_resolved_molecules: int = 0
     genes_meeting_min_support_before: int = 0
     genes_meeting_min_support: int = 0
 
@@ -202,36 +267,143 @@ def probes(before: int, after: int, distance: int, whole: int) -> tuple[int, int
     return first, second
 
 
-def category_of(
-    apart: int,
-    before: tuple[str, int],
-    after: tuple[str, int],
+class Found(NamedTuple):
+    """What one genome record shows for the two read bases of a row."""
+
+    record: int  # the number of the record in the input, counted from 1
+    contig: str
+    reverse: bool
+    before: int | None  # the genome position of each of the two read bases, if aligned
+    after: int | None
+    aligned: int  # bases of the intron with a read base between the two aligned to them
+    skipped: int  # bases of the intron in a deletion or a skip between the two
+
+
+def _beside_the_intron(extra: int, slack: int) -> str:
+    return "elsewhere" if abs(extra) <= slack else "unclear"
+
+
+def one_record(
+    apart: int, found: Found, contig: str, intron_start: int, intron_end: int, slack: int
+) -> tuple[str, int]:
+    """Category of a row that one genome record explains, and ``extra``.
+
+    The record aligns both read bases, which are ``apart`` bases apart in the read.
+    ``intron_start`` and ``intron_end`` are the first and last base of the annotated
+    intron on ``contig``.
+    """
+    low, high = sorted((found.before, found.after))
+    extra = high - low - apart
+    intron = intron_end - intron_start + 1
+    if intron <= slack:
+        return "unclear", extra
+    if found.contig != contig or high < intron_start or low > intron_end:
+        return _beside_the_intron(extra, slack), extra
+    around = low < intron_start and high > intron_end
+    if around and found.skipped >= intron - slack and abs(extra - intron) <= slack:
+        return "parent_without_intron", extra
+    if found.aligned >= 1 and found.skipped <= slack:
+        return "parent_with_intron", extra
+    return "unclear", extra
+
+
+def two_records(
+    pair: tuple[int, int],
+    first: Found,
+    second: Found,
     contig: str,
     intron_start: int,
     intron_end: int,
     slack: int,
 ) -> tuple[str, int | None]:
-    """Category of one pair of genome places for two read bases, and ``extra``.
+    """Category of a row that two genome records explain together, and ``extra``.
 
-    The two read bases are ``apart`` bases apart in the read. A place is a contig and a
-    position counted from 1. ``intron_start`` and ``intron_end`` are the first and last
-    base of the annotated intron. ``extra`` is None for two contigs.
+    ``pair`` are the two read bases as sequenced. ``first`` aligns the one before the
+    junction and ``second`` the one after it. ``extra`` is None for two contigs.
     """
-    if before[0] != after[0]:
+    if first.contig != second.contig:
         return "unclear", None
-    low, high = sorted((before[1], after[1]))
-    extra = high - low - apart
+    low, high = sorted((first.before, second.after))
+    extra = high - low - abs(pair[1] - pair[0])
     intron = intron_end - intron_start + 1
-    if intron <= slack:
+    if intron <= slack or first.reverse != second.reverse:
         return "unclear", extra
-    at_parent = before[0] == contig
-    if at_parent and low < intron_start and high > intron_end and abs(extra - intron) <= slack:
+    # in a record of the forward strand a later read base lies further on in the genome
+    rising = (pair[1] > pair[0]) != first.reverse
+    if first.before == second.after or (second.after > first.before) != rising:
+        return "unclear", extra
+    aligned = first.aligned + second.aligned
+    skipped = first.skipped + second.skipped
+    if first.contig != contig or high < intron_start or low > intron_end:
+        return _beside_the_intron(extra, slack), extra
+    around = low < intron_start and high > intron_end
+    if around and aligned <= slack and abs(extra - intron) <= slack:
         return "parent_without_intron", extra
-    if abs(extra) > slack:
-        return "unclear", extra
-    if at_parent and low <= intron_end and high >= intron_start:
+    if abs(extra) <= slack and aligned >= 1 and skipped <= slack:
         return "parent_with_intron", extra
-    return "elsewhere", extra
+    return "unclear", extra
+
+
+class Explained(NamedTuple):
+    """The category of one evidence row and what it rests on."""
+
+    category: str
+    pair: tuple[int, int] | None = None
+    first: Found | None = None
+    second: Found | None = None
+    extra: int | None = None
+    explanations: int = 0
+    disagree: bool = False
+    too_many: bool = False
+
+
+def explain(
+    pairs: list[tuple[int, int]],
+    records_of: dict[tuple[int, int], list[Found]],
+    too_many: set[tuple[int, int]],
+    contig: str,
+    intron_start: int,
+    intron_end: int,
+    slack: int,
+) -> Explained:
+    """The category of one evidence row from the genome records of its read.
+
+    ``pairs`` are the pairs of read bases to try, nearest first. ``records_of`` gives,
+    for a pair, what each genome record shows that aligns at least one of the two.
+    ``too_many`` names the pairs with more such records than are looked at.
+    """
+    intron = (contig, intron_start, intron_end, slack)
+
+    def settled(pair: tuple[int, int], found: list[tuple[str, int | None, Found, Found]]):
+        if pair in too_many:
+            return Explained("unclear", pair, too_many=True)
+        found.sort(key=lambda one: (one[2].record, one[3].record))
+        names = {one[0] for one in found}
+        name, extra, first, second = found[0]
+        if len(names) > 1:
+            return Explained("unclear", pair, first, second, extra, len(found), disagree=True)
+        return Explained(name, pair, first, second, extra, len(found))
+
+    # one record that aligns both bases, at the nearest distance that has one
+    for pair in pairs:
+        whole = [one for one in records_of.get(pair, ()) if None not in (one.before, one.after)]
+        if whole or pair in too_many:
+            apart = abs(pair[1] - pair[0])
+            return settled(pair, [(*one_record(apart, one, *intron), one, one) for one in whole])
+    # two records, each with one of the two bases
+    for pair in pairs:
+        firsts = [one for one in records_of.get(pair, ()) if one.before is not None]
+        seconds = [one for one in records_of.get(pair, ()) if one.after is not None]
+        if firsts and seconds:
+            return settled(
+                pair,
+                [
+                    (*two_records(pair, first, second, *intron), first, second)
+                    for first in firsts
+                    for second in seconds
+                ],
+            )
+    return Explained("not_aligned")
 
 
 def _mate(flag: int) -> int:
@@ -251,7 +423,17 @@ def _probes_of(row: dict[str, str], probe: int) -> list[tuple[int, int]]:
     return [pair for pair in pairs if pair is not None]
 
 
-def _load_junctions(path: Path) -> dict[tuple[str, str], tuple[str, int, int]]:
+class Intron(NamedTuple):
+    """Where the intron of a junction lies, and what else the junction table says of it."""
+
+    contig: str
+    start: int
+    end: int
+    gene_id: str | None
+    junction_position: str | None
+
+
+def _load_junctions(path: Path) -> dict[tuple[str, str], Intron]:
     with open(path, newline="") as handle:
         reader = csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE)
         missing = [name for name in _JUNCTION_COLUMNS if name not in (reader.fieldnames or ())]
@@ -261,17 +443,49 @@ def _load_junctions(path: Path) -> dict[tuple[str, str], tuple[str, int, int]]:
                 "where each intron lies in the genome, as the table written by "
                 "'retrodetector prepare-annotation' does."
             )
-        introns = {}
+        introns: dict[tuple[str, str], Intron] = {}
         for row in reader:
+            name = f"{row['transcript_id']} junction {row['junction_index']}"
             try:
                 start, end = int(row["intron_start"]), int(row["intron_end"])
             except ValueError:
                 raise GenomeEvidenceError(
-                    f"{path}: intron_start and intron_end of {row['transcript_id']} junction "
-                    f"{row['junction_index']} must be integers"
+                    f"{path}: intron_start and intron_end of {name} must be integers"
                 ) from None
-            introns[(row["transcript_id"], row["junction_index"])] = (row["contig"], start, end)
+            if start > end:
+                raise GenomeEvidenceError(f"{path}: the intron of {name} ends before it starts")
+            if row.get("intron_length") not in (None, "", str(end - start + 1)):
+                raise GenomeEvidenceError(
+                    f"{path}: intron_length of {name} is {row['intron_length']}, and "
+                    f"intron_start to intron_end are {end - start + 1} bases"
+                )
+            intron = Intron(
+                row["contig"], start, end, row.get("gene_id"), row.get("junction_position")
+            )
+            where = (row["transcript_id"], row["junction_index"])
+            if introns.setdefault(where, intron) != intron:
+                raise GenomeEvidenceError(f"{path}: {name} is listed twice, with different values")
     return introns
+
+
+def _same_annotation(row: dict[str, str], intron: Intron, evidence: Path, table: Path) -> None:
+    """Stop when an evidence row and the junction table do not describe one junction."""
+    differing = []
+    if intron.junction_position not in (None, row["junction_position"]):
+        differing.append(
+            f"junction_position is {row['junction_position']} and {intron.junction_position}"
+        )
+    if intron.gene_id not in (None, row["gene_id"]):
+        differing.append(f"gene_id is {row['gene_id']} and {intron.gene_id}")
+    length = str(intron.end - intron.start + 1)
+    if row["intron_length"] not in ("", length):
+        differing.append(f"the intron has {row['intron_length']} and {length} bases")
+    if differing:
+        raise GenomeEvidenceError(
+            f"{row['transcript_id']} junction {row['junction_index']} differs between "
+            f"{evidence} and {table}: {'; '.join(differing)}. The junction table must be "
+            "the one the evidence was made with."
+        )
 
 
 def _load_evidence(path: Path) -> list[dict[str, str]]:
@@ -327,9 +541,12 @@ def write_genome_evidence(
         introns = _load_junctions(Path(junction_table))
         evidence = _load_evidence(Path(evidence_table))
         summary.evidence_rows = len(evidence)
-        # the read bases to look up, by read: read group, read name, and mate
-        wanted: dict[tuple[str, str, int], set[int]] = defaultdict(set)
+        # what to look up, by read (read group, read name, and mate): the pairs of read
+        # bases of each of its rows, with the junction they are asked for
+        wanted: dict[tuple[str, str, int], set[tuple[tuple[int, int], tuple[str, str]]]]
+        wanted = defaultdict(set)
         lengths: dict[tuple[str, str, int], int] = {}
+        checked: set[tuple[str, str]] = set()
         for row in evidence:
             where = (row["transcript_id"], row["junction_index"])
             if where not in introns:
@@ -337,16 +554,21 @@ def write_genome_evidence(
                     f"{evidence_table}: {where[0]} junction {where[1]} is not in "
                     f"{junction_table}. The two tables must be of the same annotation."
                 )
+            if where not in checked:
+                _same_annotation(row, introns[where], Path(evidence_table), Path(junction_table))
+                checked.add(where)
             if row["read_name"] == MISSING_READ_NAME:
                 summary.evidence_rows_without_read_name += 1
                 continue
             molecule = (row["read_group"], row["read_name"], int(row["mate"]))
             lengths[molecule] = int(row["read_length"])
             for pair in _probes_of(row, probe):
-                wanted[molecule].update(pair)
+                wanted[molecule].add((pair, where))
         summary.molecules = len({molecule[:2] for molecule in lengths})
-        # where each of those read bases lies in the genome
-        places: dict[tuple[tuple[str, str, int], int], list[tuple[str, int]]] = defaultdict(list)
+        # what each genome record of those reads shows for each of those pairs
+        shown: dict[tuple, list[Found]] = defaultdict(list)
+        too_many: set[tuple] = set()
+        named: set[tuple[str, str, int]] = set()
         seen: set[tuple[str, str, int]] = set()
         for line in genome_sam_lines:
             if line.startswith("@") or not line.strip():
@@ -365,14 +587,18 @@ def write_genome_evidence(
                 raise GenomeEvidenceError(
                     f"genome alignment record {number}: FLAG and POS must be integers"
                 ) from None
+            read_group = next((tag[5:] for tag in columns[11:] if tag.startswith("RG:Z:")), "")
+            molecule = (read_group, columns[0], _mate(flag))
             if flag & 0x4 or columns[5] == "*":
+                # a read of the evidence that is not aligned is still one of these reads
                 summary.genome_records_unmapped += 1
+                if molecule in lengths:
+                    summary.genome_records_unmapped_of_these_reads += 1
+                    named.add(molecule)
                 continue
             if flag & 0x100:
                 summary.genome_records_secondary += 1
                 continue
-            read_group = next((tag[5:] for tag in columns[11:] if tag.startswith("RG:Z:")), "")
-            molecule = (read_group, columns[0], _mate(flag))
             if molecule not in lengths:
                 summary.genome_records_of_other_reads += 1
                 continue
@@ -388,15 +614,35 @@ def write_genome_evidence(
             summary.genome_records_used += 1
             seen.add(molecule)
             reverse = bool(flag & 0x10)
-            # a position in the read as sequenced, as an index into the record
-            index_of = {(whole - base if reverse else base - 1): base for base in wanted[molecule]}
-            found = reference_positions(operations, position, sorted(index_of))
-            for index, reference in found.items():
-                here = places[(molecule, index_of[index])]
-                if len(here) < MOST_PLACES:
-                    here.append((columns[2], reference))
+            last = position + reference_length(operations) - 1
+
+            def index(base: int, whole: int = whole, reverse: bool = reverse) -> int:
+                # a position in the read as sequenced, as an index into the record
+                return whole - base if reverse else base - 1
+
+            bases = {base for pair, _ in wanted[molecule] for base in pair}
+            found = reference_positions(operations, position, sorted(map(index, bases)))
+            pieces = None
+            for pair, where in wanted[molecule]:
+                before, after = (found.get(index(base)) for base in pair)
+                if before is None and after is None:
+                    continue
+                key = (molecule, pair, where)
+                if len(shown[key]) == MOST_RECORDS:
+                    too_many.add(key)
+                    continue
+                intron = introns[where]
+                aligned = skipped = 0
+                if columns[2] == intron.contig and position <= intron.end and last >= intron.start:
+                    if pieces is None:
+                        pieces = alignment_pieces(operations, position)
+                    low, high = sorted(map(index, pair))
+                    aligned, skipped = reference_cover(pieces, low, high, intron.start, intron.end)
+                shown[key].append(
+                    Found(number, columns[2], reverse, before, after, aligned, skipped)
+                )
         summary.molecules_with_a_genome_record = len({molecule[:2] for molecule in seen})
-        if summary.molecules and not seen:
+        if summary.molecules and not (seen or named):
             raise GenomeEvidenceError(
                 f"none of the {summary.genome_records} genome alignment records is of a read "
                 f"in {evidence_table}. The genome alignments must be of the same reads, with "
@@ -412,36 +658,46 @@ def write_genome_evidence(
         for row in evidence:
             where = (row["transcript_id"], row["junction_index"])
             about.setdefault(where, row)
-            contig, start, end = introns[where]
+            intron = introns[where]
             if row["read_name"] == MISSING_READ_NAME:
                 continue
             molecule = (row["read_group"], row["read_name"], int(row["mate"]))
-            found: tuple[int, tuple[int, int] | None, tuple, tuple, int | None] | None = None
-            for pair in _probes_of(row, probe):
-                sides = [places.get((molecule, base), []) for base in pair]
-                if not (sides[0] and sides[1]):
-                    continue
-                apart = abs(pair[1] - pair[0])
-                for first in sides[0]:
-                    for second in sides[1]:
-                        name, extra = category_of(apart, first, second, contig, start, end, slack)
-                        rank = CATEGORIES.index(name)
-                        if found is None or rank < found[0]:
-                            found = (rank, pair, first, second, extra)
-                break
-            if found is None:
-                found = (CATEGORIES.index("not_aligned"), None, None, None, None)
-            rank, pair, first, second, extra = found
-            category = CATEGORIES[rank]
-            rows_by[category] += 1
+            pairs = _probes_of(row, probe)
+            result = explain(
+                pairs,
+                {pair: shown[(molecule, pair, where)] for pair in pairs},
+                {pair for pair in pairs if (molecule, pair, where) in too_many},
+                intron.contig,
+                intron.start,
+                intron.end,
+                slack,
+            )
+            rank = CATEGORIES.index(result.category)
+            rows_by[result.category] += 1
+            summary.rows_with_explanations_that_disagree += result.disagree
+            summary.rows_with_too_many_records += result.too_many
             best[where][molecule[:2]] = min(best[where].get(molecule[:2], len(CATEGORIES)), rank)
             values = [row[column] for column in ROW_COLUMNS[:10]]
-            values += [contig, str(start), str(end)]
-            values += [".", "."] if pair is None else [str(pair[0]), str(pair[1])]
-            values += [
-                "." if place is None else f"{place[0]}:{place[1]}" for place in (first, second)
-            ]
-            values += ["." if extra is None else str(extra), category]
+            values += [intron.contig, str(intron.start), str(intron.end)]
+            values += [".", "."] if result.pair is None else [str(base) for base in result.pair]
+            first, second = result.first, result.second
+            if first is None or second is None:
+                values += ["."] * 8
+            else:
+                together = first.record == second.record
+                summary.rows_explained_by_one_record += together
+                summary.rows_explained_by_two_records += not together
+                values += [
+                    f"{first.contig}:{first.before}",
+                    f"{second.contig}:{second.after}",
+                    "." if result.extra is None else str(result.extra),
+                    "1" if together else "2",
+                    str(first.record),
+                    str(second.record),
+                    str(first.aligned if together else first.aligned + second.aligned),
+                    str(first.skipped if together else first.skipped + second.skipped),
+                ]
+            values += [str(result.explanations), result.category]
             handles["rows"].write("\t".join(values) + "\n")
         summary.rows_by_category = {name: rows_by[name] for name in CATEGORIES}
         molecules_by = Counter()
@@ -454,13 +710,16 @@ def write_genome_evidence(
             molecules_by.update(counts)
             total = sum(counts.values())
             counted = total - counts[NOT_COUNTED]
+            resolved = sum(counts[name] for name in RESOLVED)
             informative = row["junction_informative"] != "no" or count_uninformative
             before = total >= min_support and informative
             meets = counted >= min_support and informative
+            on_resolved = resolved >= min_support and informative
             summary.junctions_with_support_before += 1
             summary.junctions_meeting_min_support_before += before
             summary.junctions_meeting_min_support += meets
             summary.junctions_no_longer_meeting_min_support += before and not meets
+            summary.junctions_meeting_min_support_on_resolved_molecules += on_resolved
             if before:
                 genes_before.add(row["gene_id"])
             if meets:
@@ -468,7 +727,8 @@ def write_genome_evidence(
             values = [row[column] for column in SUPPORT_COLUMNS[:4]]
             values += [row["intron_length"], row["junction_informative"], str(total)]
             values += [str(counts[name]) for name in CATEGORIES]
-            values += [str(counted), "yes" if meets else "no", "yes" if before else "no"]
+            values += [str(counted), str(resolved), str(counted - resolved)]
+            values += ["yes" if flag else "no" for flag in (meets, on_resolved, before)]
             handles["support"].write("\t".join(values) + "\n")
         summary.molecule_junctions_by_category = {name: molecules_by[name] for name in CATEGORIES}
         summary.genes_meeting_min_support_before = len(genes_before)

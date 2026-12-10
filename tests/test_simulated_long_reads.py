@@ -511,9 +511,9 @@ def test_the_published_rules_for_parent_reads():
         present = totals[(scenario, "present")]
         assert (present["spanning"], present["spanning_counted"]) == (spanning, counted)
         assert present["not_spanning_counted"] == 120
-        assert present["junctions_called_only_by_them"] == 3
+        assert present["junctions_whose_call_needs_them"] == 3
         # 16 bases on each side still let two such junctions be called
-        assert totals[(scenario, "reach_16")]["junctions_called_only_by_them"] == 2
+        assert totals[(scenario, "reach_16")]["junctions_whose_call_needs_them"] == 2
         assert totals[(scenario, "reach_25")]["not_spanning_counted"] == 0
         assert totals[(scenario, "reach_25")]["spanning_counted"] < counted
         for preset in ("map-ont", "map-hifi"):

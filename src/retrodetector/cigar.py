@@ -7,6 +7,7 @@ the codes of the SAM specification: M, I, D, N, S, H, P, =, and X.
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
 from dataclasses import dataclass
 
 Operation = tuple[int, str]
@@ -131,6 +132,62 @@ def reference_positions(
                 index = next(wanted, None)
             read += length
     return found
+
+
+Piece = tuple[int, int, int, bool]
+
+
+def alignment_pieces(operations: tuple[Operation, ...], position: int) -> list[Piece]:
+    """The stretches of reference that an alignment covers, in the order of the record.
+
+    Each piece is ``(read index, reference position, length, aligned)``. An aligned
+    piece places ``length`` read bases, from the read index on, against as many
+    reference bases. A piece that is not aligned is a deletion or a skip: ``length``
+    reference bases that have no read base, lying directly before the read base with
+    that index. Read indices are counted as in ``read_bases_at``.
+    """
+    pieces = []
+    reference = position
+    read = 0
+    for length, code in operations:
+        if code in ALIGNED:
+            pieces.append((read, reference, length, True))
+            reference += length
+            read += length
+        elif code in REFERENCE_CONSUMING:
+            pieces.append((read, reference, length, False))
+            reference += length
+        elif code in READ_CONSUMING or code == "H":
+            read += length
+    return pieces
+
+
+def _read_end(piece: Piece) -> int:
+    return piece[0] + piece[2] if piece[3] else piece[0]
+
+
+def reference_cover(
+    pieces: list[Piece], first: int, last: int, start: int, end: int
+) -> tuple[int, int]:
+    """How much of a stretch of reference some read bases of a record hold.
+
+    The read bases are those with an index from ``first`` to ``last``, and the stretch
+    runs from ``start`` to ``end``. The first value is the number of its bases that have
+    one of those read bases aligned to them. The second is the number of its bases in a
+    deletion or a skip that lies between two of those read bases.
+    """
+    aligned = skipped = 0
+    for index in range(bisect_right(pieces, first, key=_read_end), len(pieces)):
+        read, reference, length, is_aligned = pieces[index]
+        if read > last:
+            break
+        if is_aligned:
+            low = reference + max(first - read, 0)
+            high = reference + min(last - read, length - 1)
+            aligned += max(0, min(high, end) - max(low, start) + 1)
+        elif first < read:
+            skipped += max(0, min(reference + length - 1, end) - max(reference, start) + 1)
+    return aligned, skipped
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,40 @@
+Second library of transposable-element sequences for step I of run 005: the set that FlyBase distributes
+
+Source: FlyBase, the canonical set of transposon sequences, file transposon_sequence_set.fa.gz
+How it came here: the FlyBase download server does not serve scripted requests from the cluster
+    (introns/library.txt). Rhyker downloaded the file with a browser on 2026-12-09 and put it on scratch
+    at 19:41 local time. I moved it, unchanged, to introns/flybase-source/. I did not see the address
+    or the name of the FlyBase release it was taken from, so neither is recorded here.
+Downloaded file: 244,407 bytes
+    SHA-256 eaef0f2f782108a78395c5eff12381d0b11373c60a9b8a294cad6e2f5e56c6fd
+    MD5 c448fcf0cb5f43d10c7b6b63e4627aeb
+    The gzip header names transposon_sequence_set.fa, last modified 2026-08-31.
+
+The library used (TE): introns/library.flybase.fa, the downloaded file uncompressed and nothing else
+    Sequences: 180
+    Bases: 798,364 (longest record 13,424, shortest 227)
+    SHA-256 8dff7f6c25b357d64184f232eff7e533058492ca7b118a06dac7d54bce13a922
+    Letters: A, C, G, T, N, and eight other IUPAC codes.
+
+Which version it is: the file is byte for byte current/transposon_sequence_set.fa of
+    https://github.com/bergmanlab/drosophila-transposons at commit
+    9b28cdbe9d2b3ef895df37f8495b33104677e516 (2022-07-11), fetched on 2026-12-09 into
+    introns/bergman-source/. The readme of that repository calls it version 10.2 of 8 August 2021,
+    under CC0 1.0. That readme also says FlyBase stopped at version 9.42 of 2009. The file
+    downloaded from FlyBase on 2026-12-09 is version 10.2, so that sentence looks out of date.
+    The repository's D_mel_transposon_sequence_set.fa holds 127 of the 180 sequences, the same
+    sequences under family names.
+
+What a reader of the tables needs to know about this library:
+    - Each record is named by its FlyBase identifier (FBte...). introns/flybase/library.records.tsv
+      gives the name, type, subtype, and source of each record from the GFF file of the repository,
+      and the header of the same sequence in the D. melanogaster file. 8 records have no line in the
+      GFF file.
+    - An LTR retrotransposon is one record, with its terminal repeats joined to the internal part.
+      That is the difference to the Dfam library that matters for step I.
+    - 53 of the 180 records are of 22 other Drosophila species. None was left out.
+
+Run: job 41653727 (hpc/scripts/stepI_flybase.sbatch), the two library commands of step I for the three
+    lists, with the introns that the main job wrote. Output: introns/flybase/NAME.a4.at_ref.elements.paf
+    and .tsv. A first submission, 41653720, ended in my helper flybase_records.py, which had assumed
+    that every record has a line in the GFF file. No alignment had been run by then.

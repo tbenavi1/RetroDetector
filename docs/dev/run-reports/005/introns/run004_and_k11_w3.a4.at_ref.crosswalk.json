@@ -1,0 +1,27 @@
+{
+  "old": "/scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/alleles/a4.at_ref.alleles.tsv",
+  "new": "alleles/k11_w3/a4.at_ref.alleles.tsv",
+  "state": "with_introns",
+  "old_places_in_the_state": 31,
+  "new_places_in_the_state_not_set_aside": 31,
+  "lines_by_category": {
+    "retained": 31,
+    "regrouped": 0,
+    "lost": 0,
+    "new": 0
+  },
+  "old_places_by_category_and_in_the_state_now": {
+    "retained": {
+      "yes": 31,
+      "no": 0
+    },
+    "regrouped": {
+      "yes": 0,
+      "no": 0
+    },
+    "lost": {
+      "yes": 0,
+      "no": 0
+    }
+  }
+}

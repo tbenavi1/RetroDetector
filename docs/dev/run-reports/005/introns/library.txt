@@ -1,0 +1,40 @@
+Library of transposable-element sequences for step I of run 005
+
+Source: Dfam, the curated families (DF records), file Dfam-curated_only-1.embl.gz
+Release: Dfam_4.0, dated 2026-05-22 in the header of the file
+Address: https://www.dfam.org/releases/current/families/Dfam-curated_only-1.embl.gz
+    ("current" and "Dfam_4.0" carry the same date in the listing of https://www.dfam.org/releases/)
+Date of download: 2026-12-09T16:57:22-07:00
+Downloaded file: 30,902,108 bytes, 30,646 records
+    MD5 bdb4c9d69c9f287c32c1a219d75c5c12, the same as in Dfam-curated_only-1.embl.gz.md5 of the same directory
+    SHA-256 d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54
+License of the file, from its header: CC0 1.0
+
+The library used (TE): introns/library.dfam_drosophila.fa
+    Made by hpc/scripts/dfam_drosophila.py from the downloaded file: every record that names the genus
+    Drosophila in its OS lines (the taxon of the family) or its OC lines (the lineage above it).
+    Sequences: 387
+    Bases: 1,152,773 (longest record 15,681)
+    SHA-256 7998fca73e83234a195bb32735efe05309b08e7d14d8097e4cf25242c1036bd5
+    Taxa of the 387 records: melanogaster subgroup 367, Drosophila melanogaster 7, Drosophila 7,
+    Drosophila yakuba 3, Drosophila ananassae 1, two records with several species that include
+    Drosophila melanogaster 2.
+    introns/library.records.tsv lists each record: name, accession, version, length, taxa, keywords, description.
+
+What a reader of the tables of step I needs to know about this library:
+    - Dfam holds an LTR retrotransposon as two records, the internal part (NAME_I) and the long terminal
+      repeat (NAME_LTR). Examples: Copia_I 4,593 bases and Copia_LTR 276; DM412_I 6,541 and DM412B_LTR 481.
+      A whole copy of such an element in the genome is therefore not covered by one record.
+    - The Drosophila records include satellites, an rRNA gene, and records of unknown kind. None was left out.
+    - 7 curated records of Dfam are assigned to a clade above the genus (Metazoa 5, Protostomia 2) and are
+      not in the library.
+
+Why not FlyBase, which the specification names first: on 2026-12-09 the FlyBase download server did not
+serve scripted requests from the cluster. https://s3ftp.flybase.org/releases/current/precomputed_files/transposons/
+answered HTTP 202 with an empty body (a challenge for browsers), ftp://ftp.flybase.net timed out,
+http://ftp.flybase.net answered 403, and https://ftp.flybase.net failed in the TLS handshake. I did not try to get
+around the challenge.
+
+Added after the main job, 2026-12-09 evening: Rhyker downloaded the FlyBase set with a browser, and the
+two library commands of step I were run again with it. See introns/flybase/library.txt. The tables made
+with the Dfam library above are unchanged.

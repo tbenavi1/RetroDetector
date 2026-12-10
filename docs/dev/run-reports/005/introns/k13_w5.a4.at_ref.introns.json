@@ -1,0 +1,19 @@
+{
+  "alleles": "alleles/k13_w5/a4.at_ref.alleles.tsv",
+  "legacy": false,
+  "places": 32,
+  "introns": 33,
+  "links": 47,
+  "links_by_match": {
+    "annotated": 45,
+    "shifted": 2,
+    "elsewhere": 0
+  },
+  "introns_by_match": {
+    "annotated": 31,
+    "shifted": 2
+  },
+  "places_by_note": {
+    ".": 32
+  }
+}

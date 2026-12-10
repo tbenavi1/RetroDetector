@@ -1,0 +1,17 @@
+path	bytes	sha256
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa	145657746	4e14dbd8ea213a19ebf27057ab62a57ca83951e79ae0c2501ae4c460b7c3d415
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.ref.bam	13786528	7d4f852ca201b51a97e677b11f6d46bb97a9c94a8b03dbfda57c6a5dfedcb3a6
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.ref.bam	6765444	d6a1def9a2606411937decb1df7d44d4f82847b663b179e8838bd72cd532cf20
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa	170685809	082d0fd6b2b8304c38a1e9d13b0edde2b637a4c97c2baf78d1da95252fc0e8c1
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.iso1.bam	16771278	501c69bdbf91016a8f06259502cd2ca8330c06a6bbc95856f48aac5784a6bf07
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.iso1.bam	9822278	426ec502ff650cdae6273c54122b5d66f611972b7e160ef514855367a5d73af3
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa	172393178	e2eda9c91c02b765190d066ba24fd68e761003df2991324cff6e936f97c27a38
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4.bam	17797298	eb06c42c2297ed8d03a882a421ff66d528ffc8f4cde41c2172dd65d68f622298
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4.bam	10806383	9db96c913398a3b20381d068b7cb0684fc2ec367d68f2c2ad5a2175b6c362c75
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa	145940863	34e801a5d6e7eb8f111f38d755350f832fed56fbe4d0275d3615e53c564d417a
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4old.bam	14621394	2682144fcc9b1d28c62c992240675d0c942b626d2922da100a6790f87cbf1601
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4old.bam	9736109	f6149017defba02bb4b21defe4e8d056f78ac62c4fb603615761ec81b9e3c69c
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/rows/k11_w3.ref.junctions.tsv	33486864	32b2b16842e3b7b5bef5dc369363d11b4268d148797b3ffcbf66ad3edf1a729e
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/ann/fly/fly.multiexon.fa	90610944	a305d50913c533000e35732a846e0b3f216497719cc9efc7cfde89c0dff8c19c
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/ann/fly/fly.junctions.tsv	10500253	0a5100c8c0de966d2235444974fe0d15745cdd3ab29b7e8f0056b55afbb14da0
+/scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz	7472346	3eb27f65bb48208006ffc4e5d556dfb6a5e4df37b6e340985bb476d75b57f8aa

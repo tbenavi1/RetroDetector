@@ -1,0 +1,92 @@
+{
+  "places": 13,
+  "close_up": {
+    "without_intron": 1,
+    "with_intron": 0,
+    "other_rows": 0,
+    "rows_elsewhere_only": 2,
+    "no_row": 10
+  },
+  "junctions": 45,
+  "junctions_by_close_up": {
+    "without_intron": 2,
+    "with_intron": 0,
+    "other_rows": 0,
+    "rows_elsewhere_only": 3,
+    "no_row": 40
+  },
+  "junctions_by_original_and_close_up": {
+    "flank_identity": {
+      "without_intron": 2,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 1
+    },
+    "flank_not_aligned": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 2
+    },
+    "alignment_beside_the_place": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 7
+    },
+    "junction_aligned_outside_the_flanks": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 1,
+      "no_row": 3
+    },
+    "no_alignment_between_the_flanks": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 2,
+      "no_row": 27
+    }
+  },
+  "places_by_the_furthest_original_and_close_up": {
+    "flank_identity": {
+      "without_intron": 1,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 1
+    },
+    "flank_not_aligned": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 1
+    },
+    "alignment_beside_the_place": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 2
+    },
+    "junction_aligned_outside_the_flanks": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 1,
+      "no_row": 2
+    },
+    "no_alignment_between_the_flanks": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 1,
+      "no_row": 4
+    }
+  }
+}

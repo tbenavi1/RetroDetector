@@ -1,0 +1,88 @@
+TE=[/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa] STEPS=[A B C D E F G H I]
+/scratch/rranallo-benavidez/retrodetector-work/run005/env/bin/minimap2
+/scratch/rranallo-benavidez/retrodetector-work/run005/tools/bin/samtools
+/scratch/rranallo-benavidez/retrodetector-work/run005/env/bin/python
+2.31-r1302
+samtools 1.16.1
+-rw-r--r-- 1 rranallo-benavidez domain users 1182378 Dec  9 16:59 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa
+===== step A starts 2026-12-09T17:30:21-07:00 =====
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.ref.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.ref.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.iso1.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.iso1.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4old.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4old.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/rows/k11_w3.ref.junctions.tsv same
+===== step A ended, 2 seconds =====
+===== step B starts 2026-12-09T17:30:23-07:00 =====
+/scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz: OK
+transcripts same
+junction table same in its first nine columns
+gene_id	transcript_id	junction_index	junction_position	contig	strand	intron_start	intron_end	intron_length	left_exon_length	right_exon_length
+===== step B ended, 7 seconds =====
+===== step C starts 2026-12-09T17:30:31-07:00 =====
+k11_w3 ref same rows as run 004
+   set aside: 664 junctions, 384 rows, unknown: 0
+   rows not set aside: {'intron_like': 161769, 'no_intron': 2430, 'other_gap': 1889}
+k11_w3 iso1 same rows as run 004
+   set aside: 664 junctions, 383 rows, unknown: 0
+   rows not set aside: {'intron_like': 169391, 'no_intron': 4167, 'other_gap': 3226}
+k11_w3 a4 same rows as run 004
+   set aside: 664 junctions, 392 rows, unknown: 0
+   rows not set aside: {'intron_like': 172464, 'no_intron': 4257, 'other_gap': 5536}
+k11_w3 a4old same rows as run 004
+   set aside: 664 junctions, 393 rows, unknown: 0
+   rows not set aside: {'intron_like': 161908, 'no_intron': 3972, 'other_gap': 4127}
+k13_w5 ref same rows as run 004
+   set aside: 664 junctions, 366 rows, unknown: 0
+   rows not set aside: {'intron_like': 160990, 'no_intron': 1900, 'other_gap': 1390}
+k13_w5 iso1 same rows as run 004
+   set aside: 664 junctions, 364 rows, unknown: 0
+   rows not set aside: {'intron_like': 164658, 'no_intron': 3680, 'other_gap': 2340}
+k13_w5 a4 same rows as run 004
+   set aside: 664 junctions, 376 rows, unknown: 0
+   rows not set aside: {'intron_like': 161552, 'no_intron': 3807, 'other_gap': 3890}
+k13_w5 a4old same rows as run 004
+   set aside: 664 junctions, 376 rows, unknown: 0
+   rows not set aside: {'intron_like': 161520, 'no_intron': 3410, 'other_gap': 3704}
+===== step C ended, 240 seconds =====
+===== step D starts 2026-12-09T17:34:31-07:00 =====
+===== step D ended, 11 seconds =====
+===== step E starts 2026-12-09T17:34:42-07:00 =====
+953 places, 63 of them set aside, 1854 flanks written
+1693 places, 62 of them set aside, 3375 flanks written
+1680 places, 64 of them set aside, 3348 flanks written
+1369 places, 64 of them set aside, 2716 flanks written
+k11_w3 flank alignments: 73 seconds, 16 threads
+793 places, 63 of them set aside, 1537 flanks written
+1573 places, 62 of them set aside, 3135 flanks written
+1571 places, 64 of them set aside, 3130 flanks written
+1251 places, 64 of them set aside, 2481 flanks written
+k13_w5 flank alignments: 72 seconds, 16 threads
+===== step E ended, 306 seconds =====
+===== step F starts 2026-12-09T17:39:49-07:00 =====
+===== step F ended, 48 seconds =====
+===== step G starts 2026-12-09T17:40:37-07:00 =====
+===== step G ended, 15 seconds =====
+===== step H starts 2026-12-09T17:40:52-07:00 =====
+25 places, 44 transcripts
+20 places, 44 transcripts
+17 places, 33 transcripts
+18 places, 27 transcripts
+16 places, 34 transcripts
+13 places, 33 transcripts
+7 places, 8 transcripts
+6 places, 9 transcripts
+===== step H ended, 36 seconds =====
+===== step I starts 2026-12-09T17:41:28-07:00 =====
+query	length	covered_bases	covered	targets	best_target	best_target_covered_bases	best_target_covered	covered_90_by_one_target	best_target_spanned_bases	best_target_spanned	best_target_identity	best_target_identity_with_gaps	widest_target	widest_target_spanned_bases	widest_target_spanned	spanned_90_by_one_target	other_targets
+with_300_more	1500	1200	0.8000	1	element	1200	0.8000	no	1500	1.0000	1.0000	0.8000	element	1500	1.0000	yes	.
+===== step I ended, 6 seconds =====
+2026-12-09T17:41:35-07:00
+MAIN_DONE

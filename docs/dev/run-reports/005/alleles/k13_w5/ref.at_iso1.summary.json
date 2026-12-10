@@ -1,0 +1,49 @@
+{
+  "places": 793,
+  "states": {
+    "occupied": 239,
+    "empty": 0,
+    "with_introns": 0,
+    "unresolved": 4,
+    "unknown": 550
+  },
+  "places_set_aside": 63,
+  "states_not_set_aside": {
+    "occupied": 185,
+    "empty": 0,
+    "with_introns": 0,
+    "unresolved": 4,
+    "unknown": 541
+  },
+  "reasons": {
+    "unknown:left_flank_at_contig_end": 27,
+    "unknown:left_flank_not_placed": 1,
+    "unknown:left_flank_not_placed_in_source": 32,
+    "unknown:left_flank_not_unique": 10,
+    "unknown:left_flank_not_unique_in_source": 355,
+    "unknown:left_flank_with_gap": 3,
+    "unknown:right_flank_at_contig_end": 2,
+    "unknown:right_flank_not_placed_in_source": 30,
+    "unknown:right_flank_not_unique": 8,
+    "unknown:right_flank_not_unique_in_source": 81,
+    "unknown:right_flank_with_gap": 1,
+    "unresolved:junctions_with_and_without_introns_in_other": 2,
+    "unresolved:sequence_in_other_without_junction_rows": 2
+  },
+  "settings": {
+    "min_placed": 200,
+    "max_inner_clip": 20,
+    "min_identity": 0.9,
+    "rival_share": 0.5,
+    "rival_identity": 0.8,
+    "same_tolerance": 30,
+    "max_extra": 200,
+    "max_overhang": 100,
+    "min_length": 60,
+    "word": 15,
+    "min_shared": 0.5,
+    "max_shared_empty": 0.1,
+    "min_explained": 0.8,
+    "same_score": 10
+  }
+}

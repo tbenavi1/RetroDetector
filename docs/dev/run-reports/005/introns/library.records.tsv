@@ -1,0 +1,388 @@
+name	accession	version	length	taxa	keywords	description
+ZAM_LTR	DF000001525	3	471	melanogaster subgroup	Long terminal repeat of retrovirus-like element; ZAM_LTR.	ZAM_LTR is a long terminal repeat from ZAM (LTR/Gypsy).
+ZAM_I	DF000001526	4	7494	melanogaster subgroup	Long terminal repeat of retrovirus-like element; ZAM_I.	ZAM_I is an internal portion of ZAM (LTR/Gypsy).
+XDMR_DM	DF000001527	1	360	Drosophila	Unknown/.	D.melanogaster dispersed middle repetitive DNA sequence.
+XDMR	DF000001528	3	360	melanogaster subgroup	Satellite/.	XDMR (Satellite) element.
+5S_DM	DF000001529	3	135	melanogaster subgroup	rRNA/.	Drosophila melanogaster 5S DNA sequence.
+Accord2_I	DF000001530	3	7215	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Accord2_I.	Accord2_I is an internal portion of Accord2 endogenous retrovirus.
+Accord2_LTR	DF000001531	3	219	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Accord2_LTR.	LTR from the Accord2 endogenous retrovirus
+Accord_I	DF000001532	4	6293	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Accord_I.	Accord_I is an internal portion of Accord retrovirus-like element
+Accord_LTR	DF000001533	3	558	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Accord_LTR.	Accord_LTR is a long terminal repeat from the Accord retrovirus
+ALA_DM	DF000001534	1	52	Drosophila	Unknown/.	Drosophila melanogaster ALA-D DNA repeat region.
+ARS406_DM	DF000001535	1	353	Drosophila	Unknown/.	D. melanogaster autonomous replication sequence (ars) 406.
+Baggins1	DF000001536	3	5453	melanogaster subgroup	LINE/R1-LOA.	BAGGINS1 is a non_LTR retrotransposon
+Bari-1	DF000001537	4	1740	melanogaster subgroup	DNA/TcMar-Tc1.	Bari-1 (DNA/TcMar-Tc1) element.
+Bari_DM	DF000001538	3	1728	melanogaster subgroup	DNA/TcMar-Tc1.	D.melanogaster Bari-1 mobile element DNA.
+GATE-1_I	DF000001539	6	8042	melanogaster subgroup	Long terminal repeat of retrovirus-like element; GATE-1_I.	GATE-1_I is an internal portion of GATE-1 (LTR/Pao).
+GATE-1_LTR	DF000001540	3	272	melanogaster subgroup	Long terminal repeat of retrovirus-like element; GATE-1_LTR.	GATE-1_LTR is a long terminal repeat from GATE-1 (LTR/Pao).
+BEL_I	DF000001541	4	5405	melanogaster subgroup	Long terminal repeat of retrovirus-like element; BEL_I.	BEL_I is an internal portion of BEL retrovirus.
+Bica_I	DF000001542	3	4780	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Bica_I.	Internal portion of Bica retrovirus-like element.
+Bica_LTR	DF000001543	3	164	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Bica_LTR.	Bica_LTR is a long terminal repeat from Bica.
+Blastopia_I	DF000001544	4	4497	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Blastopia_I.	BLASTOPIA_I is an internal portion of the BLASTOPIA LTR retrotransposon.
+Blastopia_LTR	DF000001545	3	276	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Blastopia_LTR.	LTR from the BLASTOPIA LTR retrotransposon.
+Blood_I	DF000001546	3	6612	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Blood_I.	BLOOD_I is an internal portion of the BLOOD LTR retrotransposon
+Blood_LTR	DF000001547	3	399	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Blood_LTR.	LTR from the BLOOD LTR-retrotransposon
+BS	DF000001548	4	5130	melanogaster subgroup	LINE/I-Jockey.	BS retrotransposon.
+BS2	DF000001549	4	4721	melanogaster subgroup	LINE/I-Jockey.	BS2 is a non-LTR retrotransposon.
+BS3_DM	DF000001550	4	4919	melanogaster subgroup	LINE/I-Jockey.	BS3_DM (LINE/I-Jockey) element.
+BS4_DM	DF000001551	4	754	melanogaster subgroup	LINE/I-Jockey.	BS4_DM is a non-LTR retrotransposon
+Burdock_I	DF000001552	4	5869	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Burdock_I.	Burdock_I is an internal portion of Burdock (LTR/Gypsy).
+Burdock_LTR	DF000001553	3	276	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Burdock_LTR.	Burdock_LTR is a long terminal repeat from Burdock (LTR/Gypsy).
+Chimpo_I	DF000001554	3	4053	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Chimpo_I.	Internal portion of Chimpo retrovirus-like element.
+Chimpo_LTR	DF000001555	3	205	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Chimpo_LTR.	Chimpo_LTR is a long terminal repeat from Chimpo (LTR/Gypsy).
+Chouto_I	DF000001556	3	5714	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Chouto_I.	Chouto_I is an internal portion of Chouto (LTR/Gypsy).
+Chouto_LTR1	DF000001557	3	613	Drosophila melanogaster	Long terminal repeat of retrovirus-like element; Chouto_LTR1.	Chouto_LTR1 is a long terminal repeat from Chouto (LTR/Gypsy).
+Circe_LTR1_Dmel	DF000001558	3	1663	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Circe_LTR1_Dmel.	Circe_LTR1_Dmel is a long terminal repeat from Circe (LTR/Gypsy).
+Copia-1_Dmel-I	DF000001559	3	4122	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia-1_Dmel-I.	LTR retrotransposon from fruit fly: internal portion.
+Copia-1_Dmel-LTR	DF000001560	3	203	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia-1_Dmel-LTR.	LTR retrotransposon from fruit fly: long terminal repeat.
+Copia2_I	DF000001561	3	4153	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia2_I.	LTR of COPIA2_DM retrotransposon.
+Copia2_LTR_DM	DF000001562	3	198	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia2_LTR_DM.	COPIA2LTR_DM is a long terminal repeat from the COPIA2_DM retrovirus.
+Copia_I	DF000001563	3	4593	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia_I.	Drosophila melanogaster transposable element copia.
+Copia_LTR	DF000001564	3	276	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia_LTR.	Drosophila melanogaster transposable element copia.
+Diver2_I	DF000001565	3	5477	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Diver2_I.	Diver2_I is an internal portion of Diver2 (LTR/Pao).
+Diver2_LTR	DF000001566	3	385	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Diver2_LTR.	Diver2_LTR is a long terminal repeat from Diver2 (LTR/Pao).
+Diver_I	DF000001567	3	5642	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Diver_I.	DIVER_I is an internal portion of DIVER retrovirus-like element
+Diver_LTR	DF000001568	3	224	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Diver_LTR.	DIVER_LTR is a long terminal repeat from DIVER retrovirus-like element
+DM1731_I	DF000001569	3	3977	melanogaster subgroup	Long terminal repeat of retrovirus-like element; DM1731_I.	DM1731_I is an internal portion of DM1731 (LTR/Copia).
+DM1731_LTR	DF000001570	3	336	melanogaster subgroup	Long terminal repeat of retrovirus-like element; DM1731_LTR.	DM1731_LTR is a long terminal repeat from DM1731 (LTR/Copia).
+DM176_I	DF000001571	3	6420	melanogaster subgroup	Long terminal repeat of retrovirus-like element; DM176_I.	Drosophila melanogaster element 17.6.
+DM176_LTR	DF000001572	3	531	melanogaster subgroup	Long terminal repeat of retrovirus-like element; DM176_LTR.	Drosophila melanogaster element 17.6.
+DM297_I	DF000001573	3	6167	melanogaster subgroup	Long terminal repeat of retrovirus-like element; DM297_I.	DM297_I is an internal portion of DM297 retrovirus.
+DM297_LTR	DF000001574	3	420	melanogaster subgroup	Long terminal repeat of retrovirus-like element; DM297_LTR.	DM297_LTR is a long terminal repeat from DM297 retrovirus.
+DM412_I	DF000001575	3	6541	melanogaster subgroup	Long terminal repeat of retrovirus-like element; DM412_I.	DM412_I is an internal portion of the 412 LTR retrotransposon.
+DM412B_LTR	DF000001576	3	481	melanogaster subgroup	Long terminal repeat of retrovirus-like element; DM412B_LTR.	DM412B_LTR is a long terminal repeat from DM412B (LTR/Gypsy).
+DMCR1A	DF000001577	3	4472	melanogaster subgroup	LINE/CR1.	DMCR1A is a non_LTR retrotransposon.
+HMSBeagle_LTR	DF000001578	3	266	melanogaster subgroup	Long terminal repeat of retrovirus-like element; HMSBeagle_LTR.	HMSBeagle_LTR is a long terminal repeat from HMSBeagle (LTR/Gypsy).
+DMRP1	DF000001579	3	348	melanogaster subgroup	DNA/.	DMRP1 (DNA) element.
+DMRPR	DF000001580	1	285	Drosophila	Unknown/.	Drosophila repeat from 68C glue gene cluster.
+DMRT1A	DF000001581	3	5183	melanogaster subgroup	LINE/R1.	DMRT1A is a non-LTR retrotransposon, a consensus sequence.
+DMRT1B	DF000001582	3	5399	melanogaster subgroup	LINE/R1.	DMRT1B (LINE/R1) element.
+DMRT1C	DF000001583	3	5466	melanogaster subgroup	LINE/R1.	DMRT1C is a non-LTR retrotransposon, a consensus sequence.
+DMSAT6	DF000001584	3	471	melanogaster subgroup	Satellite/.	D.melanogaster satellite repeat DNA sequence.
+DMTOM1_LTR	DF000001585	3	411	melanogaster subgroup	Long terminal repeat of retrovirus-like element; DMTOM1_LTR.	DMTOM1_LTR is a long terminal repeat from DMTOM1 (LTR/Gypsy).
+DNAREP1_DM	DF000001586	3	705	melanogaster subgroup	RC/Helentron.	DNAREP1_DM (RC/Helentron) element.
+DOC	DF000001587	3	4726	melanogaster subgroup	LINE/I-Jockey.	DOC LINE-like retrotransposon.
+DOC2_DM	DF000001588	3	4786	melanogaster subgroup	LINE/I-Jockey.	DOC2_DM is a non-LTR retrotransposon.
+DOC3_DM	DF000001589	3	4746	melanogaster subgroup	LINE/I-Jockey.	DOC3_DM is a non-LTR retrotransposon.
+DOC4_DM	DF000001590	3	4616	melanogaster subgroup	LINE/I-Jockey.	DOC4_DM (LINE/I-Jockey) element.
+DOC5_DM	DF000001591	4	4707	melanogaster subgroup	LINE/I-Jockey.	DOC5_DM is a non-LTR retrotransposon
+DOC6_DM	DF000001592	3	4222	melanogaster subgroup	LINE/I-Jockey.	DOC6_DM is a non-LTR retrotransposon
+Tc1-6N_DM	DF000001593	3	1640	melanogaster subgroup	DNA/TcMar-Tc1.	Tc1-6N_DM (DNA/TcMar-Tc1) element.
+Frogger_I	DF000001594	4	4218	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Frogger_I.	Frogger_I is an internal portion of Frogger (LTR/Copia).
+Frogger_LTR	DF000001595	3	205	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Frogger_LTR.	Frogger_LTR is a long terminal repeat from Frogger (LTR/Copia).
+FTZ_DM	DF000001596	1	72	Drosophila	Unknown/.	Drosophila melanogaster inverted repeat in ftz gene.
+FUSHI_DM	DF000001597	2	153	Drosophila	Unknown/.	D.melanogaster fushi tarazu gene upstream region imperfect repeat.
+FW2_DM	DF000001598	4	4534	melanogaster subgroup	LINE/I-Jockey.	FW2_DM (LINE/I-Jockey) element.
+FW3_DM	DF000001599	3	4317	melanogaster subgroup	LINE/I-Jockey.	FW3_DM (LINE/I-Jockey) element.
+G2_DM	DF000001600	3	4336	melanogaster subgroup	LINE/I-Jockey.	G2_DM (LINE/I-Jockey) element.
+G3_DM	DF000001601	4	4082	melanogaster subgroup	LINE/I-Jockey.	G3_DM (LINE/I-Jockey) element.
+G4_DM	DF000001602	4	3895	melanogaster subgroup	LINE/I-Jockey.	G4_DM is a non-LTR retrotransposon
+G5A_DM	DF000001603	4	4477	melanogaster subgroup	LINE/I-Jockey.	G5A_DM (LINE/I-Jockey) element.
+G5_DM	DF000001604	3	4856	melanogaster subgroup	LINE/I-Jockey.	G5_DM is a non-LTR retrotransposon
+G6_DM	DF000001605	4	4440	melanogaster subgroup	LINE/I-Jockey.	G6_DM (LINE/I-Jockey) element.
+G7_DM	DF000001606	4	1514	melanogaster subgroup	LINE/I-Jockey.	G7_DM (LINE/I-Jockey) element.
+G_DM	DF000001607	4	4439	melanogaster subgroup	LINE/I-Jockey.	G_DM (LINE/I-Jockey) element.
+GTWIN_I	DF000001608	4	6421	melanogaster subgroup	Long terminal repeat of retrovirus-like element; GTWIN_I.	GTWIN_I is an internal portion of GTWIN (LTR/Gypsy).
+GTWIN_LTR	DF000001609	4	495	melanogaster subgroup	Long terminal repeat of retrovirus-like element; GTWIN_LTR.	GTWIN_LTR is a long terminal repeat from GTWIN (LTR/Gypsy).
+Gypsy10_I	DF000001610	3	6554	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy10_I.	Gypsy10_I is an internal portion of Gypsy10 (LTR/Gypsy).
+Gypsy10_LTR	DF000001611	3	362	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy10_LTR.	Gypsy10_LTR is a long terminal repeat from Gypsy10 (LTR/Gypsy).
+Gypsy11_I	DF000001612	4	6348	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy11_I.	Gypsy11_I is an internal portion of Gypsy11 (LTR/Gypsy).
+Gypsy11_LTR	DF000001613	3	452	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy11_LTR.	Gypsy11_LTR is a long terminal repeat from Gypsy11 (LTR/Gypsy).
+Gypsy12A_LTR	DF000001614	3	2450	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy12A_LTR.	Gypsy12A_LTR is a long terminal repeat from Gypsy12A (LTR/Gypsy).
+Gypsy12_I	DF000001615	3	5530	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy12_I.	Gypsy12_I is an internal portion of Gypsy12 (LTR/Gypsy).
+Gypsy12_LTR	DF000001616	4	2382	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy12_LTR.	Gypsy12_LTR is a long terminal repeat from Gypsy12 (LTR/Gypsy).
+Springer_I	DF000001617	4	6732	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Springer_I.	Springer_I is an internal portion of Springer (LTR/Gypsy).
+Gypsy1A_LTR	DF000001618	3	493	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy1A_LTR.	Gypsy1A_LTR is a long terminal repeat from Gypsy1A (LTR/Gypsy).
+Gypsy2_I	DF000001619	3	6910	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy2_I.	Gypsy2_I is an internal portion of Gypsy2 (LTR/Gypsy).
+HMS-Beagle2-I	DF000001620	3	6737	melanogaster subgroup	Long terminal repeat of retrovirus-like element; HMS-Beagle2-I.	HMS-Beagle2-I is an internal portion of HMS-Beagle2 (LTR/Gypsy).
+Gypsy2_LTR	DF000001621	3	353	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy2_LTR.	Long terminal repeat from GYPSY2 retrovirus-like element.
+HMS-Beagle2-LTR	DF000001622	3	332	melanogaster subgroup	Long terminal repeat of retrovirus-like element; HMS-Beagle2-LTR.	HMS-Beagle2-LTR is a long terminal repeat from HMS-Beagle2 (LTR/Gypsy).
+Gypsy3_I	DF000001623	4	6795	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy3_I.	Gypsy3_I is an internal portion of Gypsy3 (LTR/Gypsy).
+Gypsy3_LTR	DF000001624	3	422	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy3_LTR.	Gypsy3_LTR is a long terminal repeat from Gypsy3 (LTR/Gypsy).
+Gypsy4_I	DF000001625	4	6294	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy4_I.	Gypsy4_I is an internal portion of Gypsy4 (LTR/Gypsy).
+Gypsy4_LTR	DF000001626	3	287	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy4_LTR.	Gypsy4_LTR is a long terminal repeat from Gypsy4 (LTR/Gypsy).
+Gypsy5_I	DF000001627	3	7453	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy5_I.	Gypsy5_I is an internal portion of Gypsy5 (LTR/Gypsy).
+Gypsy5_LTR	DF000001628	3	431	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy5_LTR.	Gypsy5_LTR is a long terminal repeat from Gypsy5 (LTR/Gypsy).
+Gypsy6A_LTR	DF000001629	3	420	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy6A_LTR.	Gypsy6A_LTR is a long terminal repeat from Gypsy6A (LTR/Gypsy).
+Gypsy6_I	DF000001630	8	7189	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy6_I.	Gypsy6_I is an internal portion of Gypsy6 (LTR/Gypsy).
+Gypsy6_LTR	DF000001631	3	407	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy6_LTR.	Gypsy6_LTR is a long terminal repeat from Gypsy6 (LTR/Gypsy).
+Gypsy7_I	DF000001632	4	5247	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy7_I.	Gypsy7_I is an internal portion of Gypsy7 (LTR/Gypsy).
+Gypsy7_LTR	DF000001633	3	254	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy7_LTR.	Gypsy7_LTR is a long terminal repeat from Gypsy7 (LTR/Gypsy).
+Osvaldo8_DM_I	DF000001634	4	7056	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Osvaldo8_DM_I.	Osvaldo8_DM_I is an internal portion of Osvaldo8_DM (LTR/Gypsy).
+Osvaldo8b_DM-LTR	DF000001635	3	1016	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Osvaldo8b_DM-LTR.	Osvaldo8b_DM-LTR is a long terminal repeat from Osvaldo8b_DM (LTR/Gypsy).
+Gypsy9_I	DF000001636	4	6500	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy9_I.	Gypsy9_I is an internal portion of Gypsy9 (LTR/Gypsy).
+Gypsy9_LTR	DF000001637	3	333	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy9_LTR.	Gypsy9_LTR is a long terminal repeat from Gypsy9 (LTR/Gypsy).
+Gypsy_I	DF000001638	4	6502	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy_I.	Gypsy_I is an internal portion of Gypsy (LTR/Gypsy).
+Gypsy_LTR	DF000001639	3	481	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy_LTR.	Gypsy_LTR is a long terminal repeat from Gypsy (LTR/Gypsy).
+Helena	DF000001640	3	4841	melanogaster subgroup	LINE/I-Jockey.	Helena (LINE/I-Jockey) element.
+Helitron1_DM	DF000001641	3	564	melanogaster subgroup	RC/Helitron.	HELITRON1_DM is a remnant of a HELITRON transposon.
+HeT-A	DF000001642	4	6233	melanogaster subgroup	LINE/I-Jockey.	HeT-A (LINE/I-Jockey) element.
+HMSBeagle_I	DF000001644	3	6527	melanogaster subgroup	Long terminal repeat of retrovirus-like element; HMSBeagle_I.	HMSBeagle_I is an internal portion of HMSBeagle (LTR/Gypsy).
+hobo	DF000001645	4	2959	melanogaster subgroup	DNA/hAT-hobo.	hobo (DNA/hAT-hobo) element.
+Idefix_I	DF000001646	3	6230	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Idefix_I.	Idefix_I is an internal portion of Idefix (LTR/Gypsy).
+Idefix_LTR	DF000001647	3	594	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Idefix_LTR.	Idefix_LTR is a long terminal repeat from Idefix (LTR/Gypsy).
+I_DM	DF000001648	3	5378	melanogaster subgroup	LINE/I.	I_DM (LINE/I) element.
+Invader1_I	DF000001649	4	4555	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader1_I.	Invader1_I is an internal portion of Invader1 (LTR/Gypsy).
+Invader1_LTR	DF000001650	3	422	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader1_LTR.	Invader1_LTR is a long terminal repeat from Invader1 (LTR/Gypsy).
+Invader2_I	DF000001651	3	4580	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader2_I.	INVADER2_I is an internal portion of INVADER1 retrovirus-like element
+Invader2_LTR	DF000001652	3	266	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader2_LTR.	INVADER2_LTR is a long terminal repeat from the INVADER2 retrovirus
+Invader3_I	DF000001653	4	4885	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader3_I.	INVADER3_I is an internal portion of INVADER3 retrovirus-like element
+Invader3_LTR	DF000001654	3	298	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader3_LTR.	INVADER3_LTR is a long terminal repeat from the INVADER3 retrovirus
+Invader4_I	DF000001655	4	2383	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader4_I.	Invader4_I is an internal portion of Invader4 (LTR/Gypsy).
+Invader4_LTR	DF000001656	3	346	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader4_LTR.	Invader4_LTR is a long terminal repeat from Invader4 (LTR/Gypsy).
+Invader5_I	DF000001657	4	4537	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader5_I.	Invader5_I is an internal portion of Invader5 (LTR/Gypsy).
+Invader6_I	DF000001658	4	4492	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader6_I.	Invader6_I is an internal portion of Invader6 (LTR/Gypsy).
+Invader6_LTR	DF000001659	3	393	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader6_LTR.	Invader6_LTR is a long terminal repeat from Invader6 (LTR/Gypsy).
+IVK_DM	DF000001660	3	5401	melanogaster subgroup	LINE/I.	IVK_DM is a non-LTR retrotransposon
+Jockey2	DF000001661	4	4952	melanogaster subgroup	LINE/I-Jockey.	Jockey2 (LINE/I-Jockey) element.
+Jockey	DF000001662	3	5022	melanogaster subgroup	LINE/I-Jockey.	Jockey (LINE/I-Jockey) element.
+LOOPER1_DM	DF000001663	3	1910	melanogaster subgroup	DNA/PiggyBac.	LOOPER1_DM DNA transposon
+Hopper	DF000001664	4	1432	melanogaster subgroup	DNA/CMC-Transib.	Hopper (DNA/CMC-Transib) element.
+Mariner2_DM	DF000001665	3	912	melanogaster subgroup	DNA/TcMar-Tc1.	MARINER2_DM is a DNA transposon, a partial consensus sequence.
+MAX_I	DF000001666	3	7975	melanogaster subgroup	Long terminal repeat of retrovirus-like element; MAX_I.	MAX_I is an internal portion of the MAX endogenous retrovirus.
+MAX_LTR	DF000001667	7	321	melanogaster subgroup	Long terminal repeat of retrovirus-like element; MAX_LTR.	MAX_LTR is a long terminal repeat from MAX (LTR/Pao).
+MDG1_I	DF000001668	3	6592	melanogaster subgroup	Long terminal repeat of retrovirus-like element; MDG1_I.	MDG1_I is an internal portion of MDG1 (LTR/Gypsy).
+MDG1_LTR	DF000001669	3	442	melanogaster subgroup	Long terminal repeat of retrovirus-like element; MDG1_LTR.	MDG1_LTR is a long terminal repeat from MDG1 (LTR/Gypsy).
+MDG3_I	DF000001670	3	4990	melanogaster subgroup	Long terminal repeat of retrovirus-like element; MDG3_I.	Internal part of D.melanogaster MDG3 retrotransposon.
+MDG3_LTR	DF000001671	3	280	melanogaster subgroup	Long terminal repeat of retrovirus-like element; MDG3_LTR.	LTR of MDG3 retrotransposon.
+Micropia_I	DF000001672	4	4517	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Micropia_I.	Micropia_I is an internal portion of Micropia (LTR/Gypsy).
+Micropia_LTR	DF000001673	3	507	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Micropia_LTR.	Micropia_LTR is a long terminal repeat from Micropia (LTR/Gypsy).
+MINOS	DF000001674	2	1765	Drosophila	DNA/TcMar-Tc1.	D.hydei minos transposon-like element encoding transposase.
+Ninja_DM_I	DF000001675	3	6063	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Ninja_DM_I.	Ninja_DM_I is an internal portion of Ninja_DM (LTR/Pao).
+Ninja_DM_LTR	DF000001676	3	325	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Ninja_DM_LTR.	Ninja_DM_LTR is a long terminal repeat from Ninja_DM (LTR/Pao).
+NOF_FB	DF000001677	4	6083	melanogaster subgroup	DNA/MULE-NOF.	NOF_FB (DNA/MULE-NOF) element.
+Nomad_I	DF000001678	4	6574	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Nomad_I.	Nomad_I is an internal portion of Nomad (LTR/Gypsy).
+Nomad_LTR	DF000001679	3	518	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Nomad_LTR.	Nomad_LTR is a long terminal repeat from Nomad (LTR/Gypsy).
+NTS_DM	DF000001680	3	241	melanogaster subgroup	Satellite/.	D. melanogaster rRNA nontranscribed spacer.
+PLACW_DM	DF000001681	3	930	melanogaster subgroup	DNA/P.	Drosophila melanogaster P-element P{lacW} consensus.
+Pogo	DF000001682	3	2123	melanogaster subgroup	DNA/TcMar-Pogo.	D.melanogaster DNA for transposable element pogoR11.
+PogoN1	DF000001683	3	186	melanogaster subgroup	DNA/TcMar-Pogo.	POGON1 is a DNA transposon, a consensus sequence.
+ProtoP	DF000001684	3	4475	melanogaster subgroup	DNA/P.	Autonomous DNA transposon; a molecular fossil.
+ProtoP_A	DF000001685	3	1105	melanogaster subgroup	DNA/P.	Nonautonomous form of PROTOP DNA transposon.
+ProtoP_B	DF000001686	4	1151	melanogaster subgroup	DNA/P.	PROTOP_B is a nonautonomous form of PROTOP DNA transposon.
+Quasimodo2_DM_I	DF000001687	4	5453	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Quasimodo2_DM_I.	Drosophila melanogaster retroviral like element QUASIMODO2, internal.
+Quasimodo_I	DF000001688	3	6060	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Quasimodo_I.	QUASIMODO_I is an internal portion of QUASIMODO retrovirus-like element
+Quasimodo_LTR	DF000001689	3	658	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Quasimodo_LTR.	LTR from QUASIMODO retrovirus-like element
+R1-2_DM	DF000001690	4	5183	melanogaster subgroup	LINE/R1.	R1-2_DM (LINE/R1) element.
+R1_DM	DF000001691	3	5356	melanogaster subgroup	LINE/R1.	Drosophila melanogaster DNA for type I retrotransposable element R1Dm.
+R2_DM	DF000001692	3	3608	melanogaster subgroup	LINE/R2.	LINE-like retrotransposable element R2DM.
+RooA_I	DF000001693	3	7336	melanogaster subgroup	Long terminal repeat of retrovirus-like element; RooA_I.	RooA_I is an internal portion of RooA (LTR/Pao).
+RooA_LTR	DF000001694	3	386	melanogaster subgroup	Long terminal repeat of retrovirus-like element; RooA_LTR.	RooA_LTR is a long terminal repeat from RooA (LTR/Pao).
+Roo_I	DF000001695	3	8251	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Roo_I.	ROO_I is an internal portion of endogenous retrovirus ROO
+Roo_LTR	DF000001696	3	428	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Roo_LTR.	ROO_LTR is a long terminal repeat from endogenous retrovirus ROO
+Rover_DM_I	DF000001697	4	6906	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Rover_DM_I.	Rover_DM_I is an internal portion of Rover_DM (LTR/Gypsy).
+Rover_DM_LTR1	DF000001698	3	367	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Rover_DM_LTR1.	Rover_DM_LTR1 is a long terminal repeat from Rover_DM (LTR/Gypsy).
+RSP	DF000001699	3	120	melanogaster subgroup	Satellite/.	D.melanogaster Rsp repetitive element.
+SAR2_DM	DF000001700	3	357	melanogaster subgroup	Satellite/.	SAR2_DM (Satellite) element.
+SAR_DM	DF000001701	4	359	melanogaster subgroup	Satellite/.	SAR_DM (Satellite) element.
+S_DM	DF000001702	3	1735	melanogaster subgroup	DNA/TcMar-Tc1.	S_DM (DNA/TcMar-Tc1) element.
+Stalker2_I	DF000001703	4	7033	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Stalker2_I.	Stalker2_I is an internal portion of Stalker2 (LTR/Gypsy).
+Stalker2_LTR	DF000001704	3	424	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Stalker2_LTR.	Stalker2_LTR is a long terminal repeat from Stalker2 (LTR/Gypsy).
+Stalker3_LTR	DF000001705	3	372	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Stalker3_LTR.	Stalker3_LTR is a long terminal repeat from Stalker3 (LTR/Gypsy).
+Stalker4_I	DF000001706	3	6517	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Stalker4_I.	Stalker4_I is the internal portion of Stalker4
+Stalker_LTR	DF000001707	7	430	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Stalker_LTR.	Stalker_LTR is the long terminal repeat of both Stalker1 and Stalker4.
+Tabor_I	DF000001708	3	6341	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Tabor_I.	TABOR_I is an internal part of retrovirus TABOR.
+Tabor_LTR	DF000001709	4	508	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Tabor_LTR.	TABOR_LTR is a long terminal repeat from retrovirus TABOR.
+TAHRE	DF000001710	4	10419	melanogaster subgroup	LINE/I-Jockey.	TAHRE (LINE/I-Jockey) element.
+TART-A	DF000001711	4	15681	melanogaster subgroup	LINE/I-Jockey.	Drosophila melanogaster telomere-associated non-LTR retrotransposon.
+TART-B1	DF000001712	6	10654	melanogaster subgroup	LINE/I-Jockey.	Drosophila melanogaster TART-B1 non-LTR retrotransposon.
+Tc1-2_DM	DF000001713	3	1645	melanogaster subgroup	DNA/TcMar-Tc1.	TC1-2_DM is a DNA transposon, a consensus sequence.
+Tc1_DM	DF000001714	4	1664	melanogaster subgroup	DNA/TcMar-Tc1.	TC1_DM is a DNA transposon, a consensus sequence.
+Tirant_I	DF000001715	4	7713	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Tirant_I.	Tirant_I is an internal portion of Tirant (LTR/Gypsy).
+Tirant_LTR	DF000001716	3	417	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Tirant_LTR.	Tirant_LTR is a long terminal repeat from Tirant (LTR/Gypsy).
+Tom_I	DF000001718	4	6152	Drosophila ananassae	Long terminal repeat of retrovirus-like element; Tom_I.	TOM_I is an internal portion of TOM, a gypsy-like endogenous retrovirus.
+Transib1	DF000001719	4	3029	melanogaster subgroup	DNA/CMC-Transib.	Transib1 is an autonomous DNA transposon
+Transib2	DF000001720	4	2848	melanogaster subgroup	DNA/CMC-Transib.	TRANSIB2 is a DNA transposon, a consensus sequence.
+Transib3	DF000001721	4	2906	melanogaster subgroup	DNA/CMC-Transib.	Transib3 (DNA/CMC-Transib) element.
+Transib4	DF000001722	4	3018	melanogaster subgroup	DNA/CMC-Transib.	Transib4 (DNA/CMC-Transib) element.
+Transib5	DF000001723	4	3011	melanogaster subgroup	DNA/CMC-Transib.	Transib5 is a family of Transib DNA transposons
+Transib-N1_DM	DF000001724	3	514	melanogaster subgroup	DNA/CMC-Transib.	Transib-N1_DM is a nonautonomous family of Transib transposons.
+Transpac_I	DF000001725	3	4590	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Transpac_I.	TRANSPAC_I is an internal portion of the TRANSPAC LTR retrotransposon.
+Transpac_LTR	DF000001726	3	330	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Transpac_LTR.	TRANSPAC_LTR is a long terminal repeat from the TRANSPAC retrotransposon.
+BEL_LTR	DF000001727	3	361	melanogaster subgroup	Long terminal repeat of retrovirus-like element; BEL_LTR.	BEL_LTR is a long terminal repeat from BEL retrovirus.
+Invader5_LTR	DF000001728	3	352	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader5_LTR.	Invader5_LTR is a long terminal repeat from Invader5 (LTR/Gypsy).
+S2_DM	DF000001729	3	1734	melanogaster subgroup	DNA/TcMar-Tc1.	S2_DM is a DNA transposon, a consensus sequence.
+Quasimodo2_DM_LTR	DF000001730	3	533	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Quasimodo2_DM_LTR.	Quasimodo2_DM_LTR is a long terminal repeat from Quasimodo2_DM (LTR/Gypsy).
+Copia-3_DM-LTR	DF003894006	2	198	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia-3_DM-LTR.	Copia-3_DM-LTR is a long terminal repeat from Copia-3 (LTR/Copia).
+Copia-1b_DSec-LTR	DF003894007	2	218	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia-1b_DSec-LTR.	Copia-1b_DSec-LTR is a long terminal repeat from Copia-1b_DSec (LTR/Copia).
+Copia-1a_DSec-LTR	DF003894008	2	208	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia-1a_DSec-LTR.	Copia-1a_DSec-LTR is a long terminal repeat from Copia-1a_DSec (LTR/Copia).
+Chouto_LTR2	DF003894009	2	471	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Chouto_LTR2.	Chouto_LTR2 is a long terminal repeat from Chouto (LTR/Gypsy).
+Copia-1_DSim-LTR	DF003894010	2	236	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia-1_DSim-LTR.	Copia-1_DSim-LTR is a long terminal repeat from Copia-1 (LTR/Copia).
+Copia-2_DMel-LTR	DF003894011	2	311	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia-2_DMel-LTR.	Copia-2_DMel-LTR is a long terminal repeat from Copia-2 (LTR/Copia).
+Copia-4_DMel-LTR	DF003894012	2	192	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia-4_DMel-LTR.	Copia-4_DMel-LTR is a long terminal repeat from Copia-4 (LTR/Copia).
+BEL-6_DMel_LTR	DF003894013	2	428	melanogaster subgroup	Long terminal repeat of retrovirus-like element; BEL-6_DMel_LTR.	BEL-6_DMel_LTR is a long terminal repeat from BEL-6_DMel (LTR/Pao).
+DM412C_LTR	DF003894014	2	475	melanogaster subgroup	Long terminal repeat of retrovirus-like element; DM412C_LTR.	DM412C_LTR is a long terminal repeat from DM412C (LTR/Gypsy).
+DM297like_LTR	DF003894015	2	463	melanogaster subgroup	Long terminal repeat of retrovirus-like element; DM297like_LTR.	DM297like_LTR is a long terminal repeat from DM297like (LTR/Gypsy).
+DMTelSat23	DF003894016	2	458	Drosophila melanogaster	Satellite/.	DMTelSat23 (Satellite) element.
+Diver3-LTR	DF003894017	2	361	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Diver3-LTR.	Diver3-LTR is a long terminal repeat from Diver3 (LTR/Pao).
+Copia-1_DSec-I	DF003894018	2	4054	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia-1_DSec-I.	Copia-1_DSec-I is an internal portion of Copia-1-Dsec (LTR/Copia).
+Circe_LTR2_Dmel	DF003894019	2	1734	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Circe_LTR2_Dmel.	Circe_LTR2_Dmel is a long terminal repeat from Circe (LTR/Gypsy).
+DMTelSatX	DF003894020	2	307	Drosophila melanogaster	Satellite/.	DMTelSatX (Satellite) element.
+Copia-4_DMel-I	DF003894021	2	4003	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia-4_DMel-I.	Copia-4_DMel-I is an internal portion of Copia-4 (LTR/Copia).
+Copia-3_DM-I	DF003894022	2	4242	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia-3_DM-I.	Copia-3_DM-I is an internal portion of Copia-3 (LTR/Copia).
+GTWIN2_LTR	DF003894023	2	565	melanogaster subgroup	Long terminal repeat of retrovirus-like element; GTWIN2_LTR.	GTWIN2_LTR is a long terminal repeat from GTWIN2 (LTR/Gypsy).
+Diver3N-I	DF003894024	2	1826	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Diver3N-I.	Diver3N-I is an internal portion of Diver3N (LTR/Pao).
+Gypsy10b_LTR	DF003894025	2	364	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy10b_LTR.	Gypsy10b_LTR is a long terminal repeat from Gypsy10b (LTR/Gypsy).
+Gypsy-10_DMel-LTR	DF003894026	2	218	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-10_DMel-LTR.	Gypsy-10_DMel-LTR is a long terminal repeat from Gypsy-10_DMel (LTR/Gypsy).
+BS2A_DM	DF003894027	2	4766	melanogaster subgroup	LINE/I-Jockey.	BS2A_DM (LINE/I-Jockey) element.
+Gypsy11_DM-LTR	DF003894028	2	381	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy11_DM-LTR.	Gypsy11_DM-LTR is a long terminal repeat from Gypsy11_DM (LTR/Gypsy).
+G1_DM	DF003894029	2	4249	melanogaster subgroup	LINE/I-Jockey.	G1_DM (LINE/I-Jockey) element.
+Gypsy11_LTR2	DF003894030	2	400	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy11_LTR2.	Gypsy11_LTR2 is a long terminal repeat from Gypsy11 (LTR/Gypsy).
+Copia-1_DSim-I	DF003894031	2	4064	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia-1_DSim-I.	Copia-1_DSim-I is an internal portion of Copia-1 (LTR/Copia).
+Gypsy-12_DMel-LTR	DF003894032	2	523	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-12_DMel-LTR.	Gypsy-12_DMel-LTR is a long terminal repeat from Gypsy-12_DMel (LTR/Gypsy).
+Diver3-I	DF003894033	2	2565	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Diver3-I.	Diver3-I is an internal portion of Diver3 (LTR/Pao).
+Gypsy-19_DMel_LTR	DF003894034	2	450	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-19_DMel_LTR.	Gypsy-19_DMel_LTR is a long terminal repeat from Gypsy-19_DMel (LTR/Gypsy).
+Gypsy1B_LTR	DF003894035	2	285	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy1B_LTR.	Gypsy1B_LTR is a long terminal repeat from Gypsy1B (LTR/Gypsy).
+Gypsy-21_DMel-LTR	DF003894036	2	493	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-21_DMel-LTR.	Gypsy-21_DMel-LTR is a long terminal repeat from Gypsy-21_DMel (LTR/Gypsy).
+Gypsy-10_DMel-I	DF003894037	2	4651	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-10_DMel-I.	Gypsy-10_DMel-I is an internal portion of Gypsy-10_DMel (LTR/Gypsy).
+Springer_LTR	DF003894038	2	404	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Springer_LTR.	Springer_LTR is a long terminal repeat from Springer (LTR/Gypsy).
+GTWIN2_I	DF003894039	2	6396	melanogaster subgroup	Long terminal repeat of retrovirus-like element; GTWIN2_I.	GTWIN2_I is an internal portion of GTWIN2 (LTR/Gypsy).
+Gypsy-24_DMel-LTR	DF003894040	2	338	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-24_DMel-LTR.	Gypsy-24_DMel-LTR is a long terminal repeat from Gypsy-24_DMel (LTR/Gypsy).
+Copia-2_DMel-I	DF003894041	2	4760	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Copia-2_DMel-I.	Copia-2_DMel-I is an internal portion of Copia-2 (LTR/Copia).
+Gypsy-26_DMel-LTR	DF003894042	2	327	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-26_DMel-LTR.	Gypsy-26_DMel-LTR is a long terminal repeat from Gypsy-26_Dmel (LTR/Gypsy).
+Circe_I_Dmel	DF003894043	2	5515	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Circe_I_Dmel.	Circe_I_Dmel is an internal portion of Circe (LTR/Gypsy).
+Gypsy-30_DMel-LTR	DF003894044	2	372	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-30_DMel-LTR.	Gypsy-30_DMel-LTR is a long terminal repeat from Gypsy-30_DMel (LTR/Gypsy).
+Gypsy-3a_DMel-LTR	DF003894045	2	303	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-3a_DMel-LTR.	Gypsy-3a_DMel-LTR is a long terminal repeat from Gypsy-3a_DMel (LTR/Gypsy).
+Gypsy3A_LTR	DF003894046	2	401	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy3A_LTR.	Gypsy3A_LTR is a long terminal repeat from Gypsy3A (LTR/Gypsy).
+Gypsy3C_LTR	DF003894047	2	407	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy3C_LTR.	Gypsy3C_LTR is a long terminal repeat from Gypsy3C (LTR/Gypsy).
+Gypsy10b_I	DF003894048	2	6607	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy10b_I.	Gypsy10b_I is an internal portion of Gypsy10b (LTR/Gypsy).
+Gypsy-3_DMel-LTR	DF003894049	2	303	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-3_DMel-LTR.	Gypsy-3_DMel-LTR is a long terminal repeat from Gypsy-3_DMel (LTR/Gypsy).
+Gypsy11_DM-I	DF003894050	2	7492	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy11_DM-I.	Gypsy11_DM-I is an internal portion of Gypsy11_DM (LTR/Gypsy).
+Gypsy-12_DMel-I	DF003894051	2	6659	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-12_DMel-I.	Gypsy-12_DMel-I is an internal portion of Gypsy-12_DMel (LTR/Gypsy).
+Gypsy-26_DMel-I	DF003894052	2	4103	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-26_DMel-I.	Gypsy-26_DMel-I is an internal portion of Gypsy-26_DMel (LTR/Gypsy).
+Gypsy4like1_LTR	DF003894053	2	360	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy4like1_LTR.	Gypsy4like1_LTR is a long terminal repeat from Gypsy4like1 (LTR/Gypsy).
+Gypsy4like2_LTR	DF003894054	2	364	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy4like2_LTR.	Gypsy4like2_LTR is a long terminal repeat from Gypsy4like2 (LTR/Gypsy).
+Gypsy-30_DMel-I	DF003894055	2	4111	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-30_DMel-I.	Gypsy-30_DMel-I is an internal portion of Gypsy-30_DMel (LTR/Gypsy).
+Gypsy-21_Dros-I	DF003894056	2	7250	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-21_Dros-I.	Gypsy-21_Dros-I is an internal portion of Gypsy-21_Dros (LTR/Gypsy).
+Gypsy-51_Dere_LTR	DF003894057	2	511	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-51_Dere_LTR.	Gypsy-51_Dere_LTR is a long terminal repeat from Gypsy-51_Dere (LTR/Gypsy).
+Gypsy-51_Dmel_LTR	DF003894058	2	498	Drosophila melanogaster	Long terminal repeat of retrovirus-like element; Gypsy-51_Dmel_LTR.	Gypsy-51_Dmel_LTR is a long terminal repeat from Gypsy-51_Dmel (LTR/Gypsy).
+DMTOM1_I	DF003894059	2	6172	melanogaster subgroup	Long terminal repeat of retrovirus-like element; DMTOM1_I.	DMTOM1_I is an internal portion of DMTOM1 (LTR/Gypsy).
+Gypsy-24_DMel-I	DF003894060	2	6695	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-24_DMel-I.	Gypsy-24_DMel-I is an internal portion of Gypsy-24_DMel (LTR/Gypsy).
+Adoxo_Dros_LTR	DF003894061	2	317	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Adoxo_Dros_LTR.	Adoxo_Dros_LTR is a long terminal repeat from Adoxo_Dros (LTR/Gypsy).
+DM297like_I	DF003894062	2	6263	melanogaster subgroup	Long terminal repeat of retrovirus-like element; DM297like_I.	DM297like_I is an internal portion of DM297like (LTR/Gypsy).
+Gypsy6A2_LTR	DF003894063	2	417	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy6A2_LTR.	Gypsy6A2_LTR is a long terminal repeat from Gypsy6A2 (LTR/Gypsy).
+Gypsy5A_LTR	DF003894064	2	441	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy5A_LTR.	Gypsy5A_LTR is a long terminal repeat from Gypsy5A (LTR/Gypsy).
+Gypsy-3_DMel-I	DF003894065	2	4965	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-3_DMel-I.	Gypsy-3_DMel-I is an internal portion of Gypsy-3_DMel (LTR/Gypsy).
+Gypsy6B2_LTR	DF003894066	2	366	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy6B2_LTR.	Gypsy6B2_LTR is a long terminal repeat from Gypsy6B2 (LTR/Gypsy).
+Gypsy-50_Dros-LTR	DF003894067	2	2337	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-50_Dros-LTR.	Gypsy-50_Dros-LTR is a long terminal repeat from Gypsy-50_Dros (LTR/Gypsy).
+Gypsy6S_LTR	DF003894068	2	416	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy6S_LTR.	Gypsy6S_LTR is a long terminal repeat from Gypsy6S (LTR/Gypsy).
+Gypsy6B1_LTR	DF003894069	2	367	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy6B1_LTR.	Gypsy6B1_LTR is a long terminal repeat from Gypsy6B1 (LTR/Gypsy).
+FW_DM	DF003894070	2	4695	melanogaster subgroup	LINE/I-Jockey.	FW_DM (LINE/I-Jockey) element.
+Gypsy-3a_DMel-I	DF003894071	2	4873	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-3a_DMel-I.	Gypsy-3a_DMel-I is an internal portion of Gypsy-3a_DMel (LTR/Gypsy).
+Gypsy-51_Dmel_I	DF003894072	2	5365	Drosophila melanogaster	Long terminal repeat of retrovirus-like element; Gypsy-51_Dmel_I.	Gypsy-51_Dmel_I is an internal portion of Gypsy-51_Dmel (LTR/Gypsy).
+Gypsy-19_DMel_I	DF003894073	2	7705	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-19_DMel_I.	Gypsy-19_DMel_I is an internal portion of Gypsy-19_DMel (LTR/Gypsy).
+Gypsy-51_Dere_I	DF003894074	2	6279	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-51_Dere_I.	Gypsy-51_Dere_I is an internal portion of Gypsy-51_Dere (LTR/Gypsy).
+Gypsy-B_LTR	DF003894075	2	522	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-B_LTR.	Gypsy-B_LTR is a long terminal repeat from Gypsy-B (LTR/Gypsy).
+Gypsy4like2_I	DF003894076	2	6565	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy4like2_I.	Gypsy4like2_I is an internal portion of Gypsy4like2 (LTR/Gypsy).
+HMSBeagle3_Dmel-LTR	DF003894077	2	411	melanogaster subgroup	Long terminal repeat of retrovirus-like element; HMSBeagle3_Dmel-LTR.	HMSBeagle3_Dmel-LTR is a long terminal repeat from HMSBeagle3_Dmel (LTR/Gypsy).
+BEL-6_DMel_I	DF003894078	2	5643	melanogaster subgroup	Long terminal repeat of retrovirus-like element; BEL-6_DMel_I.	BEL-6_DMel_I is an internal portion of BEL-6_DMel (LTR/Pao).
+HMSBeagle4_Dmel-LTR	DF003894079	2	470	melanogaster subgroup	Long terminal repeat of retrovirus-like element; HMSBeagle4_Dmel-LTR.	HMSBeagle4_Dmel-LTR is a long terminal repeat from HMSBeagle4_Dmel (LTR/Gypsy).
+HMSBeagle4_Dyakl-LTR	DF003894080	2	541	Drosophila yakuba	Long terminal repeat of retrovirus-like element; HMSBeagle4_Dyakl-LTR.	HMSBeagle4_Dyakl-LTR is a long terminal repeat from HMSBeagle4_Dyak (LTR/Gypsy).
+Gypsy8A_DM-LTR	DF003894081	2	541	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy8A_DM-LTR.	Gypsy8A_DM-LTR is a long terminal repeat from Gypsy8A_DM (LTR/Gypsy).
+HMSBeagle5_Dmel-LTR	DF003894082	2	465	melanogaster subgroup	Long terminal repeat of retrovirus-like element; HMSBeagle5_Dmel-LTR.	HMSBeagle5_Dmel-LTR is a long terminal repeat from HMSBeagle5_Dmel (LTR/Gypsy).
+Adoxo_Dros_I	DF003894083	2	6386	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Adoxo_Dros_I.	Adoxo_Dros_I is an internal portion of Adoxo_Dros (LTR/Gypsy).
+Gypsy-8_DMel-LTR	DF003894084	2	507	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-8_DMel-LTR.	Gypsy-8_DMel-LTR is a long terminal repeat from Gypsy-8_DMel (LTR/Gypsy).
+GATE-2_I	DF003894085	2	7893	melanogaster subgroup	Long terminal repeat of retrovirus-like element; GATE-2_I.	GATE-2_I is an internal portion of GATE-2 (LTR/Pao).
+hoMel1N_Dmel	DF003894086	2	355	Drosophila melanogaster	DNA/hAT-Ac.	hoMel1N_Dmel (DNA/hAT-Ac) element.
+Gypsy6S_I	DF003894087	2	6902	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy6S_I.	Gypsy6S_I is an internal portion of Gypsy6S (LTR/Gypsy).
+hoMel1	DF003894088	2	2566	melanogaster subgroup	DNA/hAT-Ac.	hoMel1 (DNA/hAT-Ac) element.
+Idefix2_LTR	DF003894089	2	627	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Idefix2_LTR.	Idefix2_LTR is a long terminal repeat from Idefix2 (LTR/Gypsy).
+Hopper2	DF003894090	2	2834	melanogaster subgroup	DNA/CMC-Transib.	Hopper2 (DNA/CMC-Transib) element.
+Invader4f_LTR	DF003894091	2	346	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader4f_LTR.	Invader4f_LTR is a long terminal repeat from Invader4f (LTR/Gypsy).
+HMSBeagle3_Dmel-I	DF003894092	2	7442	melanogaster subgroup	Long terminal repeat of retrovirus-like element; HMSBeagle3_Dmel-I.	HMSBeagle3_Dmel-I is an internal portion of HMSBeagle3_Dmel (LTR/Gypsy).
+Invader7_LTR	DF003894093	2	361	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader7_LTR.	Invader7_LTR is a long terminal repeat from Invader7 (LTR/Gypsy).
+Hopper3	DF003894094	2	2737	melanogaster subgroup	DNA/CMC-Transib.	Hopper3 (DNA/CMC-Transib) element.
+HMSBeagle4_Dmel-I	DF003894095	2	6992	melanogaster subgroup	Long terminal repeat of retrovirus-like element; HMSBeagle4_Dmel-I.	HMSBeagle4_Dmel-I is an internal portion of HMSBeagle4_Dmel (LTR/Gypsy).
+Invader8_LTR	DF003894096	2	168	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader8_LTR.	Invader8_LTR is a long terminal repeat from Invader8 (LTR/Gypsy).
+HMSBeagle5_Dmel-I	DF003894097	2	7268	melanogaster subgroup	Long terminal repeat of retrovirus-like element; HMSBeagle5_Dmel-I.	HMSBeagle5_Dmel-I is an internal portion of HMSBeagle5_Dmel (LTR/Gypsy).
+Gypsy5A_I	DF003894098	2	7491	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy5A_I.	Gypsy5A_I is an internal portion of Gypsy5A (LTR/Gypsy).
+Mariner5_DM	DF003894099	2	1286	melanogaster subgroup	DNA/TcMar-Mariner.	Mariner5_DM (DNA/TcMar-Mariner) element.
+Invader4f_I	DF003894100	2	4479	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader4f_I.	Invader4f_I is an internal portion of Invader4f (LTR/Gypsy).
+MAX_LTR2	DF003894101	2	300	melanogaster subgroup	Long terminal repeat of retrovirus-like element; MAX_LTR2.	MAX_LTR2 is a long terminal repeat from MAX (LTR/Pao).
+HeT-A-B	DF003894102	2	5912	Drosophila melanogaster	LINE/I-Jockey.	HeT-A-B (LINE/I-Jockey) element.
+MDG1-A_LTR	DF003894103	2	373	melanogaster subgroup	Long terminal repeat of retrovirus-like element; MDG1-A_LTR.	MDG1-A_LTR is a long terminal repeat from MDG1-A (LTR/Gypsy).
+Gypsy-B_I	DF003894104	2	6456	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-B_I.	Gypsy-B_I is an internal portion of Gypsy-B (LTR/Gypsy).
+Gypsy4like1_I	DF003894105	2	6455	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy4like1_I.	Gypsy4like1_I is an internal portion of Gypsy4like1 (LTR/Gypsy).
+Jockey-5_DYak	DF003894106	2	4860	Drosophila yakuba	LINE/I-Jockey.	Jockey-5_DYak (LINE/I-Jockey) element.
+Micropia4_DM-LTR	DF003894107	2	259	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Micropia4_DM-LTR.	Micropia4_DM-LTR is a long terminal repeat from Micropia4_DM (LTR/Gypsy).
+Micropia2_DM-LTR	DF003894108	2	364	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Micropia2_DM-LTR.	Micropia2_DM-LTR is a long terminal repeat from Micropia2_DM (LTR/Gypsy).
+Micropia5a_Dros-LTR	DF003894109	2	314	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Micropia5a_Dros-LTR.	Micropia5a_Dros-LTR is a long terminal repeat from Micropia5a_Dros (LTR/Gypsy).
+Gypsy-8A_DMel-I	DF003894110	2	6697	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-8A_DMel-I.	Gypsy-8A_DMel-I is an internal portion of Gypsy-8A_Dmel (LTR/Gypsy).
+Micropia5_Dros-LTR	DF003894111	2	360	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Micropia5_Dros-LTR.	Micropia5_Dros-LTR is a long terminal repeat from Micropia5_Dros (LTR/Gypsy).
+Invader7_I	DF003894113	2	4687	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader7_I.	Invader7_I is an internal portion of Invader7 (LTR/Gypsy).
+Micropia6_Dros-LTR	DF003894114	2	380	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Micropia6_Dros-LTR.	Micropia6_Dros-LTR is a long terminal repeat from Micropia6_Dros (LTR/Gypsy).
+Micropia_LTR2	DF003894115	2	411	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Micropia_LTR2.	Micropia_LTR2 is a long terminal repeat from Micropia (LTR/Gypsy).
+Micropia7_Dmel_LTR	DF003894116	2	427	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Micropia7_Dmel_LTR.	Micropia7_Dmel_LTR is a long terminal repeat from Micropia7_Dmel (LTR/Gypsy).
+MUN3_LTR	DF003894117	2	548	melanogaster subgroup	Long terminal repeat of retrovirus-like element; MUN3_LTR.	MUN3_LTR is a long terminal repeat from MUN3 (LTR/Gypsy).
+Micropia4_DM-I	DF003894118	2	4641	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Micropia4_DM-I.	Micropia4_DM-I is an internal portion of Micropia4_DM (LTR/Gypsy).
+Ninja-2_Dros-LTR	DF003894119	2	346	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Ninja-2_Dros-LTR.	Ninja-2_Dros-LTR is a long terminal repeat from Ninja-2_Dros (LTR/Pao).
+Gypsy6A_I	DF003894120	2	6606	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy6A_I.	Gypsy6A_I is an internal portion of Gypsy6A (LTR/Gypsy).
+Nomad2_DMel-LTR	DF003894121	2	434	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Nomad2_DMel-LTR.	Nomad2_DMel-LTR is a long terminal repeat from Nomad2_DMel (LTR/Gypsy).
+Nomad2_DYak-LTR	DF003894122	2	454	Drosophila yakuba	Long terminal repeat of retrovirus-like element; Nomad2_DYak-LTR.	Nomad2_DYak-LTR is a long terminal repeat from Nomad2_DYak (LTR/Gypsy).
+Micropia6_Dros-I	DF003894123	2	4459	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Micropia6_Dros-I.	Micropia6_Dros-I is an internal portion of Micropia6_Dros (LTR/Gypsy).
+Osvaldo8a_DM-LTR	DF003894124	4	1185	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Osvaldo8a_DM-LTR.	Osvaldo8a_DM-LTR is a long terminal repeat from Osvaldo8a_DM (LTR/Gypsy).
+Micropia5_Dros-I	DF003894125	2	4418	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Micropia5_Dros-I.	Micropia5_Dros-I is an internal portion of Micropia5_Dros (LTR/Gypsy).
+I_a_DM	DF003894126	2	5386	melanogaster subgroup	LINE/I.	I_a_DM (LINE/I) element.
+Pifo_Dm_LTR	DF003894127	2	443	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Pifo_Dm_LTR.	Pifo_Dm_LTR is a long terminal repeat from Pifo_Dm (LTR/Gypsy).
+Invader8_I	DF003894128	2	4754	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Invader8_I.	Invader8_I is an internal portion of Invader8 (LTR/Gypsy).
+Ninja-2_Dros-I	DF003894129	2	5617	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Ninja-2_Dros-I.	Ninja-2_Dros-I is an internal portion of Ninja-2_Dros (LTR/Pao).
+Quasimodo3_DM-LTR	DF003894130	2	627	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Quasimodo3_DM-LTR.	Quasimodo3_DM-LTR is a long terminal repeat from Quasimodo3_DM (LTR/Gypsy).
+Quasimodo4_DM-LTR	DF003894131	2	645	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Quasimodo4_DM-LTR.	Quasimodo4_DM-LTR is a long terminal repeat from Quasimodo4_DM (LTR/Gypsy).
+Quasimodo_b_LTR	DF003894132	2	541	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Quasimodo_b_LTR.	Quasimodo_b_LTR is a long terminal repeat from Quasimodo_b (LTR/Gypsy).
+Micropia2_DM-I	DF003894133	2	4599	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Micropia2_DM-I.	Micropia2_DM-I is an internal portion of Micropia (LTR/Gypsy).
+Micropia7_Dmel_I	DF003894134	2	4840	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Micropia7_Dmel_I.	Micropia7_Dmel_I is an internal portion of Micropia7_Dmel (LTR/Gypsy).
+Rover_DM_LTR1a	DF003894135	2	315	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Rover_DM_LTR1a.	Rover_DM_LTR1a is a long terminal repeat from Rover_DM (LTR/Gypsy).
+MUN3_I	DF003894136	2	6985	melanogaster subgroup	Long terminal repeat of retrovirus-like element; MUN3_I.	MUN3_I is an internal portion of MUN3 (LTR/Gypsy).
+Rover_DM_LTR2a	DF003894137	2	387	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Rover_DM_LTR2a.	Rover_DM_LTR2a is a long terminal repeat from Rover_DM (LTR/Gypsy).
+Rover_DM_LTR2	DF003894138	2	408	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Rover_DM_LTR2.	Rover_DM_LTR2 is a long terminal repeat from Rover_DM (LTR/Gypsy).
+Rover2_DM-LTR	DF003894139	2	361	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Rover2_DM-LTR.	Rover2_DM-LTR is a long terminal repeat from Rover2_DM (LTR/Gypsy).
+Idefix2_I	DF003894140	2	6129	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Idefix2_I.	Idefix2_I is an internal portion of Idefix2 (LTR/Gypsy).
+Sat-3_DMel	DF003894141	2	240	melanogaster subgroup	Satellite/.	Sat-3_DMel (Satellite) element.
+Sat-3B_DMel	DF003894142	2	246	melanogaster subgroup	Satellite/.	Sat-3B_DMel (Satellite) element.
+Nomad2-I	DF003894143	2	7291	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Nomad2-I.	Nomad2-I is an internal portion of Nomad2 (LTR/Gypsy).
+Souslik2_Dmel-LTR	DF003894144	2	220	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Souslik2_Dmel-LTR.	Souslik2_Dmel-LTR is a long terminal repeat from Souslik2_DMel (LTR/Gypsy).
+Souslik3_DMel-LTR	DF003894145	2	217	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Souslik3_DMel-LTR.	Souslik3_DMel-LTR is a long terminal repeat from Souslik3_DMel (LTR/Gypsy).
+Souslik_Dmel-LTR	DF003894146	2	211	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Souslik_Dmel-LTR.	Souslik_Dmel-LTR is a long terminal repeat from Souslik_Dmel (LTR/Gypsy).
+MDG1-A_I	DF003894147	2	6466	melanogaster subgroup	Long terminal repeat of retrovirus-like element; MDG1-A_I.	MDG1-A_I is an internal portion of MDG1-A (LTR/Gypsy).
+Pifo_DM_I	DF003894148	2	8192	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Pifo_DM_I.	Pifo_DM_I is an internal portion of Pifo_DM (LTR/Gypsy).
+Souslik2_Dmel-I	DF003894149	2	4869	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Souslik2_Dmel-I.	Souslik2_Dmel-I is an internal portion of Souslik2_DMel (LTR/Gypsy).
+Stalker1b_LTR	DF003894150	2	427	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Stalker1b_LTR.	Stalker1b_LTR is a long terminal repeat from Stalker1b (LTR/Gypsy).
+Stalker1c_LTR	DF003894151	2	422	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Stalker1c_LTR.	Stalker1c_LTR is a long terminal repeat from Stalker1c (LTR/Gypsy).
+Souslik3_DMel-I	DF003894152	2	4675	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Souslik3_DMel-I.	Souslik3_DMel-I is an internal portion of Souslik3_DMel (LTR/Gypsy).
+Stalker1b_I	DF003894153	2	6290	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Stalker1b_I.	Stalker1b_I is an internal portion of Stalker1b (LTR/Gypsy).
+Souslik_Dmel-I	DF003894154	2	4863	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Souslik_Dmel-I.	Souslik_Dmel-I is an internal portion of Souslik_Dmel (LTR/Gypsy).
+Quasimodo4_DM-I	DF003894155	2	6003	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Quasimodo4_DM-I.	Quasimodo4_DM-I is an internal portion of Quasimodo4_DM (LTR/Gypsy).
+Stalker1c_I	DF003894156	2	6500	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Stalker1c_I.	Stalker1c_I is an internal portion of Stalker1c (LTR/Gypsy).
+Tabor2_LTR	DF003894157	2	432	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Tabor2_LTR.	Tabor2_LTR is a long terminal repeat from Tabor2_Dsec (LTR/Gypsy).
+Spoink_DM-I	DF003894158	4	4512	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Spoink_DM-I.	Spoink_DM-I is an internal portion of Spoink_DM (LTR/Gypsy).
+Spoink_DM-LTR	DF003894159	4	349	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Spoink_DM-LTR.	The long terminal repeat of Spoink, a Micropia-like retrotransposon.
+Stalker1_I	DF003894160	2	6413	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Stalker1_I.	Stalker1_I is an internal portion of Stalker1 (LTR/Gypsy).
+S1_DM	DF003894161	2	1733	melanogaster subgroup	DNA/TcMar-Tc1.	S1_DM (DNA/TcMar-Tc1) element.
+Tc1-3_DM	DF003894162	2	1674	Drosophila melanogaster; Bactrocera neohumeralis	DNA/TcMar-Tc1.	Tc1-3_DM (DNA/TcMar-Tc1) element.
+Tirant_b-LTR	DF003894163	2	466	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Tirant_b-LTR.	Tirant_b-LTR is a long terminal repeat from Tirant_b (LTR/Gypsy).
+Yoyo1_Dros-LTR	DF003894164	2	295	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Yoyo1_Dros-LTR.	Yoyo1_Dros-LTR is a long terminal repeat from Yoyo1_Dros (LTR/Gypsy).
+Tc1-5_DM	DF003894165	2	1758	melanogaster subgroup	DNA/TcMar-Tc1.	Tc1-5_DM (DNA/TcMar-Tc1) element.
+Yoyo2_Dros-LTR	DF003894166	2	379	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Yoyo2_Dros-LTR.	Yoyo2_Dros-LTR is a long terminal repeat from Yoyo2_Dros (LTR/Gypsy).
+Stalker3_I	DF003894167	2	6730	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Stalker3_I.	Stalker3_I is an internal portion of Stalker3 (LTR/Gypsy).
+Tc1-4_DM	DF003894168	2	1645	melanogaster subgroup	DNA/TcMar-Tc1.	Tc1-4_DM (DNA/TcMar-Tc1) element.
+Stalker1a_I	DF003894169	2	6290	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Stalker1a_I.	Stalker1a_I is an internal portion of Stalker1a (LTR/Gypsy).
+ZAMlike_LTR	DF003894170	2	391	melanogaster subgroup	Long terminal repeat of retrovirus-like element; ZAMlike_LTR.	ZAMlike_LTR is a long terminal repeat from ZAMlike (LTR/Gypsy).
+ZAM_LTR2	DF003894171	2	489	melanogaster subgroup	Long terminal repeat of retrovirus-like element; ZAM_LTR2.	ZAM_LTR2 is a long terminal repeat from ZAM (LTR/Gypsy).
+ZAM_LTR3	DF003894172	2	537	melanogaster subgroup	Long terminal repeat of retrovirus-like element; ZAM_LTR3.	ZAM_LTR3 is a long terminal repeat from ZAM (LTR/Gypsy).
+Quasimodo3_DM-I	DF003894173	2	5982	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Quasimodo3_DM-I.	Quasimodo3_DM-I is an internal portion of Quasimodo3_DM (LTR/Gypsy).
+Tc1-6_DM	DF003894174	2	1640	melanogaster subgroup	DNA/TcMar-Tc1.	Tc1-6_DM (DNA/TcMar-Tc1) element.
+Jockey-5_DSec	DF003894175	2	4966	melanogaster subgroup	LINE/I-Jockey.	Jockey-5_DSec (LINE/I-Jockey) element.
+Tirant_b-I	DF003894176	2	7813	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Tirant_b-I.	Tirant_b-I is an internal portion of Tirant_b (LTR/Gypsy).
+Transib1Y	DF003894177	2	3029	Drosophila melanogaster; Drosophila simulans; Drosophila serrata	DNA/CMC-Transib.	Transib1Y is an autonomous DNA transposon
+Yoyo2_Dros-I	DF003894178	2	6544	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Yoyo2_Dros-I.	Yoyo2_Dros-I is an internal portion of Yoyo2_Dros (LTR/Gypsy).
+Rover2_DM-I	DF003894179	2	6113	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Rover2_DM-I.	Rover2_DM-I is an internal portion of Rover2_DM (LTR/Gypsy).
+Yoyo1_Dros-I	DF003894180	2	6639	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Yoyo1_Dros-I.	Yoyo1_Dros-I is an internal portion of Yoyo1_Dros (LTR/Gypsy).
+SAR1_DM	DF003894181	2	359	melanogaster subgroup	Satellite/.	SAR1_DM (Satellite) element.
+ZAMlike_I	DF003894182	2	6427	melanogaster subgroup	Long terminal repeat of retrovirus-like element; ZAMlike_I.	ZAMlike_I is an internal portion of ZAMlike (LTR/Gypsy).
+Tabor2_I	DF003894183	2	6607	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Tabor2_I.	Tabor2_I is an internal portion of Tabor2_Dsec (LTR/Gypsy).
+P_Dmel	DF003894184	2	2907	melanogaster subgroup	DNA/P.	P_Dmel (DNA/P) element.
+Gypsy-8_DMel-I	DF003894185	2	6838	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy-8_DMel-I.	Gypsy-8_DMel-I is an internal portion of Gypsy-8_DMel (LTR/Gypsy).
+MAX_LTR3	DF003894186	2	308	melanogaster subgroup	Long terminal repeat of retrovirus-like element; MAX_LTR3.	MAX_LTR3 is a long terminal repeat from MAX (LTR/Pao).
+Stalker1a_LTR	DF003894187	2	439	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Stalker1a_LTR.	Stalker1a_LTR is a long terminal repeat from Stalker1a (LTR/Gypsy).
+Gypsy6B_I	DF003894188	2	6550	melanogaster subgroup	Long terminal repeat of retrovirus-like element; Gypsy6B_I.	Gypsy6B_I is an internal portion of Gypsy6B (LTR/Gypsy).
+GATE-2_LTR	DF003894189	2	293	melanogaster subgroup	Long terminal repeat of retrovirus-like element; GATE-2_LTR.	GATE-2_LTR is a long terminal repeat from GATE-2 (LTR/Pao).

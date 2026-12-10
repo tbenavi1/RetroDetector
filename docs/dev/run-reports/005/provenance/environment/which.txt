@@ -1,0 +1,4 @@
+/scratch/rranallo-benavidez/retrodetector-work/run005/env/bin/python
+/scratch/rranallo-benavidez/retrodetector-work/run005/env/bin/minimap2
+/scratch/rranallo-benavidez/retrodetector-work/run005/tools/bin/samtools
+/scratch/rranallo-benavidez/retrodetector-work/run005/tools/bin/bwa

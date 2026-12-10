@@ -1,0 +1,106 @@
+{
+  "places": 20,
+  "close_up": {
+    "without_intron": 2,
+    "with_intron": 0,
+    "other_rows": 0,
+    "rows_elsewhere_only": 3,
+    "no_row": 15
+  },
+  "junctions": 58,
+  "junctions_by_close_up": {
+    "without_intron": 25,
+    "with_intron": 0,
+    "other_rows": 0,
+    "rows_elsewhere_only": 5,
+    "no_row": 28
+  },
+  "junctions_by_original_and_close_up": {
+    "flank_identity": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 2
+    },
+    "flank_not_aligned": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 1
+    },
+    "junction_not_covered": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 6
+    },
+    "alignment_beside_the_place": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 1
+    },
+    "junction_aligned_outside_the_flanks": {
+      "without_intron": 5,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 1,
+      "no_row": 6
+    },
+    "no_alignment_between_the_flanks": {
+      "without_intron": 20,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 4,
+      "no_row": 12
+    }
+  },
+  "places_by_the_furthest_original_and_close_up": {
+    "flank_identity": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 2
+    },
+    "flank_not_aligned": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 1
+    },
+    "junction_not_covered": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 2
+    },
+    "alignment_beside_the_place": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 1
+    },
+    "junction_aligned_outside_the_flanks": {
+      "without_intron": 1,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 1,
+      "no_row": 2
+    },
+    "no_alignment_between_the_flanks": {
+      "without_intron": 1,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 2,
+      "no_row": 7
+    }
+  }
+}

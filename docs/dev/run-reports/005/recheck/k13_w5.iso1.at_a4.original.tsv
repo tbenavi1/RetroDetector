@@ -1,0 +1,10 @@
+stretch	place_id	transcript_id	junction_index	set_aside	original	all_found
+stretch1	iso1:CM090845.1:14891583-14892555	NM_001298322.1	2	no	junction_not_covered	junction_not_covered
+stretch1	iso1:CM090845.1:14891583-14892555	NM_001298323.1	2	no	junction_not_covered	junction_not_covered
+stretch2	iso1:CM090846.1:13393227-13393484	NM_144243.2	1	no	junction_not_covered	junction_not_covered
+stretch3	iso1:CM090846.1:13695753-13696310	NM_138760.3	4	no	no_alignment_between_the_flanks	no_alignment_between_the_flanks
+stretch4	iso1:CM090847.1:4798693-4799108	NR_167802.1	2	no	no_alignment_between_the_flanks	no_alignment_between_the_flanks
+stretch5	iso1:CM090849.1:18522957-18523148	NM_142310.2	1	no	alignment_beside_the_place	alignment_beside_the_place
+stretch6	iso1:CM090849.1:19880309-19880567	NM_080536.4	2	no	no_alignment_between_the_flanks	no_alignment_between_the_flanks
+stretch6	iso1:CM090849.1:19880309-19880567	NM_167334.2	2	no	no_alignment_between_the_flanks	no_alignment_between_the_flanks
+stretch6	iso1:CM090849.1:19880309-19880567	NM_167335.2	3	no	no_alignment_between_the_flanks	no_alignment_between_the_flanks

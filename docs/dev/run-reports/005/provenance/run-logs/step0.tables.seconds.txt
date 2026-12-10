@@ -1,0 +1,1 @@
+six tables: 1376 seconds, 4 cores

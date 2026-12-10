@@ -1,0 +1,1474 @@
+host=g-c-1-4-20 job=41648399 threads=16 start=2026-12-09T17:30:21-07:00
++ [17:30:21] STEPS='A B C D E F G H I'
++ [17:30:21] echo 'threads 16'
++ [17:30:21] echo 'TE=[/scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa] STEPS=[A B C D E F G H I]'
++ [17:30:21] which minimap2 samtools python
++ [17:30:21] minimap2 --version
++ [17:30:21] samtools --version
++ [17:30:21] head -1
++ [17:30:21] '[' -n /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa ']'
++ [17:30:21] ls -l /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa
++ [17:30:21] for step in $STEPS
+++ [17:30:21] date -Is
++ [17:30:21] echo '===== step A starts 2026-12-09T17:30:21-07:00 ====='
++ [17:30:21] SECONDS=0
++ [17:30:21] step_A
++ [17:30:21] for name in $ASSEMBLIES
++ [17:30:21] echo /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa
++ [17:30:21] for setting in $SETTINGS
++ [17:30:21] echo /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.ref.bam
++ [17:30:21] for setting in $SETTINGS
++ [17:30:21] echo /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.ref.bam
++ [17:30:21] for name in $ASSEMBLIES
++ [17:30:21] echo /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa
++ [17:30:21] for setting in $SETTINGS
++ [17:30:21] echo /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.iso1.bam
++ [17:30:21] for setting in $SETTINGS
++ [17:30:21] echo /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.iso1.bam
++ [17:30:21] for name in $ASSEMBLIES
++ [17:30:21] echo /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa
++ [17:30:21] for setting in $SETTINGS
++ [17:30:21] echo /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4.bam
++ [17:30:21] for setting in $SETTINGS
++ [17:30:21] echo /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4.bam
++ [17:30:21] for name in $ASSEMBLIES
++ [17:30:21] echo /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa
++ [17:30:21] for setting in $SETTINGS
++ [17:30:21] echo /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4old.bam
++ [17:30:21] for setting in $SETTINGS
++ [17:30:21] echo /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4old.bam
++ [17:30:21] echo /scratch/rranallo-benavidez/retrodetector-work/run004/work/rows/k11_w3.ref.junctions.tsv
++ [17:30:21] read -r path
++ [17:30:21] tee logs/inputs.check.txt
+++ [17:30:21] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa '$1 == path {print $4}' /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/left-on-cluster.tsv
++ [17:30:21] expected=4e14dbd8ea213a19ebf27057ab62a57ca83951e79ae0c2501ae4c460b7c3d415
+++ [17:30:21] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa
+++ [17:30:21] cut -d ' ' -f 1
++ [17:30:22] found=4e14dbd8ea213a19ebf27057ab62a57ca83951e79ae0c2501ae4c460b7c3d415
++ [17:30:22] '[' -n 4e14dbd8ea213a19ebf27057ab62a57ca83951e79ae0c2501ae4c460b7c3d415 ']'
++ [17:30:22] '[' 4e14dbd8ea213a19ebf27057ab62a57ca83951e79ae0c2501ae4c460b7c3d415 = 4e14dbd8ea213a19ebf27057ab62a57ca83951e79ae0c2501ae4c460b7c3d415 ']'
++ [17:30:22] echo '/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa same'
++ [17:30:22] read -r path
+++ [17:30:22] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.ref.bam '$1 == path {print $4}' /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/left-on-cluster.tsv
++ [17:30:22] expected=7d4f852ca201b51a97e677b11f6d46bb97a9c94a8b03dbfda57c6a5dfedcb3a6
+++ [17:30:22] cut -d ' ' -f 1
+++ [17:30:22] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.ref.bam
++ [17:30:22] found=7d4f852ca201b51a97e677b11f6d46bb97a9c94a8b03dbfda57c6a5dfedcb3a6
++ [17:30:22] '[' -n 7d4f852ca201b51a97e677b11f6d46bb97a9c94a8b03dbfda57c6a5dfedcb3a6 ']'
++ [17:30:22] '[' 7d4f852ca201b51a97e677b11f6d46bb97a9c94a8b03dbfda57c6a5dfedcb3a6 = 7d4f852ca201b51a97e677b11f6d46bb97a9c94a8b03dbfda57c6a5dfedcb3a6 ']'
++ [17:30:22] echo '/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.ref.bam same'
++ [17:30:22] read -r path
+++ [17:30:22] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.ref.bam '$1 == path {print $4}' /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/left-on-cluster.tsv
++ [17:30:22] expected=d6a1def9a2606411937decb1df7d44d4f82847b663b179e8838bd72cd532cf20
+++ [17:30:22] cut -d ' ' -f 1
+++ [17:30:22] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.ref.bam
++ [17:30:22] found=d6a1def9a2606411937decb1df7d44d4f82847b663b179e8838bd72cd532cf20
++ [17:30:22] '[' -n d6a1def9a2606411937decb1df7d44d4f82847b663b179e8838bd72cd532cf20 ']'
++ [17:30:22] '[' d6a1def9a2606411937decb1df7d44d4f82847b663b179e8838bd72cd532cf20 = d6a1def9a2606411937decb1df7d44d4f82847b663b179e8838bd72cd532cf20 ']'
++ [17:30:22] echo '/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.ref.bam same'
++ [17:30:22] read -r path
+++ [17:30:22] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa '$1 == path {print $4}' /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/left-on-cluster.tsv
++ [17:30:22] expected=082d0fd6b2b8304c38a1e9d13b0edde2b637a4c97c2baf78d1da95252fc0e8c1
+++ [17:30:22] cut -d ' ' -f 1
+++ [17:30:22] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa
++ [17:30:22] found=082d0fd6b2b8304c38a1e9d13b0edde2b637a4c97c2baf78d1da95252fc0e8c1
++ [17:30:22] '[' -n 082d0fd6b2b8304c38a1e9d13b0edde2b637a4c97c2baf78d1da95252fc0e8c1 ']'
++ [17:30:22] '[' 082d0fd6b2b8304c38a1e9d13b0edde2b637a4c97c2baf78d1da95252fc0e8c1 = 082d0fd6b2b8304c38a1e9d13b0edde2b637a4c97c2baf78d1da95252fc0e8c1 ']'
++ [17:30:22] echo '/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa same'
++ [17:30:22] read -r path
+++ [17:30:22] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.iso1.bam '$1 == path {print $4}' /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/left-on-cluster.tsv
++ [17:30:22] expected=501c69bdbf91016a8f06259502cd2ca8330c06a6bbc95856f48aac5784a6bf07
+++ [17:30:22] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.iso1.bam
+++ [17:30:22] cut -d ' ' -f 1
++ [17:30:22] found=501c69bdbf91016a8f06259502cd2ca8330c06a6bbc95856f48aac5784a6bf07
++ [17:30:22] '[' -n 501c69bdbf91016a8f06259502cd2ca8330c06a6bbc95856f48aac5784a6bf07 ']'
++ [17:30:22] '[' 501c69bdbf91016a8f06259502cd2ca8330c06a6bbc95856f48aac5784a6bf07 = 501c69bdbf91016a8f06259502cd2ca8330c06a6bbc95856f48aac5784a6bf07 ']'
++ [17:30:22] echo '/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.iso1.bam same'
++ [17:30:22] read -r path
+++ [17:30:22] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.iso1.bam '$1 == path {print $4}' /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/left-on-cluster.tsv
++ [17:30:22] expected=426ec502ff650cdae6273c54122b5d66f611972b7e160ef514855367a5d73af3
+++ [17:30:22] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.iso1.bam
+++ [17:30:22] cut -d ' ' -f 1
++ [17:30:22] found=426ec502ff650cdae6273c54122b5d66f611972b7e160ef514855367a5d73af3
++ [17:30:22] '[' -n 426ec502ff650cdae6273c54122b5d66f611972b7e160ef514855367a5d73af3 ']'
++ [17:30:22] '[' 426ec502ff650cdae6273c54122b5d66f611972b7e160ef514855367a5d73af3 = 426ec502ff650cdae6273c54122b5d66f611972b7e160ef514855367a5d73af3 ']'
++ [17:30:22] echo '/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.iso1.bam same'
++ [17:30:22] read -r path
+++ [17:30:22] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa '$1 == path {print $4}' /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/left-on-cluster.tsv
++ [17:30:22] expected=e2eda9c91c02b765190d066ba24fd68e761003df2991324cff6e936f97c27a38
+++ [17:30:22] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa
+++ [17:30:22] cut -d ' ' -f 1
++ [17:30:23] found=e2eda9c91c02b765190d066ba24fd68e761003df2991324cff6e936f97c27a38
++ [17:30:23] '[' -n e2eda9c91c02b765190d066ba24fd68e761003df2991324cff6e936f97c27a38 ']'
++ [17:30:23] '[' e2eda9c91c02b765190d066ba24fd68e761003df2991324cff6e936f97c27a38 = e2eda9c91c02b765190d066ba24fd68e761003df2991324cff6e936f97c27a38 ']'
++ [17:30:23] echo '/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa same'
++ [17:30:23] read -r path
+++ [17:30:23] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4.bam '$1 == path {print $4}' /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/left-on-cluster.tsv
++ [17:30:23] expected=eb06c42c2297ed8d03a882a421ff66d528ffc8f4cde41c2172dd65d68f622298
+++ [17:30:23] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4.bam
+++ [17:30:23] cut -d ' ' -f 1
++ [17:30:23] found=eb06c42c2297ed8d03a882a421ff66d528ffc8f4cde41c2172dd65d68f622298
++ [17:30:23] '[' -n eb06c42c2297ed8d03a882a421ff66d528ffc8f4cde41c2172dd65d68f622298 ']'
++ [17:30:23] '[' eb06c42c2297ed8d03a882a421ff66d528ffc8f4cde41c2172dd65d68f622298 = eb06c42c2297ed8d03a882a421ff66d528ffc8f4cde41c2172dd65d68f622298 ']'
++ [17:30:23] echo '/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4.bam same'
++ [17:30:23] read -r path
+++ [17:30:23] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4.bam '$1 == path {print $4}' /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/left-on-cluster.tsv
++ [17:30:23] expected=9db96c913398a3b20381d068b7cb0684fc2ec367d68f2c2ad5a2175b6c362c75
+++ [17:30:23] cut -d ' ' -f 1
+++ [17:30:23] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4.bam
++ [17:30:23] found=9db96c913398a3b20381d068b7cb0684fc2ec367d68f2c2ad5a2175b6c362c75
++ [17:30:23] '[' -n 9db96c913398a3b20381d068b7cb0684fc2ec367d68f2c2ad5a2175b6c362c75 ']'
++ [17:30:23] '[' 9db96c913398a3b20381d068b7cb0684fc2ec367d68f2c2ad5a2175b6c362c75 = 9db96c913398a3b20381d068b7cb0684fc2ec367d68f2c2ad5a2175b6c362c75 ']'
++ [17:30:23] echo '/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4.bam same'
++ [17:30:23] read -r path
+++ [17:30:23] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa '$1 == path {print $4}' /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/left-on-cluster.tsv
++ [17:30:23] expected=34e801a5d6e7eb8f111f38d755350f832fed56fbe4d0275d3615e53c564d417a
+++ [17:30:23] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa
+++ [17:30:23] cut -d ' ' -f 1
++ [17:30:23] found=34e801a5d6e7eb8f111f38d755350f832fed56fbe4d0275d3615e53c564d417a
++ [17:30:23] '[' -n 34e801a5d6e7eb8f111f38d755350f832fed56fbe4d0275d3615e53c564d417a ']'
++ [17:30:23] '[' 34e801a5d6e7eb8f111f38d755350f832fed56fbe4d0275d3615e53c564d417a = 34e801a5d6e7eb8f111f38d755350f832fed56fbe4d0275d3615e53c564d417a ']'
++ [17:30:23] echo '/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa same'
++ [17:30:23] read -r path
+++ [17:30:23] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4old.bam '$1 == path {print $4}' /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/left-on-cluster.tsv
++ [17:30:23] expected=2682144fcc9b1d28c62c992240675d0c942b626d2922da100a6790f87cbf1601
+++ [17:30:23] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4old.bam
+++ [17:30:23] cut -d ' ' -f 1
++ [17:30:23] found=2682144fcc9b1d28c62c992240675d0c942b626d2922da100a6790f87cbf1601
++ [17:30:23] '[' -n 2682144fcc9b1d28c62c992240675d0c942b626d2922da100a6790f87cbf1601 ']'
++ [17:30:23] '[' 2682144fcc9b1d28c62c992240675d0c942b626d2922da100a6790f87cbf1601 = 2682144fcc9b1d28c62c992240675d0c942b626d2922da100a6790f87cbf1601 ']'
++ [17:30:23] echo '/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4old.bam same'
++ [17:30:23] read -r path
+++ [17:30:23] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4old.bam '$1 == path {print $4}' /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/left-on-cluster.tsv
++ [17:30:23] expected=f6149017defba02bb4b21defe4e8d056f78ac62c4fb603615761ec81b9e3c69c
+++ [17:30:23] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4old.bam
+++ [17:30:23] cut -d ' ' -f 1
++ [17:30:23] found=f6149017defba02bb4b21defe4e8d056f78ac62c4fb603615761ec81b9e3c69c
++ [17:30:23] '[' -n f6149017defba02bb4b21defe4e8d056f78ac62c4fb603615761ec81b9e3c69c ']'
++ [17:30:23] '[' f6149017defba02bb4b21defe4e8d056f78ac62c4fb603615761ec81b9e3c69c = f6149017defba02bb4b21defe4e8d056f78ac62c4fb603615761ec81b9e3c69c ']'
++ [17:30:23] echo '/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4old.bam same'
++ [17:30:23] read -r path
+++ [17:30:23] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run004/work/rows/k11_w3.ref.junctions.tsv '$1 == path {print $4}' /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/left-on-cluster.tsv
++ [17:30:23] expected=32b2b16842e3b7b5bef5dc369363d11b4268d148797b3ffcbf66ad3edf1a729e
+++ [17:30:23] cut -d ' ' -f 1
+++ [17:30:23] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run004/work/rows/k11_w3.ref.junctions.tsv
++ [17:30:23] found=32b2b16842e3b7b5bef5dc369363d11b4268d148797b3ffcbf66ad3edf1a729e
++ [17:30:23] '[' -n 32b2b16842e3b7b5bef5dc369363d11b4268d148797b3ffcbf66ad3edf1a729e ']'
++ [17:30:23] '[' 32b2b16842e3b7b5bef5dc369363d11b4268d148797b3ffcbf66ad3edf1a729e = 32b2b16842e3b7b5bef5dc369363d11b4268d148797b3ffcbf66ad3edf1a729e ']'
++ [17:30:23] echo '/scratch/rranallo-benavidez/retrodetector-work/run004/work/rows/k11_w3.ref.junctions.tsv same'
++ [17:30:23] read -r path
++ [17:30:23] grep -q DIFFERS logs/inputs.check.txt
++ [17:30:23] echo '===== step A ended, 2 seconds ====='
++ [17:30:23] echo 'A 2'
++ [17:30:23] for step in $STEPS
+++ [17:30:23] date -Is
++ [17:30:23] echo '===== step B starts 2026-12-09T17:30:23-07:00 ====='
++ [17:30:24] SECONDS=0
++ [17:30:24] step_B
++ [17:30:24] sha256sum -c -
++ [17:30:24] echo '3eb27f65bb48208006ffc4e5d556dfb6a5e4df37b6e340985bb476d75b57f8aa  /scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz'
++ [17:30:24] /usr/bin/time -v -o logs/stepB.prepare-annotation.time retrodetector prepare-annotation -g /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa -a /scratch/rranallo-benavidez/retrodetector-work/run002/work/inputs/ncbi_fly/GCF_000001215.4_Release_6_plus_ISO1_MT_genomic.gtf.gz -o ann --prefix fly
+Wrote 29234 multi-exon transcripts and 154743 junctions from 17561 genes to ann/fly. Single-exon transcripts (no junction signal): 6123.
+Left out 9: exons are on both strands
+Transcripts left out: 9 of 35366 (0.0%).
+Distinct introns: 60237. With GT-AG, GC-AG, or AT-AC ends: 99.8%. Introns of 10 bp or shorter: 0.
++ [17:30:31] cmp ann/fly/fly.multiexon.fa /scratch/rranallo-benavidez/retrodetector-work/run004/work/ann/fly/fly.multiexon.fa
++ [17:30:31] echo 'transcripts same'
++ [17:30:31] cmp - /scratch/rranallo-benavidez/retrodetector-work/run004/work/ann/fly/fly.junctions.tsv
++ [17:30:31] cut -f 1-9 ann/fly/fly.junctions.tsv
++ [17:30:31] echo 'junction table same in its first nine columns'
++ [17:30:31] head -n 1 ann/fly/fly.junctions.tsv
++ [17:30:31] echo '===== step B ended, 7 seconds ====='
++ [17:30:31] echo 'B 7'
++ [17:30:31] for step in $STEPS
+++ [17:30:31] date -Is
++ [17:30:31] echo '===== step C starts 2026-12-09T17:30:31-07:00 ====='
++ [17:30:31] SECONDS=0
++ [17:30:31] step_C
++ [17:30:31] for setting in $SETTINGS
++ [17:30:31] for a in $ASSEMBLIES
++ [17:30:31] annotated=
++ [17:30:31] '[' ref = ref ']'
++ [17:30:31] annotated=--annotated-assembly
++ [17:30:31] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.ref.bam
++ [17:30:31] /usr/bin/time -v -o logs/k11_w3.ref.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv rows/k11_w3.ref --annotated-assembly
++ [17:30:59] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv rows/k11_w3.ref.junctions.tsv summary/k11_w3.ref
+{"rows": 166472, "rows_by_state": {"intron_like": 161915, "no_intron": 2558, "other_gap": 1999}}
++ [17:31:02] for a in $ASSEMBLIES
++ [17:31:02] annotated=
++ [17:31:02] '[' iso1 = ref ']'
++ [17:31:02] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.iso1.bam
++ [17:31:02] /usr/bin/time -v -o logs/k11_w3.iso1.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv rows/k11_w3.iso1
++ [17:31:36] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv rows/k11_w3.iso1.junctions.tsv summary/k11_w3.iso1
+{"rows": 177167, "rows_by_state": {"intron_like": 169538, "no_intron": 4294, "other_gap": 3335}}
++ [17:31:38] for a in $ASSEMBLIES
++ [17:31:38] annotated=
++ [17:31:38] '[' a4 = ref ']'
++ [17:31:38] /usr/bin/time -v -o logs/k11_w3.a4.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv rows/k11_w3.a4
++ [17:31:38] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4.bam
++ [17:32:16] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv rows/k11_w3.a4.junctions.tsv summary/k11_w3.a4
+{"rows": 182649, "rows_by_state": {"intron_like": 172609, "no_intron": 4388, "other_gap": 5652}}
++ [17:32:18] for a in $ASSEMBLIES
++ [17:32:18] annotated=
++ [17:32:18] '[' a4old = ref ']'
++ [17:32:18] /usr/bin/time -v -o logs/k11_w3.a4old.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv rows/k11_w3.a4old
++ [17:32:18] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4old.bam
++ [17:32:49] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv rows/k11_w3.a4old.junctions.tsv summary/k11_w3.a4old
+{"rows": 170400, "rows_by_state": {"intron_like": 162052, "no_intron": 4104, "other_gap": 4244}}
++ [17:32:50] for setting in $SETTINGS
++ [17:32:50] for a in $ASSEMBLIES
++ [17:32:50] annotated=
++ [17:32:50] '[' ref = ref ']'
++ [17:32:50] annotated=--annotated-assembly
++ [17:32:50] /usr/bin/time -v -o logs/k13_w5.ref.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv rows/k13_w5.ref --annotated-assembly
++ [17:32:50] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.ref.bam
++ [17:33:09] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv rows/k13_w5.ref.junctions.tsv summary/k13_w5.ref
+{"rows": 164646, "rows_by_state": {"intron_like": 161118, "no_intron": 2028, "other_gap": 1500}}
++ [17:33:11] for a in $ASSEMBLIES
++ [17:33:11] annotated=
++ [17:33:11] '[' iso1 = ref ']'
++ [17:33:11] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.iso1.bam
++ [17:33:11] /usr/bin/time -v -o logs/k13_w5.iso1.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv rows/k13_w5.iso1
++ [17:33:35] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv rows/k13_w5.iso1.junctions.tsv summary/k13_w5.iso1
+{"rows": 171042, "rows_by_state": {"intron_like": 164786, "no_intron": 3807, "other_gap": 2449}}
++ [17:33:37] for a in $ASSEMBLIES
++ [17:33:37] annotated=
++ [17:33:37] '[' a4 = ref ']'
++ [17:33:37] /usr/bin/time -v -o logs/k13_w5.a4.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv rows/k13_w5.a4
++ [17:33:37] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4.bam
++ [17:34:03] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv rows/k13_w5.a4.junctions.tsv summary/k13_w5.a4
+{"rows": 169625, "rows_by_state": {"intron_like": 161679, "no_intron": 3939, "other_gap": 4007}}
++ [17:34:05] for a in $ASSEMBLIES
++ [17:34:05] annotated=
++ [17:34:05] '[' a4old = ref ']'
++ [17:34:05] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4old.bam
++ [17:34:05] /usr/bin/time -v -o logs/k13_w5.a4old.junctions.time python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv rows/k13_w5.a4old
++ [17:34:29] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/junction_table_summary.py ann/fly/fly.junctions.tsv rows/k13_w5.a4old.junctions.tsv summary/k13_w5.a4old
+{"rows": 169010, "rows_by_state": {"intron_like": 161647, "no_intron": 3542, "other_gap": 3821}}
++ [17:34:31] python -
++ [17:34:31] echo '===== step C ended, 240 seconds ====='
++ [17:34:31] echo 'C 240'
++ [17:34:31] for step in $STEPS
+++ [17:34:31] date -Is
++ [17:34:31] echo '===== step D starts 2026-12-09T17:34:31-07:00 ====='
++ [17:34:31] SECONDS=0
++ [17:34:31] step_D
++ [17:34:31] for setting in $SETTINGS
++ [17:34:31] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/control_by_exon_length.py rows/k11_w3.ref.per_junction.tsv summary/k11_w3.ref.control.tsv rows/k11_w3.ref.junctions.tsv control/k11_w3.ref
++ [17:34:37] for setting in $SETTINGS
++ [17:34:37] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/control_by_exon_length.py rows/k13_w5.ref.per_junction.tsv summary/k13_w5.ref.control.tsv rows/k13_w5.ref.junctions.tsv control/k13_w5.ref
++ [17:34:42] echo '===== step D ended, 11 seconds ====='
++ [17:34:42] echo 'D 11'
++ [17:34:42] for step in $STEPS
+++ [17:34:42] date -Is
++ [17:34:42] echo '===== step E starts 2026-12-09T17:34:42-07:00 ====='
++ [17:34:42] SECONDS=0
++ [17:34:43] step_E
++ [17:34:43] for setting in $SETTINGS
++ [17:34:43] mkdir -p flanks/k11_w3 alleles/k11_w3
++ [17:34:43] for a in $ASSEMBLIES
++ [17:34:43] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py places rows/k11_w3.ref.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k11_w3.ref --name ref
++ [17:34:44] cat logs/k11_w3.ref.places.txt
++ [17:34:44] for a in $ASSEMBLIES
++ [17:34:44] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py places rows/k11_w3.iso1.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k11_w3.iso1 --name iso1
++ [17:34:46] cat logs/k11_w3.iso1.places.txt
++ [17:34:46] for a in $ASSEMBLIES
++ [17:34:46] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py places rows/k11_w3.a4.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k11_w3.a4 --name a4
++ [17:34:47] cat logs/k11_w3.a4.places.txt
++ [17:34:47] for a in $ASSEMBLIES
++ [17:34:47] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py places rows/k11_w3.a4old.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k11_w3.a4old --name a4old
++ [17:34:49] cat logs/k11_w3.a4old.places.txt
+++ [17:34:49] date +%s
++ [17:34:49] flanks_start=1796862889
++ [17:34:49] for a in $ASSEMBLIES
++ [17:34:49] for b in $ASSEMBLIES
++ [17:34:49] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k11_w3.ref.flanks.fa
+[M::mm_idx_gen::2.339*1.28] collected minimizers
+[M::mm_idx_gen::2.452*1.91] sorted minimizers
+[M::main::2.452*1.91] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::2.675*1.83] mid_occ = 97
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::2.838*1.79] distinct minimizers: 21622434 (96.44% are singletons); average occurrences: 1.200; average spacing: 5.541; total length: 143726002
+[M::worker_pipeline::3.267*3.20] mapped 1854 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k11_w3.ref.flanks.fa
+[M::main] Real time: 3.299 sec; CPU: 10.476 sec; Peak RSS: 1.274 GB
++ [17:34:52] for b in $ASSEMBLIES
++ [17:34:52] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k11_w3.ref.flanks.fa
+[M::mm_idx_gen::2.537*1.41] collected minimizers
+[M::mm_idx_gen::2.680*2.14] sorted minimizers
+[M::main::2.680*2.14] loaded/built the index for 211 target sequence(s)
+[M::mm_mapopt_update::2.922*2.05] mid_occ = 208
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 211
+[M::mm_idx_stat::3.087*1.99] distinct minimizers: 21744989 (96.16% are singletons); average occurrences: 1.408; average spacing: 5.505; total length: 168557140
+[M::worker_pipeline::4.089*4.91] mapped 1854 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k11_w3.ref.flanks.fa
+[M::main] Real time: 4.131 sec; CPU: 20.132 sec; Peak RSS: 1.431 GB
++ [17:34:56] for b in $ASSEMBLIES
++ [17:34:56] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k11_w3.ref.flanks.fa
+[M::mm_idx_gen::2.562*1.41] collected minimizers
+[M::mm_idx_gen::2.707*2.16] sorted minimizers
+[M::main::2.707*2.16] loaded/built the index for 258 target sequence(s)
+[M::mm_mapopt_update::2.954*2.06] mid_occ = 239
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 258
+[M::mm_idx_stat::3.119*2.00] distinct minimizers: 21744990 (96.05% are singletons); average occurrences: 1.422; average spacing: 5.507; total length: 170239231
+[M::worker_pipeline::4.116*4.87] mapped 1854 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k11_w3.ref.flanks.fa
+[M::main] Real time: 4.166 sec; CPU: 20.093 sec; Peak RSS: 1.441 GB
++ [17:35:01] for b in $ASSEMBLIES
++ [17:35:01] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k11_w3.ref.flanks.fa
+[M::mm_idx_gen::2.371*1.30] collected minimizers
+[M::mm_idx_gen::2.493*1.94] sorted minimizers
+[M::main::2.493*1.94] loaded/built the index for 160 target sequence(s)
+[M::mm_mapopt_update::2.731*1.85] mid_occ = 154
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 160
+[M::mm_idx_stat::2.895*1.81] distinct minimizers: 21402038 (96.58% are singletons); average occurrences: 1.225; average spacing: 5.498; total length: 144125362
+[M::worker_pipeline::3.637*4.22] mapped 1854 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k11_w3.ref.flanks.fa
+[M::main] Real time: 3.679 sec; CPU: 15.407 sec; Peak RSS: 1.290 GB
++ [17:35:04] for a in $ASSEMBLIES
++ [17:35:04] for b in $ASSEMBLIES
++ [17:35:04] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k11_w3.iso1.flanks.fa
+[M::mm_idx_gen::2.358*1.29] collected minimizers
+[M::mm_idx_gen::2.473*1.92] sorted minimizers
+[M::main::2.473*1.92] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::2.701*1.85] mid_occ = 97
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::2.869*1.80] distinct minimizers: 21622434 (96.44% are singletons); average occurrences: 1.200; average spacing: 5.541; total length: 143726002
+[M::worker_pipeline::3.998*5.21] mapped 3375 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k11_w3.iso1.flanks.fa
+[M::main] Real time: 4.061 sec; CPU: 20.891 sec; Peak RSS: 1.278 GB
++ [17:35:09] for b in $ASSEMBLIES
++ [17:35:09] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k11_w3.iso1.flanks.fa
+[M::mm_idx_gen::2.508*1.41] collected minimizers
+[M::mm_idx_gen::2.654*2.14] sorted minimizers
+[M::main::2.654*2.14] loaded/built the index for 211 target sequence(s)
+[M::mm_mapopt_update::2.896*2.05] mid_occ = 208
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 211
+[M::mm_idx_stat::3.060*1.99] distinct minimizers: 21744989 (96.16% are singletons); average occurrences: 1.408; average spacing: 5.505; total length: 168557140
+[M::worker_pipeline::5.188*6.95] mapped 3375 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k11_w3.iso1.flanks.fa
+[M::main] Real time: 5.232 sec; CPU: 36.102 sec; Peak RSS: 1.442 GB
++ [17:35:14] for b in $ASSEMBLIES
++ [17:35:14] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k11_w3.iso1.flanks.fa
+[M::mm_idx_gen::2.525*1.41] collected minimizers
+[M::mm_idx_gen::2.682*2.14] sorted minimizers
+[M::main::2.682*2.14] loaded/built the index for 258 target sequence(s)
+[M::mm_mapopt_update::2.920*2.05] mid_occ = 239
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 258
+[M::mm_idx_stat::3.100*1.98] distinct minimizers: 21744990 (96.05% are singletons); average occurrences: 1.422; average spacing: 5.507; total length: 170239231
+[M::worker_pipeline::5.154*6.74] mapped 3375 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k11_w3.iso1.flanks.fa
+[M::main] Real time: 5.218 sec; CPU: 34.820 sec; Peak RSS: 1.473 GB
++ [17:35:19] for b in $ASSEMBLIES
++ [17:35:19] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k11_w3.iso1.flanks.fa
+[M::mm_idx_gen::2.365*1.30] collected minimizers
+[M::mm_idx_gen::2.494*1.93] sorted minimizers
+[M::main::2.494*1.93] loaded/built the index for 160 target sequence(s)
+[M::mm_mapopt_update::2.709*1.85] mid_occ = 154
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 160
+[M::mm_idx_stat::2.872*1.80] distinct minimizers: 21402038 (96.58% are singletons); average occurrences: 1.225; average spacing: 5.498; total length: 144125362
+[M::worker_pipeline::4.528*6.19] mapped 3375 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k11_w3.iso1.flanks.fa
+[M::main] Real time: 4.576 sec; CPU: 28.089 sec; Peak RSS: 1.307 GB
++ [17:35:24] for a in $ASSEMBLIES
++ [17:35:24] for b in $ASSEMBLIES
++ [17:35:24] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k11_w3.a4.flanks.fa
+[M::mm_idx_gen::2.408*1.30] collected minimizers
+[M::mm_idx_gen::2.525*1.91] sorted minimizers
+[M::main::2.525*1.91] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::2.761*1.83] mid_occ = 97
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::2.925*1.79] distinct minimizers: 21622434 (96.44% are singletons); average occurrences: 1.200; average spacing: 5.541; total length: 143726002
+[M::worker_pipeline::4.027*5.09] mapped 3348 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k11_w3.a4.flanks.fa
+[M::main] Real time: 4.055 sec; CPU: 20.514 sec; Peak RSS: 1.278 GB
++ [17:35:28] for b in $ASSEMBLIES
++ [17:35:28] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k11_w3.a4.flanks.fa
+[M::mm_idx_gen::2.534*1.42] collected minimizers
+[M::mm_idx_gen::2.679*2.15] sorted minimizers
+[M::main::2.679*2.15] loaded/built the index for 211 target sequence(s)
+[M::mm_mapopt_update::2.924*2.06] mid_occ = 208
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 211
+[M::mm_idx_stat::3.093*2.00] distinct minimizers: 21744989 (96.16% are singletons); average occurrences: 1.408; average spacing: 5.505; total length: 168557140
+[M::worker_pipeline::5.128*6.95] mapped 3348 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k11_w3.a4.flanks.fa
+[M::main] Real time: 5.163 sec; CPU: 35.666 sec; Peak RSS: 1.443 GB
++ [17:35:33] for b in $ASSEMBLIES
++ [17:35:33] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k11_w3.a4.flanks.fa
+[M::mm_idx_gen::2.554*1.42] collected minimizers
+[M::mm_idx_gen::2.705*2.16] sorted minimizers
+[M::main::2.705*2.16] loaded/built the index for 258 target sequence(s)
+[M::mm_mapopt_update::2.932*2.07] mid_occ = 239
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 258
+[M::mm_idx_stat::3.095*2.01] distinct minimizers: 21744990 (96.05% are singletons); average occurrences: 1.422; average spacing: 5.507; total length: 170239231
+[M::worker_pipeline::5.457*6.79] mapped 3348 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k11_w3.a4.flanks.fa
+[M::main] Real time: 5.507 sec; CPU: 37.111 sec; Peak RSS: 1.457 GB
++ [17:35:39] for b in $ASSEMBLIES
++ [17:35:39] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k11_w3.a4.flanks.fa
+[M::mm_idx_gen::2.395*1.30] collected minimizers
+[M::mm_idx_gen::2.523*1.92] sorted minimizers
+[M::main::2.523*1.92] loaded/built the index for 160 target sequence(s)
+[M::mm_mapopt_update::2.751*1.84] mid_occ = 154
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 160
+[M::mm_idx_stat::2.914*1.80] distinct minimizers: 21402038 (96.58% are singletons); average occurrences: 1.225; average spacing: 5.498; total length: 144125362
+[M::worker_pipeline::4.487*6.18] mapped 3348 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k11_w3.a4.flanks.fa
+[M::main] Real time: 4.528 sec; CPU: 27.786 sec; Peak RSS: 1.290 GB
++ [17:35:44] for a in $ASSEMBLIES
++ [17:35:44] for b in $ASSEMBLIES
++ [17:35:44] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k11_w3.a4old.flanks.fa
+[M::mm_idx_gen::2.388*1.30] collected minimizers
+[M::mm_idx_gen::2.502*1.92] sorted minimizers
+[M::main::2.502*1.92] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::2.725*1.84] mid_occ = 97
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::2.889*1.80] distinct minimizers: 21622434 (96.44% are singletons); average occurrences: 1.200; average spacing: 5.541; total length: 143726002
+[M::worker_pipeline::3.600*4.20] mapped 2716 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k11_w3.a4old.flanks.fa
+[M::main] Real time: 3.642 sec; CPU: 15.161 sec; Peak RSS: 1.275 GB
++ [17:35:47] for b in $ASSEMBLIES
++ [17:35:47] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k11_w3.a4old.flanks.fa
+[M::mm_idx_gen::2.487*1.42] collected minimizers
+[M::mm_idx_gen::2.635*2.16] sorted minimizers
+[M::main::2.635*2.16] loaded/built the index for 211 target sequence(s)
+[M::mm_mapopt_update::2.864*2.07] mid_occ = 208
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 211
+[M::mm_idx_stat::3.027*2.01] distinct minimizers: 21744989 (96.16% are singletons); average occurrences: 1.408; average spacing: 5.505; total length: 168557140
+[M::worker_pipeline::4.686*6.30] mapped 2716 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k11_w3.a4old.flanks.fa
+[M::main] Real time: 4.735 sec; CPU: 29.592 sec; Peak RSS: 1.447 GB
++ [17:35:52] for b in $ASSEMBLIES
++ [17:35:52] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k11_w3.a4old.flanks.fa
+[M::mm_idx_gen::2.528*1.41] collected minimizers
+[M::mm_idx_gen::2.680*2.14] sorted minimizers
+[M::main::2.680*2.14] loaded/built the index for 258 target sequence(s)
+[M::mm_mapopt_update::2.906*2.05] mid_occ = 239
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 258
+[M::mm_idx_stat::3.068*2.00] distinct minimizers: 21744990 (96.05% are singletons); average occurrences: 1.422; average spacing: 5.507; total length: 170239231
+[M::worker_pipeline::4.996*6.10] mapped 2716 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k11_w3.a4old.flanks.fa
+[M::main] Real time: 5.042 sec; CPU: 30.545 sec; Peak RSS: 1.444 GB
++ [17:35:57] for b in $ASSEMBLIES
++ [17:35:57] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k11_w3.a4old.flanks.fa
+[M::mm_idx_gen::2.366*1.29] collected minimizers
+[M::mm_idx_gen::2.503*1.91] sorted minimizers
+[M::main::2.503*1.91] loaded/built the index for 160 target sequence(s)
+[M::mm_mapopt_update::2.721*1.84] mid_occ = 154
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 160
+[M::mm_idx_stat::2.882*1.79] distinct minimizers: 21402038 (96.58% are singletons); average occurrences: 1.225; average spacing: 5.498; total length: 144125362
+[M::worker_pipeline::4.354*5.59] mapped 2716 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k11_w3.a4old.flanks.fa
+[M::main] Real time: 4.401 sec; CPU: 24.384 sec; Peak RSS: 1.290 GB
++ [17:36:02] tee logs/k11_w3.flanks.seconds.txt
+++ [17:36:02] date +%s
++ [17:36:02] echo 'k11_w3 flank alignments: 73 seconds, 16 threads'
++ [17:36:02] for a in $ASSEMBLIES
++ [17:36:02] for b in $ASSEMBLIES
++ [17:36:02] '[' ref = ref ']'
++ [17:36:02] continue
++ [17:36:02] for b in $ASSEMBLIES
++ [17:36:02] '[' ref = iso1 ']'
++ [17:36:02] annotation=
++ [17:36:02] '[' iso1 = ref ']'
++ [17:36:02] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.ref.places.tsv alleles/k11_w3/ref.at_iso1 --own-sam flanks/k11_w3/ref.on_ref.sam --other-sam flanks/k11_w3/ref.on_iso1.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa --other-junctions rows/k11_w3.iso1.junctions.tsv --other-places places/k11_w3.iso1.places.tsv
+{"occupied": 336, "empty": 0, "with_introns": 0, "unresolved": 13, "unknown": 604}
++ [17:36:06] for b in $ASSEMBLIES
++ [17:36:06] '[' ref = a4 ']'
++ [17:36:06] annotation=
++ [17:36:06] '[' a4 = ref ']'
++ [17:36:06] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.ref.places.tsv alleles/k11_w3/ref.at_a4 --own-sam flanks/k11_w3/ref.on_ref.sam --other-sam flanks/k11_w3/ref.on_a4.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa --other-junctions rows/k11_w3.a4.junctions.tsv --other-places places/k11_w3.a4.places.tsv
+{"occupied": 296, "empty": 10, "with_introns": 0, "unresolved": 24, "unknown": 623}
++ [17:36:11] for b in $ASSEMBLIES
++ [17:36:11] '[' ref = a4old ']'
++ [17:36:11] annotation=
++ [17:36:11] '[' a4old = ref ']'
++ [17:36:11] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.ref.places.tsv alleles/k11_w3/ref.at_a4old --own-sam flanks/k11_w3/ref.on_ref.sam --other-sam flanks/k11_w3/ref.on_a4old.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa --other-junctions rows/k11_w3.a4old.junctions.tsv --other-places places/k11_w3.a4old.places.tsv
+{"occupied": 299, "empty": 10, "with_introns": 0, "unresolved": 17, "unknown": 627}
++ [17:36:15] for a in $ASSEMBLIES
++ [17:36:15] for b in $ASSEMBLIES
++ [17:36:15] '[' iso1 = ref ']'
++ [17:36:15] annotation=
++ [17:36:15] '[' ref = ref ']'
++ [17:36:15] annotation='--annotation ann/fly/fly.junctions.tsv'
++ [17:36:15] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.iso1.places.tsv alleles/k11_w3/iso1.at_ref --own-sam flanks/k11_w3/iso1.on_iso1.sam --other-sam flanks/k11_w3/iso1.on_ref.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa --other-junctions rows/k11_w3.ref.junctions.tsv --other-places places/k11_w3.ref.places.tsv --annotation ann/fly/fly.junctions.tsv
+{"occupied": 336, "empty": 2, "with_introns": 3, "unresolved": 19, "unknown": 1333}
++ [17:36:22] for b in $ASSEMBLIES
++ [17:36:22] '[' iso1 = iso1 ']'
++ [17:36:22] continue
++ [17:36:22] for b in $ASSEMBLIES
++ [17:36:22] '[' iso1 = a4 ']'
++ [17:36:22] annotation=
++ [17:36:22] '[' a4 = ref ']'
++ [17:36:22] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.iso1.places.tsv alleles/k11_w3/iso1.at_a4 --own-sam flanks/k11_w3/iso1.on_iso1.sam --other-sam flanks/k11_w3/iso1.on_a4.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa --other-junctions rows/k11_w3.a4.junctions.tsv --other-places places/k11_w3.a4.places.tsv
+{"occupied": 306, "empty": 12, "with_introns": 0, "unresolved": 25, "unknown": 1350}
++ [17:36:30] for b in $ASSEMBLIES
++ [17:36:30] '[' iso1 = a4old ']'
++ [17:36:30] annotation=
++ [17:36:30] '[' a4old = ref ']'
++ [17:36:30] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.iso1.places.tsv alleles/k11_w3/iso1.at_a4old --own-sam flanks/k11_w3/iso1.on_iso1.sam --other-sam flanks/k11_w3/iso1.on_a4old.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa --other-junctions rows/k11_w3.a4old.junctions.tsv --other-places places/k11_w3.a4old.places.tsv
+{"occupied": 300, "empty": 12, "with_introns": 0, "unresolved": 27, "unknown": 1354}
++ [17:36:37] for a in $ASSEMBLIES
++ [17:36:37] for b in $ASSEMBLIES
++ [17:36:37] '[' a4 = ref ']'
++ [17:36:37] annotation=
++ [17:36:37] '[' ref = ref ']'
++ [17:36:37] annotation='--annotation ann/fly/fly.junctions.tsv'
++ [17:36:37] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.a4.places.tsv alleles/k11_w3/a4.at_ref --own-sam flanks/k11_w3/a4.on_a4.sam --other-sam flanks/k11_w3/a4.on_ref.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa --other-junctions rows/k11_w3.ref.junctions.tsv --other-places places/k11_w3.ref.places.tsv --annotation ann/fly/fly.junctions.tsv
+{"occupied": 293, "empty": 8, "with_introns": 31, "unresolved": 35, "unknown": 1313}
++ [17:36:44] for b in $ASSEMBLIES
++ [17:36:44] '[' a4 = iso1 ']'
++ [17:36:44] annotation=
++ [17:36:44] '[' iso1 = ref ']'
++ [17:36:44] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.a4.places.tsv alleles/k11_w3/a4.at_iso1 --own-sam flanks/k11_w3/a4.on_a4.sam --other-sam flanks/k11_w3/a4.on_iso1.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa --other-junctions rows/k11_w3.iso1.junctions.tsv --other-places places/k11_w3.iso1.places.tsv
+{"occupied": 302, "empty": 8, "with_introns": 28, "unresolved": 31, "unknown": 1311}
++ [17:36:52] for b in $ASSEMBLIES
++ [17:36:52] '[' a4 = a4 ']'
++ [17:36:52] continue
++ [17:36:52] for b in $ASSEMBLIES
++ [17:36:52] '[' a4 = a4old ']'
++ [17:36:52] annotation=
++ [17:36:52] '[' a4old = ref ']'
++ [17:36:52] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.a4.places.tsv alleles/k11_w3/a4.at_a4old --own-sam flanks/k11_w3/a4.on_a4.sam --other-sam flanks/k11_w3/a4.on_a4old.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa --other-junctions rows/k11_w3.a4old.junctions.tsv --other-places places/k11_w3.a4old.places.tsv
+{"occupied": 373, "empty": 0, "with_introns": 0, "unresolved": 9, "unknown": 1298}
++ [17:36:59] for a in $ASSEMBLIES
++ [17:36:59] for b in $ASSEMBLIES
++ [17:36:59] '[' a4old = ref ']'
++ [17:36:59] annotation=
++ [17:36:59] '[' ref = ref ']'
++ [17:36:59] annotation='--annotation ann/fly/fly.junctions.tsv'
++ [17:36:59] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.a4old.places.tsv alleles/k11_w3/a4old.at_ref --own-sam flanks/k11_w3/a4old.on_a4old.sam --other-sam flanks/k11_w3/a4old.on_ref.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa --other-junctions rows/k11_w3.ref.junctions.tsv --other-places places/k11_w3.ref.places.tsv --annotation ann/fly/fly.junctions.tsv
+{"occupied": 295, "empty": 7, "with_introns": 31, "unresolved": 32, "unknown": 1004}
++ [17:37:05] for b in $ASSEMBLIES
++ [17:37:05] '[' a4old = iso1 ']'
++ [17:37:05] annotation=
++ [17:37:05] '[' iso1 = ref ']'
++ [17:37:05] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.a4old.places.tsv alleles/k11_w3/a4old.at_iso1 --own-sam flanks/k11_w3/a4old.on_a4old.sam --other-sam flanks/k11_w3/a4old.on_iso1.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa --other-junctions rows/k11_w3.iso1.junctions.tsv --other-places places/k11_w3.iso1.places.tsv
+{"occupied": 295, "empty": 7, "with_introns": 28, "unresolved": 36, "unknown": 1003}
++ [17:37:11] for b in $ASSEMBLIES
++ [17:37:11] '[' a4old = a4 ']'
++ [17:37:11] annotation=
++ [17:37:11] '[' a4 = ref ']'
++ [17:37:11] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k11_w3.a4old.places.tsv alleles/k11_w3/a4old.at_a4 --own-sam flanks/k11_w3/a4old.on_a4old.sam --other-sam flanks/k11_w3/a4old.on_a4.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa --other-junctions rows/k11_w3.a4.junctions.tsv --other-places places/k11_w3.a4.places.tsv
+{"occupied": 373, "empty": 0, "with_introns": 0, "unresolved": 10, "unknown": 986}
++ [17:37:17] for b in $ASSEMBLIES
++ [17:37:17] '[' a4old = a4old ']'
++ [17:37:17] continue
++ [17:37:17] for setting in $SETTINGS
++ [17:37:17] mkdir -p flanks/k13_w5 alleles/k13_w5
++ [17:37:17] for a in $ASSEMBLIES
++ [17:37:17] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py places rows/k13_w5.ref.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k13_w5.ref --name ref
++ [17:37:18] cat logs/k13_w5.ref.places.txt
++ [17:37:18] for a in $ASSEMBLIES
++ [17:37:18] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py places rows/k13_w5.iso1.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k13_w5.iso1 --name iso1
++ [17:37:20] cat logs/k13_w5.iso1.places.txt
++ [17:37:20] for a in $ASSEMBLIES
++ [17:37:20] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py places rows/k13_w5.a4.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k13_w5.a4 --name a4
++ [17:37:22] cat logs/k13_w5.a4.places.txt
++ [17:37:22] for a in $ASSEMBLIES
++ [17:37:22] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py places rows/k13_w5.a4old.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k13_w5.a4old --name a4old
++ [17:37:23] cat logs/k13_w5.a4old.places.txt
+++ [17:37:23] date +%s
++ [17:37:23] flanks_start=1796863043
++ [17:37:23] for a in $ASSEMBLIES
++ [17:37:23] for b in $ASSEMBLIES
++ [17:37:23] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k13_w5.ref.flanks.fa
+[M::mm_idx_gen::2.346*1.28] collected minimizers
+[M::mm_idx_gen::2.459*1.90] sorted minimizers
+[M::main::2.459*1.90] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::2.704*1.82] mid_occ = 97
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::2.868*1.77] distinct minimizers: 21622434 (96.44% are singletons); average occurrences: 1.200; average spacing: 5.541; total length: 143726002
+[M::worker_pipeline::3.225*3.01] mapped 1537 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k13_w5.ref.flanks.fa
+[M::main] Real time: 3.256 sec; CPU: 9.749 sec; Peak RSS: 1.277 GB
++ [17:37:26] for b in $ASSEMBLIES
++ [17:37:26] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k13_w5.ref.flanks.fa
+[M::mm_idx_gen::2.505*1.40] collected minimizers
+[M::mm_idx_gen::2.650*2.14] sorted minimizers
+[M::main::2.650*2.14] loaded/built the index for 211 target sequence(s)
+[M::mm_mapopt_update::2.891*2.04] mid_occ = 208
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 211
+[M::mm_idx_stat::3.055*1.98] distinct minimizers: 21744989 (96.16% are singletons); average occurrences: 1.408; average spacing: 5.505; total length: 168557140
+[M::worker_pipeline::4.036*4.72] mapped 1537 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k13_w5.ref.flanks.fa
+[M::main] Real time: 4.057 sec; CPU: 19.067 sec; Peak RSS: 1.432 GB
++ [17:37:31] for b in $ASSEMBLIES
++ [17:37:31] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k13_w5.ref.flanks.fa
+[M::mm_idx_gen::2.565*1.41] collected minimizers
+[M::mm_idx_gen::2.728*2.12] sorted minimizers
+[M::main::2.728*2.12] loaded/built the index for 258 target sequence(s)
+[M::mm_mapopt_update::2.969*2.03] mid_occ = 239
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 258
+[M::mm_idx_stat::3.131*1.98] distinct minimizers: 21744990 (96.05% are singletons); average occurrences: 1.422; average spacing: 5.507; total length: 170239231
+[M::worker_pipeline::4.102*4.64] mapped 1537 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k13_w5.ref.flanks.fa
+[M::main] Real time: 4.145 sec; CPU: 19.079 sec; Peak RSS: 1.449 GB
++ [17:37:35] for b in $ASSEMBLIES
++ [17:37:35] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k13_w5.ref.flanks.fa
+[M::mm_idx_gen::2.389*1.30] collected minimizers
+[M::mm_idx_gen::2.514*1.93] sorted minimizers
+[M::main::2.514*1.93] loaded/built the index for 160 target sequence(s)
+[M::mm_mapopt_update::2.739*1.86] mid_occ = 154
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 160
+[M::mm_idx_stat::2.901*1.81] distinct minimizers: 21402038 (96.58% are singletons); average occurrences: 1.225; average spacing: 5.498; total length: 144125362
+[M::worker_pipeline::3.597*4.07] mapped 1537 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k13_w5.ref.flanks.fa
+[M::main] Real time: 3.637 sec; CPU: 14.686 sec; Peak RSS: 1.289 GB
++ [17:37:39] for a in $ASSEMBLIES
++ [17:37:39] for b in $ASSEMBLIES
++ [17:37:39] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k13_w5.iso1.flanks.fa
+[M::mm_idx_gen::2.420*1.29] collected minimizers
+[M::mm_idx_gen::2.546*1.90] sorted minimizers
+[M::main::2.547*1.90] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::2.778*1.82] mid_occ = 97
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::2.941*1.78] distinct minimizers: 21622434 (96.44% are singletons); average occurrences: 1.200; average spacing: 5.541; total length: 143726002
+[M::worker_pipeline::4.041*5.15] mapped 3135 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k13_w5.iso1.flanks.fa
+[M::main] Real time: 4.069 sec; CPU: 20.821 sec; Peak RSS: 1.271 GB
++ [17:37:43] for b in $ASSEMBLIES
++ [17:37:43] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k13_w5.iso1.flanks.fa
+[M::mm_idx_gen::2.527*1.42] collected minimizers
+[M::mm_idx_gen::2.674*2.14] sorted minimizers
+[M::main::2.674*2.14] loaded/built the index for 211 target sequence(s)
+[M::mm_mapopt_update::2.911*2.05] mid_occ = 208
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 211
+[M::mm_idx_stat::3.073*1.99] distinct minimizers: 21744989 (96.16% are singletons); average occurrences: 1.408; average spacing: 5.505; total length: 168557140
+[M::worker_pipeline::5.196*6.94] mapped 3135 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k13_w5.iso1.flanks.fa
+[M::main] Real time: 5.240 sec; CPU: 36.098 sec; Peak RSS: 1.446 GB
++ [17:37:48] for b in $ASSEMBLIES
++ [17:37:48] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k13_w5.iso1.flanks.fa
+[M::mm_idx_gen::2.608*1.41] collected minimizers
+[M::mm_idx_gen::2.758*2.14] sorted minimizers
+[M::main::2.758*2.14] loaded/built the index for 258 target sequence(s)
+[M::mm_mapopt_update::2.990*2.05] mid_occ = 239
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 258
+[M::mm_idx_stat::3.153*2.00] distinct minimizers: 21744990 (96.05% are singletons); average occurrences: 1.422; average spacing: 5.507; total length: 170239231
+[M::worker_pipeline::5.137*6.77] mapped 3135 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k13_w5.iso1.flanks.fa
+[M::main] Real time: 5.186 sec; CPU: 34.843 sec; Peak RSS: 1.453 GB
++ [17:37:53] for b in $ASSEMBLIES
++ [17:37:53] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k13_w5.iso1.flanks.fa
+[M::mm_idx_gen::2.394*1.30] collected minimizers
+[M::mm_idx_gen::2.519*1.93] sorted minimizers
+[M::main::2.519*1.93] loaded/built the index for 160 target sequence(s)
+[M::mm_mapopt_update::2.741*1.85] mid_occ = 154
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 160
+[M::mm_idx_stat::2.905*1.80] distinct minimizers: 21402038 (96.58% are singletons); average occurrences: 1.225; average spacing: 5.498; total length: 144125362
+[M::worker_pipeline::4.489*6.23] mapped 3135 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k13_w5.iso1.flanks.fa
+[M::main] Real time: 4.531 sec; CPU: 28.000 sec; Peak RSS: 1.291 GB
++ [17:37:58] for a in $ASSEMBLIES
++ [17:37:58] for b in $ASSEMBLIES
++ [17:37:58] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k13_w5.a4.flanks.fa
+[M::mm_idx_gen::2.430*1.30] collected minimizers
+[M::mm_idx_gen::2.560*1.88] sorted minimizers
+[M::main::2.560*1.88] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::2.789*1.81] mid_occ = 97
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::2.950*1.76] distinct minimizers: 21622434 (96.44% are singletons); average occurrences: 1.200; average spacing: 5.541; total length: 143726002
+[M::worker_pipeline::4.073*4.99] mapped 3130 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k13_w5.a4.flanks.fa
+[M::main] Real time: 4.103 sec; CPU: 20.342 sec; Peak RSS: 1.285 GB
++ [17:38:02] for b in $ASSEMBLIES
++ [17:38:02] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k13_w5.a4.flanks.fa
+[M::mm_idx_gen::2.487*1.42] collected minimizers
+[M::mm_idx_gen::2.641*2.15] sorted minimizers
+[M::main::2.641*2.15] loaded/built the index for 211 target sequence(s)
+[M::mm_mapopt_update::2.876*2.06] mid_occ = 208
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 211
+[M::mm_idx_stat::3.039*2.00] distinct minimizers: 21744989 (96.16% are singletons); average occurrences: 1.408; average spacing: 5.505; total length: 168557140
+[M::worker_pipeline::5.062*6.95] mapped 3130 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k13_w5.a4.flanks.fa
+[M::main] Real time: 5.092 sec; CPU: 35.190 sec; Peak RSS: 1.452 GB
++ [17:38:07] for b in $ASSEMBLIES
++ [17:38:07] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k13_w5.a4.flanks.fa
+[M::mm_idx_gen::2.537*1.41] collected minimizers
+[M::mm_idx_gen::2.688*2.15] sorted minimizers
+[M::main::2.688*2.15] loaded/built the index for 258 target sequence(s)
+[M::mm_mapopt_update::2.922*2.06] mid_occ = 239
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 258
+[M::mm_idx_stat::3.087*2.01] distinct minimizers: 21744990 (96.05% are singletons); average occurrences: 1.422; average spacing: 5.507; total length: 170239231
+[M::worker_pipeline::5.169*7.08] mapped 3130 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k13_w5.a4.flanks.fa
+[M::main] Real time: 5.214 sec; CPU: 36.653 sec; Peak RSS: 1.459 GB
++ [17:38:13] for b in $ASSEMBLIES
++ [17:38:13] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k13_w5.a4.flanks.fa
+[M::mm_idx_gen::2.387*1.31] collected minimizers
+[M::mm_idx_gen::2.505*1.94] sorted minimizers
+[M::main::2.505*1.94] loaded/built the index for 160 target sequence(s)
+[M::mm_mapopt_update::2.722*1.87] mid_occ = 154
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 160
+[M::mm_idx_stat::2.888*1.82] distinct minimizers: 21402038 (96.58% are singletons); average occurrences: 1.225; average spacing: 5.498; total length: 144125362
+[M::worker_pipeline::4.447*6.18] mapped 3130 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k13_w5.a4.flanks.fa
+[M::main] Real time: 4.489 sec; CPU: 27.540 sec; Peak RSS: 1.285 GB
++ [17:38:17] for a in $ASSEMBLIES
++ [17:38:17] for b in $ASSEMBLIES
++ [17:38:17] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k13_w5.a4old.flanks.fa
+[M::mm_idx_gen::2.396*1.30] collected minimizers
+[M::mm_idx_gen::2.512*1.90] sorted minimizers
+[M::main::2.512*1.90] loaded/built the index for 1870 target sequence(s)
+[M::mm_mapopt_update::2.747*1.82] mid_occ = 97
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 1870
+[M::mm_idx_stat::2.911*1.78] distinct minimizers: 21622434 (96.44% are singletons); average occurrences: 1.200; average spacing: 5.541; total length: 143726002
+[M::worker_pipeline::3.613*4.12] mapped 2481 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa places/k13_w5.a4old.flanks.fa
+[M::main] Real time: 3.655 sec; CPU: 14.936 sec; Peak RSS: 1.278 GB
++ [17:38:21] for b in $ASSEMBLIES
++ [17:38:21] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k13_w5.a4old.flanks.fa
+[M::mm_idx_gen::2.538*1.42] collected minimizers
+[M::mm_idx_gen::2.691*2.15] sorted minimizers
+[M::main::2.691*2.15] loaded/built the index for 211 target sequence(s)
+[M::mm_mapopt_update::2.933*2.05] mid_occ = 208
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 211
+[M::mm_idx_stat::3.095*2.00] distinct minimizers: 21744989 (96.16% are singletons); average occurrences: 1.408; average spacing: 5.505; total length: 168557140
+[M::worker_pipeline::4.696*6.18] mapped 2481 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa places/k13_w5.a4old.flanks.fa
+[M::main] Real time: 4.723 sec; CPU: 29.046 sec; Peak RSS: 1.431 GB
++ [17:38:26] for b in $ASSEMBLIES
++ [17:38:26] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k13_w5.a4old.flanks.fa
+[M::mm_idx_gen::2.545*1.43] collected minimizers
+[M::mm_idx_gen::2.697*2.18] sorted minimizers
+[M::main::2.697*2.18] loaded/built the index for 258 target sequence(s)
+[M::mm_mapopt_update::2.931*2.09] mid_occ = 239
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 258
+[M::mm_idx_stat::3.096*2.03] distinct minimizers: 21744990 (96.05% are singletons); average occurrences: 1.422; average spacing: 5.507; total length: 170239231
+[M::worker_pipeline::4.765*6.30] mapped 2481 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa places/k13_w5.a4old.flanks.fa
+[M::main] Real time: 4.783 sec; CPU: 30.043 sec; Peak RSS: 1.439 GB
++ [17:38:31] for b in $ASSEMBLIES
++ [17:38:31] minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k13_w5.a4old.flanks.fa
+[M::mm_idx_gen::2.435*1.29] collected minimizers
+[M::mm_idx_gen::2.554*1.91] sorted minimizers
+[M::main::2.554*1.91] loaded/built the index for 160 target sequence(s)
+[M::mm_mapopt_update::2.772*1.84] mid_occ = 154
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 160
+[M::mm_idx_stat::2.937*1.79] distinct minimizers: 21402038 (96.58% are singletons); average occurrences: 1.225; average spacing: 5.498; total length: 144125362
+[M::worker_pipeline::4.235*5.64] mapped 2481 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a --eqx -x asm20 -s 100 -P -t 16 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa places/k13_w5.a4old.flanks.fa
+[M::main] Real time: 4.279 sec; CPU: 23.938 sec; Peak RSS: 1.284 GB
++ [17:38:35] tee logs/k13_w5.flanks.seconds.txt
+++ [17:38:35] date +%s
++ [17:38:35] echo 'k13_w5 flank alignments: 72 seconds, 16 threads'
++ [17:38:36] for a in $ASSEMBLIES
++ [17:38:36] for b in $ASSEMBLIES
++ [17:38:36] '[' ref = ref ']'
++ [17:38:36] continue
++ [17:38:36] for b in $ASSEMBLIES
++ [17:38:36] '[' ref = iso1 ']'
++ [17:38:36] annotation=
++ [17:38:36] '[' iso1 = ref ']'
++ [17:38:36] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k13_w5.ref.places.tsv alleles/k13_w5/ref.at_iso1 --own-sam flanks/k13_w5/ref.on_ref.sam --other-sam flanks/k13_w5/ref.on_iso1.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa --other-junctions rows/k13_w5.iso1.junctions.tsv --other-places places/k13_w5.iso1.places.tsv
+{"occupied": 239, "empty": 0, "with_introns": 0, "unresolved": 4, "unknown": 550}
++ [17:38:40] for b in $ASSEMBLIES
++ [17:38:40] '[' ref = a4 ']'
++ [17:38:40] annotation=
++ [17:38:40] '[' a4 = ref ']'
++ [17:38:40] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k13_w5.ref.places.tsv alleles/k13_w5/ref.at_a4 --own-sam flanks/k13_w5/ref.on_ref.sam --other-sam flanks/k13_w5/ref.on_a4.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa --other-junctions rows/k13_w5.a4.junctions.tsv --other-places places/k13_w5.a4.places.tsv
+{"occupied": 217, "empty": 0, "with_introns": 0, "unresolved": 11, "unknown": 565}
++ [17:38:44] for b in $ASSEMBLIES
++ [17:38:44] '[' ref = a4old ']'
++ [17:38:44] annotation=
++ [17:38:44] '[' a4old = ref ']'
++ [17:38:44] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k13_w5.ref.places.tsv alleles/k13_w5/ref.at_a4old --own-sam flanks/k13_w5/ref.on_ref.sam --other-sam flanks/k13_w5/ref.on_a4old.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa --other-junctions rows/k13_w5.a4old.junctions.tsv --other-places places/k13_w5.a4old.places.tsv
+{"occupied": 217, "empty": 0, "with_introns": 0, "unresolved": 10, "unknown": 566}
++ [17:38:48] for a in $ASSEMBLIES
++ [17:38:48] for b in $ASSEMBLIES
++ [17:38:48] '[' iso1 = ref ']'
++ [17:38:48] annotation=
++ [17:38:48] '[' ref = ref ']'
++ [17:38:48] annotation='--annotation ann/fly/fly.junctions.tsv'
++ [17:38:48] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k13_w5.iso1.places.tsv alleles/k13_w5/iso1.at_ref --own-sam flanks/k13_w5/iso1.on_iso1.sam --other-sam flanks/k13_w5/iso1.on_ref.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa --other-junctions rows/k13_w5.ref.junctions.tsv --other-places places/k13_w5.ref.places.tsv --annotation ann/fly/fly.junctions.tsv
+{"occupied": 239, "empty": 2, "with_introns": 3, "unresolved": 19, "unknown": 1310}
++ [17:38:55] for b in $ASSEMBLIES
++ [17:38:55] '[' iso1 = iso1 ']'
++ [17:38:55] continue
++ [17:38:55] for b in $ASSEMBLIES
++ [17:38:55] '[' iso1 = a4 ']'
++ [17:38:55] annotation=
++ [17:38:55] '[' a4 = ref ']'
++ [17:38:55] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k13_w5.iso1.places.tsv alleles/k13_w5/iso1.at_a4 --own-sam flanks/k13_w5/iso1.on_iso1.sam --other-sam flanks/k13_w5/iso1.on_a4.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa --other-junctions rows/k13_w5.a4.junctions.tsv --other-places places/k13_w5.a4.places.tsv
+{"occupied": 224, "empty": 12, "with_introns": 0, "unresolved": 12, "unknown": 1325}
++ [17:39:03] for b in $ASSEMBLIES
++ [17:39:03] '[' iso1 = a4old ']'
++ [17:39:03] annotation=
++ [17:39:03] '[' a4old = ref ']'
++ [17:39:03] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k13_w5.iso1.places.tsv alleles/k13_w5/iso1.at_a4old --own-sam flanks/k13_w5/iso1.on_iso1.sam --other-sam flanks/k13_w5/iso1.on_a4old.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa --other-junctions rows/k13_w5.a4old.junctions.tsv --other-places places/k13_w5.a4old.places.tsv
+{"occupied": 223, "empty": 12, "with_introns": 0, "unresolved": 11, "unknown": 1327}
++ [17:39:09] for a in $ASSEMBLIES
++ [17:39:09] for b in $ASSEMBLIES
++ [17:39:09] '[' a4 = ref ']'
++ [17:39:09] annotation=
++ [17:39:09] '[' ref = ref ']'
++ [17:39:09] annotation='--annotation ann/fly/fly.junctions.tsv'
++ [17:39:09] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k13_w5.a4.places.tsv alleles/k13_w5/a4.at_ref --own-sam flanks/k13_w5/a4.on_a4.sam --other-sam flanks/k13_w5/a4.on_ref.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa --other-junctions rows/k13_w5.ref.junctions.tsv --other-places places/k13_w5.ref.places.tsv --annotation ann/fly/fly.junctions.tsv
+{"occupied": 215, "empty": 7, "with_introns": 32, "unresolved": 24, "unknown": 1293}
++ [17:39:17] for b in $ASSEMBLIES
++ [17:39:17] '[' a4 = iso1 ']'
++ [17:39:17] annotation=
++ [17:39:17] '[' iso1 = ref ']'
++ [17:39:17] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k13_w5.a4.places.tsv alleles/k13_w5/a4.at_iso1 --own-sam flanks/k13_w5/a4.on_a4.sam --other-sam flanks/k13_w5/a4.on_iso1.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa --other-junctions rows/k13_w5.iso1.junctions.tsv --other-places places/k13_w5.iso1.places.tsv
+{"occupied": 222, "empty": 7, "with_introns": 29, "unresolved": 22, "unknown": 1291}
++ [17:39:24] for b in $ASSEMBLIES
++ [17:39:24] '[' a4 = a4 ']'
++ [17:39:24] continue
++ [17:39:24] for b in $ASSEMBLIES
++ [17:39:24] '[' a4 = a4old ']'
++ [17:39:24] annotation=
++ [17:39:24] '[' a4old = ref ']'
++ [17:39:24] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k13_w5.a4.places.tsv alleles/k13_w5/a4.at_a4old --own-sam flanks/k13_w5/a4.on_a4.sam --other-sam flanks/k13_w5/a4.on_a4old.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa --other-junctions rows/k13_w5.a4old.junctions.tsv --other-places places/k13_w5.a4old.places.tsv
+{"occupied": 289, "empty": 0, "with_introns": 0, "unresolved": 3, "unknown": 1279}
++ [17:39:31] for a in $ASSEMBLIES
++ [17:39:31] for b in $ASSEMBLIES
++ [17:39:31] '[' a4old = ref ']'
++ [17:39:31] annotation=
++ [17:39:31] '[' ref = ref ']'
++ [17:39:31] annotation='--annotation ann/fly/fly.junctions.tsv'
++ [17:39:31] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k13_w5.a4old.places.tsv alleles/k13_w5/a4old.at_ref --own-sam flanks/k13_w5/a4old.on_a4old.sam --other-sam flanks/k13_w5/a4old.on_ref.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa --other-junctions rows/k13_w5.ref.junctions.tsv --other-places places/k13_w5.ref.places.tsv --annotation ann/fly/fly.junctions.tsv
+{"occupied": 215, "empty": 6, "with_introns": 32, "unresolved": 24, "unknown": 974}
++ [17:39:37] for b in $ASSEMBLIES
++ [17:39:37] '[' a4old = iso1 ']'
++ [17:39:37] annotation=
++ [17:39:37] '[' iso1 = ref ']'
++ [17:39:37] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k13_w5.a4old.places.tsv alleles/k13_w5/a4old.at_iso1 --own-sam flanks/k13_w5/a4old.on_a4old.sam --other-sam flanks/k13_w5/a4old.on_iso1.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa --other-junctions rows/k13_w5.iso1.junctions.tsv --other-places places/k13_w5.iso1.places.tsv
+{"occupied": 221, "empty": 6, "with_introns": 29, "unresolved": 22, "unknown": 973}
++ [17:39:43] for b in $ASSEMBLIES
++ [17:39:43] '[' a4old = a4 ']'
++ [17:39:43] annotation=
++ [17:39:43] '[' a4 = ref ']'
++ [17:39:43] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/locus_alleles.py compare places/k13_w5.a4old.places.tsv alleles/k13_w5/a4old.at_a4 --own-sam flanks/k13_w5/a4old.on_a4old.sam --other-sam flanks/k13_w5/a4old.on_a4.sam --source-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa --other-assembly /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa --other-junctions rows/k13_w5.a4.junctions.tsv --other-places places/k13_w5.a4.places.tsv
+{"occupied": 289, "empty": 0, "with_introns": 0, "unresolved": 4, "unknown": 958}
++ [17:39:48] for b in $ASSEMBLIES
++ [17:39:48] '[' a4old = a4old ']'
++ [17:39:48] continue
++ [17:39:48] for a in $ASSEMBLIES
++ [17:39:48] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/compare_places.py places/k11_w3.ref.places.tsv places/k13_w5.ref.places.tsv places/k11_w3_vs_k13_w5.ref
+{"first": "places/k11_w3.ref.places.tsv", "second": "places/k13_w5.ref.places.tsv", "places_first": 953, "shared_first": 746, "only_first": 207, "junctions_in_places_only_first": 242, "places_second": 793, "shared_second": 745, "only_second": 48, "junctions_in_places_only_second": 51}
++ [17:39:48] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/compare_places.py places/k11_w3.ref.places.tsv places/k13_w5.ref.places.tsv places/k11_w3_vs_k13_w5.ref.not_set_aside --not-set-aside
+{"first": "places/k11_w3.ref.places.tsv", "second": "places/k13_w5.ref.places.tsv", "places_set_aside_left_out": {"first": 63, "second": 63}, "places_first": 890, "shared_first": 683, "only_first": 207, "junctions_in_places_only_first": 242, "places_second": 730, "shared_second": 682, "only_second": 48, "junctions_in_places_only_second": 51}
++ [17:39:48] for a in $ASSEMBLIES
++ [17:39:48] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/compare_places.py places/k11_w3.iso1.places.tsv places/k13_w5.iso1.places.tsv places/k11_w3_vs_k13_w5.iso1
+{"first": "places/k11_w3.iso1.places.tsv", "second": "places/k13_w5.iso1.places.tsv", "places_first": 1693, "shared_first": 1515, "only_first": 178, "junctions_in_places_only_first": 207, "places_second": 1573, "shared_second": 1517, "only_second": 56, "junctions_in_places_only_second": 59}
++ [17:39:49] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/compare_places.py places/k11_w3.iso1.places.tsv places/k13_w5.iso1.places.tsv places/k11_w3_vs_k13_w5.iso1.not_set_aside --not-set-aside
+{"first": "places/k11_w3.iso1.places.tsv", "second": "places/k13_w5.iso1.places.tsv", "places_set_aside_left_out": {"first": 62, "second": 62}, "places_first": 1631, "shared_first": 1453, "only_first": 178, "junctions_in_places_only_first": 207, "places_second": 1511, "shared_second": 1455, "only_second": 56, "junctions_in_places_only_second": 59}
++ [17:39:49] for a in $ASSEMBLIES
++ [17:39:49] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/compare_places.py places/k11_w3.a4.places.tsv places/k13_w5.a4.places.tsv places/k11_w3_vs_k13_w5.a4
+{"first": "places/k11_w3.a4.places.tsv", "second": "places/k13_w5.a4.places.tsv", "places_first": 1680, "shared_first": 1518, "only_first": 162, "junctions_in_places_only_first": 191, "places_second": 1571, "shared_second": 1518, "only_second": 53, "junctions_in_places_only_second": 57}
++ [17:39:49] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/compare_places.py places/k11_w3.a4.places.tsv places/k13_w5.a4.places.tsv places/k11_w3_vs_k13_w5.a4.not_set_aside --not-set-aside
+{"first": "places/k11_w3.a4.places.tsv", "second": "places/k13_w5.a4.places.tsv", "places_set_aside_left_out": {"first": 64, "second": 64}, "places_first": 1616, "shared_first": 1454, "only_first": 162, "junctions_in_places_only_first": 191, "places_second": 1507, "shared_second": 1454, "only_second": 53, "junctions_in_places_only_second": 57}
++ [17:39:49] for a in $ASSEMBLIES
++ [17:39:49] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/compare_places.py places/k11_w3.a4old.places.tsv places/k13_w5.a4old.places.tsv places/k11_w3_vs_k13_w5.a4old
+{"first": "places/k11_w3.a4old.places.tsv", "second": "places/k13_w5.a4old.places.tsv", "places_first": 1369, "shared_first": 1201, "only_first": 168, "junctions_in_places_only_first": 201, "places_second": 1251, "shared_second": 1201, "only_second": 50, "junctions_in_places_only_second": 54}
++ [17:39:49] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/004/compare_places.py places/k11_w3.a4old.places.tsv places/k13_w5.a4old.places.tsv places/k11_w3_vs_k13_w5.a4old.not_set_aside --not-set-aside
+{"first": "places/k11_w3.a4old.places.tsv", "second": "places/k13_w5.a4old.places.tsv", "places_set_aside_left_out": {"first": 64, "second": 64}, "places_first": 1305, "shared_first": 1137, "only_first": 168, "junctions_in_places_only_first": 201, "places_second": 1187, "shared_second": 1137, "only_second": 50, "junctions_in_places_only_second": 54}
++ [17:39:49] echo '===== step E ended, 306 seconds ====='
++ [17:39:49] echo 'E 306'
++ [17:39:49] for step in $STEPS
+++ [17:39:49] date -Is
++ [17:39:49] echo '===== step F starts 2026-12-09T17:39:49-07:00 ====='
++ [17:39:49] SECONDS=0
++ [17:39:49] step_F
++ [17:39:49] for setting in $SETTINGS
++ [17:39:49] for a in $ASSEMBLIES
++ [17:39:49] others=
++ [17:39:49] for b in $ASSEMBLIES
++ [17:39:49] '[' ref '!=' ref ']'
++ [17:39:49] for b in $ASSEMBLIES
++ [17:39:49] '[' ref '!=' iso1 ']'
++ [17:39:49] others=' --alleles iso1=alleles/k11_w3/ref.at_iso1.alleles.tsv'
++ [17:39:49] for b in $ASSEMBLIES
++ [17:39:49] '[' ref '!=' a4 ']'
++ [17:39:49] others=' --alleles iso1=alleles/k11_w3/ref.at_iso1.alleles.tsv --alleles a4=alleles/k11_w3/ref.at_a4.alleles.tsv'
++ [17:39:49] for b in $ASSEMBLIES
++ [17:39:49] '[' ref '!=' a4old ']'
++ [17:39:49] others=' --alleles iso1=alleles/k11_w3/ref.at_iso1.alleles.tsv --alleles a4=alleles/k11_w3/ref.at_a4.alleles.tsv --alleles a4old=alleles/k11_w3/ref.at_a4old.alleles.tsv'
++ [17:39:49] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/place_strata.py places/k11_w3.ref.places.tsv ann/fly/fly.transcripts.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa strata/k11_w3.ref --alleles iso1=alleles/k11_w3/ref.at_iso1.alleles.tsv --alleles a4=alleles/k11_w3/ref.at_a4.alleles.tsv --alleles a4old=alleles/k11_w3/ref.at_a4old.alleles.tsv
++ [17:39:55] for a in $ASSEMBLIES
++ [17:39:55] others=
++ [17:39:55] for b in $ASSEMBLIES
++ [17:39:55] '[' iso1 '!=' ref ']'
++ [17:39:55] others=' --alleles ref=alleles/k11_w3/iso1.at_ref.alleles.tsv'
++ [17:39:55] for b in $ASSEMBLIES
++ [17:39:55] '[' iso1 '!=' iso1 ']'
++ [17:39:55] for b in $ASSEMBLIES
++ [17:39:55] '[' iso1 '!=' a4 ']'
++ [17:39:55] others=' --alleles ref=alleles/k11_w3/iso1.at_ref.alleles.tsv --alleles a4=alleles/k11_w3/iso1.at_a4.alleles.tsv'
++ [17:39:55] for b in $ASSEMBLIES
++ [17:39:55] '[' iso1 '!=' a4old ']'
++ [17:39:55] others=' --alleles ref=alleles/k11_w3/iso1.at_ref.alleles.tsv --alleles a4=alleles/k11_w3/iso1.at_a4.alleles.tsv --alleles a4old=alleles/k11_w3/iso1.at_a4old.alleles.tsv'
++ [17:39:55] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/place_strata.py places/k11_w3.iso1.places.tsv ann/fly/fly.transcripts.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa strata/k11_w3.iso1 --alleles ref=alleles/k11_w3/iso1.at_ref.alleles.tsv --alleles a4=alleles/k11_w3/iso1.at_a4.alleles.tsv --alleles a4old=alleles/k11_w3/iso1.at_a4old.alleles.tsv
++ [17:40:02] for a in $ASSEMBLIES
++ [17:40:02] others=
++ [17:40:02] for b in $ASSEMBLIES
++ [17:40:02] '[' a4 '!=' ref ']'
++ [17:40:02] others=' --alleles ref=alleles/k11_w3/a4.at_ref.alleles.tsv'
++ [17:40:02] for b in $ASSEMBLIES
++ [17:40:02] '[' a4 '!=' iso1 ']'
++ [17:40:02] others=' --alleles ref=alleles/k11_w3/a4.at_ref.alleles.tsv --alleles iso1=alleles/k11_w3/a4.at_iso1.alleles.tsv'
++ [17:40:02] for b in $ASSEMBLIES
++ [17:40:02] '[' a4 '!=' a4 ']'
++ [17:40:02] for b in $ASSEMBLIES
++ [17:40:02] '[' a4 '!=' a4old ']'
++ [17:40:02] others=' --alleles ref=alleles/k11_w3/a4.at_ref.alleles.tsv --alleles iso1=alleles/k11_w3/a4.at_iso1.alleles.tsv --alleles a4old=alleles/k11_w3/a4.at_a4old.alleles.tsv'
++ [17:40:02] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/place_strata.py places/k11_w3.a4.places.tsv ann/fly/fly.transcripts.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa strata/k11_w3.a4 --alleles ref=alleles/k11_w3/a4.at_ref.alleles.tsv --alleles iso1=alleles/k11_w3/a4.at_iso1.alleles.tsv --alleles a4old=alleles/k11_w3/a4.at_a4old.alleles.tsv
++ [17:40:08] for a in $ASSEMBLIES
++ [17:40:08] others=
++ [17:40:08] for b in $ASSEMBLIES
++ [17:40:08] '[' a4old '!=' ref ']'
++ [17:40:08] others=' --alleles ref=alleles/k11_w3/a4old.at_ref.alleles.tsv'
++ [17:40:08] for b in $ASSEMBLIES
++ [17:40:08] '[' a4old '!=' iso1 ']'
++ [17:40:08] others=' --alleles ref=alleles/k11_w3/a4old.at_ref.alleles.tsv --alleles iso1=alleles/k11_w3/a4old.at_iso1.alleles.tsv'
++ [17:40:08] for b in $ASSEMBLIES
++ [17:40:08] '[' a4old '!=' a4 ']'
++ [17:40:08] others=' --alleles ref=alleles/k11_w3/a4old.at_ref.alleles.tsv --alleles iso1=alleles/k11_w3/a4old.at_iso1.alleles.tsv --alleles a4=alleles/k11_w3/a4old.at_a4.alleles.tsv'
++ [17:40:08] for b in $ASSEMBLIES
++ [17:40:08] '[' a4old '!=' a4old ']'
++ [17:40:08] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/place_strata.py places/k11_w3.a4old.places.tsv ann/fly/fly.transcripts.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa strata/k11_w3.a4old --alleles ref=alleles/k11_w3/a4old.at_ref.alleles.tsv --alleles iso1=alleles/k11_w3/a4old.at_iso1.alleles.tsv --alleles a4=alleles/k11_w3/a4old.at_a4.alleles.tsv
++ [17:40:13] for setting in $SETTINGS
++ [17:40:13] for a in $ASSEMBLIES
++ [17:40:13] others=
++ [17:40:13] for b in $ASSEMBLIES
++ [17:40:13] '[' ref '!=' ref ']'
++ [17:40:13] for b in $ASSEMBLIES
++ [17:40:13] '[' ref '!=' iso1 ']'
++ [17:40:13] others=' --alleles iso1=alleles/k13_w5/ref.at_iso1.alleles.tsv'
++ [17:40:13] for b in $ASSEMBLIES
++ [17:40:14] '[' ref '!=' a4 ']'
++ [17:40:14] others=' --alleles iso1=alleles/k13_w5/ref.at_iso1.alleles.tsv --alleles a4=alleles/k13_w5/ref.at_a4.alleles.tsv'
++ [17:40:14] for b in $ASSEMBLIES
++ [17:40:14] '[' ref '!=' a4old ']'
++ [17:40:14] others=' --alleles iso1=alleles/k13_w5/ref.at_iso1.alleles.tsv --alleles a4=alleles/k13_w5/ref.at_a4.alleles.tsv --alleles a4old=alleles/k13_w5/ref.at_a4old.alleles.tsv'
++ [17:40:14] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/place_strata.py places/k13_w5.ref.places.tsv ann/fly/fly.transcripts.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa strata/k13_w5.ref --alleles iso1=alleles/k13_w5/ref.at_iso1.alleles.tsv --alleles a4=alleles/k13_w5/ref.at_a4.alleles.tsv --alleles a4old=alleles/k13_w5/ref.at_a4old.alleles.tsv
++ [17:40:19] for a in $ASSEMBLIES
++ [17:40:19] others=
++ [17:40:19] for b in $ASSEMBLIES
++ [17:40:19] '[' iso1 '!=' ref ']'
++ [17:40:19] others=' --alleles ref=alleles/k13_w5/iso1.at_ref.alleles.tsv'
++ [17:40:19] for b in $ASSEMBLIES
++ [17:40:19] '[' iso1 '!=' iso1 ']'
++ [17:40:19] for b in $ASSEMBLIES
++ [17:40:19] '[' iso1 '!=' a4 ']'
++ [17:40:19] others=' --alleles ref=alleles/k13_w5/iso1.at_ref.alleles.tsv --alleles a4=alleles/k13_w5/iso1.at_a4.alleles.tsv'
++ [17:40:19] for b in $ASSEMBLIES
++ [17:40:19] '[' iso1 '!=' a4old ']'
++ [17:40:19] others=' --alleles ref=alleles/k13_w5/iso1.at_ref.alleles.tsv --alleles a4=alleles/k13_w5/iso1.at_a4.alleles.tsv --alleles a4old=alleles/k13_w5/iso1.at_a4old.alleles.tsv'
++ [17:40:19] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/place_strata.py places/k13_w5.iso1.places.tsv ann/fly/fly.transcripts.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa strata/k13_w5.iso1 --alleles ref=alleles/k13_w5/iso1.at_ref.alleles.tsv --alleles a4=alleles/k13_w5/iso1.at_a4.alleles.tsv --alleles a4old=alleles/k13_w5/iso1.at_a4old.alleles.tsv
++ [17:40:25] for a in $ASSEMBLIES
++ [17:40:25] others=
++ [17:40:25] for b in $ASSEMBLIES
++ [17:40:25] '[' a4 '!=' ref ']'
++ [17:40:25] others=' --alleles ref=alleles/k13_w5/a4.at_ref.alleles.tsv'
++ [17:40:25] for b in $ASSEMBLIES
++ [17:40:25] '[' a4 '!=' iso1 ']'
++ [17:40:25] others=' --alleles ref=alleles/k13_w5/a4.at_ref.alleles.tsv --alleles iso1=alleles/k13_w5/a4.at_iso1.alleles.tsv'
++ [17:40:25] for b in $ASSEMBLIES
++ [17:40:25] '[' a4 '!=' a4 ']'
++ [17:40:25] for b in $ASSEMBLIES
++ [17:40:25] '[' a4 '!=' a4old ']'
++ [17:40:25] others=' --alleles ref=alleles/k13_w5/a4.at_ref.alleles.tsv --alleles iso1=alleles/k13_w5/a4.at_iso1.alleles.tsv --alleles a4old=alleles/k13_w5/a4.at_a4old.alleles.tsv'
++ [17:40:25] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/place_strata.py places/k13_w5.a4.places.tsv ann/fly/fly.transcripts.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa strata/k13_w5.a4 --alleles ref=alleles/k13_w5/a4.at_ref.alleles.tsv --alleles iso1=alleles/k13_w5/a4.at_iso1.alleles.tsv --alleles a4old=alleles/k13_w5/a4.at_a4old.alleles.tsv
++ [17:40:32] for a in $ASSEMBLIES
++ [17:40:32] others=
++ [17:40:32] for b in $ASSEMBLIES
++ [17:40:32] '[' a4old '!=' ref ']'
++ [17:40:32] others=' --alleles ref=alleles/k13_w5/a4old.at_ref.alleles.tsv'
++ [17:40:32] for b in $ASSEMBLIES
++ [17:40:32] '[' a4old '!=' iso1 ']'
++ [17:40:32] others=' --alleles ref=alleles/k13_w5/a4old.at_ref.alleles.tsv --alleles iso1=alleles/k13_w5/a4old.at_iso1.alleles.tsv'
++ [17:40:32] for b in $ASSEMBLIES
++ [17:40:32] '[' a4old '!=' a4 ']'
++ [17:40:32] others=' --alleles ref=alleles/k13_w5/a4old.at_ref.alleles.tsv --alleles iso1=alleles/k13_w5/a4old.at_iso1.alleles.tsv --alleles a4=alleles/k13_w5/a4old.at_a4.alleles.tsv'
++ [17:40:32] for b in $ASSEMBLIES
++ [17:40:32] '[' a4old '!=' a4old ']'
++ [17:40:32] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/place_strata.py places/k13_w5.a4old.places.tsv ann/fly/fly.transcripts.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa strata/k13_w5.a4old --alleles ref=alleles/k13_w5/a4old.at_ref.alleles.tsv --alleles iso1=alleles/k13_w5/a4old.at_iso1.alleles.tsv --alleles a4=alleles/k13_w5/a4old.at_a4.alleles.tsv
++ [17:40:37] echo '===== step F ended, 48 seconds ====='
++ [17:40:37] echo 'F 48'
++ [17:40:37] for step in $STEPS
+++ [17:40:37] date -Is
++ [17:40:37] echo '===== step G starts 2026-12-09T17:40:37-07:00 ====='
++ [17:40:37] SECONDS=0
++ [17:40:37] step_G
++ [17:40:37] for setting in $SETTINGS
++ [17:40:37] for a in $ASSEMBLIES
++ [17:40:37] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/flank_diagnosis.py places/k11_w3.ref.places.tsv flanks/k11_w3/ref.on_ref.sam diagnosis/k11_w3.ref
++ [17:40:38] for a in $ASSEMBLIES
++ [17:40:38] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/flank_diagnosis.py places/k11_w3.iso1.places.tsv flanks/k11_w3/iso1.on_iso1.sam diagnosis/k11_w3.iso1
++ [17:40:40] for a in $ASSEMBLIES
++ [17:40:40] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/flank_diagnosis.py places/k11_w3.a4.places.tsv flanks/k11_w3/a4.on_a4.sam diagnosis/k11_w3.a4
++ [17:40:43] for a in $ASSEMBLIES
++ [17:40:43] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/flank_diagnosis.py places/k11_w3.a4old.places.tsv flanks/k11_w3/a4old.on_a4old.sam diagnosis/k11_w3.a4old
++ [17:40:44] for setting in $SETTINGS
++ [17:40:44] for a in $ASSEMBLIES
++ [17:40:44] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/flank_diagnosis.py places/k13_w5.ref.places.tsv flanks/k13_w5/ref.on_ref.sam diagnosis/k13_w5.ref
++ [17:40:45] for a in $ASSEMBLIES
++ [17:40:45] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/flank_diagnosis.py places/k13_w5.iso1.places.tsv flanks/k13_w5/iso1.on_iso1.sam diagnosis/k13_w5.iso1
++ [17:40:48] for a in $ASSEMBLIES
++ [17:40:48] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/flank_diagnosis.py places/k13_w5.a4.places.tsv flanks/k13_w5/a4.on_a4.sam diagnosis/k13_w5.a4
++ [17:40:50] for a in $ASSEMBLIES
++ [17:40:50] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/flank_diagnosis.py places/k13_w5.a4old.places.tsv flanks/k13_w5/a4old.on_a4old.sam diagnosis/k13_w5.a4old
++ [17:40:52] echo '===== step G ended, 15 seconds ====='
++ [17:40:52] echo 'G 15'
++ [17:40:52] for step in $STEPS
+++ [17:40:52] date -Is
++ [17:40:52] echo '===== step H starts 2026-12-09T17:40:52-07:00 ====='
++ [17:40:52] SECONDS=0
++ [17:40:52] step_H
++ [17:40:52] for setting in $SETTINGS
++ [17:40:52] for pair in "a4 ref" "a4 iso1" "ref a4" "iso1 a4"
++ [17:40:52] set -- a4 ref
++ [17:40:52] prefix=recheck/k11_w3.a4.at_ref
++ [17:40:52] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py prepare alleles/k11_w3/a4.at_ref.alleles.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa ann/fly/fly.multiexon.fa recheck/k11_w3.a4.at_ref
++ [17:40:53] cat recheck/k11_w3.a4.at_ref.prepare.txt
+++ [17:40:53] grep -c '>' recheck/k11_w3.a4.at_ref.targets.fa
++ [17:40:53] '[' 25 -eq 0 ']'
++ [17:40:53] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.ref.bam
++ [17:40:53] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py original recheck/k11_w3.a4.at_ref.targets.tsv ann/fly/fly.junctions.tsv rows/k11_w3.ref.summary.json recheck/k11_w3.a4.at_ref
++ [17:40:54] passes=k11_w3
++ [17:40:54] '[' k11_w3 '!=' k11_w3 ']'
++ [17:40:54] for pass in $passes
+++ [17:40:54] seeds_of k11_w3
++ [17:40:54] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv recheck/k11_w3.a4.at_ref.local_k11_w3
+++ [17:40:54] case $1 in
+++ [17:40:54] echo '-k 11 -w 3'
++ [17:40:54] minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k11_w3.a4.at_ref.targets.fa recheck/k11_w3.a4.at_ref.transcripts.fa
+[M::mm_idx_gen::0.006*1.12] collected minimizers
+[M::mm_idx_gen::0.011*4.40] sorted minimizers
+[M::main::0.011*4.39] loaded/built the index for 25 target sequence(s)
+[M::mm_mapopt_update::0.012*4.05] mid_occ = 13
+[M::mm_idx_stat] kmer size: 11; skip: 3; is_hpc: 0; #seq: 25
+[M::mm_idx_stat::0.013*3.85] distinct minimizers: 54809 (92.92% are singletons); average occurrences: 1.090; average spacing: 1.975; total length: 118016
+[M::worker_pipeline::0.670*1.88] mapped 44 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k11_w3.a4.at_ref.targets.fa recheck/k11_w3.a4.at_ref.transcripts.fa
+[M::main] Real time: 0.673 sec; CPU: 1.260 sec; Peak RSS: 0.204 GB
++ [17:40:56] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py report recheck/k11_w3.a4.at_ref.targets.tsv recheck/k11_w3.a4.at_ref.local_k11_w3.junctions.tsv recheck/k11_w3.a4.at_ref.local_k11_w3 --original recheck/k11_w3.a4.at_ref.original.tsv
++ [17:40:56] for pair in "a4 ref" "a4 iso1" "ref a4" "iso1 a4"
++ [17:40:56] set -- a4 iso1
++ [17:40:56] prefix=recheck/k11_w3.a4.at_iso1
++ [17:40:56] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py prepare alleles/k11_w3/a4.at_iso1.alleles.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa ann/fly/fly.multiexon.fa recheck/k11_w3.a4.at_iso1
++ [17:40:57] cat recheck/k11_w3.a4.at_iso1.prepare.txt
+++ [17:40:57] grep -c '>' recheck/k11_w3.a4.at_iso1.targets.fa
++ [17:40:57] '[' 20 -eq 0 ']'
++ [17:40:57] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py original recheck/k11_w3.a4.at_iso1.targets.tsv ann/fly/fly.junctions.tsv rows/k11_w3.iso1.summary.json recheck/k11_w3.a4.at_iso1
++ [17:40:57] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.iso1.bam
++ [17:40:58] passes=k11_w3
++ [17:40:58] '[' k11_w3 '!=' k11_w3 ']'
++ [17:40:58] for pass in $passes
+++ [17:40:58] seeds_of k11_w3
++ [17:40:58] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv recheck/k11_w3.a4.at_iso1.local_k11_w3
+++ [17:40:58] case $1 in
+++ [17:40:58] echo '-k 11 -w 3'
++ [17:40:58] minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k11_w3.a4.at_iso1.targets.fa recheck/k11_w3.a4.at_iso1.transcripts.fa
+[M::mm_idx_gen::0.007*0.78] collected minimizers
+[M::mm_idx_gen::0.016*2.07] sorted minimizers
+[M::main::0.016*2.07] loaded/built the index for 20 target sequence(s)
+[M::mm_mapopt_update::0.017*2.00] mid_occ = 11
+[M::mm_idx_stat] kmer size: 11; skip: 3; is_hpc: 0; #seq: 20
+[M::mm_idx_stat::0.018*1.96] distinct minimizers: 43484 (93.11% are singletons); average occurrences: 1.086; average spacing: 1.973; total length: 93205
+[M::worker_pipeline::0.678*1.68] mapped 44 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k11_w3.a4.at_iso1.targets.fa recheck/k11_w3.a4.at_iso1.transcripts.fa
+[M::main] Real time: 0.681 sec; CPU: 1.141 sec; Peak RSS: 0.227 GB
++ [17:41:00] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py report recheck/k11_w3.a4.at_iso1.targets.tsv recheck/k11_w3.a4.at_iso1.local_k11_w3.junctions.tsv recheck/k11_w3.a4.at_iso1.local_k11_w3 --original recheck/k11_w3.a4.at_iso1.original.tsv
++ [17:41:00] for pair in "a4 ref" "a4 iso1" "ref a4" "iso1 a4"
++ [17:41:00] set -- ref a4
++ [17:41:00] prefix=recheck/k11_w3.ref.at_a4
++ [17:41:00] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py prepare alleles/k11_w3/ref.at_a4.alleles.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa ann/fly/fly.multiexon.fa recheck/k11_w3.ref.at_a4
++ [17:41:01] cat recheck/k11_w3.ref.at_a4.prepare.txt
+++ [17:41:01] grep -c '>' recheck/k11_w3.ref.at_a4.targets.fa
++ [17:41:01] '[' 17 -eq 0 ']'
++ [17:41:01] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4.bam
++ [17:41:01] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py original recheck/k11_w3.ref.at_a4.targets.tsv ann/fly/fly.junctions.tsv rows/k11_w3.a4.summary.json recheck/k11_w3.ref.at_a4
++ [17:41:02] passes=k11_w3
++ [17:41:02] '[' k11_w3 '!=' k11_w3 ']'
++ [17:41:02] for pass in $passes
+++ [17:41:02] seeds_of k11_w3
++ [17:41:02] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv recheck/k11_w3.ref.at_a4.local_k11_w3
+++ [17:41:02] case $1 in
+++ [17:41:02] echo '-k 11 -w 3'
++ [17:41:02] minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k11_w3.ref.at_a4.targets.fa recheck/k11_w3.ref.at_a4.transcripts.fa
+[M::mm_idx_gen::0.005*1.13] collected minimizers
+[M::mm_idx_gen::0.007*3.74] sorted minimizers
+[M::main::0.007*3.74] loaded/built the index for 17 target sequence(s)
+[M::mm_mapopt_update::0.008*3.43] mid_occ = 10
+[M::mm_idx_stat] kmer size: 11; skip: 3; is_hpc: 0; #seq: 17
+[M::mm_idx_stat::0.008*3.23] distinct minimizers: 38979 (96.66% are singletons); average occurrences: 1.040; average spacing: 1.971; total length: 79900
+[M::worker_pipeline::0.653*0.60] mapped 33 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k11_w3.ref.at_a4.targets.fa recheck/k11_w3.ref.at_a4.transcripts.fa
+[M::main] Real time: 0.656 sec; CPU: 0.391 sec; Peak RSS: 0.106 GB
++ [17:41:03] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py report recheck/k11_w3.ref.at_a4.targets.tsv recheck/k11_w3.ref.at_a4.local_k11_w3.junctions.tsv recheck/k11_w3.ref.at_a4.local_k11_w3 --original recheck/k11_w3.ref.at_a4.original.tsv
++ [17:41:04] for pair in "a4 ref" "a4 iso1" "ref a4" "iso1 a4"
++ [17:41:04] set -- iso1 a4
++ [17:41:04] prefix=recheck/k11_w3.iso1.at_a4
++ [17:41:04] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py prepare alleles/k11_w3/iso1.at_a4.alleles.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa ann/fly/fly.multiexon.fa recheck/k11_w3.iso1.at_a4
++ [17:41:04] cat recheck/k11_w3.iso1.at_a4.prepare.txt
+++ [17:41:04] grep -c '>' recheck/k11_w3.iso1.at_a4.targets.fa
++ [17:41:04] '[' 18 -eq 0 ']'
++ [17:41:04] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py original recheck/k11_w3.iso1.at_a4.targets.tsv ann/fly/fly.junctions.tsv rows/k11_w3.a4.summary.json recheck/k11_w3.iso1.at_a4
++ [17:41:04] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4.bam
++ [17:41:05] passes=k11_w3
++ [17:41:05] '[' k11_w3 '!=' k11_w3 ']'
++ [17:41:05] for pass in $passes
+++ [17:41:05] seeds_of k11_w3
++ [17:41:05] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv recheck/k11_w3.iso1.at_a4.local_k11_w3
+++ [17:41:06] case $1 in
+++ [17:41:06] echo '-k 11 -w 3'
++ [17:41:06] minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k11_w3.iso1.at_a4.targets.fa recheck/k11_w3.iso1.at_a4.transcripts.fa
+[M::mm_idx_gen::0.005*1.18] collected minimizers
+[M::mm_idx_gen::0.007*4.11] sorted minimizers
+[M::main::0.007*4.10] loaded/built the index for 18 target sequence(s)
+[M::mm_mapopt_update::0.008*3.76] mid_occ = 15
+[M::mm_idx_stat] kmer size: 11; skip: 3; is_hpc: 0; #seq: 18
+[M::mm_idx_stat::0.009*3.54] distinct minimizers: 40056 (96.18% are singletons); average occurrences: 1.054; average spacing: 1.973; total length: 83285
+[M::worker_pipeline::0.658*2.34] mapped 27 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k11_w3.iso1.at_a4.targets.fa recheck/k11_w3.iso1.at_a4.transcripts.fa
+[M::main] Real time: 0.661 sec; CPU: 1.540 sec; Peak RSS: 0.176 GB
++ [17:41:07] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py report recheck/k11_w3.iso1.at_a4.targets.tsv recheck/k11_w3.iso1.at_a4.local_k11_w3.junctions.tsv recheck/k11_w3.iso1.at_a4.local_k11_w3 --original recheck/k11_w3.iso1.at_a4.original.tsv
++ [17:41:07] for setting in $SETTINGS
++ [17:41:07] for pair in "a4 ref" "a4 iso1" "ref a4" "iso1 a4"
++ [17:41:07] set -- a4 ref
++ [17:41:07] prefix=recheck/k13_w5.a4.at_ref
++ [17:41:07] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py prepare alleles/k13_w5/a4.at_ref.alleles.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa ann/fly/fly.multiexon.fa recheck/k13_w5.a4.at_ref
++ [17:41:08] cat recheck/k13_w5.a4.at_ref.prepare.txt
+++ [17:41:08] grep -c '>' recheck/k13_w5.a4.at_ref.targets.fa
++ [17:41:08] '[' 16 -eq 0 ']'
++ [17:41:08] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.ref.bam
++ [17:41:08] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py original recheck/k13_w5.a4.at_ref.targets.tsv ann/fly/fly.junctions.tsv rows/k13_w5.ref.summary.json recheck/k13_w5.a4.at_ref
++ [17:41:09] passes=k13_w5
++ [17:41:09] '[' k13_w5 '!=' k11_w3 ']'
++ [17:41:09] passes='k13_w5 k11_w3'
++ [17:41:09] for pass in $passes
+++ [17:41:09] seeds_of k13_w5
++ [17:41:09] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv recheck/k13_w5.a4.at_ref.local_k13_w5
+++ [17:41:09] case $1 in
+++ [17:41:09] echo '-k 13 -w 5'
++ [17:41:09] minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 16 recheck/k13_w5.a4.at_ref.targets.fa recheck/k13_w5.a4.at_ref.transcripts.fa
+[M::mm_idx_gen::0.004*1.15] collected minimizers
+[M::mm_idx_gen::0.005*3.24] sorted minimizers
+[M::main::0.005*3.23] loaded/built the index for 16 target sequence(s)
+[M::mm_mapopt_update::0.006*2.97] mid_occ = 10
+[M::mm_idx_stat] kmer size: 13; skip: 5; is_hpc: 0; #seq: 16
+[M::mm_idx_stat::0.006*2.81] distinct minimizers: 25521 (98.80% are singletons); average occurrences: 1.015; average spacing: 2.935; total length: 76029
+[M::worker_pipeline::0.053*2.71] mapped 34 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 16 recheck/k13_w5.a4.at_ref.targets.fa recheck/k13_w5.a4.at_ref.transcripts.fa
+[M::main] Real time: 0.055 sec; CPU: 0.145 sec; Peak RSS: 0.068 GB
++ [17:41:11] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py report recheck/k13_w5.a4.at_ref.targets.tsv recheck/k13_w5.a4.at_ref.local_k13_w5.junctions.tsv recheck/k13_w5.a4.at_ref.local_k13_w5 --original recheck/k13_w5.a4.at_ref.original.tsv
++ [17:41:11] for pass in $passes
+++ [17:41:11] seeds_of k11_w3
++ [17:41:11] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv recheck/k13_w5.a4.at_ref.local_k11_w3
+++ [17:41:11] case $1 in
+++ [17:41:11] echo '-k 11 -w 3'
++ [17:41:11] minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k13_w5.a4.at_ref.targets.fa recheck/k13_w5.a4.at_ref.transcripts.fa
+[M::mm_idx_gen::0.004*1.20] collected minimizers
+[M::mm_idx_gen::0.006*3.77] sorted minimizers
+[M::main::0.006*3.77] loaded/built the index for 16 target sequence(s)
+[M::mm_mapopt_update::0.007*3.45] mid_occ = 10
+[M::mm_idx_stat] kmer size: 11; skip: 3; is_hpc: 0; #seq: 16
+[M::mm_idx_stat::0.008*3.25] distinct minimizers: 36684 (96.06% are singletons); average occurrences: 1.047; average spacing: 1.980; total length: 76029
+[M::worker_pipeline::0.061*3.47] mapped 34 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k13_w5.a4.at_ref.targets.fa recheck/k13_w5.a4.at_ref.transcripts.fa
+[M::main] Real time: 0.063 sec; CPU: 0.213 sec; Peak RSS: 0.104 GB
++ [17:41:12] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py report recheck/k13_w5.a4.at_ref.targets.tsv recheck/k13_w5.a4.at_ref.local_k11_w3.junctions.tsv recheck/k13_w5.a4.at_ref.local_k11_w3 --original recheck/k13_w5.a4.at_ref.original.tsv
++ [17:41:13] for pair in "a4 ref" "a4 iso1" "ref a4" "iso1 a4"
++ [17:41:13] set -- a4 iso1
++ [17:41:13] prefix=recheck/k13_w5.a4.at_iso1
++ [17:41:13] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py prepare alleles/k13_w5/a4.at_iso1.alleles.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa ann/fly/fly.multiexon.fa recheck/k13_w5.a4.at_iso1
++ [17:41:13] cat recheck/k13_w5.a4.at_iso1.prepare.txt
+++ [17:41:13] grep -c '>' recheck/k13_w5.a4.at_iso1.targets.fa
++ [17:41:13] '[' 13 -eq 0 ']'
++ [17:41:13] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.iso1.bam
++ [17:41:13] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py original recheck/k13_w5.a4.at_iso1.targets.tsv ann/fly/fly.junctions.tsv rows/k13_w5.iso1.summary.json recheck/k13_w5.a4.at_iso1
++ [17:41:14] passes=k13_w5
++ [17:41:14] '[' k13_w5 '!=' k11_w3 ']'
++ [17:41:14] passes='k13_w5 k11_w3'
++ [17:41:14] for pass in $passes
+++ [17:41:14] seeds_of k13_w5
++ [17:41:14] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv recheck/k13_w5.a4.at_iso1.local_k13_w5
+++ [17:41:14] case $1 in
+++ [17:41:14] echo '-k 13 -w 5'
++ [17:41:14] minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 16 recheck/k13_w5.a4.at_iso1.targets.fa recheck/k13_w5.a4.at_iso1.transcripts.fa
+[M::mm_idx_gen::0.003*1.24] collected minimizers
+[M::mm_idx_gen::0.004*3.58] sorted minimizers
+[M::main::0.004*3.58] loaded/built the index for 13 target sequence(s)
+[M::mm_mapopt_update::0.005*3.28] mid_occ = 10
+[M::mm_idx_stat] kmer size: 13; skip: 5; is_hpc: 0; #seq: 13
+[M::mm_idx_stat::0.005*3.08] distinct minimizers: 20971 (99.48% are singletons); average occurrences: 1.005; average spacing: 2.938; total length: 61954
+[M::worker_pipeline::0.018*5.43] mapped 33 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 16 recheck/k13_w5.a4.at_iso1.targets.fa recheck/k13_w5.a4.at_iso1.transcripts.fa
+[M::main] Real time: 0.020 sec; CPU: 0.101 sec; Peak RSS: 0.063 GB
++ [17:41:16] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py report recheck/k13_w5.a4.at_iso1.targets.tsv recheck/k13_w5.a4.at_iso1.local_k13_w5.junctions.tsv recheck/k13_w5.a4.at_iso1.local_k13_w5 --original recheck/k13_w5.a4.at_iso1.original.tsv
++ [17:41:16] for pass in $passes
+++ [17:41:16] seeds_of k11_w3
++ [17:41:16] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv recheck/k13_w5.a4.at_iso1.local_k11_w3
+++ [17:41:16] case $1 in
+++ [17:41:16] echo '-k 11 -w 3'
++ [17:41:16] minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k13_w5.a4.at_iso1.targets.fa recheck/k13_w5.a4.at_iso1.transcripts.fa
+[M::mm_idx_gen::0.004*1.20] collected minimizers
+[M::mm_idx_gen::0.005*3.49] sorted minimizers
+[M::main::0.005*3.49] loaded/built the index for 13 target sequence(s)
+[M::mm_mapopt_update::0.006*3.18] mid_occ = 10
+[M::mm_idx_stat] kmer size: 11; skip: 3; is_hpc: 0; #seq: 13
+[M::mm_idx_stat::0.006*2.99] distinct minimizers: 30364 (97.27% are singletons); average occurrences: 1.030; average spacing: 1.982; total length: 61954
+[M::worker_pipeline::0.036*4.59] mapped 33 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k13_w5.a4.at_iso1.targets.fa recheck/k13_w5.a4.at_iso1.transcripts.fa
+[M::main] Real time: 0.038 sec; CPU: 0.165 sec; Peak RSS: 0.098 GB
++ [17:41:18] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py report recheck/k13_w5.a4.at_iso1.targets.tsv recheck/k13_w5.a4.at_iso1.local_k11_w3.junctions.tsv recheck/k13_w5.a4.at_iso1.local_k11_w3 --original recheck/k13_w5.a4.at_iso1.original.tsv
++ [17:41:18] for pair in "a4 ref" "a4 iso1" "ref a4" "iso1 a4"
++ [17:41:18] set -- ref a4
++ [17:41:18] prefix=recheck/k13_w5.ref.at_a4
++ [17:41:18] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py prepare alleles/k13_w5/ref.at_a4.alleles.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa ann/fly/fly.multiexon.fa recheck/k13_w5.ref.at_a4
++ [17:41:19] cat recheck/k13_w5.ref.at_a4.prepare.txt
+++ [17:41:19] grep -c '>' recheck/k13_w5.ref.at_a4.targets.fa
++ [17:41:19] '[' 7 -eq 0 ']'
++ [17:41:19] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py original recheck/k13_w5.ref.at_a4.targets.tsv ann/fly/fly.junctions.tsv rows/k13_w5.a4.summary.json recheck/k13_w5.ref.at_a4
++ [17:41:19] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4.bam
++ [17:41:20] passes=k13_w5
++ [17:41:20] '[' k13_w5 '!=' k11_w3 ']'
++ [17:41:20] passes='k13_w5 k11_w3'
++ [17:41:20] for pass in $passes
+++ [17:41:20] seeds_of k13_w5
++ [17:41:20] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv recheck/k13_w5.ref.at_a4.local_k13_w5
+++ [17:41:20] case $1 in
+++ [17:41:20] echo '-k 13 -w 5'
++ [17:41:20] minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 16 recheck/k13_w5.ref.at_a4.targets.fa recheck/k13_w5.ref.at_a4.transcripts.fa
+[M::mm_idx_gen::0.002*1.33] collected minimizers
+[M::mm_idx_gen::0.003*3.59] sorted minimizers
+[M::main::0.003*3.58] loaded/built the index for 7 target sequence(s)
+[M::mm_mapopt_update::0.004*3.29] mid_occ = 10
+[M::mm_idx_stat] kmer size: 13; skip: 5; is_hpc: 0; #seq: 7
+[M::mm_idx_stat::0.004*3.07] distinct minimizers: 11214 (99.07% are singletons); average occurrences: 1.010; average spacing: 2.944; total length: 33357
+[M::worker_pipeline::0.031*2.65] mapped 8 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 16 recheck/k13_w5.ref.at_a4.targets.fa recheck/k13_w5.ref.at_a4.transcripts.fa
+[M::main] Real time: 0.032 sec; CPU: 0.082 sec; Peak RSS: 0.042 GB
++ [17:41:21] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py report recheck/k13_w5.ref.at_a4.targets.tsv recheck/k13_w5.ref.at_a4.local_k13_w5.junctions.tsv recheck/k13_w5.ref.at_a4.local_k13_w5 --original recheck/k13_w5.ref.at_a4.original.tsv
++ [17:41:21] for pass in $passes
++ [17:41:21] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv recheck/k13_w5.ref.at_a4.local_k11_w3
+++ [17:41:21] seeds_of k11_w3
+++ [17:41:21] case $1 in
+++ [17:41:21] echo '-k 11 -w 3'
++ [17:41:21] minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k13_w5.ref.at_a4.targets.fa recheck/k13_w5.ref.at_a4.transcripts.fa
+[M::mm_idx_gen::0.003*1.31] collected minimizers
+[M::mm_idx_gen::0.004*3.50] sorted minimizers
+[M::main::0.004*3.49] loaded/built the index for 7 target sequence(s)
+[M::mm_mapopt_update::0.004*3.19] mid_occ = 10
+[M::mm_idx_stat] kmer size: 11; skip: 3; is_hpc: 0; #seq: 7
+[M::mm_idx_stat::0.005*2.99] distinct minimizers: 16421 (97.31% are singletons); average occurrences: 1.031; average spacing: 1.970; total length: 33357
+[M::worker_pipeline::0.039*2.81] mapped 8 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k13_w5.ref.at_a4.targets.fa recheck/k13_w5.ref.at_a4.transcripts.fa
+[M::main] Real time: 0.040 sec; CPU: 0.111 sec; Peak RSS: 0.062 GB
++ [17:41:23] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py report recheck/k13_w5.ref.at_a4.targets.tsv recheck/k13_w5.ref.at_a4.local_k11_w3.junctions.tsv recheck/k13_w5.ref.at_a4.local_k11_w3 --original recheck/k13_w5.ref.at_a4.original.tsv
++ [17:41:23] for pair in "a4 ref" "a4 iso1" "ref a4" "iso1 a4"
++ [17:41:23] set -- iso1 a4
++ [17:41:23] prefix=recheck/k13_w5.iso1.at_a4
++ [17:41:23] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py prepare alleles/k13_w5/iso1.at_a4.alleles.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa ann/fly/fly.multiexon.fa recheck/k13_w5.iso1.at_a4
++ [17:41:24] cat recheck/k13_w5.iso1.at_a4.prepare.txt
+++ [17:41:24] grep -c '>' recheck/k13_w5.iso1.at_a4.targets.fa
++ [17:41:24] '[' 6 -eq 0 ']'
++ [17:41:24] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py original recheck/k13_w5.iso1.at_a4.targets.tsv ann/fly/fly.junctions.tsv rows/k13_w5.a4.summary.json recheck/k13_w5.iso1.at_a4
++ [17:41:24] samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4.bam
++ [17:41:25] passes=k13_w5
++ [17:41:25] '[' k13_w5 '!=' k11_w3 ']'
++ [17:41:25] passes='k13_w5 k11_w3'
++ [17:41:25] for pass in $passes
+++ [17:41:25] seeds_of k13_w5
++ [17:41:25] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv recheck/k13_w5.iso1.at_a4.local_k13_w5
+++ [17:41:25] case $1 in
+++ [17:41:25] echo '-k 13 -w 5'
++ [17:41:25] minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 16 recheck/k13_w5.iso1.at_a4.targets.fa recheck/k13_w5.iso1.at_a4.transcripts.fa
+[M::mm_idx_gen::0.002*1.29] collected minimizers
+[M::mm_idx_gen::0.003*3.39] sorted minimizers
+[M::main::0.003*3.38] loaded/built the index for 6 target sequence(s)
+[M::mm_mapopt_update::0.004*3.14] mid_occ = 10
+[M::mm_idx_stat] kmer size: 13; skip: 5; is_hpc: 0; #seq: 6
+[M::mm_idx_stat::0.004*2.97] distinct minimizers: 9823 (99.65% are singletons); average occurrences: 1.005; average spacing: 2.944; total length: 29057
+[M::worker_pipeline::0.055*3.29] mapped 9 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 13 -w 5 --eqx -P -t 16 recheck/k13_w5.iso1.at_a4.targets.fa recheck/k13_w5.iso1.at_a4.transcripts.fa
+[M::main] Real time: 0.056 sec; CPU: 0.183 sec; Peak RSS: 0.052 GB
++ [17:41:27] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py report recheck/k13_w5.iso1.at_a4.targets.tsv recheck/k13_w5.iso1.at_a4.local_k13_w5.junctions.tsv recheck/k13_w5.iso1.at_a4.local_k13_w5 --original recheck/k13_w5.iso1.at_a4.original.tsv
++ [17:41:27] for pass in $passes
+++ [17:41:27] seeds_of k11_w3
++ [17:41:27] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/truth-sets/assembly_junctions.py ann/fly/fly.junctions.tsv recheck/k13_w5.iso1.at_a4.local_k11_w3
+++ [17:41:27] case $1 in
+++ [17:41:27] echo '-k 11 -w 3'
++ [17:41:27] minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k13_w5.iso1.at_a4.targets.fa recheck/k13_w5.iso1.at_a4.transcripts.fa
+[M::mm_idx_gen::0.002*1.22] collected minimizers
+[M::mm_idx_gen::0.006*2.00] sorted minimizers
+[M::main::0.006*1.99] loaded/built the index for 6 target sequence(s)
+[M::mm_mapopt_update::0.007*1.92] mid_occ = 10
+[M::mm_idx_stat] kmer size: 11; skip: 3; is_hpc: 0; #seq: 6
+[M::mm_idx_stat::0.007*1.87] distinct minimizers: 14442 (98.39% are singletons); average occurrences: 1.022; average spacing: 1.969; total length: 29057
+[M::worker_pipeline::0.247*3.01] mapped 9 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -a -x splice -k 11 -w 3 --eqx -P -t 16 recheck/k13_w5.iso1.at_a4.targets.fa recheck/k13_w5.iso1.at_a4.transcripts.fa
+[M::main] Real time: 0.248 sec; CPU: 0.743 sec; Peak RSS: 0.076 GB
++ [17:41:28] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/local_recheck.py report recheck/k13_w5.iso1.at_a4.targets.tsv recheck/k13_w5.iso1.at_a4.local_k11_w3.junctions.tsv recheck/k13_w5.iso1.at_a4.local_k11_w3 --original recheck/k13_w5.iso1.at_a4.original.tsv
++ [17:41:28] echo '===== step H ended, 36 seconds ====='
++ [17:41:28] echo 'H 36'
++ [17:41:28] for step in $STEPS
+++ [17:41:28] date -Is
++ [17:41:28] echo '===== step I starts 2026-12-09T17:41:28-07:00 ====='
++ [17:41:28] SECONDS=0
++ [17:41:28] step_I
++ [17:41:28] for setting in $SETTINGS
++ [17:41:28] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/intron_sequences.py alleles/k11_w3/a4.at_ref.alleles.tsv ann/fly/fly.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa introns/k11_w3.a4.at_ref
+31 places, 32 introns written, 46 links
++ [17:41:29] introns_of introns/k11_w3.a4.at_ref
++ [17:41:29] prefix=introns/k11_w3.a4.at_ref
+++ [17:41:29] grep -c '>' introns/k11_w3.a4.at_ref.introns.fa
++ [17:41:29] '[' 32 -eq 0 ']'
++ [17:41:29] minimap2 -c --eqx -x asm20 -P --no-end-flt -t 16 introns/k11_w3.a4.at_ref.introns.fa introns/k11_w3.a4.at_ref.introns.fa
+[M::mm_idx_gen::0.006*1.09] collected minimizers
+[M::mm_idx_gen::0.008*2.76] sorted minimizers
+[M::main::0.008*2.76] loaded/built the index for 32 target sequence(s)
+[M::mm_mapopt_update::0.009*2.63] mid_occ = 50
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 32
+[M::mm_idx_stat::0.009*2.55] distinct minimizers: 14214 (66.72% are singletons); average occurrences: 2.774; average spacing: 5.467; total length: 215582
+[M::worker_pipeline::0.226*3.92] mapped 32 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -c --eqx -x asm20 -P --no-end-flt -t 16 introns/k11_w3.a4.at_ref.introns.fa introns/k11_w3.a4.at_ref.introns.fa
+[M::main] Real time: 0.227 sec; CPU: 0.886 sec; Peak RSS: 0.415 GB
++ [17:41:30] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/paf_coverage.py introns/k11_w3.a4.at_ref.each_other.paf introns/k11_w3.a4.at_ref.introns.fa introns/k11_w3.a4.at_ref.each_other.tsv --not-itself
++ [17:41:30] '[' -n /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa ']'
++ [17:41:30] minimap2 -c --eqx -x asm20 -P --no-end-flt -t 16 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa introns/k11_w3.a4.at_ref.introns.fa
+[M::mm_idx_gen::0.038*0.78] collected minimizers
+[M::mm_idx_gen::0.046*2.29] sorted minimizers
+[M::main::0.046*2.29] loaded/built the index for 387 target sequence(s)
+[M::mm_mapopt_update::0.049*2.21] mid_occ = 50
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 387
+[M::mm_idx_stat::0.051*2.16] distinct minimizers: 182456 (93.20% are singletons); average occurrences: 1.085; average spacing: 5.822; total length: 1152773
+[M::worker_pipeline::0.109*4.88] mapped 32 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -c --eqx -x asm20 -P --no-end-flt -t 16 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa introns/k11_w3.a4.at_ref.introns.fa
+[M::main] Real time: 0.112 sec; CPU: 0.535 sec; Peak RSS: 0.384 GB
++ [17:41:30] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/paf_coverage.py introns/k11_w3.a4.at_ref.elements.paf introns/k11_w3.a4.at_ref.introns.fa introns/k11_w3.a4.at_ref.elements.tsv
++ [17:41:30] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/place_crosswalk.py /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/alleles/a4.at_ref.alleles.tsv alleles/k11_w3/a4.at_ref.alleles.tsv introns/run004_and_k11_w3.a4.at_ref
+{"retained": 31, "regrouped": 0, "lost": 0, "new": 0}
++ [17:41:30] for setting in $SETTINGS
++ [17:41:30] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/intron_sequences.py alleles/k13_w5/a4.at_ref.alleles.tsv ann/fly/fly.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa introns/k13_w5.a4.at_ref
+32 places, 33 introns written, 47 links
++ [17:41:31] introns_of introns/k13_w5.a4.at_ref
++ [17:41:31] prefix=introns/k13_w5.a4.at_ref
+++ [17:41:31] grep -c '>' introns/k13_w5.a4.at_ref.introns.fa
++ [17:41:31] '[' 33 -eq 0 ']'
++ [17:41:31] minimap2 -c --eqx -x asm20 -P --no-end-flt -t 16 introns/k13_w5.a4.at_ref.introns.fa introns/k13_w5.a4.at_ref.introns.fa
+[M::mm_idx_gen::0.006*1.08] collected minimizers
+[M::mm_idx_gen::0.008*2.73] sorted minimizers
+[M::main::0.008*2.73] loaded/built the index for 33 target sequence(s)
+[M::mm_mapopt_update::0.009*2.62] mid_occ = 50
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 33
+[M::mm_idx_stat::0.009*2.53] distinct minimizers: 14225 (66.73% are singletons); average occurrences: 2.891; average spacing: 5.463; total length: 224694
+[M::worker_pipeline::0.244*4.04] mapped 33 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -c --eqx -x asm20 -P --no-end-flt -t 16 introns/k13_w5.a4.at_ref.introns.fa introns/k13_w5.a4.at_ref.introns.fa
+[M::main] Real time: 0.246 sec; CPU: 0.988 sec; Peak RSS: 0.449 GB
++ [17:41:31] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/paf_coverage.py introns/k13_w5.a4.at_ref.each_other.paf introns/k13_w5.a4.at_ref.introns.fa introns/k13_w5.a4.at_ref.each_other.tsv --not-itself
++ [17:41:31] '[' -n /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa ']'
++ [17:41:31] minimap2 -c --eqx -x asm20 -P --no-end-flt -t 16 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa introns/k13_w5.a4.at_ref.introns.fa
+[M::mm_idx_gen::0.031*0.97] collected minimizers
+[M::mm_idx_gen::0.039*2.72] sorted minimizers
+[M::main::0.039*2.72] loaded/built the index for 387 target sequence(s)
+[M::mm_mapopt_update::0.042*2.60] mid_occ = 50
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 387
+[M::mm_idx_stat::0.045*2.52] distinct minimizers: 182456 (93.20% are singletons); average occurrences: 1.085; average spacing: 5.822; total length: 1152773
+[M::worker_pipeline::0.111*4.83] mapped 33 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -c --eqx -x asm20 -P --no-end-flt -t 16 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa introns/k13_w5.a4.at_ref.introns.fa
+[M::main] Real time: 0.114 sec; CPU: 0.540 sec; Peak RSS: 0.382 GB
++ [17:41:31] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/paf_coverage.py introns/k13_w5.a4.at_ref.elements.paf introns/k13_w5.a4.at_ref.introns.fa introns/k13_w5.a4.at_ref.elements.tsv
++ [17:41:31] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/place_crosswalk.py /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/alleles/a4.at_ref.alleles.tsv alleles/k13_w5/a4.at_ref.alleles.tsv introns/run004_and_k13_w5.a4.at_ref
+{"retained": 31, "regrouped": 0, "lost": 0, "new": 1}
++ [17:41:32] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/intron_sequences.py /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/alleles/a4.at_ref.alleles.tsv ann/fly/fly.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa introns/run004.a4.at_ref --legacy-places /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-reports/004/places/k11_w3.a4.places.tsv --legacy-rows /scratch/rranallo-benavidez/retrodetector-work/run004/work/rows/k11_w3.ref.junctions.tsv
+31 places, 32 introns written, 46 links
++ [17:41:33] introns_of introns/run004.a4.at_ref
++ [17:41:33] prefix=introns/run004.a4.at_ref
+++ [17:41:33] grep -c '>' introns/run004.a4.at_ref.introns.fa
++ [17:41:33] '[' 32 -eq 0 ']'
++ [17:41:33] minimap2 -c --eqx -x asm20 -P --no-end-flt -t 16 introns/run004.a4.at_ref.introns.fa introns/run004.a4.at_ref.introns.fa
+[M::mm_idx_gen::0.007*0.95] collected minimizers
+[M::mm_idx_gen::0.009*2.56] sorted minimizers
+[M::main::0.009*2.56] loaded/built the index for 32 target sequence(s)
+[M::mm_mapopt_update::0.010*2.46] mid_occ = 50
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 32
+[M::mm_idx_stat::0.010*2.39] distinct minimizers: 14214 (66.72% are singletons); average occurrences: 2.774; average spacing: 5.467; total length: 215582
+[M::worker_pipeline::0.227*3.89] mapped 32 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -c --eqx -x asm20 -P --no-end-flt -t 16 introns/run004.a4.at_ref.introns.fa introns/run004.a4.at_ref.introns.fa
+[M::main] Real time: 0.228 sec; CPU: 0.886 sec; Peak RSS: 0.413 GB
++ [17:41:34] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/paf_coverage.py introns/run004.a4.at_ref.each_other.paf introns/run004.a4.at_ref.introns.fa introns/run004.a4.at_ref.each_other.tsv --not-itself
++ [17:41:34] '[' -n /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa ']'
++ [17:41:34] minimap2 -c --eqx -x asm20 -P --no-end-flt -t 16 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa introns/run004.a4.at_ref.introns.fa
+[M::mm_idx_gen::0.029*1.01] collected minimizers
+[M::mm_idx_gen::0.037*2.84] sorted minimizers
+[M::main::0.037*2.84] loaded/built the index for 387 target sequence(s)
+[M::mm_mapopt_update::0.040*2.70] mid_occ = 50
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 387
+[M::mm_idx_stat::0.042*2.61] distinct minimizers: 182456 (93.20% are singletons); average occurrences: 1.085; average spacing: 5.822; total length: 1152773
+[M::worker_pipeline::0.109*4.85] mapped 32 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -c --eqx -x asm20 -P --no-end-flt -t 16 /scratch/rranallo-benavidez/retrodetector-work/run005/work/introns/library.dfam_drosophila.fa introns/run004.a4.at_ref.introns.fa
+[M::main] Real time: 0.112 sec; CPU: 0.532 sec; Peak RSS: 0.377 GB
++ [17:41:34] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/paf_coverage.py introns/run004.a4.at_ref.elements.paf introns/run004.a4.at_ref.introns.fa introns/run004.a4.at_ref.elements.tsv
++ [17:41:34] python -
++ [17:41:34] minimap2 -c --eqx -x asm20 -P --no-end-flt introns/check.element.fa introns/check.query.fa
+[M::mm_idx_gen::0.001*1.07] collected minimizers
+[M::mm_idx_gen::0.002*1.51] sorted minimizers
+[M::main::0.002*1.51] loaded/built the index for 1 target sequence(s)
+[M::mm_mapopt_update::0.002*1.50] mid_occ = 50
+[M::mm_idx_stat] kmer size: 19; skip: 10; is_hpc: 0; #seq: 1
+[M::mm_idx_stat::0.002*1.49] distinct minimizers: 199 (100.00% are singletons); average occurrences: 1.000; average spacing: 6.030; total length: 1200
+[M::worker_pipeline::0.003*1.16] mapped 1 sequences
+[M::main] Version: 2.31-r1302
+[M::main] CMD: minimap2 -c --eqx -x asm20 -P --no-end-flt introns/check.element.fa introns/check.query.fa
+[M::main] Real time: 0.004 sec; CPU: 0.004 sec; Peak RSS: 0.004 GB
++ [17:41:34] python /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector/docs/dev/run-specs/005/paf_coverage.py introns/check.paf introns/check.query.fa introns/check.tsv
++ [17:41:34] cat introns/check.tsv
++ [17:41:34] echo '===== step I ended, 6 seconds ====='
++ [17:41:34] echo 'I 6'
++ [17:41:34] cd /scratch/rranallo-benavidez/retrodetector-work/run005/RetroDetector
++ [17:41:34] git status --porcelain
++ [17:41:35] set +x

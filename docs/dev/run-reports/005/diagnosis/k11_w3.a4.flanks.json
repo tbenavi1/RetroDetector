@@ -1,0 +1,42 @@
+{
+  "places": 1680,
+  "flanks_written": 3348,
+  "flanks_not_written": {
+    "contig_end": 12
+  },
+  "flanks_by_outcome": {
+    "a_second_copy_of_part_of_the_flank": 115,
+    "no_alignment": 317,
+    "placed_once": 1056,
+    "several_full_placements": 1860
+  },
+  "flanks_by_full_placements": {
+    "0": 317,
+    "1": 1171,
+    "101+": 926,
+    "11-100": 652,
+    "2": 81,
+    "3-10": 201
+  },
+  "places_by_the_outcomes_of_their_flanks": {
+    "a_second_copy_of_part_of_the_flank": 14,
+    "a_second_copy_of_part_of_the_flank and no_alignment": 1,
+    "a_second_copy_of_part_of_the_flank and placed_once": 21,
+    "a_second_copy_of_part_of_the_flank and several_full_placements": 65,
+    "both_flanks_placed_once": 389,
+    "no_alignment": 35,
+    "no_alignment and not_written_contig_end": 9,
+    "no_alignment and placed_once": 4,
+    "no_alignment and several_full_placements": 233,
+    "not_written_contig_end and several_full_placements": 3,
+    "placed_once and several_full_placements": 253,
+    "several_full_placements": 653
+  },
+  "settings": {
+    "min_placed": 200,
+    "max_inner_clip": 20,
+    "min_identity": 0.9,
+    "rival_share": 0.5,
+    "rival_identity": 0.8
+  }
+}

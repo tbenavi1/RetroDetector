@@ -1,0 +1,23 @@
+	Command being timed: "python /scratch/rranallo-benavidez/retrodetector-work/run006/RetroDetector/docs/dev/run-specs/006/read_by_read.py /scratch/rranallo-benavidez/retrodetector-work/run006/RetroDetector/docs/dev/run-reports/003/introns/ont_run001.junctions.tsv evidence/ont_run001/ont_run001.junction_evidence.tsv genome/supporting.sam genome/ont_run001.probe50/ont_run001.probe50.genome_evidence.tsv reads/probe50"
+	User time (seconds): 18.97
+	System time (seconds): 1.69
+	Percent of CPU this job got: 98%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:20.97
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1366668
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 490762
+	Voluntary context switches: 250
+	Involuntary context switches: 44
+	Swaps: 0
+	File system inputs: 277632
+	File system outputs: 4480
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

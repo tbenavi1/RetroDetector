@@ -1,0 +1,14 @@
+names: 60986
+records: 83467
+names with a record: 60985
+secondary (flag 256): 13824
+supplementary (flag 2048): 8658
+unmapped (flag 4): 0
+supplementary with hard clips only: 8658
+supplementary with soft clips only: 0
+supplementary with both: 0
+supplementary with neither: 0
+primary records: 60985
+primary records with a hard clip: 0
+secondary records with a hard clip: 0
+secondary records without a sequence: 13824

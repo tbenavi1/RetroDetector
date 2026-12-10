@@ -1,0 +1,38 @@
+Programs (all from the environment work/env/, made with mamba 2.4.0 from conda-forge and bioconda)
+
+blast 2.17.0 (conda build hb02a186_1): blastp 2.17.0+, blastn 2.17.0+, makeblastdb 2.17.0+
+miniprot 0.18-r281 (conda build h577a1d6_0)
+poppler 26.12.0 (conda build h293de1e_1): pdftotext, pdfinfo, pdftoppm
+Python 3.12.16 (conda build h5f976f7_0_cpython), standard library only, plus xlrd 2.0.2 for step 2b
+gzip 1.12 (system), with -n so that the compressed files carry no time stamp
+curl (system), for the downloads
+
+Command lines, with all options. Paths are relative to the folder that holds bai-panel-curation/, inputs/ and work/.
+
+Step 1
+  pdfinfo inputs/bai2007/13059_2006_1493_MOESM1_ESM.pdf
+  pdftotext -layout -f <page> -l <page> inputs/bai2007/13059_2006_1493_MOESM1_ESM.pdf -      (pages 1 to 4; the table is read from this)
+  pdftotext -raw    -f <page> -l <page> inputs/bai2007/13059_2006_1493_MOESM1_ESM.pdf -      (second extraction, compared with the first)
+  pdftoppm -r 110 -png inputs/bai2007/13059_2006_1493_MOESM1_ESM.pdf work/pages/p               (pages as images, looked at by the curator)
+
+Step 4 (protein against protein; default scoring: BLOSUM62, gap open 11, gap extend 1, composition-based statistics 2, no SEG filter)
+  makeblastdb -in work/proteins.faa -dbtype prot -out work/blastdb/proteins
+  blastp -task blastp -query work/retrogene_proteins.faa -db work/blastdb/proteins -evalue 10 -max_target_seqs 30802 -num_threads 1 -outfmt "6 qaccver saccver pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen nident positive gaps qseq sseq" -out bai-panel-curation/alignments/step4_blastp.tsv
+  gzip -f -n bai-panel-curation/alignments/step4_blastp.tsv
+  work/proteins.faa is the RefSeq protein FASTA, uncompressed, with the accession alone as header (30802 sequences).
+  work/retrogene_proteins.faa holds every protein of every retrogene (140 sequences).
+
+Step 6 (protein against genome, with introns), once per entry and window, 170 runs
+  miniprot -t 1 -p 0 --outs=0 work/step6/entry_<n>.<parent|retrogene>.fa work/step6/entry_<n>.<parent|retrogene>.faa > bai-panel-curation/alignments/step6_miniprot/entry_<n>.<parent|retrogene>.paf
+  All other options are miniprot's defaults: -k 6 -M 1 -L 30 -T 1 -b 8 -c 20000 -G 200k -w 0.75 -n 3 -m 0 -l 5 -e 10000 -N 30 -O 11 -E 1 -J 29 -F 23 -C 1 -B 5 -j 1 --outn=1000 --outc=0.1
+  The .fa file is the gene with 2,000 bases on each side, cut out of the genome, named <contig>:<first>-<last>. The .faa file is the parent's protein of the representative pair.
+
+Step 8 (flanks)
+  makeblastdb -in work/genome.fna -dbtype nucl -out work/blastdb/genome
+  blastn -task blastn -dust no -soft_masking false -query work/flanks.fa -db work/blastdb/genome -evalue 10 -max_target_seqs 5000 -num_threads 1 -outfmt "6 qaccver saccver pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen sstrand" -out bai-panel-curation/alignments/step8_blastn_flanks.tsv
+  gzip -f -n bai-panel-curation/alignments/step8_blastn_flanks.tsv
+  work/genome.fna is the RefSeq genome FASTA, uncompressed, with the accession alone as header (1870 sequences).
+  Other scoring options are the defaults of the blastn task (word size 11, reward 2, penalty -3, gap open 5, gap extend 2).
+
+All steps
+  bash bai-panel-curation/scripts/run_all.sh        (runs scripts 01 to 09b in order with work/env/bin/python)

@@ -1,0 +1,8 @@
+miniprot command	/scratch/rranallo-benavidez/bai-panel/work/env/bin/miniprot -t 1 -p 0 --outs=0 <window.fa> <protein.faa>
+alignments read (both windows, all entries)	197
+alignments whose operations add up to the end coordinate miniprot gives	197
+codons of M operations	63619
+of which translate to the amino acid of the protein	52663
+intron operations (N, U, V)	255
+of which begin GT and end AG	253
+of which begin GC and end AG	2

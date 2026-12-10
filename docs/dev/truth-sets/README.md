@@ -140,6 +140,26 @@ Places of one assembly looked up in another, over the six pairs of the simulated
 
 "Right in place" means that the stretch of B that the script names is where the simulation put the event in B, or where the copy would be, on the same strand. The 423 unknown places have a flank at the end of a contig (108), a flank that could not be placed (64), or a flank that does not lie once (251). Most simulated events lie a few hundred bases after a gene, so a flank often covers the last exon of a gene that has a copy elsewhere. The simulated contigs are short and crowded, and the two haplotypes differ by the events only. So neither the share of unknown places nor the absence of wrong ones carries over to a real genome. Gaps, a deletion beside a copy, a copy that differs between the assemblies, the parent gene next to a copy, two copies side by side, and other sequence in place of a copy are covered by constructed tests, not by the simulation. The tables per seed are in `docs/dev/benchmarks/locus_matching/`.
 
+## The Bai et al. panel, as curated
+
+[`bai-panel-curation/`](bai-panel-curation/) is the curation of the 97 candidate retrogenes of Bai and others (2007), as a fresh agent froze it on 9 December 2026 (local time) by [`bai-panel-curation-protocol.md`](bai-panel-curation-protocol.md). The curator saw no file and no result of this project. Start with `report.md`. The table with one line for each entry is `entries.tsv`.
+
+**The folder is kept byte for byte.** It was copied from the curator's folder on the cluster (`/scratch/rranallo-benavidez/bai-panel/bai-panel-curation/`), all 213 files of it, with nothing added, changed, or left out. The curator's scripts in it are not held to the checks of this repository. The SHA-256 of its `SHA256SUMS` is `9da285ca0ae37e9c032ad00f9fc47a1b8716ef71e20c281299f04ebeb692eb0c`, which is the digest the curator gave Rhyker. `tests/test_bai_panel_curation.py` fails when the list, a listed file, or the set of files differs. To check by hand:
+
+```
+cd docs/dev/truth-sets/bai-panel-curation
+sha256sum SHA256SUMS
+sha256sum -c SHA256SUMS
+```
+
+**Its result.** Of 97 entries, 65 are `verified`, 13 `ambiguous`, none `intron_present`, and 19 `not_assessable`. These are the curator's numbers, recounted from `entries.tsv`.
+
+**One decision, taken outside the folder.** Four parental symbols of the published table (`Rpl37a`, `Robl`, `Genel(2)01810`, and `Cr1`, entries 17, 37, 47, and 82) are in no FlyBase list as written. The curator took each gene from the CG identifier in Additional data file 2 of the same paper, recorded that as a judgment in `judgments.tsv`, and left the decision to Rhyker. Rhyker accepted the curator's resolution on 10 December 2026. The table is as the curator wrote it, so nothing in the folder changed with this decision.
+
+**What has not happened yet.** The review agent has not checked the curation. The panel has been compared with no result of this project: not with a table of run 004 or 005, and not with a call. That comparison comes after the check, once, by a fixed script, with the rule for matching an entry to a place frozen beforehand (`DESIGN.md`). The panel stays out of the choice of mapping settings.
+
+**If the protocol is revised,** the revision is a second curation in a folder of its own. No outcome in this folder is edited.
+
 ## Still to come
 
 - The three linked tables of the design (junction, locus allele, and evidence) for more than two assemblies, with one ID for a locus across assemblies.

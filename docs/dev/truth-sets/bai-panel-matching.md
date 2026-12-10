@@ -31,9 +31,15 @@ For each junction the panel gives two places.
 - **Two junctions have a longer stretch, and neither shows a retrocopy.** At 36.2 the retrogene kept an intron of 57 bases, and the stretch is that intron. At 86.2 the curation could not place 21 bases. A stretch like that is sequence of the retrogene between two exons. It is not a place where a junction may lie anywhere (see `rows` below). The script stops if a junction that shows a retrocopy ever has a stretch longer than the tolerance.
 - **The strand of the retrogene** (`retrogene_strand`). The curation counted an alignment only on that strand.
 
-## The key: places in the genome, and no names
+## The key: places in the genome, and one name
 
-A result is matched to the panel **by coordinates on Release 6 only**.
+A result is matched to the panel **by coordinates on Release 6**. What else is asked depends on the comparison.
+
+| Comparison | The key |
+|---|---|
+| `rows`, the assembly truth method | The place of the intron, **and the gene of the transcript must be the curated parent gene**. A row must also lie on the strand of the retrogene. |
+| `support`, the detector | The place of the intron alone. Its tables name genes otherwise than the panel does. |
+| `calls`, the legacy workflow | The span of the retrogene and the span of the parent gene alone. |
 
 - A junction of an annotation is the panel's junction when its intron has the same contig, first base, and last base. The transcript and its name play no part. The panel names RefSeq transcripts (`NM_…`), the truth method uses the same GTF, and the legacy tables of run 001 name the same introns under other transcript identifiers. All of them carry the place of the intron.
 - Several transcripts can share an intron. All junctions with that intron are taken together, with one limit for the truth method (next point).

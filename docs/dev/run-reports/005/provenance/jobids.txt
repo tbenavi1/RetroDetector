@@ -1,0 +1,3 @@
+setup=41647575 step0=41647576
+main=41648399 (after step0 41647576; TE=work/introns/library.dfam_drosophila.fa; 16 cpus, 64G)
+checksums=41650039

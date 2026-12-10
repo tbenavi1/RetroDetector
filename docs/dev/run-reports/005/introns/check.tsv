@@ -1,0 +1,2 @@
+query	length	covered_bases	covered	targets	best_target	best_target_covered_bases	best_target_covered	covered_90_by_one_target	best_target_spanned_bases	best_target_spanned	best_target_identity	best_target_identity_with_gaps	widest_target	widest_target_spanned_bases	widest_target_spanned	spanned_90_by_one_target	other_targets
+with_300_more	1500	1200	0.8000	1	element	1200	0.8000	no	1500	1.0000	1.0000	0.8000	element	1500	1.0000	yes	.

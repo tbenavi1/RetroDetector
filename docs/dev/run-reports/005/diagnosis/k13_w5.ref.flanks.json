@@ -1,0 +1,47 @@
+{
+  "places": 793,
+  "flanks_written": 1537,
+  "flanks_not_written": {
+    "contig_end": 40,
+    "gap": 9
+  },
+  "flanks_by_outcome": {
+    "a_second_copy_of_part_of_the_flank": 87,
+    "no_alignment": 71,
+    "placed_once": 738,
+    "several_full_placements": 641
+  },
+  "flanks_by_full_placements": {
+    "0": 71,
+    "1": 825,
+    "101+": 2,
+    "11-100": 398,
+    "2": 58,
+    "3-10": 183
+  },
+  "places_by_the_outcomes_of_their_flanks": {
+    "a_second_copy_of_part_of_the_flank": 6,
+    "a_second_copy_of_part_of_the_flank and no_alignment": 4,
+    "a_second_copy_of_part_of_the_flank and not_written_contig_end": 3,
+    "a_second_copy_of_part_of_the_flank and not_written_gap": 1,
+    "a_second_copy_of_part_of_the_flank and placed_once": 16,
+    "a_second_copy_of_part_of_the_flank and several_full_placements": 51,
+    "both_flanks_placed_once": 259,
+    "no_alignment and placed_once": 53,
+    "no_alignment and several_full_placements": 14,
+    "not_written_contig_end": 1,
+    "not_written_contig_end and placed_once": 2,
+    "not_written_contig_end and several_full_placements": 33,
+    "not_written_gap and placed_once": 1,
+    "not_written_gap and several_full_placements": 7,
+    "placed_once and several_full_placements": 148,
+    "several_full_placements": 194
+  },
+  "settings": {
+    "min_placed": 200,
+    "max_inner_clip": 20,
+    "min_identity": 0.9,
+    "rival_share": 0.5,
+    "rival_identity": 0.8
+  }
+}

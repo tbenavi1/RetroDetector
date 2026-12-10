@@ -1,0 +1,13 @@
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.ref.bam
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.ref.bam
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.iso1.bam
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.iso1.bam
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4.bam
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4.bam
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4old.bam
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4old.bam
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/rows/k11_w3.ref.junctions.tsv

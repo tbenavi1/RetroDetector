@@ -1,0 +1,19 @@
+{
+  "alleles": "alleles/k11_w3/a4.at_ref.alleles.tsv",
+  "legacy": false,
+  "places": 31,
+  "introns": 32,
+  "links": 46,
+  "links_by_match": {
+    "annotated": 44,
+    "shifted": 2,
+    "elsewhere": 0
+  },
+  "introns_by_match": {
+    "annotated": 30,
+    "shifted": 2
+  },
+  "places_by_note": {
+    ".": 31
+  }
+}

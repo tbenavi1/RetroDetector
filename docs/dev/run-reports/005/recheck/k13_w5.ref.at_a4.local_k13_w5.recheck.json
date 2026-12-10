@@ -1,0 +1,64 @@
+{
+  "places": 7,
+  "close_up": {
+    "without_intron": 2,
+    "with_intron": 0,
+    "other_rows": 0,
+    "rows_elsewhere_only": 0,
+    "no_row": 5
+  },
+  "junctions": 8,
+  "junctions_by_close_up": {
+    "without_intron": 2,
+    "with_intron": 0,
+    "other_rows": 0,
+    "rows_elsewhere_only": 0,
+    "no_row": 6
+  },
+  "junctions_by_original_and_close_up": {
+    "junction_not_covered": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 3
+    },
+    "alignment_beside_the_place": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 1
+    },
+    "no_alignment_between_the_flanks": {
+      "without_intron": 2,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 2
+    }
+  },
+  "places_by_the_furthest_original_and_close_up": {
+    "junction_not_covered": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 2
+    },
+    "alignment_beside_the_place": {
+      "without_intron": 0,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 1
+    },
+    "no_alignment_between_the_flanks": {
+      "without_intron": 2,
+      "with_intron": 0,
+      "other_rows": 0,
+      "rows_elsewhere_only": 0,
+      "no_row": 2
+    }
+  }
+}

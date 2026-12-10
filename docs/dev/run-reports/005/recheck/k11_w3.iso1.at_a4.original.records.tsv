@@ -1,0 +1,13 @@
+stretch	place_id	transcript_id	junction_index	junction_set_aside	record	contig	strand	strand_asked_for	alignment_start	alignment_end	found	left_position	right_position	gap	gap_shift	where	original	left_aligned	right_aligned	left_identity	right_identity
+stretch8	iso1:CM090846.1:13393227-13393484	NM_144243.2	1	no	428	CM090840.1	+	yes	13323036	13323265	not_covered	.	.	.	.	where_the_place_would_lie	junction_not_covered	.	.	.	.
+stretch6	iso1:CM090845.1:20639950-20640265	NM_001103449.2	2	no	10644	CM090839.1	-	yes	20451855	20695320	flank_identity	20690365	20690364	0	0	where_the_place_would_lie	flank_identity	30	30	0.5500	0.7667
+stretch6	iso1:CM090845.1:20639950-20640265	NM_078544.3	2	no	10646	CM090839.1	-	yes	20451855	20695320	flank_identity	20690365	20690364	0	0	where_the_place_would_lie	flank_identity	30	30	0.5500	0.7667
+stretch1	iso1:CM090845.1:5747896-5748006	NM_167334.2	2	no	14501	CM090839.1	+	yes	4959046	5638410	flank_not_aligned	5170370	5364714	194343	0	outside_the_flanks	junction_aligned_outside_the_flanks	0	0	.	.
+stretch16	iso1:CM090849.1:32309668-32310022	NM_167334.2	2	no	14518	CM090843.1	+	yes	32297196	33479538	flank_not_aligned	32506676	32506677	0	0	where_the_place_would_lie	flank_not_aligned	0	0	.	.
+stretch11	iso1:CM090848.1:7863846-7864148	NM_167335.2	3	no	14586	CM090842.1	-	yes	6647910	9907622	flank_not_aligned	9771770	9380909	390860	0	outside_the_flanks	junction_aligned_outside_the_flanks	0	0	.	.
+stretch1	iso1:CM090845.1:5747896-5748006	NM_080536.4	2	no	14714	CM090839.1	+	yes	5146508	5638410	flank_not_aligned	5170370	5364714	194343	0	outside_the_flanks	junction_aligned_outside_the_flanks	0	0	.	.
+stretch16	iso1:CM090849.1:32309668-32310022	NM_080536.4	2	no	14725	CM090843.1	+	yes	32297196	33479538	flank_not_aligned	32506676	32506677	0	0	where_the_place_would_lie	flank_not_aligned	0	0	.	.
+stretch16	iso1:CM090849.1:32309668-32310022	NM_080536.4	2	no	14756	CM090843.1	+	yes	32506434	33479245	flank_not_aligned	32900044	32900045	0	0	outside_the_flanks	junction_aligned_outside_the_flanks	0	20	.	.
+stretch1	iso1:CM090845.1:5747896-5748006	NM_080536.4	2	no	14767	CM090839.1	+	yes	5473289	5552395	not_covered	.	.	.	.	where_the_place_would_lie	junction_not_covered	.	.	.	.
+stretch2	iso1:CM090845.1:6373747-6373893	NM_001298795.1	1	no	64539	CM090839.1	-	yes	6107512	6194781	flank_not_aligned	6194429	6194428	0	0	outside_the_flanks	junction_aligned_outside_the_flanks	16	25	.	.
+stretch5	iso1:CM090845.1:20288344-20288430	NM_001259908.2	3	no	125871	CM090839.1	+	yes	20342625	20558778	flank_not_aligned	20541379	20543499	2119	0	outside_the_flanks	junction_aligned_outside_the_flanks	0	0	.	.

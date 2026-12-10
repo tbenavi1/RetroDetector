@@ -1,0 +1,801 @@
+{
+  "places": 953,
+  "places_not_set_aside": 890,
+  "assembly_bases": 143726002,
+  "soft_masked": "yes",
+  "lowercase_share_of_the_assembly": 0.2231,
+  "near": 10000,
+  "other_assemblies": [
+    "iso1",
+    "a4",
+    "a4old"
+  ],
+  "strata": {
+    "set_aside": {
+      "not_set_aside": {
+        "places": 890,
+        "iso1": {
+          "occupied": 282,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 13,
+          "unknown": 595
+        },
+        "a4": {
+          "occupied": 246,
+          "empty": 10,
+          "with_introns": 0,
+          "unresolved": 23,
+          "unknown": 611
+        },
+        "a4old": {
+          "occupied": 250,
+          "empty": 10,
+          "with_introns": 0,
+          "unresolved": 16,
+          "unknown": 614
+        }
+      },
+      "short_adjacent_exon": {
+        "places": 63,
+        "iso1": {
+          "occupied": 54,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 9
+        },
+        "a4": {
+          "occupied": 50,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 1,
+          "unknown": 12
+        },
+        "a4old": {
+          "occupied": 49,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 1,
+          "unknown": 13
+        }
+      }
+    },
+    "lowercase_in_the_flanks": {
+      "0.1_to_0.5": {
+        "places": 381,
+        "iso1": {
+          "occupied": 260,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 9,
+          "unknown": 112
+        },
+        "a4": {
+          "occupied": 223,
+          "empty": 10,
+          "with_introns": 0,
+          "unresolved": 21,
+          "unknown": 127
+        },
+        "a4old": {
+          "occupied": 225,
+          "empty": 10,
+          "with_introns": 0,
+          "unresolved": 17,
+          "unknown": 129
+        }
+      },
+      "0.5_or_more": {
+        "places": 430,
+        "iso1": {
+          "occupied": 3,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 427
+        },
+        "a4": {
+          "occupied": 1,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 429
+        },
+        "a4old": {
+          "occupied": 1,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 429
+        }
+      },
+      "a_flank_not_written": {
+        "places": 51,
+        "iso1": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 51
+        },
+        "a4": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 51
+        },
+        "a4old": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 51
+        }
+      },
+      "under_0.1": {
+        "places": 91,
+        "iso1": {
+          "occupied": 73,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 4,
+          "unknown": 14
+        },
+        "a4": {
+          "occupied": 72,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 3,
+          "unknown": 16
+        },
+        "a4old": {
+          "occupied": 73,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 18
+        }
+      }
+    },
+    "gene_types": {
+      "antisense_RNA": {
+        "places": 1,
+        "iso1": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 1
+        },
+        "a4": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 1
+        },
+        "a4old": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 1
+        }
+      },
+      "antisense_RNA,protein_coding": {
+        "places": 1,
+        "iso1": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 1,
+          "unknown": 0
+        },
+        "a4": {
+          "occupied": 1,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 0
+        },
+        "a4old": {
+          "occupied": 1,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 0
+        }
+      },
+      "lncRNA": {
+        "places": 508,
+        "iso1": {
+          "occupied": 24,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 484
+        },
+        "a4": {
+          "occupied": 7,
+          "empty": 10,
+          "with_introns": 0,
+          "unresolved": 3,
+          "unknown": 488
+        },
+        "a4old": {
+          "occupied": 7,
+          "empty": 10,
+          "with_introns": 0,
+          "unresolved": 3,
+          "unknown": 488
+        }
+      },
+      "lncRNA,protein_coding": {
+        "places": 1,
+        "iso1": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 1
+        },
+        "a4": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 1
+        },
+        "a4old": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 1
+        }
+      },
+      "protein_coding": {
+        "places": 365,
+        "iso1": {
+          "occupied": 258,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 12,
+          "unknown": 95
+        },
+        "a4": {
+          "occupied": 238,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 20,
+          "unknown": 107
+        },
+        "a4old": {
+          "occupied": 242,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 13,
+          "unknown": 110
+        }
+      },
+      "rRNA_pseudogene": {
+        "places": 14,
+        "iso1": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 14
+        },
+        "a4": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 14
+        },
+        "a4old": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 14
+        }
+      }
+    },
+    "places_of_gene": {
+      "1": {
+        "places": 168,
+        "iso1": {
+          "occupied": 139,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 9,
+          "unknown": 20
+        },
+        "a4": {
+          "occupied": 130,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 10,
+          "unknown": 28
+        },
+        "a4old": {
+          "occupied": 131,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 8,
+          "unknown": 29
+        }
+      },
+      "2-5": {
+        "places": 132,
+        "iso1": {
+          "occupied": 108,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 3,
+          "unknown": 21
+        },
+        "a4": {
+          "occupied": 100,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 9,
+          "unknown": 23
+        },
+        "a4old": {
+          "occupied": 102,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 5,
+          "unknown": 25
+        }
+      },
+      "21+": {
+        "places": 540,
+        "iso1": {
+          "occupied": 22,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 518
+        },
+        "a4": {
+          "occupied": 5,
+          "empty": 10,
+          "with_introns": 0,
+          "unresolved": 3,
+          "unknown": 522
+        },
+        "a4old": {
+          "occupied": 5,
+          "empty": 10,
+          "with_introns": 0,
+          "unresolved": 3,
+          "unknown": 522
+        }
+      },
+      "6-20": {
+        "places": 50,
+        "iso1": {
+          "occupied": 13,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 1,
+          "unknown": 36
+        },
+        "a4": {
+          "occupied": 11,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 1,
+          "unknown": 38
+        },
+        "a4old": {
+          "occupied": 12,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 38
+        }
+      }
+    },
+    "nearest_shared_junction": {
+      "beyond_10000": {
+        "places": 177,
+        "iso1": {
+          "occupied": 49,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 1,
+          "unknown": 127
+        },
+        "a4": {
+          "occupied": 34,
+          "empty": 9,
+          "with_introns": 0,
+          "unresolved": 4,
+          "unknown": 130
+        },
+        "a4old": {
+          "occupied": 35,
+          "empty": 9,
+          "with_introns": 0,
+          "unresolved": 3,
+          "unknown": 130
+        }
+      },
+      "none_on_the_contig": {
+        "places": 328,
+        "iso1": {
+          "occupied": 219,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 12,
+          "unknown": 97
+        },
+        "a4": {
+          "occupied": 201,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 19,
+          "unknown": 108
+        },
+        "a4old": {
+          "occupied": 204,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 13,
+          "unknown": 111
+        }
+      },
+      "within_10000": {
+        "places": 385,
+        "iso1": {
+          "occupied": 14,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 371
+        },
+        "a4": {
+          "occupied": 11,
+          "empty": 1,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 373
+        },
+        "a4old": {
+          "occupied": 11,
+          "empty": 1,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 373
+        }
+      }
+    }
+  },
+  "strata_all_members": {
+    "gene_types": {
+      "antisense_RNA": {
+        "places": 1,
+        "iso1": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 1
+        },
+        "a4": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 1
+        },
+        "a4old": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 1
+        }
+      },
+      "antisense_RNA,protein_coding": {
+        "places": 1,
+        "iso1": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 1,
+          "unknown": 0
+        },
+        "a4": {
+          "occupied": 1,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 0
+        },
+        "a4old": {
+          "occupied": 1,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 0
+        }
+      },
+      "lncRNA": {
+        "places": 508,
+        "iso1": {
+          "occupied": 24,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 484
+        },
+        "a4": {
+          "occupied": 7,
+          "empty": 10,
+          "with_introns": 0,
+          "unresolved": 3,
+          "unknown": 488
+        },
+        "a4old": {
+          "occupied": 7,
+          "empty": 10,
+          "with_introns": 0,
+          "unresolved": 3,
+          "unknown": 488
+        }
+      },
+      "lncRNA,protein_coding": {
+        "places": 2,
+        "iso1": {
+          "occupied": 1,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 1
+        },
+        "a4": {
+          "occupied": 1,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 1
+        },
+        "a4old": {
+          "occupied": 1,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 1
+        }
+      },
+      "protein_coding": {
+        "places": 427,
+        "iso1": {
+          "occupied": 311,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 12,
+          "unknown": 104
+        },
+        "a4": {
+          "occupied": 287,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 21,
+          "unknown": 119
+        },
+        "a4old": {
+          "occupied": 290,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 14,
+          "unknown": 123
+        }
+      },
+      "rRNA_pseudogene": {
+        "places": 14,
+        "iso1": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 14
+        },
+        "a4": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 14
+        },
+        "a4old": {
+          "occupied": 0,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 14
+        }
+      }
+    },
+    "places_of_gene": {
+      "1": {
+        "places": 219,
+        "iso1": {
+          "occupied": 189,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 9,
+          "unknown": 21
+        },
+        "a4": {
+          "occupied": 176,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 11,
+          "unknown": 32
+        },
+        "a4old": {
+          "occupied": 176,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 9,
+          "unknown": 34
+        }
+      },
+      "2-5": {
+        "places": 136,
+        "iso1": {
+          "occupied": 112,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 3,
+          "unknown": 21
+        },
+        "a4": {
+          "occupied": 104,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 9,
+          "unknown": 23
+        },
+        "a4old": {
+          "occupied": 106,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 5,
+          "unknown": 25
+        }
+      },
+      "21+": {
+        "places": 540,
+        "iso1": {
+          "occupied": 22,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 518
+        },
+        "a4": {
+          "occupied": 5,
+          "empty": 10,
+          "with_introns": 0,
+          "unresolved": 3,
+          "unknown": 522
+        },
+        "a4old": {
+          "occupied": 5,
+          "empty": 10,
+          "with_introns": 0,
+          "unresolved": 3,
+          "unknown": 522
+        }
+      },
+      "6-20": {
+        "places": 58,
+        "iso1": {
+          "occupied": 13,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 1,
+          "unknown": 44
+        },
+        "a4": {
+          "occupied": 11,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 1,
+          "unknown": 46
+        },
+        "a4old": {
+          "occupied": 12,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 46
+        }
+      }
+    },
+    "nearest_shared_junction": {
+      "beyond_10000": {
+        "places": 179,
+        "iso1": {
+          "occupied": 51,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 1,
+          "unknown": 127
+        },
+        "a4": {
+          "occupied": 36,
+          "empty": 9,
+          "with_introns": 0,
+          "unresolved": 4,
+          "unknown": 130
+        },
+        "a4old": {
+          "occupied": 37,
+          "empty": 9,
+          "with_introns": 0,
+          "unresolved": 3,
+          "unknown": 130
+        }
+      },
+      "none_on_the_contig": {
+        "places": 381,
+        "iso1": {
+          "occupied": 271,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 12,
+          "unknown": 98
+        },
+        "a4": {
+          "occupied": 249,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 20,
+          "unknown": 112
+        },
+        "a4old": {
+          "occupied": 251,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 14,
+          "unknown": 116
+        }
+      },
+      "within_10000": {
+        "places": 393,
+        "iso1": {
+          "occupied": 14,
+          "empty": 0,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 379
+        },
+        "a4": {
+          "occupied": 11,
+          "empty": 1,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 381
+        },
+        "a4old": {
+          "occupied": 11,
+          "empty": 1,
+          "with_introns": 0,
+          "unresolved": 0,
+          "unknown": 381
+        }
+      }
+    }
+  }
+}

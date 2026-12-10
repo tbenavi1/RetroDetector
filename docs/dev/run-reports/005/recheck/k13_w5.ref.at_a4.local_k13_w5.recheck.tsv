@@ -1,0 +1,8 @@
+stretch	place_id	junctions	close_up	rows_by_state	rows	original
+stretch1	ref:NC_004354.4:14864919-14865891	NM_001298322.1:2;NM_001298323.1:2	no_row	.	.	junction_not_covered
+stretch2	ref:NT_033777.3:16615406-16615597	NM_142310.2:1	no_row	.	.	alignment_beside_the_place
+stretch3	ref:NT_033778.4:2531172-2531326	NR_167863.1:1	no_row	.	.	no_alignment_between_the_flanks
+stretch4	ref:NT_033778.4:4344774-4345189	NR_167802.1:2	without_intron	no_intron:1	NR_167802.1:2|no_intron|4327547|4327546|-|where_the_place_would_lie	no_alignment_between_the_flanks
+stretch5	ref:NT_033778.4:9869171-9869299	NR_167870.1:1	without_intron	no_intron:1	NR_167870.1:1|no_intron|9789035|9789036|+|outside_the_flanks;NR_167870.1:1|no_intron|9787467|9787466|-|where_the_place_would_lie;NR_167870.1:1|no_intron|9786440|9786439|-|outside_the_flanks	no_alignment_between_the_flanks
+stretch6	ref:NT_033779.5:13293040-13293297	NM_144243.2:1	no_row	.	.	junction_not_covered
+stretch7	ref:NT_033779.5:13595591-13596148	NM_138760.3:4	no_row	.	.	no_alignment_between_the_flanks

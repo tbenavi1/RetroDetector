@@ -1,0 +1,36 @@
+{
+  "records": 109000,
+  "settings": {
+    "flank": 30,
+    "min_aligned": 20,
+    "max_gap": 10,
+    "max_shift": 10,
+    "min_flank_identity": 0.6,
+    "short_exon": 20
+  },
+  "places": 7,
+  "junctions": 8,
+  "junctions_by_original": {
+    "row_between_the_flanks": 0,
+    "flank_identity": 0,
+    "exon_not_aligned": 0,
+    "flank_not_aligned": 0,
+    "junction_not_covered": 3,
+    "alignment_beside_the_place": 1,
+    "junction_aligned_outside_the_flanks": 0,
+    "alignment_on_the_other_strand_only": 0,
+    "no_alignment_between_the_flanks": 4
+  },
+  "junctions_set_aside_with_a_row_between_the_flanks": 0,
+  "places_by_the_junction_that_came_furthest": {
+    "row_between_the_flanks": 0,
+    "flank_identity": 0,
+    "exon_not_aligned": 0,
+    "flank_not_aligned": 0,
+    "junction_not_covered": 2,
+    "alignment_beside_the_place": 1,
+    "junction_aligned_outside_the_flanks": 0,
+    "alignment_on_the_other_strand_only": 0,
+    "no_alignment_between_the_flanks": 4
+  }
+}

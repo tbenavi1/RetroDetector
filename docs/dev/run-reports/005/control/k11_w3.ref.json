@@ -1,0 +1,57 @@
+{
+  "per_junction": "rows/k11_w3.ref.per_junction.tsv",
+  "control": "summary/k11_w3.ref.control.tsv",
+  "rows": "rows/k11_w3.ref.junctions.tsv",
+  "junctions": 154743,
+  "outcomes": {
+    "exact": 153997,
+    "exact_after_shift": 95,
+    "uninformative": 0,
+    "intron_elsewhere_in_gene": 32,
+    "no_intron_at_gene": 139,
+    "other_gap_at_gene": 153,
+    "no_row_at_gene": 327
+  },
+  "any_no_intron_at_gene": 152,
+  "any_no_intron_at_gene_by_outcome": {
+    "exact": 13,
+    "exact_after_shift": 0,
+    "uninformative": 0,
+    "intron_elsewhere_in_gene": 0,
+    "no_intron_at_gene": 139,
+    "other_gap_at_gene": 0,
+    "no_row_at_gene": 0
+  },
+  "set_aside_in_the_rows": {
+    ".": 154079,
+    "short_adjacent_exon": 664
+  },
+  "ranges": [
+    "1-4",
+    "5-9",
+    "10-14",
+    "15-19",
+    "20-24",
+    "25-29",
+    "30-39",
+    "40-49",
+    "50-99",
+    "100+"
+  ],
+  "cutoffs": [
+    0,
+    5,
+    10,
+    15,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    40,
+    50
+  ]
+}

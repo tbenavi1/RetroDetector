@@ -1,0 +1,12 @@
+stretch	place_id	transcript_id	junction_index	junction_set_aside	record	contig	strand	strand_asked_for	alignment_start	alignment_end	found	left_position	right_position	gap	gap_shift	where	original	left_aligned	right_aligned	left_identity	right_identity
+stretch14	ref:NT_033779.5:13293040-13293297	NM_144243.2	1	no	428	CM090840.1	+	yes	13323036	13323265	not_covered	.	.	.	.	where_the_place_would_lie	junction_not_covered	.	.	.	.
+stretch10	ref:NT_033777.3:24488452-24488611	NM_001298086.1	6	no	9329	CM090843.1	+	yes	26599322	27993156	flank_not_aligned	26696117	26696118	0	0	where_the_place_would_lie	flank_not_aligned	30	19	.	.
+stretch2	ref:NC_004354.4:7237886-7238042	NM_080536.4	2	no	14719	CM090839.1	+	yes	5145933	7255167	flank_identity	5473369	5473370	0	0	outside_the_flanks	junction_aligned_outside_the_flanks	25	24	0.5152	0.5116
+stretch3	ref:NC_004354.4:20252508-20252594	NM_001259908.2	3	no	125871	CM090839.1	+	yes	20342625	20558778	flank_not_aligned	20541379	20543499	2119	0	outside_the_flanks	junction_aligned_outside_the_flanks	0	0	.	.
+stretch7	ref:NT_033777.3:12720033-12720098	NM_001300317.1	1	no	140602	CM090843.1	-	yes	13915547	14901934	flank_not_aligned	14799150	14796149	3000	0	outside_the_flanks	junction_aligned_outside_the_flanks	0	9	.	.
+stretch5	ref:NC_024512.1:26952-28374	NM_001275864.1	22	no	145751	JBEUIN010000086.1	+	yes	6047	76099	flank_not_aligned	71101	73501	2399	0	outside_the_flanks	junction_aligned_outside_the_flanks	0	0	.	.
+stretch5	ref:NC_024512.1:26952-28374	NM_001275864.1	24	no	145751	JBEUIN010000086.1	+	yes	6047	76099	flank_not_aligned	71101	73501	2399	0	outside_the_flanks	junction_aligned_outside_the_flanks	0	0	.	.
+stretch5	ref:NC_024512.1:26952-28374	NM_001275864.1	25	no	145751	JBEUIN010000086.1	+	yes	6047	76099	flank_not_aligned	71101	73501	2399	0	outside_the_flanks	junction_aligned_outside_the_flanks	0	14	.	.
+stretch5	ref:NC_024512.1:26952-28374	NM_079700.3	21	no	145756	JBEUIN010000086.1	+	yes	6047	76099	flank_not_aligned	71101	73501	2399	0	outside_the_flanks	junction_aligned_outside_the_flanks	0	0	.	.
+stretch5	ref:NC_024512.1:26952-28374	NM_079700.3	23	no	145756	JBEUIN010000086.1	+	yes	6047	76099	flank_not_aligned	71101	73501	2399	0	outside_the_flanks	junction_aligned_outside_the_flanks	0	0	.	.
+stretch5	ref:NC_024512.1:26952-28374	NM_079700.3	24	no	145756	JBEUIN010000086.1	+	yes	6047	76099	flank_not_aligned	71101	73501	2399	0	outside_the_flanks	junction_aligned_outside_the_flanks	0	14	.	.

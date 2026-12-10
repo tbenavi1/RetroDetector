@@ -1,0 +1,5 @@
+stretch	place_id	transcript_id	junction_index	junction_set_aside	record	contig	strand	strand_asked_for	alignment_start	alignment_end	found	left_position	right_position	gap	gap_shift	where	original	left_aligned	right_aligned	left_identity	right_identity
+stretch2	iso1:CM090846.1:13393227-13393484	NM_144243.2	1	no	330	CM090840.1	+	yes	13323036	13323265	not_covered	.	.	.	.	where_the_place_would_lie	junction_not_covered	.	.	.	.
+stretch1	iso1:CM090845.1:14891583-14892555	NM_001298322.1	2	no	18494	CM090839.1	-	yes	14898031	14899715	not_covered	.	.	.	.	where_the_place_would_lie	junction_not_covered	.	.	.	.
+stretch1	iso1:CM090845.1:14891583-14892555	NM_001298323.1	2	no	18496	CM090839.1	-	yes	14898031	14899715	not_covered	.	.	.	.	where_the_place_would_lie	junction_not_covered	.	.	.	.
+stretch5	iso1:CM090849.1:18522957-18523148	NM_142310.2	1	no	98318	CM090843.1	+	yes	18770566	18771072	not_covered	.	.	.	.	beside_the_place	alignment_beside_the_place	.	.	.	.

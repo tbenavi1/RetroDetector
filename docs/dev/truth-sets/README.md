@@ -191,7 +191,7 @@ sha256sum -c SHA256SUMS
 - `not_assessable` is a limit of the evidence, and it is reported apart from a biological negative. That holds for the entries without a spanned junction (1, 24, 26, 29, 55, 57, 58, 77), those without an alignment at the retrogene (37, 43, 45, 49, 73), entry 42 with an alignment off target, entry 53 without its control, and the published pairs that are not reproduced (48, 51, 62, 88), with entry 51 at a coverage of 0.6882 against 0.70.
 - Entry 31 stays `ambiguous` for its placement. That says the place is not unique. It says nothing about the history of the two genes.
 
-**What has not happened yet.** The panel has been compared with no result of this project: not with a table of run 004 or 005, and not with a call.
+**What has not happened yet.** The panel has been compared with no result of this project: not with a table of run 004 or 005, and not with a call. The rule for the comparison is written (next section) and waits for its review. The comparison is run specification 007, for the cluster agent.
 
 **How the panel is used** (Rhyker, 10 December 2026, supported by the review agent the same day). Three things are kept apart.
 
@@ -207,9 +207,29 @@ A claim of held-out accuracy is reserved for data that had no part in choosing t
 - Choose the protein pair by a rule that prefers a pair with a junction to look at, fixed before the genome is consulted and applied to the stated parent and to its rivals alike. Entries 26, 29, and 55 each have such a pair.
 - Name a second protein-to-genome aligner beforehand for every entry without an alignment at the retrogene, run the control at the parent with it as well, and say how two aligners that disagree are reported.
 
+## `bai_panel_match.py`: a result beside the panel
+
+Status: **proposed on 10 December 2026, to be reviewed and then frozen.** No result has been set beside the panel with it. Its tests use the real panel and tables of results that are made up.
+
+[`bai-panel-matching.md`](bai-panel-matching.md) is the rule, and the script is that rule. It reads the panel from `bai-panel-curation/` after checking it against its checksums, and it matches **by places on Release 6 only**: a junction of any annotation is the panel's junction when its intron has the same contig, first base, and last base. It has no option that changes what matches, and its one tolerance, 10 bases between where the panel has a junction and where a row has it, is a constant.
+
+| Mode | What is compared | What it says for an entry |
+|---|---|---|
+| `rows` | The rows, the table per junction, and the places of the two scripts above, on `ref` | Whether a junction that the panel shows joined was found joined at the retrogene, whether a place that counts lies at the retrogene and names the parent, and what the other assemblies hold there |
+| `support` | A support table of `retrodetector junction-evidence` or `genome-evidence` | Whether a junction of the parent that the panel shows joined was called. This is an upper bound: it does not say that the detector found this retrogene |
+| `calls` | The final table of the legacy workflow | Whether a call lies at the retrogene, and whether its transcript lies at the parent |
+
+```
+python bai_panel_match.py rows ROWS.junctions.tsv ROWS.per_junction.tsv JUNCTION_TABLE OUT_PREFIX \
+    [--places PLACES.tsv] [--alleles NAME=ALLELES.tsv ...]
+python bai_panel_match.py support SUPPORT.tsv JUNCTION_TABLE OUT_PREFIX
+python bai_panel_match.py calls FINAL_RESULTS.tsv OUT_PREFIX
+```
+
+Each mode writes a line for each of the 97 entries, a line for each of the 200 junctions (but for `calls`), and a summary with the checksums of its inputs and the digest of the panel. Every count is given for each outcome of the panel apart, and again for the 62 verified entries of the strict reading. The entries that are not assessable are in no share. It refuses to write over a comparison that exists.
+
 ## Still to come
 
 - The three linked tables of the design (junction, locus allele, and evidence) for more than two assemblies, with one ID for a locus across assemblies.
 - An independent search of the joined exon ends, as a check on this one.
-- The places of the fly assemblies again, with the rule of 22 and 20 bases, from the alignments of run 004.
-- The rule for matching an entry of the Bai et al. panel to a place, and the comparison of the two.
+- The places of the fly assemblies again, with the rule of 22 and 20 bases, from the alignments of run 004, and the first comparison with the panel: run specification 007 (`docs/dev/run-specs/`), once the matching rule is reviewed.

@@ -1,5 +1,6 @@
 """What run specification 007 quotes and calls is in the repository."""
 
+import json
 import re
 import subprocess
 import sys
@@ -87,7 +88,7 @@ def test_the_scripts_and_options_of_the_specification_exist():
         for line in lines
         if "bai_panel_match.py" in line and "sha256sum" not in line
     ]
-    assert [call[0] for call in calls] == ["rows", "support", "support", "calls"]
+    assert [call[0] for call in calls] == ["rows", "support", "calls"]
     for call in calls:
         shown = subprocess.run(
             [sys.executable, str(TRUTH / "bai_panel_match.py"), call[0], "--help"],
@@ -121,3 +122,128 @@ def test_the_rule_document_names_what_the_script_does():
         assert f"`{name}`" in rule, name
     for name in re.findall(r'found = "([a-z_]+)"', script):
         assert f"`{name}`" in rule, name
+
+
+def checks() -> list[str]:
+    """The Python checks that the specification runs inline, in their order."""
+    return re.findall(r"python - <<EOF\n(.*?)\nEOF\n", TEXT, flags=re.S)
+
+
+def run_check(text: str, folder: Path, **values: str):
+    for name, value in values.items():
+        text = text.replace(f"${name}", value)
+    assert "$" not in text, text
+    return subprocess.run([sys.executable, "-c", text], cwd=folder, capture_output=True, text=True)
+
+
+def test_step_b_stops_unless_every_table_has_the_rule_and_its_counts(tmp_path):
+    check, _flags = checks()
+    settings, assemblies = "k11_w3 k13_w5", "ref iso1 a4 a4old"
+    report = REPORTS / "005"
+
+    def summaries(**changed) -> None:
+        (tmp_path / "rows").mkdir(exist_ok=True)
+        for setting in settings.split():
+            for name in assemblies.split():
+                old = json.loads((report / f"rows/{setting}.{name}.summary.json").read_text())
+                new = {
+                    **old,
+                    "short_exon": 22,
+                    "short_terminal_exon": 20,
+                    "junctions_set_aside": 892,
+                    "junctions_set_aside_unknown": 0,
+                }
+                if (setting, name) == ("k13_w5", "a4old"):
+                    new.update(changed)
+                (tmp_path / f"rows/{setting}.{name}.summary.json").write_text(json.dumps(new))
+
+    values = {"SETTINGS": settings, "ASSEMBLIES": assemblies, "REP5": str(report)}
+    summaries()
+    done = run_check(check, tmp_path, **values)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.count("same rows as run 005") == 8
+    # one table of the eight with other counts, another rule, or other rows
+    for changed, said in (
+        (
+            {"junctions_set_aside": 0, "junctions_set_aside_unknown": 7},
+            "ARE NOT 892 WITH 0 UNKNOWN",
+        ),
+        ({"junctions_set_aside": 891}, "ARE NOT 892 WITH 0 UNKNOWN"),
+        ({"junctions_set_aside_unknown": 1}, "ARE NOT 892 WITH 0 UNKNOWN"),
+        ({"short_exon": 20}, "THE RULE IS NOT 22 AND 20"),
+        ({"rows": 1}, "ROWS DIFFER FROM RUN 005"),
+    ):
+        summaries(**changed)
+        done = run_check(check, tmp_path, **values)
+        assert done.returncode == 1 and said in done.stdout, changed
+
+
+def test_step_c_counts_with_the_flags_that_were_written(tmp_path):
+    _summaries, check = checks()
+    committed = (
+        "# made by a test\n"
+        "short_exon\tshort_terminal_exon\tset_aside_unknown\tset_aside_junctions\t"
+        "set_aside_not_right\tcounted_not_right\n"
+        "20\t20\t0\t1\t1\t2\n"
+        "22\t20\t0\t2\t1\t1\n"
+    )
+    (tmp_path / "short_exon_rules").mkdir()
+    (tmp_path / "short_exon_rules/k11_w3.ref.tsv").write_text(committed)
+    for name in ("rows", "summary"):
+        (tmp_path / name).mkdir()
+    control = (
+        "outcome\ttranscript_id\tjunction_index\n"
+        "no_intron_at_gene\ta\t1\n"
+        "no_row_at_gene\tb\t1\n"
+        "exact_after_shift\tc\t1\n"
+    )
+    (tmp_path / "summary/k11_w3.ref.control.tsv").write_text(control)
+
+    # four transcripts of one junction each, so both exons are terminal: short below 20
+    lengths = {"a": (19, 300), "b": (20, 300), "c": (300, 5), "d": (21, 21)}
+
+    def flags(*values: str, exons=lengths):
+        lines = ["transcript_id\tjunction_index\tleft_exon_length\tright_exon_length\tset_aside"]
+        for name, value in zip("abcd", values, strict=True):
+            lines.append(f"{name}\t1\t{exons[name][0]}\t{exons[name][1]}\t{value}")
+        (tmp_path / "rows/k11_w3.ref.per_junction.tsv").write_text("\n".join(lines) + "\n")
+        return run_check(check, tmp_path, SETTINGS="k11_w3", B=str(tmp_path))
+
+    done = flags("short_adjacent_exon", ".", "short_adjacent_exon", ".")
+    assert done.returncode == 0, done.stderr
+    assert "the flags that were written are the rule" in done.stdout
+    assert "for their two exons: 0 []" in done.stdout
+    # one junction more set aside, another one set aside with the same counts, a length
+    # that is unknown, and nothing set aside
+    for values in (
+        ("short_adjacent_exon", ".", "short_adjacent_exon", "short_adjacent_exon"),
+        (".", "short_adjacent_exon", "short_adjacent_exon", "."),
+        ("short_adjacent_exon", ".", "short_adjacent_exon", "unknown"),
+        (".", ".", ".", "."),
+    ):
+        done = flags(*values)
+        assert done.returncode == 1 and "ARE NOT WHAT THE RULE COUNTS" in done.stdout, values
+    assert "for their two exons: 2 [('a', '1'), ('c', '1')]" in done.stdout
+    # an exon with a junction on both sides is short below 22: the second exon of e
+    table = (
+        "transcript_id\tjunction_index\tleft_exon_length\tright_exon_length\tset_aside\n"
+        "e\t1\t300\t21\tshort_adjacent_exon\n"
+        "e\t2\t21\t21\tshort_adjacent_exon\n"
+        "e\t3\t21\t20\t.\n"
+    )
+    (tmp_path / "rows/k11_w3.ref.per_junction.tsv").write_text(table)
+    (tmp_path / "summary/k11_w3.ref.control.tsv").write_text(control.splitlines()[0] + "\n")
+    done = run_check(check, tmp_path, SETTINGS="k11_w3", B=str(tmp_path))
+    assert "for their two exons: 1 [('e', '3')]" in done.stdout
+
+
+def test_no_step_goes_on_to_the_panel_after_a_control_that_failed():
+    lines = commands()
+    first = next(number for number, line in enumerate(lines) if "bai_panel_match.py rows" in line)
+    before = "\n".join(lines[:first])
+    # the control line is compared inside a condition that ends the script
+    assert "if ! cmp <(tail -n 1 control/$setting.ref.tsv)" in before
+    assert before.count("exit 1") >= 2 and before.count("sys.exit(1 if wrong else 0)") == 2
+    assert "go on" not in TEXT.split("### C.")[1].split("### D.")[0].replace("do not go on", "")
+    # the genome evidence stage is not scored in this run
+    assert "run006" not in "\n".join(lines)

@@ -77,6 +77,12 @@ ROW_HEADER = (
     "gene_id\ttranscript_id\tjunction_index\tcontig\tstrand\tleft_position\tright_position\t"
     "state\tset_aside\n"
 )
+(INTRON_36,) = [
+    j["junction"] for j in JUNCTIONS if j["entry"] == "36" and j["junction_shows"] == "intron"
+]
+RETROCOPY_36 = sorted(
+    j["junction"] for j in JUNCTIONS if j["entry"] == "36" and j["junction_shows"] == "retrocopy"
+)
 BETWEEN = {j["junction"] for j in JUNCTIONS if j["junction_interval"].startswith("between:")}
 LOW = {
     j["junction"]: int(j["junction_interval"].split("-")[0])
@@ -85,12 +91,22 @@ LOW = {
 }
 
 
-def a_row(junction: str, low: int, state: str = "no_intron", aside: str = ".", gap: int = 0) -> str:
-    """A row of the junction of the panel, at the retrogene of its entry."""
+def a_row(
+    junction: str,
+    low: int,
+    state: str = "no_intron",
+    aside: str = ".",
+    gap: int = 0,
+    other_strand: bool = False,
+) -> str:
+    """A row of the junction of the panel, at the retrogene of its entry and on its strand."""
     entry = junction.split(".")[0]
     transcript, index = WHERE[junction]
     contig = ENTRIES[entry]["retrogene_contig"]
-    values = ("g", transcript, index, contig, "+", low, low + 1 + gap, state, aside)
+    strand = ENTRIES[entry]["retrogene_strand"]
+    if other_strand:
+        strand = "-" if strand == "+" else "+"
+    values = ("g", transcript, index, contig, strand, low, low + 1 + gap, state, aside)
     return "\t".join(map(str, values)) + "\n"
 
 
@@ -220,7 +236,8 @@ def test_rows_at_the_junctions_of_an_entry(tmp_path):
     assert summary["retrocopy_junctions"]["all"] == 185
     assert summary["retrocopy_junctions"]["joined"] == 2
     assert summary["retrocopy_junctions"]["joined_exactly"] == 1
-    assert summary["retrocopy_junctions"]["that_count"] == 185
+    assert summary["retrocopy_junctions"]["eligible"] == 185
+    assert summary["rule_version"] == 1
     assert summary["introns_that_the_junction_table_gives_to_another_gene"] == 0
     assert summary["found_by_a_junction"]["verified"] == {"no": 64, "yes": 1}
     assert summary["found_by_a_junction"]["not_assessable"] == {".": 19}
@@ -251,6 +268,7 @@ def test_a_junction_that_the_panel_gives_as_a_stretch(tmp_path):
 
 
 CONTIG_2 = ENTRIES["2"]["retrogene_contig"]
+STRAND_2 = ENTRIES["2"]["retrogene_strand"]
 
 
 def test_rows_that_do_not_count(tmp_path):
@@ -260,9 +278,9 @@ def test_rows_that_do_not_count(tmp_path):
         # a row that is set aside for a short exon is not a joined junction
         a_row("2.1", here, aside="short_adjacent_exon")
         # a row of the same junction on another contig, at the same numbers
-        + f"g\t{transcript}\t{index}\tchrOther\t+\t{here}\t{here + 1}\tno_intron\t.\n"
+        + f"g\t{transcript}\t{index}\tchrOther\t{STRAND_2}\t{here}\t{here + 1}\tno_intron\t.\n"
         # a row of another junction at the place of this one
-        + f"g\tNM_none.1\t1\t{CONTIG_2}\t+\t{here}\t{here + 1}\tno_intron\t.\n"
+        + f"g\tNM_none.1\t1\t{CONTIG_2}\t{STRAND_2}\t{here}\t{here + 1}\tno_intron\t.\n"
     )
     arguments = rows_inputs(tmp_path, rows, aside={(transcript, index): "short_adjacent_exon"})
     done = run(tmp_path, *arguments, "out")
@@ -275,7 +293,7 @@ def test_rows_that_do_not_count(tmp_path):
     )
     entry = out_table(tmp_path / "out.entries.tsv", "entry")["2"]
     assert entry["retrocopy_junctions_set_aside"] == "1" and entry["found_by_a_junction"] == "no"
-    assert entry["retrocopy_junctions_that_count"] == "2"
+    assert entry["retrocopy_junctions_eligible"] == "2"
     # an entry whose junctions are all set aside or too short to tell is not a miss
     (tmp_path / "all").mkdir()
     three = {WHERE[name] for name in ("2.1", "2.2", "2.3")}
@@ -289,13 +307,108 @@ def test_rows_that_do_not_count(tmp_path):
     assert done.returncode == 0, done.stderr
     entry = out_table(tmp_path / "all/out.entries.tsv", "entry")["2"]
     assert entry["retrocopy_junctions_uninformative"] == "2"
-    assert (entry["retrocopy_junctions_that_count"], entry["found_by_a_junction"]) == ("0", ".")
+    assert (entry["retrocopy_junctions_eligible"], entry["found_by_a_junction"]) == ("0", ".")
     # the two tables must be of one run
     lines = (tmp_path / "all/per_junction.tsv").read_text().splitlines()
     kept = [line for line in lines if line.split("\t")[:2] != list(WHERE["2.1"])]
     (tmp_path / "all/per_junction.tsv").write_text("\n".join(kept) + "\n")
     done = run(tmp_path / "all", *arguments, "other")
     assert done.returncode != 0 and "The two tables must be of one run" in done.stderr
+
+
+def test_a_row_on_the_other_strand_is_not_the_junction_found(tmp_path):
+    # the junctions of entry 2, joined exactly where the panel has them, on the strand
+    # that the retrogene is not on
+    rows = "".join(a_row(name, between(name), other_strand=True) for name in ("2.1", "2.2", "2.3"))
+    # and a junction of entry 3 on both strands
+    rows += a_row("3.2", between("3.2")) + a_row("3.2", between("3.2"), other_strand=True)
+    done = run(tmp_path, *rows_inputs(tmp_path, rows), "out")
+    assert done.returncode == 0, done.stderr
+    junctions = out_table(tmp_path / "out.junctions.tsv", "junction")
+    line = junctions["2.1"]
+    assert (line["result"], line["distance"], line["rows_at_the_junction"]) == (
+        "joined_on_the_other_strand",
+        ".",
+        "0",
+    )
+    assert line["joined_rows_on_the_other_strand"] == "1"
+    assert line["retrogene_strand"] == ENTRIES["2"]["retrogene_strand"]
+    assert (junctions["3.2"]["result"], junctions["3.2"]["joined_rows_on_the_other_strand"]) == (
+        "joined",
+        "1",
+    )
+    entries = out_table(tmp_path / "out.entries.tsv", "entry")
+    assert entries["2"]["retrocopy_junctions_joined_on_the_other_strand"] == "3"
+    assert (entries["2"]["retrocopy_junctions_joined"], entries["2"]["found_by_a_junction"]) == (
+        "0",
+        "no",
+    )
+    assert entries["3"]["found_by_a_junction"] == "yes"
+    summary = json.loads((tmp_path / "out.summary.json").read_text())
+    assert summary["retrocopy_junctions"]["joined"] == 1
+    assert summary["retrocopy_junctions"]["joined_on_the_other_strand"] == 3
+    # a strand that is neither is refused
+    (tmp_path / "rows.tsv").write_text(ROW_HEADER + rows.replace("\t+\t", "\t.\t", 1))
+    done = run(tmp_path, "rows", "rows.tsv", "per_junction.tsv", "table.tsv", "again")
+    assert done.returncode != 0 and "a strand that is not + or -" in done.stderr
+
+
+def test_a_stretch_of_the_retrogene_between_two_exons_is_no_place_for_a_junction(tmp_path):
+    # junction 36.2: the retrogene kept an intron of 57 bases there, 6067809 to 6067865
+    (kept,) = [j for j in JUNCTIONS if j["junction"] == INTRON_36]
+    assert (kept["junction_interval"], kept["junction_shows"]) == ("6067809-6067865", "intron")
+    module = load()
+    first, last = module.junction_points(kept["junction_interval"])
+    wanted = {
+        # joined in the middle of the kept intron
+        a_row(INTRON_36, first + 28): "joined_inside_the_stretch",
+        # joined at one of its ends
+        a_row(INTRON_36, first + 2): "joined_at_an_end_of_the_stretch",
+        a_row(INTRON_36, last): "joined_at_an_end_of_the_stretch",
+        # the two exons with the kept intron between them
+        a_row(INTRON_36, first, state="other_gap", gap=57): "gap_between_the_ends_of_the_stretch",
+        a_row(INTRON_36, first + 3, state="intron_like", gap=52): (
+            "gap_between_the_ends_of_the_stretch"
+        ),
+        # a gap that is not the stretch, a row that is set aside, and the other strand
+        a_row(INTRON_36, first, state="other_gap", gap=20): "nothing_at_the_stretch",
+        a_row(INTRON_36, first + 28, aside="short_adjacent_exon"): "nothing_at_the_stretch",
+        a_row(INTRON_36, first + 28, other_strand=True): "nothing_at_the_stretch",
+        "": "nothing_at_the_stretch",
+    }
+    for number, (rows, result) in enumerate(wanted.items()):
+        folder = tmp_path / str(number)
+        folder.mkdir()
+        done = run(folder, *rows_inputs(folder, rows), "out")
+        assert done.returncode == 0, done.stderr
+        line = out_table(folder / "out.junctions.tsv", "junction")[INTRON_36]
+        assert (line["result"], line["distance"]) == (result, "."), rows
+        entry = out_table(folder / "out.entries.tsv", "entry")["36"]
+        # it is never a junction found, of the entry or beside it
+        assert (entry["other_junctions_joined"], entry["found_by_a_junction"]) == ("0", "no")
+        assert entry["junctions_at_a_stretch"] == result
+        summary = json.loads((folder / "out.summary.json").read_text())
+        # junction 86.2 is over a stretch as well, and has no row here
+        assert summary["other_junctions"]["nothing_at_the_stretch"] == 1 + (
+            result == "nothing_at_the_stretch"
+        )
+        assert summary["other_junctions"][result] >= 1
+        assert summary["retrocopy_junctions"]["joined"] == 0
+    # the gap between the ends counts before a joined row beside it
+    rows = a_row(INTRON_36, first + 28) + a_row(INTRON_36, first, state="other_gap", gap=57)
+    folder = tmp_path / "both"
+    folder.mkdir()
+    assert run(folder, *rows_inputs(folder, rows), "out").returncode == 0
+    line = out_table(folder / "out.junctions.tsv", "junction")[INTRON_36]
+    assert line["result"] == "gap_between_the_ends_of_the_stretch"
+    # every junction of the panel over a stretch longer than the tolerance shows no retrocopy
+    wide = [
+        j["junction"]
+        for j in JUNCTIONS
+        if (points := module.junction_points(j["junction_interval"]))[1] - points[0] > 10
+    ]
+    assert sorted(wide) == ["36.2", "86.2"]
+    assert all(j["junction_shows"] != "retrocopy" for j in JUNCTIONS if j["junction"] in wide)
 
 
 def test_an_intron_that_the_junction_table_does_not_hold(tmp_path):
@@ -384,13 +497,6 @@ def test_places_at_the_retrogene_and_what_other_assemblies_hold(tmp_path):
 
 # ---- support of the detector
 
-(INTRON_36,) = [
-    j["junction"] for j in JUNCTIONS if j["entry"] == "36" and j["junction_shows"] == "intron"
-]
-RETROCOPY_36 = sorted(
-    j["junction"] for j in JUNCTIONS if j["entry"] == "36" and j["junction_shows"] == "retrocopy"
-)
-
 
 def test_support_for_the_junctions_of_the_parent(tmp_path):
     (tmp_path / "table.tsv").write_text(TABLE)
@@ -433,6 +539,14 @@ def test_support_for_the_junctions_of_the_parent(tmp_path):
     assert entries["36"]["other_junctions_called"] == "1"
     assert entries["36"]["mixed_junction_evidence"] == "yes"
     assert entries["3"]["parent_detected"] == "no" and entries["1"]["parent_detected"] == "."
+    assert entries["3"]["parent_detected_on_resolved"] == "no"
+    assert entries["1"]["parent_detected_on_resolved"] == "."
+    # a junction of the table without a row was measured, and had nothing
+    assert (junctions["2.3"]["met_min_support_before"], junctions["2.3"]["molecules"]) == (
+        "no",
+        "0",
+    )
+    assert junctions["2.3"]["resolved_meets_min_support"] == "no"
     summary = json.loads((tmp_path / "out.summary.json").read_text())
     assert summary["retrocopy_junctions"] == {
         "all": 185,
@@ -460,9 +574,52 @@ def test_support_for_the_junctions_of_the_parent(tmp_path):
     line = out_table(tmp_path / "plain.junctions.tsv", "junction")["2.1"]
     assert (line["molecules"], line["met_min_support_before"]) == (".", ".")
     assert line["resolved_meets_min_support"] == "."
-    assert "parent_detected_on_resolved" not in json.loads(
-        (tmp_path / "plain.summary.json").read_text()
+    # what it does not measure is a dot, for the entry that it detects as for any other
+    plain = out_table(tmp_path / "plain.entries.tsv", "entry")
+    assert (plain["2"]["parent_detected"], plain["2"]["parent_detected_on_resolved"]) == (
+        "yes",
+        ".",
     )
+    assert plain["2"]["retrocopy_junctions_called_on_resolved"] == "."
+    assert {line["parent_detected_on_resolved"] for line in plain.values()} == {"."}
+    said = json.loads((tmp_path / "plain.summary.json").read_text())
+    assert "parent_detected_on_resolved" not in said
+    assert said["the_table_tells_resolved_support"] is False
+    # a table of the genome evidence without a row measures it, and found nothing
+    (tmp_path / "empty.tsv").write_text(header)
+    done = run(tmp_path, "support", "empty.tsv", "table.tsv", "empty")
+    assert done.returncode == 0, done.stderr
+    said = json.loads((tmp_path / "empty.summary.json").read_text())
+    assert said["the_table_tells_resolved_support"] is True
+    assert said["parent_detected_on_resolved"]["verified"] == {"no": 65}
+    assert said["parent_detected"]["verified"] == {"no": 65}
+    empty = out_table(tmp_path / "empty.junctions.tsv", "junction")["2.1"]
+    assert (empty["result"], empty["resolved_meets_min_support"], empty["molecules"]) == (
+        "no_support",
+        "no",
+        "0",
+    )
+    # an entry whose introns the junction table does not hold is not a miss
+    kept = [
+        line
+        for line in TABLE.splitlines()
+        if tuple(line.split("\t")[1:3]) not in {WHERE[name] for name in ("2.1", "2.2", "2.3")}
+    ]
+    (tmp_path / "fewer.tsv").write_text("\n".join(kept) + "\n")
+    done = run(tmp_path, "support", "support.tsv", "fewer.tsv", "fewer")
+    assert done.returncode == 0, done.stderr
+    fewer = out_table(tmp_path / "fewer.entries.tsv", "entry")["2"]
+    assert fewer["parent_detected"] == "intron_not_in_the_junction_table"
+    assert fewer["parent_detected_on_resolved"] == "intron_not_in_the_junction_table"
+    assert (
+        fewer["retrocopy_junctions_in_the_table"],
+        fewer["retrocopy_junctions_not_in_the_table"],
+    ) == (
+        "0",
+        "3",
+    )
+    said = json.loads((tmp_path / "fewer.summary.json").read_text())
+    assert said["parent_detected"]["verified"]["intron_not_in_the_junction_table"] == 1
     # a junction table without the places of the introns cannot be compared
     (tmp_path / "legacy.tsv").write_text("gene_id\ttranscript_id\tjunction_index\ng\tt\t1\n")
     done = run(tmp_path, "support", "support.tsv", "legacy.tsv", "legacy")

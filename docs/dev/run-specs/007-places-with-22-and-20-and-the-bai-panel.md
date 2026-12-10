@@ -1,7 +1,7 @@
 # Run specification 007: the fly places with the rule of 22 and 20, and the first comparison with the panel of Bai et al.
 
 For: the HPC implementation agent
-Written by: Claude, 10 December 2026
+Written by: Claude, 10 December 2026. Revised the same day after the review of pull request 30, before any part of it ran.
 Plan reference: `docs/dev/PLAN.md`, Phase 6 (truth sets and accuracy), `docs/dev/truth-sets/README.md`, and `docs/dev/truth-sets/bai-panel-matching.md`
 
 **Run this only from a commit of `dev` that contains `docs/dev/truth-sets/bai-panel-matching.md` and `bai_panel_match.py` as the review agent approved them.** The comparison with the panel is made once with a rule that was fixed beforehand. If the rule is still under review, wait.
@@ -11,7 +11,7 @@ Plan reference: `docs/dev/PLAN.md`, Phase 6 (truth sets and accuracy), `docs/dev
 Two things changed since run 005, and one thing is done for the first time.
 
 1. **The rule for short exons.** A junction is now set aside next to an exon with a junction on both sides of fewer than 22 bases, or next to a first or last exon of fewer than 20. Run 005 used 20 for every exon. This run makes the junction rows, the places, and the comparisons between assemblies again with the new rule, from the alignments that run 004 kept. It needs no long alignment.
-2. **The panel of Bai et al.** is curated and frozen (`docs/dev/truth-sets/bai-panel-curation/`). This run sets three results beside it for the first time, with the fixed script `bai_panel_match.py`: the assembly truth method on Release 6, the support table of the detector on the reads of run 001, and the final table of the legacy workflow of run 001.
+2. **The panel of Bai et al.** is curated and frozen (`docs/dev/truth-sets/bai-panel-curation/`). This run sets three results beside it for the first time, with the fixed script `bai_panel_match.py`: the assembly truth method on Release 6, the support table of the detector on the reads of run 001, and the final table of the legacy workflow of run 001. The genome evidence stage is not part of this run. It is scored later, from the corrected run 006, as a result with its own version.
 
 It answers four questions.
 
@@ -73,7 +73,7 @@ FINAL1=$REP1/result-files/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1
 
 `THREADS` is the number of cores of the job. Record it.
 
-**A check that fails ends the script.** Do not take an `exit` line out, and do not go on past one. Report what was printed.
+**A check that fails ends the script.** Do not take an `exit` line out, and do not go on past one. Report what was printed. **Steps 0 to D must all pass before step E.** The panel is not opened after a control that failed.
 
 ### 0. The code and the panel are as committed
 
@@ -139,9 +139,11 @@ for setting in "$SETTINGS".split():
         old = json.load(open(f"$REP5/rows/{setting}.{a}.summary.json"))
         same = all(new[key] == old[key] for key in ("records", "alignments", "rows", "rows_by_state"))
         rule = (new["short_exon"], new["short_terminal_exon"]) == (22, 20)
-        wrong += not (same and rule)
+        aside = (new["junctions_set_aside"], new["junctions_set_aside_unknown"]) == (892, 0)
+        wrong += not (same and rule and aside)
         print(setting, a, "same rows as run 005" if same else "ROWS DIFFER FROM RUN 005",
-              "" if rule else "AND THE RULE IS NOT 22 AND 20")
+              "" if rule else "AND THE RULE IS NOT 22 AND 20",
+              "" if aside else "AND THE JUNCTIONS SET ASIDE ARE NOT 892 WITH 0 UNKNOWN")
         print("   set aside:", new["junctions_set_aside"], "junctions,", new["rows_set_aside"], "rows,",
               "unknown:", new["junctions_set_aside_unknown"])
         print("   rows not set aside:", new["rows_by_state_not_set_aside"])
@@ -149,7 +151,7 @@ sys.exit(1 if wrong else 0)
 EOF
 ```
 
-No option for short exons is given, so the script uses its defaults. Expected: `same rows as run 005` eight times. The rule adds no row and takes none away, so the numbers of records, alignments, and rows, and the rows by state, must be those of run 005. The summary must name 22 and 20. **The script stops otherwise. Report it.** `unknown` must be 0 everywhere. The number of junctions set aside follows from the annotation alone and must be the same in all eight. From the tables of run 005 I counted **892** for this rule (`$B/short_exon_rules/k11_w3.ref.tsv`), against 664 in run 005.
+No option for short exons is given, so the script uses its defaults. Expected: `same rows as run 005` eight times. The rule adds no row and takes none away, so the numbers of records, alignments, and rows, and the rows by state, must be those of run 005. The summary must name 22 and 20. The number of junctions set aside follows from the annotation alone: it must be **892** in each of the eight tables, with 0 unknown. I counted 892 for this rule from the tables of run 005 (`$B/short_exon_rules/k11_w3.ref.tsv`), against 664 in run 005. **The script checks all of this for every setting and assembly and stops when one differs. Report it, and do not go on.**
 
 Report, per setting and assembly: rows by state, rows set aside, and rows not set aside by state.
 
@@ -160,15 +162,59 @@ for setting in $SETTINGS; do
     python $B/short_exon_rules.py rows/$setting.ref.per_junction.tsv \
         summary/$setting.ref.control.tsv rows/$setting.ref.junctions.tsv \
         --rule 22:20 --out control/$setting.ref.tsv
-    if cmp <(tail -n 1 control/$setting.ref.tsv) <(awk -F '\t' '$1 == 22 && $2 == 20' $B/short_exon_rules/$setting.ref.tsv); then
-        echo "$setting: the line for 22 and 20 is the committed one"
-    else
-        echo "$setting: THE LINE FOR 22 AND 20 DIFFERS FROM THE COMMITTED ONE" >&2
+    if ! cmp <(tail -n 1 control/$setting.ref.tsv) <(awk -F '\t' '$1 == 22 && $2 == 20' $B/short_exon_rules/$setting.ref.tsv); then
+        echo "$setting: the line for 22 and 20 differs from the committed one" >&2
+        exit 1
     fi
+    echo "$setting: the line for 22 and 20 is the committed one"
 done
+python - <<EOF
+import csv, sys
+RIGHT = ("exact", "exact_after_shift", "uninformative")
+wrong = 0
+for setting in "$SETTINGS".split():
+    with open(f"$B/short_exon_rules/{setting}.ref.tsv") as handle:
+        lines = [line for line in handle if not line.startswith("#")]
+    (rule,) = [row for row in csv.DictReader(lines, delimiter="\t")
+               if (row["short_exon"], row["short_terminal_exon"]) == ("22", "20")]
+    with open(f"rows/{setting}.ref.per_junction.tsv") as handle:
+        junctions = list(csv.DictReader(handle, delimiter="\t"))
+    flag = {(row["transcript_id"], row["junction_index"]): row["set_aside"] for row in junctions}
+    last = {}
+    for row in junctions:
+        last[row["transcript_id"]] = max(last.get(row["transcript_id"], 0), int(row["junction_index"]))
+    differing = []
+    for row in junctions:
+        index = int(row["junction_index"])
+        short = (int(row["left_exon_length"]) < (20 if index == 1 else 22)
+                 or int(row["right_exon_length"]) < (20 if index == last[row["transcript_id"]] else 22))
+        if (row["set_aside"] == "short_adjacent_exon") != short:
+            differing.append((row["transcript_id"], row["junction_index"]))
+    with open(f"summary/{setting}.ref.control.tsv") as handle:
+        not_right = [(row["transcript_id"], row["junction_index"])
+                     for row in csv.DictReader(handle, delimiter="\t") if row["outcome"] not in RIGHT]
+    found = {
+        "set_aside_junctions": sum(value == "short_adjacent_exon" for value in flag.values()),
+        "set_aside_unknown": sum(value == "unknown" for value in flag.values()),
+        "set_aside_not_right": sum(flag[where] == "short_adjacent_exon" for where in not_right),
+        "counted_not_right": sum(flag[where] == "." for where in not_right),
+    }
+    same = all(found[name] == int(rule[name]) for name in found) and not differing
+    wrong += not same
+    print(setting, found, "the flags that were written are the rule" if same
+          else "THE FLAGS THAT WERE WRITTEN ARE NOT WHAT THE RULE COUNTS")
+    print("   junctions whose flag is not the rule of 22 and 20 for their two exons:",
+          len(differing), differing[:10])
+sys.exit(1 if wrong else 0)
+EOF
 ```
 
-The committed tables were counted from the rows of run 005, where the rule was 20 for every exon, by asking each junction what the new rule would do. Here the rows were made with the new rule. The two must give the same line: for `k11_w3`, 892 junctions set aside and 93 of the others not right. Report both lines whole. If one differs, report both versions and go on.
+Two checks, and **the script stops when either fails. Report it, and do not go on to the panel.**
+
+1. The committed tables were counted from the rows of run 005, where the rule was 20 for every exon, by asking each junction what the new rule would do. The benchmark script asks the rows of this run the same way. The two must give the same line: for `k11_w3`, 892 junctions set aside and 93 of the others not right, and for `k13_w5`, 892 and 81.
+2. The benchmark script works the rule out again from the exon lengths. It does not read the flags that `assembly_junctions.py` wrote. The second command reads those flags from `rows/SETTING.ref.per_junction.tsv`. For every junction it asks whether the flag is what 22 and 20 give for its two exons, where the first exon of a transcript and its last are the terminal ones. No junction may differ. It then counts with the flags: the junctions set aside, those of unknown length, and the junctions that are not right among those set aside and among the others. All four must be the numbers of the committed line.
+
+Report both lines whole, and the four counts for each setting.
 
 ### D. Places and what the other assemblies hold, for both seed settings
 
@@ -216,14 +262,28 @@ These are the commands of run 005, step E, on the new rows. Report, and set each
 
 **I expect** fewer places that count than in run 005, since 228 more junctions are set aside, and I have no number to offer. Report what you find.
 
-### E. Before the panel: record what is about to be compared
+### E. Before the panel: the freeze record
+
+Do this only when steps 0 to D have all passed.
 
 ```sh
 git -C $C rev-parse HEAD | tee logs/commit.txt
 sha256sum $T/bai_panel_match.py $T/bai-panel-matching.md $T/bai-panel-curation/SHA256SUMS | tee logs/rule.sha256
+sha256sum rows/k11_w3.ref.junctions.tsv rows/k13_w5.ref.junctions.tsv \
+    rows/k11_w3.ref.per_junction.tsv rows/k13_w5.ref.per_junction.tsv \
+    places/k11_w3.ref.places.tsv places/k13_w5.ref.places.tsv $J $SUPPORT3 $J3 $FINAL1 \
+    | tee logs/compared.sha256
 ```
 
-Put both in the report, above the results of steps F to H. The digest of `SHA256SUMS` must be `9da285ca0ae37e9c032ad00f9fc47a1b8716ef71e20c281299f04ebeb692eb0c`.
+Put this in the report as its own section, **written before steps F to H are run**, with:
+
+- the commit, the two digests of the rule and the script, and the digest of the panel's `SHA256SUMS`, which must be `9da285ca0ae37e9c032ad00f9fc47a1b8716ef71e20c281299f04ebeb692eb0c`
+- the version of the rule, which is 1
+- for the truth method: the commit above, and the settings from `rows/k11_w3.ref.summary.json` (the two lengths for short exons, the flank, and the gap)
+- for the detector: the commit and the settings of the support table as run report 003 records them (`$REP3/003-report.md`), quoted with the section they stand in
+- for the legacy workflow: the commit and settings of run 001, from `$REP1/001-legacy-baseline-report.md`
+- the endpoints and denominators, copied from the freeze record of `$T/bai-panel-matching.md`
+- how the two seed settings are reported: both in full, `k11_w3` first and as the headline, and every entry for which they differ listed
 
 ### F. The assembly truth method beside the panel
 
@@ -238,15 +298,15 @@ for setting in $SETTINGS; do
 done
 ```
 
-The panel is on Release 6, so the rows and places are those of `ref`. Put both `panel/truth.SETTING.summary.json` in the report, whole. State for each setting, **for the 65 verified entries, for the 13 ambiguous ones, and for the 62 verified entries of the strict reading, each apart**:
+The panel is on Release 6, so the rows and places are those of `ref`. Put both `panel/truth.SETTING.summary.json` in the report, whole, `k11_w3` first. State for each setting, **for the 65 verified entries, for the 13 ambiguous ones, and for the 62 verified entries of the strict reading, each apart**:
 
-- `found_by_a_junction`: yes, no, and dot
-- `place_at_the_retrogene`: the four results
+- `found_by_a_junction`: yes, no, and dot. **This is the primary endpoint, and the headline is its count for `k11_w3` among the 65.**
+- `place_at_the_retrogene`: the four results. This is the secondary measure: a copy of the parent gene at the locus, which is less than the curated junction found.
 - for the entries with a place of the parent, `state_in_iso1`, `state_in_a4`, and `state_in_a4old`, as counted
 
-And for the 185 junctions that the panel shows as a retrocopy: how many are `joined`, exactly, within 3 bases, and within 10, how many are in each other result, how many are set aside, and `introns_that_the_junction_table_gives_to_another_gene`. That last number should be 0, since the panel and this run use the same annotation. If it is not, list the junctions.
+And for the 185 junctions that the panel shows as a retrocopy: how many are eligible, how many of those are `joined`, exactly, within 3 bases, and within 10, how many are `joined_on_the_other_strand`, how many are in each other result, how many are set aside, and `introns_that_the_junction_table_gives_to_another_gene`. That last number should be 0, since the panel and this run use the same annotation. If it is not, list the junctions. Report `other_junctions` as it is. It holds the results for the two junctions over a longer stretch, 36.2 and 86.2, which are never counted as found.
 
-List every verified entry that is not found by a junction, and every verified entry without a place of the parent, with the columns of `panel/truth.SETTING.entries.tsv`. **Do not say why.** The 19 entries that are not assessable are reported as not assessable and are in no share.
+List every verified entry that is not found by a junction, and every verified entry without a place of the parent, with the columns of `panel/truth.SETTING.entries.tsv`. List every entry for which the two seed settings differ in `found_by_a_junction` or in `place_at_the_retrogene`. **Do not say why.** The 19 entries that are not assessable are reported as not assessable and are in no share.
 
 **I have no expectation to offer, and I have not looked.** Release 6 is the assembly on which the curator found these junctions joined, with another method, so a junction that this method does not find there is worth a line in the report.
 
@@ -256,21 +316,18 @@ List every verified entry that is not found by a junction, and every verified en
 python $T/bai_panel_match.py support $SUPPORT3 $J3 panel/detector.run003
 ```
 
-This is the support of `retrodetector junction-evidence` on the reads of run 001, before the genome evidence stage. Put `panel/detector.run003.summary.json` in the report, whole, and state `parent_detected` for the 65, the 13, and the 62, each apart, and for the 185 junctions how many are called, below the minimum, without support, and not in the junction table of run 003.
+This is the support of `retrodetector junction-evidence` on the reads of run 001, before the genome evidence stage. Put `panel/detector.run003.summary.json` in the report, whole. State, for the 65, the 13, and the 62, each apart: how many entries the junction table could assess, how many it could not (`intron_not_in_the_junction_table`), and how many have `parent_detected` `yes`. For the 185 junctions: how many are called, below the minimum, without support, and not in the junction table of run 003.
 
-Say this with the numbers, in these words or better ones: **`parent_detected` means that a junction of the parent that the panel shows joined was called. It does not say that the detector found this retrogene.** The call can come from another copy of the parent or from reads of the parent itself, as run 003 showed for 867 junctions. A miss is a real miss.
+This table does not tell resolved support from the rest, so `parent_detected_on_resolved` is a dot for every entry and the summary has no such count. Say so, and do not report it as zero.
 
-The sample of run 001 is an F1 of A4 and ISO1. A retrogene of Release 6 is on the ISO1 chromosomes of that sample and need not be on the A4 ones. Report the depth of the sample as run 001 gave it, beside the minimum of 10 molecules.
+Say this with the numbers, in these words or better ones:
 
-**If run report 006 is in the checkout** (`$C/docs/dev/run-reports/006/`), and only then, do the same for the support table of the genome evidence stage at a probe of 50, after verifying its checksum against that report:
+- **A positive means that a junction of the parent that the panel shows joined was called. It is an upper bound on the attribution of that signal to this retrogene, and it is not a localization.** The call can come from another copy of the parent or from reads of the parent itself, as run 003 showed for 867 junctions.
+- **A negative means that no matching junction of the parent met the minimum of 10 molecules in these reads.** That is what was observed. Do not call it a false negative for a locus. The sample is an F1 of A4 and ISO1, and Release 6 does not establish its genotype: whether the sample carries a retrogene, and whether the locus could be called in it, needs evidence from the sample that this run does not have (`$T/DESIGN.md`).
 
-```sh
-python $T/bai_panel_match.py support \
-    /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/ont_run001.probe50/ont_run001.probe50.genome_support.tsv \
-    $J3 panel/detector.run006
-```
+Report the depth of the sample as run 001 gave it, beside the minimum of 10 molecules.
 
-and report `parent_detected` and `parent_detected_on_resolved` the same way, and for how many entries the parent was detected before that stage and is not after it. If run 006 has not been reported, say so and leave this out.
+The support table of the genome evidence stage is not scored here. It comes later, from the corrected run 006, as a separately versioned result.
 
 ### H. The legacy workflow of run 001, beside the panel
 
@@ -291,7 +348,8 @@ Wall time and peak memory of each step, from `/usr/bin/time -v` where it is used
 - The panel lists retrogenes that Bai et al. published in 2007 and that the curation could judge. It says nothing about calls that are not in it, so no false-positive rate comes from this run.
 - 65 verified entries are few. One entry is 1.5 percentage points.
 - The truth method is scored on the assembly on which the curator verified the junctions. That tests whether the method finds known copies in an assembly that has them. It does not test the comparison between assemblies.
-- `parent_detected` is an upper bound, as said in step G.
+- `parent_detected` is an upper bound, and a negative is an observation about these reads, as said in step G.
+- The genome evidence stage is not scored in this run.
 - The detector's score is for one sample, one technology, the alignments of run 001, and the minimum of 10 molecules.
 - Steps B to D repeat run 005 with another rule, on the same alignments. They test nothing that run 005 did not, apart from the rule.
 
@@ -303,7 +361,7 @@ Open a pull request against `dev` from a branch named `hpc/007-places-and-the-ba
    - the commit, tool versions, and the checksum checks of the inputs
    - the exact commands, the Slurm scripts, and every deviation from this specification
    - the results of steps 0 to D, set beside run 005
-   - `logs/commit.txt` and `logs/rule.sha256` (step E), and then the results of steps F, G, and H
+   - the freeze record of step E, with `logs/commit.txt`, `logs/rule.sha256`, and `logs/compared.sha256`, and then the results of steps F, G, and H
    - anything surprising
 2. `rows/SETTING.NAME.summary.json` (eight), `summary/` as in run 005, and `control/SETTING.ref.tsv` (two).
 3. `places/` and `alleles/` as in run 005: the places tables, the alleles tables, and their summaries.

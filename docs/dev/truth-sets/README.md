@@ -209,14 +209,14 @@ A claim of held-out accuracy is reserved for data that had no part in choosing t
 
 ## `bai_panel_match.py`: a result beside the panel
 
-Status: **proposed on 10 December 2026, to be reviewed and then frozen.** No result has been set beside the panel with it. Its tests use the real panel and tables of results that are made up.
+Status: **version 1, proposed on 10 December 2026 and revised after its first review, to be approved and then frozen.** No result has been set beside the panel with it. Its tests use the real panel and tables of results that are made up.
 
-[`bai-panel-matching.md`](bai-panel-matching.md) is the rule, and the script is that rule. It reads the panel from `bai-panel-curation/` after checking it against its checksums, and it matches **by places on Release 6 only**: a junction of any annotation is the panel's junction when its intron has the same contig, first base, and last base. It has no option that changes what matches, and its one tolerance, 10 bases between where the panel has a junction and where a row has it, is a constant.
+[`bai-panel-matching.md`](bai-panel-matching.md) is the rule, and the script is that rule. It reads the panel from `bai-panel-curation/` after checking it against its checksums, and it matches **by places on Release 6 only**: a junction of any annotation is the panel's junction when its intron has the same contig, first base, and last base. A row counts only on the strand of the retrogene. It has no option that changes what matches, and its one tolerance, 10 bases between where the panel has a junction and where a row has it, is a constant and a design choice. Two junctions of the panel lie over a longer stretch of the retrogene, one of them an intron that the retrogene kept, and are never counted as found.
 
 | Mode | What is compared | What it says for an entry |
 |---|---|---|
-| `rows` | The rows, the table per junction, and the places of the two scripts above, on `ref` | Whether a junction that the panel shows joined was found joined at the retrogene, whether a place that counts lies at the retrogene and names the parent, and what the other assemblies hold there |
-| `support` | A support table of `retrodetector junction-evidence` or `genome-evidence` | Whether a junction of the parent that the panel shows joined was called. This is an upper bound: it does not say that the detector found this retrogene |
+| `rows` | The rows, the table per junction, and the places of the two scripts above, on `ref` | Whether a junction that the panel shows joined was found joined at the retrogene, on its strand (the stronger measure). Whether a place that counts lies at the retrogene and names the parent gene (the weaker one). What the other assemblies hold there |
+| `support` | A support table of `retrodetector junction-evidence` or `genome-evidence` | Whether a junction of the parent that the panel shows joined was called. A positive is an upper bound on what belongs to this retrogene, and no localization. A negative says that no such junction met the minimum in these reads, and nothing about the genotype of the sample |
 | `calls` | The final table of the legacy workflow | Whether a call lies at the retrogene, and whether its transcript lies at the parent |
 
 ```
@@ -226,7 +226,7 @@ python bai_panel_match.py support SUPPORT.tsv JUNCTION_TABLE OUT_PREFIX
 python bai_panel_match.py calls FINAL_RESULTS.tsv OUT_PREFIX
 ```
 
-Each mode writes a line for each of the 97 entries, a line for each of the 200 junctions (but for `calls`), and a summary with the checksums of its inputs and the digest of the panel. Every count is given for each outcome of the panel apart, and again for the 62 verified entries of the strict reading. The entries that are not assessable are in no share. It refuses to write over a comparison that exists.
+Each mode writes a line for each of the 97 entries, a line for each of the 200 junctions (but for `calls`), and a summary with the version of the rule, the checksums of its inputs, and the digest of the panel. What a support table measures is read from its columns: a table that does not tell resolved support gets a dot there, and not a no. Every count is given for each outcome of the panel apart, and again for the 62 verified entries of the strict reading. The entries that are not assessable are in no share. It refuses to write over a comparison that exists.
 
 ## Still to come
 

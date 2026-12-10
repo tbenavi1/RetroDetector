@@ -3,8 +3,9 @@
 
 The legacy short-read stage leaves out every pair with a genome alignment in the span
 of the parent gene. With that filter it calls no junction of a copy that the reference
-lacks (``docs/dev/benchmarks/short_read_simulation``). This script asks what the package
-does with the same pairs, without such a filter:
+lacks, when the parent has no copy in the reference
+(``docs/dev/benchmarks/short_read_simulation``). This script asks what the package does
+with the same pairs, without such a filter:
 
 ``junction_evidence``
     ``retrodetector junction-evidence``. A pair counts for a junction when the

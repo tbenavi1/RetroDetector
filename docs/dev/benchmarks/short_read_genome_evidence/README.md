@@ -1,6 +1,6 @@
 # Short read pairs through the two evidence stages of the package
 
-The legacy short-read stage leaves out every pair with a genome alignment in the span of the parent gene. With that filter it calls no junction of a copy that the reference lacks (`docs/dev/benchmarks/short_read_simulation/`). This folder asks what the package does with the same pairs: `retrodetector junction-evidence`, which has no such filter, and `retrodetector genome-evidence` after it, at five probe distances.
+The legacy short-read stage leaves out every pair with a genome alignment in the span of the parent gene. With that filter it calls no junction of a copy that the reference lacks, when the parent has no copy in the reference (`docs/dev/benchmarks/short_read_simulation/`). When the reference has another copy of the same parent, it calls all 20 such junctions at every read length, and the call cannot say which copy the pairs came from. This folder asks what the package does with the same pairs: `retrodetector junction-evidence`, which has no such filter, and `retrodetector genome-evidence` after it, at five probe distances.
 
 Everything here is simulation (ran). The simulated genome is random sequence without repeats or gene families. Its copies are full-length or truncated, with the transcript sequence that they keep unchanged, and every sample is at 30x. What the stages do on real short reads is not measured.
 

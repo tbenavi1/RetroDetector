@@ -228,6 +228,10 @@ python bai_panel_match.py calls FINAL_RESULTS.tsv OUT_PREFIX
 
 Each mode writes a line for each of the 97 entries, a line for each of the 200 junctions (but for `calls`), and a summary with the version of the rule, the checksums of its inputs, and the digest of the panel. What a support table measures is read from its columns: a table that does not tell resolved support gets a dot there, and not a no. Every count is given for each outcome of the panel apart, and again for the 62 verified entries of the strict reading. The entries that are not assessable are in no share. It refuses to write over a comparison that exists.
 
+## The PCR-confirmed retrocopies of Tan et al. 2016
+
+`tan-2016/` holds the held-out test for short reads: ten retrocopies that PCR confirmed, each in one line of the DGRP, the paired runs of those nine lines, the junctions that each assay spans (`assay_junctions.py`), and the rule for scoring them (`tan-2016/scoring-rule.md`, proposed and not frozen). Nothing of RetroDetector is run on those lines before the rule is frozen.
+
 ## Still to come
 
 - The three linked tables of the design (junction, locus allele, and evidence) for more than two assemblies, with one ID for a locus across assemblies.

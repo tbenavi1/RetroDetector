@@ -27,15 +27,19 @@ the read that are not secondary.
    nearest distance that has one is used, and records that align only one of the two
    bases are not looked at. A supplementary record elsewhere that happens to cover one
    of the bases therefore changes nothing.
-2. *Two records.* Otherwise, at the nearest distance at which each base is aligned in
-   some record, every pair of a record with the first base and a record with the second
-   is looked at. Two records explain the row only when they lie in the genome as the
-   two bases lie in the read: on one contig, on the same strand, and in the same
-   order. Any other pair is ``unclear``.
+2. *Two records.* Otherwise every pair of a record with the first base and a record
+   with the second is looked at. Two records can be taken together only when they lie
+   in the genome as the read does: on one contig, on the same strand, in the order of
+   the read, and with no more of the read between them left unaligned than the slack.
+   Two records that each hold a base far from the junction, with the junction aligned
+   in neither, say nothing about it. The nearest distance that has such a pair is
+   used. A pair that cannot be taken together is no explanation, and does not stand
+   against one that can. With no pair that can, the row is ``unclear``.
 
-If several records or pairs explain a row and do not give the same category, the row is
-``unclear``. So is a row for which more than eight records align one of the two bases
-(``MOST_RECORDS``). Neither depends on the order of the records in the input.
+If several records, or several pairs that can be taken together, explain a row and do
+not give the same category, the row is ``unclear``. So is a row for which more than
+eight records align one of the two bases (``MOST_RECORDS``). Neither depends on the
+order of the records in the input.
 
 **What is asked of the records.** Between the two read bases, the records are read
 operation by operation: ``intron_aligned`` is the number of bases of the annotated
@@ -51,25 +55,29 @@ row, and of a molecule for a junction:
     and by itself it does not establish a copy.
 ``parent_without_intron``
     The two bases lie on either side of the intron, at the gene, and the intron is not
-    there: one record skips it (all of it but the slack), or two records in order leave
-    it out between them and align no more of it than the slack. In both cases ``extra``
-    is the length of the intron, to within the slack. That is what a read of a copy
-    that the reference lacks looks like, or of an allele of the gene without the
-    intron.
+    there: one record skips it (all of it but the allowance), or two records that can
+    be taken together leave it out between them and align no more of it than the
+    allowance. In both cases ``extra`` is the length of the intron, to within the
+    allowance. That is what a read of a copy that the reference lacks looks like, or of
+    an allele of the gene without the intron.
 ``unclear``
-    Both bases are aligned and none of the other categories holds: two contigs, two
-    strands, records out of order, a jump that is not the intron, an intron that is
-    skipped while as many bases are inserted beside it, or explanations that disagree.
+    Both bases are aligned and none of the other categories holds: two records that
+    cannot be taken together, a jump that is not the intron, an intron that is skipped
+    while as many bases are inserted beside it, an intron of which the read holds a
+    part and lacks a part, a single base of the intron at the far end of the stretch,
+    or explanations that disagree.
 ``not_aligned``
     At none of the distances are both bases aligned in a genome record that is not
     secondary: the read ends too soon, the base is clipped or inserted, the read is
     unmapped, or it has no record.
 ``parent_with_intron``
-    Bases of the intron are aligned between the two read bases, and no more of the
-    intron than the slack is skipped there. The read holds the intron, or the part of
-    it that it reaches. That is a read of the gene itself, and its support for the
-    junction comes from the alignment. For two records, the read must also run straight
-    on from one to the other.
+    The read holds the intron where the junction is. If it does, one of the two read
+    bases lies ``probe`` bases into the intron, or beyond its other end. So that many
+    bases of the intron must be aligned between the two, or all of a shorter intron,
+    less the allowance, and no more of the intron than the allowance may be skipped
+    there. That is a read of the gene itself, and its support for the junction comes
+    from the alignment. For two records, the read must also run straight on from one to
+    the other.
 
 The parent categories go by what the operations of the record cover, and not by the
 distance between the two ends alone. A record that deletes 60 bases of an exon and
@@ -92,11 +100,16 @@ junction is. The rows of a molecule are different parts of a read, or the two ma
 a pair. A read that holds a copy and also the gene the copy came from has a row for
 each, and is judged by the part that gives the evidence.
 
-**Slack.** ``slack`` bases (10 by default, the insertion allowance of the evidence
-stage) are allowed between "straight on" and what is found, between the length of the
-intron and the jump, and in how much of the intron may be skipped or aligned. A
-junction whose intron is no longer than the slack cannot be judged this way, and its
-rows are ``unclear``. Such a junction is uninformative for the evidence stage as well.
+**Slack and allowance.** ``slack`` bases (10 by default, the insertion allowance of
+the evidence stage) are allowed between "straight on" and what is found, and between
+two records in the read. What is asked of the intron goes by its length as well: the
+*allowance* is the slack, and no more than a fifth of the intron. It is how many bases
+of the intron may be aligned in a read that lacks it, how many may be skipped in a read
+that holds it, and how far the jump may be from the length of the intron. With the
+slack alone, a read that keeps ten bases of an intron of eleven would lack "all of it
+but the slack". Between holding and lacking, a row is ``unclear``. A junction whose
+intron is no longer than the slack cannot be judged this way, and its rows are
+``unclear``. Such a junction is uninformative for the evidence stage as well.
 
 **Limits.** The genome records must be of the same reads: same read group, name, mate,
 and length. The junction table must be the one the evidence was made with: the
@@ -122,6 +135,7 @@ from typing import NamedTuple
 from . import __version__
 from .cigar import (
     alignment_pieces,
+    clip_lengths,
     parse_cigar,
     read_length,
     reference_cover,
@@ -277,6 +291,31 @@ class Found(NamedTuple):
     after: int | None
     aligned: int  # bases of the intron with a read base between the two aligned to them
     skipped: int  # bases of the intron in a deletion or a skip between the two
+    # how much of the read between the two bases lies inside what the record aligns,
+    # from its first aligned read base to its last
+    span: int = 0
+
+
+def allowance(intron: int, slack: int) -> int:
+    """How many bases of an intron may be aligned in a read that lacks it, or skipped
+    in a read that holds it: the slack, and no more than a fifth of the intron.
+
+    With the slack alone, a read that keeps ten of eleven intron bases would lack
+    "all of the intron but the slack". A fifth keeps the two apart for a short intron.
+    """
+    return min(slack, intron // 5)
+
+
+def _holds(aligned: int, skipped: int, intron: int, reach: int, slack: int) -> bool:
+    """Whether the read holds the intron between the two read bases.
+
+    One of the two read bases lies ``reach`` bases into the intron, if the read holds
+    it, or beyond its other end. So about ``reach`` bases of the intron must be aligned,
+    or all of a shorter intron. A single base of the intron at the far end of the
+    stretch, with the junction itself in an insertion, does not show that.
+    """
+    allowed = allowance(intron, slack)
+    return aligned >= max(1, min(intron, reach) - allowed) and skipped <= allowed
 
 
 def _beside_the_intron(extra: int, slack: int) -> str:
@@ -284,13 +323,19 @@ def _beside_the_intron(extra: int, slack: int) -> str:
 
 
 def one_record(
-    apart: int, found: Found, contig: str, intron_start: int, intron_end: int, slack: int
+    apart: int,
+    reach: int,
+    found: Found,
+    contig: str,
+    intron_start: int,
+    intron_end: int,
+    slack: int,
 ) -> tuple[str, int]:
     """Category of a row that one genome record explains, and ``extra``.
 
-    The record aligns both read bases, which are ``apart`` bases apart in the read.
-    ``intron_start`` and ``intron_end`` are the first and last base of the annotated
-    intron on ``contig``.
+    The record aligns both read bases, which are ``apart`` bases apart in the read and
+    each ``reach`` bases out from the junction. ``intron_start`` and ``intron_end`` are
+    the first and last base of the annotated intron on ``contig``.
     """
     low, high = sorted((found.before, found.after))
     extra = high - low - apart
@@ -299,49 +344,64 @@ def one_record(
         return "unclear", extra
     if found.contig != contig or high < intron_start or low > intron_end:
         return _beside_the_intron(extra, slack), extra
+    allowed = allowance(intron, slack)
     around = low < intron_start and high > intron_end
-    if around and found.skipped >= intron - slack and abs(extra - intron) <= slack:
+    if around and found.skipped >= intron - allowed and abs(extra - intron) <= allowed:
         return "parent_without_intron", extra
-    if found.aligned >= 1 and found.skipped <= slack:
+    if _holds(found.aligned, found.skipped, intron, reach, slack):
         return "parent_with_intron", extra
     return "unclear", extra
 
 
 def two_records(
     pair: tuple[int, int],
+    reach: int,
     first: Found,
     second: Found,
     contig: str,
     intron_start: int,
     intron_end: int,
     slack: int,
-) -> tuple[str, int | None]:
-    """Category of a row that two genome records explain together, and ``extra``.
+) -> tuple[str, int | None, bool]:
+    """Category of a row for two genome records taken together, ``extra``, and whether
+    the two can be taken together at all.
 
-    ``pair`` are the two read bases as sequenced. ``first`` aligns the one before the
-    junction and ``second`` the one after it. ``extra`` is None for two contigs.
+    ``pair`` are the two read bases as sequenced, each ``reach`` bases out from the
+    junction. ``first`` aligns the one before the junction and ``second`` the one after
+    it. ``extra`` is None for two contigs.
+
+    Two records explain a row together only when they lie in the genome as the read
+    does: on one contig, on the same strand, in the order of the read, and with no more
+    of the read between them left unaligned than the slack. Otherwise the last value is
+    False and the category is ``unclear``. Two records that each hold a read base far
+    from the junction, with the junction itself aligned in neither, say nothing about
+    the junction.
     """
     if first.contig != second.contig:
-        return "unclear", None
+        return "unclear", None, False
+    apart = abs(pair[1] - pair[0])
     low, high = sorted((first.before, second.after))
-    extra = high - low - abs(pair[1] - pair[0])
-    intron = intron_end - intron_start + 1
-    if intron <= slack or first.reverse != second.reverse:
-        return "unclear", extra
+    extra = high - low - apart
     # in a record of the forward strand a later read base lies further on in the genome
     rising = (pair[1] > pair[0]) != first.reverse
-    if first.before == second.after or (second.after > first.before) != rising:
-        return "unclear", extra
+    in_order = first.before != second.after and (second.after > first.before) == rising
+    unaligned = apart - first.span - second.span
+    if first.reverse != second.reverse or not in_order or unaligned > slack:
+        return "unclear", extra, False
+    intron = intron_end - intron_start + 1
+    if intron <= slack:
+        return "unclear", extra, True
     aligned = first.aligned + second.aligned
     skipped = first.skipped + second.skipped
     if first.contig != contig or high < intron_start or low > intron_end:
-        return _beside_the_intron(extra, slack), extra
+        return _beside_the_intron(extra, slack), extra, True
+    allowed = allowance(intron, slack)
     around = low < intron_start and high > intron_end
-    if around and aligned <= slack and abs(extra - intron) <= slack:
-        return "parent_without_intron", extra
-    if abs(extra) <= slack and aligned >= 1 and skipped <= slack:
-        return "parent_with_intron", extra
-    return "unclear", extra
+    if around and aligned <= allowed and abs(extra - intron) <= allowed:
+        return "parent_without_intron", extra, True
+    if abs(extra) <= slack and _holds(aligned, skipped, intron, reach, slack):
+        return "parent_with_intron", extra, True
+    return "unclear", extra, True
 
 
 class Explained(NamedTuple):
@@ -358,7 +418,7 @@ class Explained(NamedTuple):
 
 
 def explain(
-    pairs: list[tuple[int, int]],
+    pairs: dict[tuple[int, int], int],
     records_of: dict[tuple[int, int], list[Found]],
     too_many: set[tuple[int, int]],
     contig: str,
@@ -368,16 +428,20 @@ def explain(
 ) -> Explained:
     """The category of one evidence row from the genome records of its read.
 
-    ``pairs`` are the pairs of read bases to try, nearest first. ``records_of`` gives,
-    for a pair, what each genome record shows that aligns at least one of the two.
-    ``too_many`` names the pairs with more such records than are looked at.
+    ``pairs`` are the pairs of read bases to try, nearest first, each with its distance
+    from the junction. ``records_of`` gives, for a pair, what each genome record shows
+    that aligns at least one of the two. ``too_many`` names the pairs with more such
+    records than are looked at.
     """
     intron = (contig, intron_start, intron_end, slack)
+
+    def by_record(one: tuple) -> tuple[int, int]:
+        return one[-2].record, one[-1].record
 
     def settled(pair: tuple[int, int], found: list[tuple[str, int | None, Found, Found]]):
         if pair in too_many:
             return Explained("unclear", pair, too_many=True)
-        found.sort(key=lambda one: (one[2].record, one[3].record))
+        found.sort(key=by_record)
         names = {one[0] for one in found}
         name, extra, first, second = found[0]
         if len(names) > 1:
@@ -385,24 +449,35 @@ def explain(
         return Explained(name, pair, first, second, extra, len(found))
 
     # one record that aligns both bases, at the nearest distance that has one
-    for pair in pairs:
+    for pair, reach in pairs.items():
         whole = [one for one in records_of.get(pair, ()) if None not in (one.before, one.after)]
         if whole or pair in too_many:
             apart = abs(pair[1] - pair[0])
-            return settled(pair, [(*one_record(apart, one, *intron), one, one) for one in whole])
-    # two records, each with one of the two bases
-    for pair in pairs:
+            return settled(
+                pair, [(*one_record(apart, reach, one, *intron), one, one) for one in whole]
+            )
+    # two records, each with one of the two bases, that can be taken together. A pair
+    # of records that cannot is no explanation, and does not stand against one that can.
+    nearest = None
+    for pair, reach in pairs.items():
         firsts = [one for one in records_of.get(pair, ()) if one.before is not None]
         seconds = [one for one in records_of.get(pair, ()) if one.after is not None]
-        if firsts and seconds:
-            return settled(
-                pair,
-                [
-                    (*two_records(pair, first, second, *intron), first, second)
-                    for first in firsts
-                    for second in seconds
-                ],
-            )
+        if not (firsts and seconds):
+            continue
+        found = [
+            (*two_records(pair, reach, first, second, *intron), first, second)
+            for first in firsts
+            for second in seconds
+        ]
+        fit = [(name, extra, first, second) for name, extra, fits, first, second in found if fits]
+        if fit or pair in too_many:
+            return settled(pair, fit)
+        if nearest is None:
+            nearest = (pair, sorted(found, key=by_record))
+    if nearest is not None:
+        pair, found = nearest
+        _name, extra, _fits, first, second = found[0]
+        return Explained("unclear", pair, first, second, extra, len(found))
     return Explained("not_aligned")
 
 
@@ -414,13 +489,19 @@ def _mate(flag: int) -> int:
     return 0
 
 
-def _probes_of(row: dict[str, str], probe: int) -> list[tuple[int, int]]:
-    """The pairs of read bases to try for one evidence row, nearest distance first."""
+def _probes_of(row: dict[str, str], probe: int) -> dict[tuple[int, int], int]:
+    """The pairs of read bases to try for one evidence row, nearest distance first, each
+    with its distance from the junction."""
     if row["read_base_before"] == "" or row["read_base_after"] == "":
-        return []
+        return {}
     before, after = int(row["read_base_before"]), int(row["read_base_after"])
-    pairs = (probes(before, after, probe + step, int(row["read_length"])) for step in PROBE_STEPS)
-    return [pair for pair in pairs if pair is not None]
+    whole = int(row["read_length"])
+    pairs = {}
+    for step in PROBE_STEPS:
+        pair = probes(before, after, probe + step, whole)
+        if pair is not None:
+            pairs[pair] = probe + step
+    return pairs
 
 
 class Intron(NamedTuple):
@@ -623,6 +704,8 @@ def write_genome_evidence(
             bases = {base for pair, _ in wanted[molecule] for base in pair}
             found = reference_positions(operations, position, sorted(map(index, bases)))
             pieces = None
+            clipped = clip_lengths(operations)
+            first_aligned, last_aligned = clipped[0], whole - clipped[1] - 1
             for pair, where in wanted[molecule]:
                 before, after = (found.get(index(base)) for base in pair)
                 if before is None and after is None:
@@ -633,13 +716,14 @@ def write_genome_evidence(
                     continue
                 intron = introns[where]
                 aligned = skipped = 0
+                low, high = sorted(map(index, pair))
                 if columns[2] == intron.contig and position <= intron.end and last >= intron.start:
                     if pieces is None:
                         pieces = alignment_pieces(operations, position)
-                    low, high = sorted(map(index, pair))
                     aligned, skipped = reference_cover(pieces, low, high, intron.start, intron.end)
+                span = max(0, min(last_aligned, high) - max(first_aligned, low))
                 shown[key].append(
-                    Found(number, columns[2], reverse, before, after, aligned, skipped)
+                    Found(number, columns[2], reverse, before, after, aligned, skipped, span)
                 )
         summary.molecules_with_a_genome_record = len({molecule[:2] for molecule in seen})
         if summary.molecules and not (seen or named):

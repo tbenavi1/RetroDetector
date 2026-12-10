@@ -52,17 +52,20 @@ Which records explain a row
    both bases at any of the four, the nearest one is used, and records that
    align only one of the two bases are not looked at. A supplementary record
    somewhere else that happens to cover one of the bases changes nothing.
-2. **Two records.** Otherwise the command takes the nearest distance at which
-   each base is aligned in some record, and looks at every pair of a record
-   with the first base and a record with the second. Two records explain the
-   row only when they lie in the genome as the two bases lie in the read: on
-   one contig, on the same strand, and in the same order. Any other pair is
-   ``unclear``.
+2. **Two records.** Otherwise the command looks at every pair of a record
+   with the first base and a record with the second. Two records can be taken
+   together only when they lie in the genome as the read does: on one contig,
+   on the same strand, in the order of the read, and with no more of the read
+   between them left unaligned than ``--slack``. Two records that each hold a
+   base far from the junction, with the junction aligned in neither, say
+   nothing about it. The nearest distance that has such a pair is used. A pair
+   that cannot be taken together is no explanation, and does not stand against
+   one that can. With no pair that can, the row is ``unclear``.
 
-If several records or pairs explain a row and they do not give the same
-category, the row is ``unclear``. So is a row for which more than eight records
-align one of the two bases. Neither depends on the order of the records in the
-input.
+If several records, or several pairs that can be taken together, explain a row
+and they do not give the same category, the row is ``unclear``. So is a row for
+which more than eight records align one of the two bases. Neither depends on
+the order of the records in the input.
 
 What is asked of the records
 ----------------------------
@@ -72,6 +75,12 @@ records. ``intron_aligned`` is the number of bases of the annotated intron that
 have one of those read bases aligned to them. ``intron_skipped`` is the number
 that lie in a deletion or a skip between them. ``extra`` is the distance
 between the two bases in the genome minus their distance in the read.
+
+What is asked of the intron goes by its length. The *allowance* is
+``--slack``, and no more than a fifth of the intron: 10 bases for an intron of
+50 bases or more, and 2 for an intron of 11. With ``--slack`` alone, a read
+that keeps ten bases of an intron of eleven would lack "all of it but the
+slack".
 
 .. list-table::
    :header-rows: 1
@@ -87,26 +96,32 @@ between the two bases in the genome minus their distance in the read.
        not establish a copy.
    * - ``parent_without_intron``
      - The two bases lie on either side of the intron, at the gene. One record
-       skips the intron (all of it but ``--slack``), or two records in order
-       leave it out between them and align no more of it than ``--slack``.
-       ``extra`` is the length of the intron, to within ``--slack``.
+       skips the intron (all of it but the allowance), or two records that can
+       be taken together leave it out between them and align no more of it
+       than the allowance. ``extra`` is the length of the intron, to within
+       the allowance.
      - The read lacks the intron and its exons were placed at the gene: a
        copy that the reference does not have, or an allele of the gene
        without the intron.
    * - ``unclear``
      - Both bases are aligned and no other category holds.
-     - Not known. Two contigs, two strands, records out of order, a jump that
-       is not the intron, an intron that is skipped while as many bases are
-       inserted beside it, or explanations that disagree.
+     - Not known. Two records that cannot be taken together, a jump that is
+       not the intron, an intron that is skipped while as many bases are
+       inserted beside it, an intron of which the read holds a part and lacks
+       a part, a single base of the intron at the far end of the stretch, or
+       explanations that disagree.
    * - ``not_aligned``
      - At no distance are both bases aligned in a genome record that is not
        secondary.
      - Not known. The read ends too soon, the base is clipped, the read is
        unmapped, or it has no genome record.
    * - ``parent_with_intron``
-     - Bases of the intron are aligned between the two read bases, and no more
-       of the intron than ``--slack`` is skipped there. For two records, the
-       read must also run straight on from one to the other.
+     - The read holds the intron where the junction is. If it does, one of
+       the two read bases lies ``--probe`` bases into the intron, or beyond
+       its other end. So that many bases of the intron must be aligned between
+       the two, or all of a shorter intron, less the allowance, and no more of
+       the intron than the allowance may be skipped there. For two records,
+       the read must also run straight on from one to the other.
      - A read of the gene itself. Its support for the junction comes from the
        alignment.
 
@@ -138,9 +153,9 @@ table above that any of its rows has. One row that counts is enough. A read
 that holds a copy and also the gene the copy came from is therefore counted:
 each row is judged by the part of the read that gives the evidence.
 
-``--slack`` (default 10) is how far ``extra`` may be from zero or from the
-length of the intron, and how much of the intron may be skipped in a read that
-holds it, or aligned in a read that lacks it.
+``--slack`` (default 10) is how far ``extra`` may be from zero, how much of
+the read may be unaligned between two records, and the most that the allowance
+can be.
 
 Outputs
 -------
@@ -177,9 +192,11 @@ table that has a read name. It repeats the columns that identify the row
    * - ``intron_aligned``, ``intron_skipped``
      - As above, summed over the two records when there are two.
    * - ``explanations``
-     - How many records, or pairs of records, were looked at for the row. When
-       there are several, the columns before this one show the first of them
-       in the order of the input.
+     - How many records, or pairs of records that can be taken together, were
+       looked at for the row. When there are several, the columns before this
+       one show the first of them in the order of the input. When no pair can
+       be taken together, it is the number of pairs, and the row is
+       ``unclear``.
    * - ``category``
      - As above.
 

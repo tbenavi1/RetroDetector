@@ -503,6 +503,17 @@ total. This command writes them again, in about a minute and a half::
 
 The test suite reruns seeds 11 and 13 and compares them with those tables.
 
+The same pairs were taken through the two evidence stages of the package,
+with pairs of 150, 76, and 45 bases
+(``docs/dev/benchmarks/short_read_genome_evidence/``). ``junction-evidence``
+has no parent filter. It counted every pair in which a mate spans a junction
+of a copy, apart from one pair of 2,158 at 45 bases, and no pair for a
+junction that no mate of it spans. It does not count a pair that has the
+junction between its two mates, which the legacy stage does, so with short
+reads it calls fewer junctions: of the 74 junctions of copies that the
+reference lacks, 69 with pairs of 150 bases, 57 with 76, and 45 with 45,
+where the legacy stage without its filter calls 72, 74, and 74.
+
 * **The parent filter removes a copy when the reference has no copy of that
   parent.** The reference then has no place for the pairs of the copy except
   the exons of the parent gene, so they map there, and the filter drops them

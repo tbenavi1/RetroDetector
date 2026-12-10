@@ -212,7 +212,32 @@ def long_read_run(tmp_path_factory):
 
 
 @pytest.fixture(scope="session")
-def short_read_run(tmp_path_factory):
+def short_read_mapped(tmp_path_factory):
+    """Return a function that simulates the read pairs of one seed and maps them.
+
+    bwa mem to the spliced transcripts with the workflow's options and to the genome
+    with the defaults, as ``short_read_stage.map_reads`` does it. Results are cached.
+
+    The tests need ``bwa`` and ``samtools`` on the PATH and are skipped without them.
+    """
+    missing = short_read_stage.missing_tools()
+    if missing:
+        message = f"needs {' and '.join(missing)} on the PATH"
+        if os.environ.get(REQUIRE_ALIGNERS):
+            pytest.fail(f"{REQUIRE_ALIGNERS} is set, and this {message}")
+        pytest.skip(message)
+    mapped: dict = {}
+
+    def run(seed: int):
+        if seed not in mapped:
+            mapped[seed] = short_read_stage.map_reads(tmp_path_factory.mktemp(f"short{seed}"), seed)
+        return mapped[seed]
+
+    return run
+
+
+@pytest.fixture(scope="session")
+def short_read_run(short_read_mapped):
     """Return a function that takes simulated read pairs through the short-read stage.
 
     The stage is run as the workflow runs it, by ``short_read_stage``: bwa mem to the
@@ -224,22 +249,12 @@ def short_read_run(tmp_path_factory):
 
     The tests need ``bwa`` and ``samtools`` on the PATH and are skipped without them.
     """
-    missing = short_read_stage.missing_tools()
-    if missing:
-        message = f"needs {' and '.join(missing)} on the PATH"
-        if os.environ.get(REQUIRE_ALIGNERS):
-            pytest.fail(f"{REQUIRE_ALIGNERS} is set, and this {message}")
-        pytest.skip(message)
-    mapped: dict = {}
     cache: dict = {}
 
     def run(seed: int, parent_filter: bool = True):
         key = (seed, parent_filter)
         if key not in cache:
-            if seed not in mapped:
-                root = tmp_path_factory.mktemp(f"short{seed}")
-                mapped[seed] = short_read_stage.map_reads(root, seed)
-            cache[key] = short_read_stage.junction_evidence(mapped[seed], parent_filter)
+            cache[key] = short_read_stage.junction_evidence(short_read_mapped(seed), parent_filter)
         return cache[key]
 
     return run

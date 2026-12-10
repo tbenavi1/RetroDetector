@@ -2,21 +2,26 @@
 """Short read pairs through the two evidence stages of the package, against the truth.
 
 The legacy short-read stage leaves out every pair with a genome alignment in the span
-of the parent gene. That filter removes all evidence for a copy that the reference
+of the parent gene. With that filter it calls no junction of a copy that the reference
 lacks (``docs/dev/benchmarks/short_read_simulation``). This script asks what the package
 does with the same pairs, without such a filter:
 
 ``junction_evidence``
     ``retrodetector junction-evidence``. A pair counts for a junction when the
-    alignment of one of its mates to the transcript crosses it.
+    alignment of one of its mates to the transcript crosses it. The stage calls the
+    junctions that say ``meets_min_support`` in its support table.
 ``genome_evidence, probe N`` and ``..., resolved``
     ``retrodetector genome-evidence`` on those pairs with ``--probe N``: the pairs that
     are not shown to hold the intron, and of those the pairs that are shown to lack it
-    (``elsewhere`` or ``parent_without_intron``).
+    (``elsewhere`` or ``parent_without_intron``). The calls are ``meets_min_support``
+    and ``resolved_meets_min_support`` of its support table.
 ``legacy, parent filter`` and ``legacy, no parent filter``
-    The workflow's short-read stage, for comparison. It counts pairs, and also pairs
-    with the junction between the two mates. It calls a junction by its own rule: 10
-    reported pairs, of which one is strong.
+    The workflow's short-read stage, for comparison. It counts a pair from the ends of
+    its two alignments, so it also counts pairs in which no mate crosses the junction.
+    It calls a junction by its own rule: 10 reported pairs, of which one is strong.
+
+``junctions_called`` is always the call of the stage itself, read from what the stage
+wrote, and never made again here from the counted pairs.
 
 It simulates one sample per seed at 30x, maps the pairs with bwa as the workflow does,
 to the transcripts and to the genome, and counts for each rule and group of junctions.
@@ -34,17 +39,20 @@ Columns, for one seed and as a ``total``. The groups of junctions are those of
 
 ``junctions`` of the annotation in the group, and ``junctions_with_10_spanning``, those
 with 10 pairs in which a mate holds at least 10 transcript bases of a copy on each side
-of the junction. ``junctions_called`` have 10 counted pairs, and for the two legacy
-rules they are the junctions that the legacy stage calls. ``spanning`` counts (pair,
-junction) for such pairs and ``spanning_counted`` those that the rule counts.
-``fragment_only_counted`` are counted pairs whose fragment spans the junction while
-neither mate does: the junction lies between the mates. ``not_spanning_counted`` are
-counted pairs that do not span it at all, and ``junctions_whose_call_needs_them`` are
-called junctions with fewer than 10 counted pairs that span by mate or by fragment.
+of the junction. ``spanning`` counts (pair, junction) for such pairs and
+``spanning_counted`` those that the rule counts. ``spanning_by_no_mate_counted`` are
+counted pairs whose fragment spans the junction while neither mate has 10 bases on each
+side of it. The junction then lies in the part between the mates that is not sequenced,
+or a mate reads fewer than 10 bases across it. The tables do not tell the two apart.
+``not_spanning_counted`` are counted pairs whose fragment does not span the junction,
+and ``called_with_fewer_than_10_spanning_pairs`` are called junctions with fewer than 10
+counted pairs that span by a mate or by the fragment. That last column does not say
+which pairs a call needed: the legacy rule also asks for a strong pair, and a pair that
+does not span can be that one.
 
-The simulated genome is random sequence, without repeats or gene families, and its
-copies are whole and identical to their parents. What a rule does on real short reads
-is another question.
+The simulated genome is random sequence, without repeats or gene families. Its copies
+are full-length or truncated, with the transcript sequence that they keep unchanged.
+What a rule does on real short reads is another question.
 """
 
 from __future__ import annotations
@@ -75,9 +83,9 @@ COLUMNS = (
     "junctions_called",
     "spanning",
     "spanning_counted",
-    "fragment_only_counted",
+    "spanning_by_no_mate_counted",
     "not_spanning_counted",
-    "junctions_whose_call_needs_them",
+    "called_with_fewer_than_10_spanning_pairs",
 )
 SUPPORT = stage.READ_SUPPORT
 
@@ -90,12 +98,22 @@ def table(path: Path) -> list[dict[str, str]]:
 LEGACY = {True: "legacy, parent filter", False: "legacy, no parent filter"}
 
 
+def called_in(path: Path, column: str) -> set[tuple[str, int]]:
+    """The junctions of a support table that say ``yes`` in a column."""
+    return {
+        (row["transcript_id"], int(row["junction_index"]))
+        for row in table(path)
+        if row[column] == "yes"
+    }
+
+
 def counted_pairs(mapped, probes: list[int], legacy=stage.junction_evidence) -> dict:
     """The pairs that each rule counts, per (transcript, junction index).
 
-    ``legacy(mapped, parent_filter)`` runs the legacy stage. Under ``"legacy_calls"``
-    are the junctions that the legacy stage calls by its own rule, per legacy rule, and
-    under ``"groups"`` the group of every junction.
+    ``legacy(mapped, parent_filter)`` runs the legacy stage. Under ``"calls"`` are the
+    junctions that each stage calls itself, per rule: the flags of the support tables
+    of the package, and the legacy stage's own rule. Under ``"groups"`` is the group of
+    every junction.
     """
     work = mapped.work
     junctions = mapped.root / "ref/annotation/annotation.junctions.tsv"
@@ -109,6 +127,9 @@ def counted_pairs(mapped, probes: list[int], legacy=stage.junction_evidence) -> 
     write_junction_evidence(sam("transcripts", True), junctions, out, "tx")
     evidence = out / "tx/tx.junction_evidence.tsv"
     counted = {"junction_evidence": defaultdict(set)}
+    calls = {
+        "junction_evidence": called_in(out / "tx/tx.junction_support.tsv", "meets_min_support")
+    }
     for row in table(evidence):
         where = (row["transcript_id"], int(row["junction_index"]))
         counted["junction_evidence"][where].add(row["read_name"])
@@ -127,28 +148,28 @@ def counted_pairs(mapped, probes: list[int], legacy=stage.junction_evidence) -> 
                 resolved[where].add(name)
         counted[f"genome_evidence, probe {probe}"] = kept
         counted[f"genome_evidence, probe {probe}, resolved"] = resolved
-    counted["legacy_calls"] = {}
+        support = out / f"probe{probe}/probe{probe}.genome_support.tsv"
+        calls[f"genome_evidence, probe {probe}"] = called_in(support, "meets_min_support")
+        calls[f"genome_evidence, probe {probe}, resolved"] = called_in(
+            support, "resolved_meets_min_support"
+        )
     for parent_filter, name in LEGACY.items():
         run = legacy(mapped, parent_filter)
         counted[name] = {where: stage.supporting(run, where) for where in run.reported}
-        counted["legacy_calls"][name] = {
-            where for where in run.reported if stage.called(run, where)
-        }
+        calls[name] = {where for where in run.reported if stage.called(run, where)}
+    counted["calls"] = calls
     counted["groups"] = stage.junction_groups(run)
     return counted
 
 
 def tally(mapped, counted: dict) -> dict[tuple[str, str], Counter]:
     groups = counted.pop("groups")
-    legacy_calls = counted.pop("legacy_calls")
+    calls = counted.pop("calls")
     found: dict[tuple[str, str], Counter] = defaultdict(Counter)
     for rule, by_junction in counted.items():
         for where, group in groups.items():
             names = by_junction.get(where, set())
-            if rule in legacy_calls:
-                is_called = where in legacy_calls[rule]
-            else:
-                is_called = len(names) >= SUPPORT
+            is_called = where in calls[rule]
             by_mate = set().union(*mapped.mate_spanning.get(where, {}).values())
             by_fragment = set().union(*mapped.spanning.get(where, {}).values())
             here = found[(group, rule)]
@@ -157,9 +178,9 @@ def tally(mapped, counted: dict) -> dict[tuple[str, str], Counter]:
             here["junctions_called"] += is_called
             here["spanning"] += len(by_mate)
             here["spanning_counted"] += len(names & by_mate)
-            here["fragment_only_counted"] += len((names & by_fragment) - by_mate)
+            here["spanning_by_no_mate_counted"] += len((names & by_fragment) - by_mate)
             here["not_spanning_counted"] += len(names - by_fragment)
-            here["junctions_whose_call_needs_them"] += (
+            here["called_with_fewer_than_10_spanning_pairs"] += (
                 is_called and len(names & by_fragment) < SUPPORT
             )
     return found

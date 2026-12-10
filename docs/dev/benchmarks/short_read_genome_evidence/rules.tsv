@@ -1,6 +1,6 @@
 # made by docs/dev/benchmarks/short_read_genome_evidence.py --seeds 11 12 13 14 15 --read-lengths 150 76 --probes 50 20 10 5 0
 # bwa Version: 0.7.17-r1188. samtools 1.16.1. Using htslib 1.16.
-read_length	seed	group	rule	junctions	junctions_with_10_spanning	junctions_called	spanning	spanning_counted	fragment_only_counted	not_spanning_counted	junctions_whose_call_needs_them
+read_length	seed	group	rule	junctions	junctions_with_10_spanning	junctions_called	spanning	spanning_counted	spanning_by_no_mate_counted	not_spanning_counted	called_with_fewer_than_10_spanning_pairs
 150	11	absent_no_reference_copy	junction_evidence	10	10	10	203	203	0	0	0
 150	11	absent_no_reference_copy	genome_evidence, probe 50	10	10	10	203	203	0	0	0
 150	11	absent_no_reference_copy	genome_evidence, probe 50, resolved	10	10	2	203	71	0	0	0

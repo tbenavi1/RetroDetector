@@ -107,31 +107,64 @@ def test_the_legacy_rows_agree_with_the_table_of_the_legacy_stage(parent_filter)
         here = ours[(group, module.LEGACY[parent_filter])]
         assert here["junctions"] == int(row["junctions"])
         assert here["junctions_called"] == int(row["junctions_called"])
-        by_fragment = here["spanning_counted"] + here["fragment_only_counted"]
+        by_fragment = here["spanning_counted"] + here["spanning_by_no_mate_counted"]
         assert by_fragment == int(row["spanning_pairs_reported"])
         assert here["not_spanning_counted"] == int(row["reported_pairs_not_spanning"])
 
 
-def test_a_legacy_call_is_the_legacy_stage_s_own():
-    """Ten reported pairs are a call for the package, and for the legacy stage only
-    when it calls the junction itself."""
+def test_a_call_is_the_stage_s_own():
+    """Ten counted pairs are no call. The call is what the stage itself says."""
     module = load()
     where = ("t1", 1)
     names = {f"pair{number}" for number in range(10)}
     mapped = SimpleNamespace(mate_spanning={where: {"copy": names}}, spanning={where: {}})
     mapped.spanning[where] = {"copy": names}
-    counted = {
-        "junction_evidence": {where: names},
-        module.LEGACY[True]: {where: names},
-        module.LEGACY[False]: {where: names},
-        "legacy_calls": {module.LEGACY[True]: set(), module.LEGACY[False]: {where}},
-        "groups": {where: "no_copy"},
+    rules = ("junction_evidence", "genome_evidence, probe 5", *module.LEGACY.values())
+    counted = {rule: {where: names} for rule in rules}
+    counted["calls"] = {
+        # ten molecules at an intron of eight bases: the package counts and does not call
+        "junction_evidence": set(),
+        "genome_evidence, probe 5": {where},
+        module.LEGACY[True]: set(),
+        module.LEGACY[False]: {where},
     }
+    counted["groups"] = {where: "no_copy"}
     found = module.tally(mapped, counted)
-    assert found[("no_copy", "junction_evidence")]["junctions_called"] == 1
+    assert found[("no_copy", "junction_evidence")]["junctions_called"] == 0
+    assert found[("no_copy", "junction_evidence")]["spanning_counted"] == 10
+    assert found[("no_copy", "genome_evidence, probe 5")]["junctions_called"] == 1
     assert found[("no_copy", module.LEGACY[True])]["junctions_called"] == 0
     assert found[("no_copy", module.LEGACY[False])]["junctions_called"] == 1
     assert found[("no_copy", module.LEGACY[True])]["spanning_counted"] == 10
+
+
+def test_the_call_of_the_package_is_read_from_its_support_table(tmp_path):
+    """Ten molecules across an intron of eight bases, which the package sets aside.
+
+    The review of pull request 31 showed this case: the stage writes ten supporting
+    molecules and ``meets_min_support=no``, and a benchmark that counts to ten itself
+    would call the junction.
+    """
+    from retrodetector.junction_evidence import write_junction_evidence
+
+    module = load()
+    junctions = tmp_path / "junctions.tsv"
+    junctions.write_text(
+        "gene_id\ttranscript_id\tjunction_index\tjunction_position\tcontig\tstrand\t"
+        "intron_length\ng\tshort\t1\t40\tc\t+\t8\ng\tlong\t1\t40\tc\t+\t11\n"
+    )
+    records = ["@SQ\tSN:short\tLN:400\n", "@SQ\tSN:long\tLN:400\n"]
+    for transcript in ("short", "long"):
+        for number in range(10):
+            records.append(
+                f"{transcript}{number}\t0\t{transcript}\t{11 + number}\t60\t45M\t*\t0\t0\t"
+                f"{'A' * 45}\t*\n"
+            )
+    write_junction_evidence(records, junctions, tmp_path, "tx")
+    support = tmp_path / "tx/tx.junction_support.tsv"
+    molecules = {row["transcript_id"]: row["supporting_molecules"] for row in rows_of(support)}
+    assert molecules == {"short": "10", "long": "10"}
+    assert module.called_in(support, "meets_min_support") == {("long", 1)}
 
 
 def total(read_length: int, group: str, rule: str) -> dict[str, int]:
@@ -169,19 +202,28 @@ def test_the_numbers_that_the_documents_quote(
     for rule in ("junction_evidence", *(f"genome_evidence, probe {n}" for n in (50, 20, 10, 5))):
         assert called_and_counted(rule) == (callable_by_a_mate, spanning)
     assert called_and_counted("genome_evidence, probe 0") == at_probe_0
+    lost = round(100 * (spanning - at_probe_0[1]) / spanning)
+    assert lost == {150: 32, 76: 28, 45: 14}[read_length]
+    # probes of 5, 10, and 20 resolve the same junctions of copies that the reference lacks
+    for probe in (10, 20):
+        junctions_resolved = of(f"genome_evidence, probe {probe}, resolved")["junctions_called"]
+        assert junctions_resolved == resolved[1][0]
     assert called_and_counted("genome_evidence, probe 50, resolved") == resolved[0]
     assert called_and_counted("genome_evidence, probe 5, resolved") == resolved[1]
     # the package counts no pair for a junction that no mate of it spans, in any group
     for (_group, rule), counts in published(read_length, "total").items():
         if not rule.startswith("legacy"):
-            assert counts["fragment_only_counted"] == 0
+            assert counts["spanning_by_no_mate_counted"] == 0
             assert counts["not_spanning_counted"] == 0
     # the legacy stage: nothing called with its filter, and without it also pairs with
     # the junction between the mates, and one junction of the 285 that have no copy
     module = load()
-    assert of(module.LEGACY[True])["junctions_called"] == 0
+    filtered = of(module.LEGACY[True])
+    assert filtered["junctions_called"] == 0
+    kept = (filtered["spanning_counted"], filtered["spanning_by_no_mate_counted"])
+    assert kept == {150: (0, 0), 76: (0, 0), 45: (115, 1)}[read_length]
     unfiltered = of(module.LEGACY[False])
-    assert (unfiltered["junctions_called"], unfiltered["fragment_only_counted"]) == legacy
+    assert (unfiltered["junctions_called"], unfiltered["spanning_by_no_mate_counted"]) == legacy
     no_copy = of(module.LEGACY[False], "no_copy")
     assert (no_copy["junctions"], no_copy["junctions_called"]) == (285, 1)
     assert no_copy["not_spanning_counted"] == {150: 232, 76: 453, 45: 732}[read_length]

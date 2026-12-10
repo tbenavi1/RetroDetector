@@ -190,6 +190,22 @@ def reference_cover(
     return aligned, skipped
 
 
+def read_cover(pieces: list[Piece], first: int, last: int) -> list[tuple[int, int]]:
+    """The read bases with an index from ``first`` to ``last`` that a record aligns.
+
+    Returned as stretches of indices, first and last included, in rising order. An
+    inserted or clipped read base is in none of them.
+    """
+    found = []
+    for index in range(bisect_right(pieces, first, key=_read_end), len(pieces)):
+        read, _reference, length, is_aligned = pieces[index]
+        if read > last:
+            break
+        if is_aligned:
+            found.append((max(read, first), min(read + length - 1, last)))
+    return found
+
+
 @dataclass(frozen=True)
 class JunctionWindow:
     """What an alignment does within ``overhang`` reference bases of a junction."""

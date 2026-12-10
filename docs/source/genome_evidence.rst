@@ -56,7 +56,8 @@ Which records explain a row
    with the first base and a record with the second. Two records can be taken
    together only when they lie in the genome as the read does: on one contig,
    on the same strand, in the order of the read, and with no more of the read
-   between them left unaligned than ``--slack``. Two records that each hold a
+   bases from one of the two to the other aligned in neither than ``--slack``.
+   A base that a record inserts is not aligned. Two records that each hold a
    base far from the junction, with the junction aligned in neither, say
    nothing about it. The nearest distance that has such a pair is used. A pair
    that cannot be taken together is no explanation, and does not stand against
@@ -90,7 +91,8 @@ slack".
      - What it means
    * - ``elsewhere``
      - The read runs straight on (``extra`` is within ``--slack``) at a place
-       that does not touch the intron of the junction.
+       that does not touch the intron of the junction, and the read bases from
+       one of the two to the other are aligned there, all but ``--slack``.
      - What a read of a copy at another place of the reference looks like. It
        says where the read aligned, away from this intron. By itself it does
        not establish a copy.
@@ -99,14 +101,16 @@ slack".
        skips the intron (all of it but the allowance), or two records that can
        be taken together leave it out between them and align no more of it
        than the allowance. ``extra`` is the length of the intron, to within
-       the allowance.
+       the allowance, and the read bases from one of the two to the other are
+       aligned, all but ``--slack``.
      - The read lacks the intron and its exons were placed at the gene: a
        copy that the reference does not have, or an allele of the gene
        without the intron.
    * - ``unclear``
      - Both bases are aligned and no other category holds.
      - Not known. Two records that cannot be taken together, a jump that is
-       not the intron, an intron that is skipped while as many bases are
+       not the intron, a junction of the read that lies in an insertion, an
+       intron that is skipped while as many bases are
        inserted beside it, an intron of which the read holds a part and lacks
        a part, a single base of the intron at the far end of the stretch, or
        explanations that disagree.
@@ -153,9 +157,10 @@ table above that any of its rows has. One row that counts is enough. A read
 that holds a copy and also the gene the copy came from is therefore counted:
 each row is judged by the part of the read that gives the evidence.
 
-``--slack`` (default 10) is how far ``extra`` may be from zero, how much of
-the read may be unaligned between two records, and the most that the allowance
-can be.
+``--slack`` (default 10) is how far ``extra`` may be from zero, how many of
+the read bases from one of the two to the other may be aligned in no record
+(ten such bases pass and eleven do not), and the most that the allowance can
+be.
 
 Outputs
 -------

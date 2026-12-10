@@ -30,7 +30,8 @@ the read that are not secondary.
 2. *Two records.* Otherwise every pair of a record with the first base and a record
    with the second is looked at. Two records can be taken together only when they lie
    in the genome as the read does: on one contig, on the same strand, in the order of
-   the read, and with no more of the read between them left unaligned than the slack.
+   the read, and with no more of the read bases from one of the two to the other
+   aligned in neither than the slack. A base that a record inserts is not aligned.
    Two records that each hold a base far from the junction, with the junction aligned
    in neither, say nothing about it. The nearest distance that has such a pair is
    used. A pair that cannot be taken together is no explanation, and does not stand
@@ -50,7 +51,8 @@ row, and of a molecule for a junction:
 
 ``elsewhere``
     The read runs straight on (``extra`` is within the slack) at a place that does not
-    touch the intron of the junction. That is what a read of a copy at another place of
+    touch the intron of the junction, and the read bases from one of the two to the
+    other are aligned there, all but the slack. That is what a read of a copy at another place of
     the reference looks like. It says where the read aligned, away from this intron,
     and by itself it does not establish a copy.
 ``parent_without_intron``
@@ -58,12 +60,14 @@ row, and of a molecule for a junction:
     there: one record skips it (all of it but the allowance), or two records that can
     be taken together leave it out between them and align no more of it than the
     allowance. In both cases ``extra`` is the length of the intron, to within the
-    allowance. That is what a read of a copy that the reference lacks looks like, or of
+    allowance, and the read bases from one of the two to the other are aligned, all but
+    the slack. That is what a read of a copy that the reference lacks looks like, or of
     an allele of the gene without the intron.
 ``unclear``
     Both bases are aligned and none of the other categories holds: two records that
-    cannot be taken together, a jump that is not the intron, an intron that is skipped
-    while as many bases are inserted beside it, an intron of which the read holds a
+    cannot be taken together, a jump that is not the intron, a junction of the read
+    that lies in an insertion, an intron that is skipped while as many bases are
+    inserted beside it, an intron of which the read holds a
     part and lacks a part, a single base of the intron at the far end of the stretch,
     or explanations that disagree.
 ``not_aligned``
@@ -135,8 +139,8 @@ from typing import NamedTuple
 from . import __version__
 from .cigar import (
     alignment_pieces,
-    clip_lengths,
     parse_cigar,
+    read_cover,
     read_length,
     reference_cover,
     reference_length,
@@ -291,9 +295,22 @@ class Found(NamedTuple):
     after: int | None
     aligned: int  # bases of the intron with a read base between the two aligned to them
     skipped: int  # bases of the intron in a deletion or a skip between the two
-    # how much of the read between the two bases lies inside what the record aligns,
-    # from its first aligned read base to its last
-    span: int = 0
+    # the read bases from one of the two to the other that the record aligns, as
+    # stretches of positions in the read as sequenced. Inserted bases are in none.
+    covered: tuple[tuple[int, int], ...] = ()
+
+
+def not_covered(pair: tuple[int, int], *records: Found) -> int:
+    """How many of the read bases from one of the two to the other no record aligns."""
+    low, high = sorted(pair)
+    aligned = 0
+    reached = low - 1
+    for first, last in sorted(stretch for record in records for stretch in record.covered):
+        first, last = max(first, reached + 1, low), min(last, high)
+        if last >= first:
+            aligned += last - first + 1
+            reached = last
+    return high - low + 1 - aligned
 
 
 def allowance(intron: int, slack: int) -> int:
@@ -323,7 +340,7 @@ def _beside_the_intron(extra: int, slack: int) -> str:
 
 
 def one_record(
-    apart: int,
+    pair: tuple[int, int],
     reach: int,
     found: Found,
     contig: str,
@@ -333,20 +350,27 @@ def one_record(
 ) -> tuple[str, int]:
     """Category of a row that one genome record explains, and ``extra``.
 
-    The record aligns both read bases, which are ``apart`` bases apart in the read and
-    each ``reach`` bases out from the junction. ``intron_start`` and ``intron_end`` are
-    the first and last base of the annotated intron on ``contig``.
+    The record aligns both read bases of ``pair``, each ``reach`` bases out from the
+    junction. ``intron_start`` and ``intron_end`` are the first and last base of the
+    annotated intron on ``contig``.
+
+    A read is shown to lack the intron, here or elsewhere, only when the record aligns
+    the read from one of the two bases to the other, all but the slack. A record that
+    has the junction of the read in an insertion says nothing about it, whatever the
+    distance between its two ends.
     """
     low, high = sorted((found.before, found.after))
-    extra = high - low - apart
+    extra = high - low - abs(pair[1] - pair[0])
     intron = intron_end - intron_start + 1
     if intron <= slack:
         return "unclear", extra
+    whole = not_covered(pair, found) <= slack
     if found.contig != contig or high < intron_start or low > intron_end:
-        return _beside_the_intron(extra, slack), extra
+        return (_beside_the_intron(extra, slack) if whole else "unclear"), extra
     allowed = allowance(intron, slack)
     around = low < intron_start and high > intron_end
-    if around and found.skipped >= intron - allowed and abs(extra - intron) <= allowed:
+    lacks = found.skipped >= intron - allowed and abs(extra - intron) <= allowed
+    if around and lacks and whole:
         return "parent_without_intron", extra
     if _holds(found.aligned, found.skipped, intron, reach, slack):
         return "parent_with_intron", extra
@@ -372,10 +396,11 @@ def two_records(
 
     Two records explain a row together only when they lie in the genome as the read
     does: on one contig, on the same strand, in the order of the read, and with no more
-    of the read between them left unaligned than the slack. Otherwise the last value is
-    False and the category is ``unclear``. Two records that each hold a read base far
-    from the junction, with the junction itself aligned in neither, say nothing about
-    the junction.
+    of the read from one of the two bases to the other aligned in neither than the
+    slack. Read bases that a record inserts are not aligned. Otherwise the last value
+    is False and the category is ``unclear``. Two records that each hold a read base
+    far from the junction, with the junction itself aligned in neither, say nothing
+    about the junction.
     """
     if first.contig != second.contig:
         return "unclear", None, False
@@ -385,7 +410,7 @@ def two_records(
     # in a record of the forward strand a later read base lies further on in the genome
     rising = (pair[1] > pair[0]) != first.reverse
     in_order = first.before != second.after and (second.after > first.before) == rising
-    unaligned = apart - first.span - second.span
+    unaligned = not_covered(pair, first, second)
     if first.reverse != second.reverse or not in_order or unaligned > slack:
         return "unclear", extra, False
     intron = intron_end - intron_start + 1
@@ -452,9 +477,8 @@ def explain(
     for pair, reach in pairs.items():
         whole = [one for one in records_of.get(pair, ()) if None not in (one.before, one.after)]
         if whole or pair in too_many:
-            apart = abs(pair[1] - pair[0])
             return settled(
-                pair, [(*one_record(apart, reach, one, *intron), one, one) for one in whole]
+                pair, [(*one_record(pair, reach, one, *intron), one, one) for one in whole]
             )
     # two records, each with one of the two bases, that can be taken together. A pair
     # of records that cannot is no explanation, and does not stand against one that can.
@@ -704,8 +728,6 @@ def write_genome_evidence(
             bases = {base for pair, _ in wanted[molecule] for base in pair}
             found = reference_positions(operations, position, sorted(map(index, bases)))
             pieces = None
-            clipped = clip_lengths(operations)
-            first_aligned, last_aligned = clipped[0], whole - clipped[1] - 1
             for pair, where in wanted[molecule]:
                 before, after = (found.get(index(base)) for base in pair)
                 if before is None and after is None:
@@ -717,13 +739,19 @@ def write_genome_evidence(
                 intron = introns[where]
                 aligned = skipped = 0
                 low, high = sorted(map(index, pair))
+                if pieces is None:
+                    pieces = alignment_pieces(operations, position)
                 if columns[2] == intron.contig and position <= intron.end and last >= intron.start:
-                    if pieces is None:
-                        pieces = alignment_pieces(operations, position)
                     aligned, skipped = reference_cover(pieces, low, high, intron.start, intron.end)
-                span = max(0, min(last_aligned, high) - max(first_aligned, low))
+                # as positions in the read as sequenced, which two records share
+                covered = tuple(
+                    sorted(
+                        (whole - end, whole - start) if reverse else (start + 1, end + 1)
+                        for start, end in read_cover(pieces, low, high)
+                    )
+                )
                 shown[key].append(
-                    Found(number, columns[2], reverse, before, after, aligned, skipped, span)
+                    Found(number, columns[2], reverse, before, after, aligned, skipped, covered)
                 )
         summary.molecules_with_a_genome_record = len({molecule[:2] for molecule in seen})
         if summary.molecules and not (seen or named):

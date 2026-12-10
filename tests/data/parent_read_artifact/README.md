@@ -22,4 +22,6 @@ repeats this.
 | `alignments.sam` | The 31 alignments of the 23 reads to `tx017`, without sequences or a header |
 | `junctions.tsv` | The row for `tx017` from the legacy junction table: gene, transcript, and the transcript position of each junction |
 | `reads.tsv` | The truth row of each read, as in `truth.reads.long.tsv.gz`, with three more columns: the contig of the parent gene, and the last exon base and first intron base at the end of the intron that the read contains, on the haplotype of the read |
-| `make.py` | Regenerates the three files |
+| `genome.sam` | The alignments of the same 23 reads to the simulated reference genome (`map-ont`), one record each, without sequences or a header |
+| `junctions.genome.tsv` | The rows for `tx017` from the junction table of `prepare-annotation`, which say where each intron lies in the genome |
+| `make.py` | Regenerates the five files |

@@ -201,7 +201,7 @@ def test_tables_and_support_counts(tmp_path):
     assert summary.junctions_meeting_min_support == 1
     assert summary.genes_meeting_min_support == 1
     written = json.loads((tmp_path / "out/s1/s1.junction_evidence.summary.json").read_text())
-    assert written["schema_version"] == 3
+    assert written["schema_version"] == 4
     assert (written["junction_overhang"], written["max_insertions"], written["min_support"]) == (
         10,
         10,

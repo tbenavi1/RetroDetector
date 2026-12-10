@@ -82,7 +82,18 @@ def main() -> None:
         truth = _read_truth(read).decode().rstrip("\n")
         rows.append(f"{truth}\t{transcript.contig}\t{pair[0]}\t{pair[1]}\n")
     (HERE / "reads.tsv").write_text("".join(rows))
-    print(f"mappy {mappy.__version__}: {len(names)} reads, {len(kept)} alignments")
+    # the same reads aligned to the genome, and where the introns of the transcript lie
+    genome = mappy.Aligner(str(root / "sim/reference.fa"), preset="map-ont")
+    records = sam_lines_from_minimap2(genome, [reads[name] for name in sorted(names)])
+    (HERE / "genome.sam").write_text("".join(records))
+    new_table = (root / "ref/annotation/annotation.junctions.tsv").read_text().splitlines(True)
+    (HERE / "junctions.genome.tsv").write_text(
+        new_table[0] + "".join(row for row in new_table[1:] if row.split("\t")[1] == TRANSCRIPT)
+    )
+    print(
+        f"mappy {mappy.__version__}: {len(names)} reads, {len(kept)} alignments to the "
+        f"transcript, {len(records)} to the genome"
+    )
 
 
 if __name__ == "__main__":

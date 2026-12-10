@@ -57,6 +57,82 @@ def clip_lengths(operations: tuple[Operation, ...]) -> tuple[int, int]:
     return left, right
 
 
+def read_bases_at(
+    operations: tuple[Operation, ...], position: int, junction: int
+) -> tuple[int | None, int | None]:
+    """Where in the record the read bases on the two sides of a junction lie.
+
+    ``position`` is the leftmost reference base of the alignment and ``junction`` is the
+    last reference base before the junction. The first value is for the last reference
+    base at or before the junction that has a read base aligned to it, and the second
+    for the first such reference base after the junction. Each is the index of that
+    read base in the read as the record gives it, counted from 0 and counting clipped
+    bases, soft and hard. A value is None when the alignment has no aligned base on
+    that side.
+
+    The two read bases are next to each other when the alignment has neither an
+    insertion nor a deletion at the junction.
+    """
+    before = after = None
+    reference = position
+    read = 0
+    for length, code in operations:
+        if code in ALIGNED:
+            if reference <= junction:
+                before = read + min(length - 1, junction - reference)
+            if reference + length - 1 > junction:
+                after = read + max(0, junction + 1 - reference)
+                break
+            reference += length
+            read += length
+        elif code in REFERENCE_CONSUMING:
+            reference += length
+        elif code in READ_CONSUMING or code == "H":
+            read += length
+    return before, after
+
+
+def as_sequenced(index: int, whole_read: int, reverse: bool) -> int:
+    """Position, counted from 1, in the read as it was sequenced.
+
+    ``index`` is counted from 0 in the read as a record gives it, clipped bases
+    included. A record on the reverse strand gives the read reversed.
+    """
+    return whole_read - index if reverse else index + 1
+
+
+def reference_positions(
+    operations: tuple[Operation, ...], position: int, indices: list[int]
+) -> dict[int, int]:
+    """The reference base aligned to each of some read bases of a record.
+
+    ``indices`` are counted as in ``read_bases_at`` and must be in rising order. A read
+    base that is clipped or inserted has no reference base and is left out.
+    """
+    found: dict[int, int] = {}
+    reference = position
+    read = 0
+    wanted = iter(indices)
+    index = next(wanted, None)
+    for length, code in operations:
+        if index is None:
+            break
+        if code in ALIGNED:
+            while index is not None and index < read + length:
+                if index >= read:
+                    found[index] = reference + index - read
+                index = next(wanted, None)
+            reference += length
+            read += length
+        elif code in REFERENCE_CONSUMING:
+            reference += length
+        elif code in READ_CONSUMING or code == "H":
+            while index is not None and index < read + length:
+                index = next(wanted, None)
+            read += length
+    return found
+
+
 @dataclass(frozen=True)
 class JunctionWindow:
     """What an alignment does within ``overhang`` reference bases of a junction."""

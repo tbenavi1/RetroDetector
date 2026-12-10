@@ -21,7 +21,9 @@ given. Another minimap2 version can move them.
 
 from __future__ import annotations
 
+import csv
 import importlib.util
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -31,9 +33,12 @@ from conftest import (
     copy_tally,
     junction_support,
     long_read_junctions,
+    sam_lines_from_minimap2,
     simulate_long,
 )
 
+from retrodetector.genome_evidence import write_genome_evidence
+from retrodetector.junction_evidence import write_junction_evidence
 from retrodetector.simulate import diverged_label
 
 CLEAN_SEED = 11  # a simulation in which the parent-read defect below does not occur
@@ -244,6 +249,70 @@ def test_reads_from_the_parent_gene_support_its_junction_in_a_live_run(long_read
     assert truly_spanning(run, "tx017", 4) == set()
 
 
+@pytest.mark.parametrize("genome_preset", ["map-ont", "map-hifi"])
+def test_the_genome_alignment_tells_reads_of_the_gene_from_reads_of_a_copy(
+    long_read_run, tmp_path, genome_preset
+):
+    """The same run as above, with each supporting read looked up in the genome.
+
+    The junction stage counts 33 reads for two junctions they do not span. The genome
+    alignment of every one of them runs straight on through the intron, and no read
+    that spans a junction does. Measured with minimap2 2.31, for both presets.
+    """
+    import mappy
+
+    run = long_read_run(ARTIFACT_SEED)
+    if run.mappy_version != "2.31":
+        pytest.skip(f"measured with minimap2 2.31, this is {run.mappy_version}")
+    junctions = run.root / "ref/annotation/annotation.junctions.tsv"
+    write_junction_evidence(run.sam_lines, junctions, tmp_path, "tx")
+    aligner = mappy.Aligner(str(run.root / "sim/reference.fa"), preset=genome_preset)
+    genome = sam_lines_from_minimap2(aligner, run.reads.values())
+    evidence = tmp_path / "tx/tx.junction_evidence.tsv"
+    summary = write_genome_evidence(genome, junctions, evidence, tmp_path, "genome")
+    categories: dict[tuple[str, int], dict[str, set[str]]] = {}
+    with open(tmp_path / "genome/genome.genome_evidence.tsv", newline="") as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            where = (row["transcript_id"], int(row["junction_index"]))
+            categories.setdefault(where, {}).setdefault(row["read_name"], set()).add(
+                row["category"]
+            )
+    # the stage looked at the reads that the junction stage reports, and at no others
+    assert {where: set(names) for where, names in categories.items()} == run.reported
+    held = {
+        where: {name for name, found in names.items() if found == {"parent_with_intron"}}
+        for where, names in categories.items()
+    }
+    # every read that does not span its junction holds the intron, and no other read does
+    assert {where: names for where, names in held.items() if names} == reported_without_spanning(
+        run
+    )
+    assert len(held[("tx017", 4)]) == 23 and len(held[("tx009", 3)]) == 10
+    with open(tmp_path / "genome/genome.genome_support.tsv", newline="") as handle:
+        support = {
+            (row["transcript_id"], int(row["junction_index"])): row
+            for row in csv.DictReader(handle, delimiter="\t")
+        }
+    gene = support[("tx017", 4)]
+    assert (gene["molecules"], gene["supporting_molecules"]) == ("23", "0")
+    assert (gene["met_min_support_before"], gene["meets_min_support"]) == ("yes", "no")
+    copy = support[("tx009", 3)]
+    assert (copy["molecules"], copy["supporting_molecules"]) == ("44", "34")
+    assert (copy["met_min_support_before"], copy["meets_min_support"]) == ("yes", "yes")
+    assert summary.junctions_no_longer_meeting_min_support == 1
+    # reads of copies that the reference lacks were placed at the gene, without the intron,
+    # or the copy was not aligned at all. Reads of copies that it has lie elsewhere.
+    seen = Counter(
+        category
+        for where, names in categories.items()
+        for name, found in names.items()
+        if name in truly_spanning(run, *where)
+        for category in found
+    )
+    assert seen["parent_with_intron"] == 0
+    assert seen["elsewhere"] > 0 and seen["parent_without_intron"] > 0
+
+
 def test_the_hifi_preset_does_not_extend_past_the_junction(long_read_run):
     """The same reads, aligned with map-hifi instead of map-ont.
 
@@ -416,6 +485,74 @@ def test_the_published_setting_totals_are_the_sums_of_the_seeds():
     assert sums == totals and len(sums) == 3 * 11 * 8
 
 
+PARENT_READS = BENCHMARKS / "parent_reads"
+
+
+def published_rules() -> list[dict[str, str]]:
+    lines = (PARENT_READS / "rules.tsv").read_text().splitlines()
+    return list(csv.DictReader((line for line in lines if line[0] != "#"), delimiter="\t"))
+
+
+def test_the_published_rules_for_parent_reads():
+    """What docs/dev/benchmarks/parent_reads/README.md says of the simulated reads."""
+    rows = published_rules()
+    counts = [name for name in rows[0] if name not in ("scenario", "seed", "rule")]
+    sums: dict = {}
+    totals: dict = {}
+    for row in rows:
+        target = totals if row["seed"] == "total" else sums
+        found = target.setdefault((row["scenario"], row["rule"]), Counter())
+        found.update({name: int(row[name]) for name in counts})
+    assert sums == totals and len(totals) == 2 * 6
+    for scenario, spanning, counted in (
+        ("exact_copies", 6726, 6713),
+        ("diverged_copies", 12221, 11404),
+    ):
+        present = totals[(scenario, "present")]
+        assert (present["spanning"], present["spanning_counted"]) == (spanning, counted)
+        assert present["not_spanning_counted"] == 120
+        assert present["junctions_called_only_by_them"] == 3
+        # 16 bases on each side still let two such junctions be called
+        assert totals[(scenario, "reach_16")]["junctions_called_only_by_them"] == 2
+        assert totals[(scenario, "reach_25")]["not_spanning_counted"] == 0
+        assert totals[(scenario, "reach_25")]["spanning_counted"] < counted
+        for preset in ("map-ont", "map-hifi"):
+            genome = totals[(scenario, f"genome_evidence, {preset}")]
+            # every read of a parent is left out, and every read of a copy is kept
+            assert genome["not_spanning_counted"] == 0
+            assert genome["spanning_counted"] == counted
+            assert (
+                genome["junctions_called_from_spanning"]
+                == present["junctions_called_from_spanning"]
+            )
+
+
+def test_the_published_reach_rules_on_the_reads_of_run_003():
+    """What the same README says of real reads: a longer reach does not solve it."""
+    lines = (PARENT_READS / "run003_reach_rules.tsv").read_text().splitlines()
+    rows = {
+        row["rule"]: row
+        for row in csv.DictReader((line for line in lines if line[0] != "#"), delimiter="\t")
+    }
+    called = {
+        name: (
+            int(row["intron_present_junctions_called"]),
+            int(row["mapped_elsewhere_junctions_called"]),
+        )
+        for name, row in rows.items()
+    }
+    assert called["reach_10"] == (867, 574)
+    assert called["reach_16"] == (273, 558)
+    assert called["reach_25"] == (164, 540)
+    assert called["reach_50"] == (137, 508)
+    # a read that ends beside a junction is rare among real reads
+    for reach in (16, 20, 25, 30, 40, 50):
+        assert called[f"reach_{reach}_unless_the_read_ends"] == called[f"reach_{reach}"]
+    # the evidence table is the one that run 003 recorded
+    recorded = (BENCHMARKS.parent / "run-reports/003/not-copied.tsv").read_text()
+    assert lines[1].split("sha256 ")[1] in recorded
+
+
 def load_saved_artifact() -> tuple[list[str], dict[str, dict]]:
     lines = (ARTIFACT_DATA / "alignments.sam").read_text().splitlines(keepends=True)
     header, *rows = (ARTIFACT_DATA / "reads.tsv").read_text().splitlines()
@@ -458,8 +595,11 @@ def test_reads_from_the_parent_gene_do_not_support_its_junctions(tmp_path):
     for many reads of the parent, so the junction can be called with no retrocopy there.
 
     The test uses saved alignments, so it does not change with the minimap2 version. It
-    is strict: it will fail once the rule is tightened (Phase 3 of docs/dev/PLAN.md),
-    and the marker should then be removed.
+    is strict, and it is of the workflow's own script, which is kept as it was. The fix
+    does not change this rule: ``retrodetector genome-evidence`` looks the same reads up
+    in their genome alignments and leaves out those that hold the intron
+    (tests/test_genome_evidence.py has the test of that on these 23 reads). The marker
+    goes when the workflow calls that stage.
     """
     lines, _origins = load_saved_artifact()
     assert junction_support(lines, ARTIFACT_DATA / "junctions.tsv", tmp_path) == {}

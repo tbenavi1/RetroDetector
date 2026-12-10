@@ -24,11 +24,19 @@ from operator import attrgetter
 from pathlib import Path
 
 from . import __version__
-from .cigar import clip_lengths, junction_window, parse_cigar, read_length, reference_length
+from .cigar import (
+    as_sequenced,
+    clip_lengths,
+    junction_window,
+    parse_cigar,
+    read_bases_at,
+    read_length,
+    reference_length,
+)
 from .errors import RetroDetectorError
 from .outputs import OutputSet
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 MISSING_READ_NAME = "*"  # SAM value for a read name that is not available
 
 _OUTPUTS = {
@@ -74,6 +82,14 @@ class JunctionEvidence:
     # or "" when the junction table does not give them. Nothing is decided from them.
     left_exon_length: int | str = ""
     right_exon_length: int | str = ""
+    # Where the junction lies in the read: the positions, counted from 1 in the read as
+    # it was sequenced, of the read bases aligned to the transcript bases nearest the
+    # junction on each side (see retrodetector.cigar.read_bases_at), or "" when the
+    # alignment has none on that side. ``before`` is the side of junction_position. On
+    # the reverse strand it is the larger of the two. Nothing is decided from them here.
+    # They let another stage ask what the same read bases do in another alignment.
+    read_base_before: int | str = ""
+    read_base_after: int | str = ""
 
     @property
     def molecule(self) -> tuple[str, str] | None:
@@ -389,6 +405,7 @@ def direct_evidence(
                 summary.supporting_records_without_read_name += read_name == MISSING_READ_NAME
                 by_origin[origin] += 1
             summary.evidence_rows += 1
+            at = read_bases_at(operations, position, junction_position)
             yield JunctionEvidence(
                 record_number=number,
                 read_group=read_group,
@@ -415,6 +432,12 @@ def direct_evidence(
                 junction_informative=junction_informative(intron_length, max_insertions),
                 left_exon_length="" if exons[0] is None else exons[0],
                 right_exon_length="" if exons[1] is None else exons[1],
+                read_base_before=""
+                if at[0] is None
+                else as_sequenced(at[0], whole_read, bool(flag & 0x10)),
+                read_base_after=""
+                if at[1] is None
+                else as_sequenced(at[1], whole_read, bool(flag & 0x10)),
             )
     if not header_checked:
         check_header()

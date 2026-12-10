@@ -1,0 +1,135 @@
+# made by docs/dev/benchmarks/parent_reads.py --seeds 11 12 13 14 15 16 17 18 19 20
+# mappy 2.31, reads to transcripts with map-ont and every chain kept
+scenario	seed	rule	spanning	spanning_counted	junctions_with_10_spanning	junctions_called_from_spanning	not_spanning_counted	junctions_with_reads_not_spanning	junctions_called_only_by_them
+exact_copies	11	present	697	690	23	22	0	0	0
+exact_copies	11	reach_16	697	687	23	22	0	0	0
+exact_copies	11	reach_25	697	685	23	22	0	0	0
+exact_copies	11	reach_25_unless_the_read_ends	697	690	23	22	0	0	0
+exact_copies	11	genome_evidence, map-ont	697	690	23	22	0	0	0
+exact_copies	11	genome_evidence, map-hifi	697	690	23	22	0	0	0
+exact_copies	12	present	783	781	28	28	0	0	0
+exact_copies	12	reach_16	783	777	28	28	0	0	0
+exact_copies	12	reach_25	783	772	28	28	0	0	0
+exact_copies	12	reach_25_unless_the_read_ends	783	781	28	28	0	0	0
+exact_copies	12	genome_evidence, map-ont	783	781	28	28	0	0	0
+exact_copies	12	genome_evidence, map-hifi	783	781	28	28	0	0	0
+exact_copies	13	present	758	758	29	29	42	3	1
+exact_copies	13	reach_16	758	756	29	29	40	1	1
+exact_copies	13	reach_25	758	750	29	29	0	0	0
+exact_copies	13	reach_25_unless_the_read_ends	758	758	29	29	0	0	0
+exact_copies	13	genome_evidence, map-ont	758	758	29	29	0	0	0
+exact_copies	13	genome_evidence, map-hifi	758	758	29	29	0	0	0
+exact_copies	14	present	791	791	29	29	33	2	1
+exact_copies	14	reach_16	791	787	29	29	0	0	0
+exact_copies	14	reach_25	791	780	29	29	0	0	0
+exact_copies	14	reach_25_unless_the_read_ends	791	791	29	29	0	0	0
+exact_copies	14	genome_evidence, map-ont	791	791	29	29	0	0	0
+exact_copies	14	genome_evidence, map-hifi	791	791	29	29	0	0	0
+exact_copies	15	present	664	661	30	30	3	1	0
+exact_copies	15	reach_16	664	658	30	30	3	1	0
+exact_copies	15	reach_25	664	651	30	30	0	0	0
+exact_copies	15	reach_25_unless_the_read_ends	664	661	30	30	0	0	0
+exact_copies	15	genome_evidence, map-ont	664	661	30	30	0	0	0
+exact_copies	15	genome_evidence, map-hifi	664	661	30	30	0	0	0
+exact_copies	16	present	455	455	22	22	11	2	0
+exact_copies	16	reach_16	455	453	22	22	0	0	0
+exact_copies	16	reach_25	455	449	22	22	0	0	0
+exact_copies	16	reach_25_unless_the_read_ends	455	455	22	22	0	0	0
+exact_copies	16	genome_evidence, map-ont	455	455	22	22	0	0	0
+exact_copies	16	genome_evidence, map-hifi	455	455	22	22	0	0	0
+exact_copies	17	present	697	697	27	27	0	0	0
+exact_copies	17	reach_16	697	695	27	27	0	0	0
+exact_copies	17	reach_25	697	690	27	27	0	0	0
+exact_copies	17	reach_25_unless_the_read_ends	697	697	27	27	0	0	0
+exact_copies	17	genome_evidence, map-ont	697	697	27	27	0	0	0
+exact_copies	17	genome_evidence, map-hifi	697	697	27	27	0	0	0
+exact_copies	18	present	427	427	22	22	0	0	0
+exact_copies	18	reach_16	427	423	22	22	0	0	0
+exact_copies	18	reach_25	427	421	22	22	0	0	0
+exact_copies	18	reach_25_unless_the_read_ends	427	427	22	22	0	0	0
+exact_copies	18	genome_evidence, map-ont	427	427	22	22	0	0	0
+exact_copies	18	genome_evidence, map-hifi	427	427	22	22	0	0	0
+exact_copies	19	present	588	587	23	23	31	1	1
+exact_copies	19	reach_16	588	581	23	23	31	1	1
+exact_copies	19	reach_25	588	576	23	23	0	0	0
+exact_copies	19	reach_25_unless_the_read_ends	588	587	23	23	0	0	0
+exact_copies	19	genome_evidence, map-ont	588	587	23	23	0	0	0
+exact_copies	19	genome_evidence, map-hifi	588	587	23	23	0	0	0
+exact_copies	20	present	866	866	36	36	0	0	0
+exact_copies	20	reach_16	866	865	36	36	0	0	0
+exact_copies	20	reach_25	866	858	36	36	0	0	0
+exact_copies	20	reach_25_unless_the_read_ends	866	866	36	36	0	0	0
+exact_copies	20	genome_evidence, map-ont	866	866	36	36	0	0	0
+exact_copies	20	genome_evidence, map-hifi	866	866	36	36	0	0	0
+exact_copies	total	present	6726	6713	269	268	120	9	3
+exact_copies	total	reach_16	6726	6682	269	268	74	3	2
+exact_copies	total	reach_25	6726	6632	269	268	0	0	0
+exact_copies	total	reach_25_unless_the_read_ends	6726	6713	269	268	0	0	0
+exact_copies	total	genome_evidence, map-ont	6726	6713	269	268	0	0	0
+exact_copies	total	genome_evidence, map-hifi	6726	6713	269	268	0	0	0
+diverged_copies	11	present	1492	1388	49	45	0	0	0
+diverged_copies	11	reach_16	1492	1384	49	45	0	0	0
+diverged_copies	11	reach_25	1492	1379	49	45	0	0	0
+diverged_copies	11	reach_25_unless_the_read_ends	1492	1388	49	45	0	0	0
+diverged_copies	11	genome_evidence, map-ont	1492	1388	49	45	0	0	0
+diverged_copies	11	genome_evidence, map-hifi	1492	1388	49	45	0	0	0
+diverged_copies	12	present	1164	1014	42	37	0	0	0
+diverged_copies	12	reach_16	1164	1010	42	37	0	0	0
+diverged_copies	12	reach_25	1164	1002	42	37	0	0	0
+diverged_copies	12	reach_25_unless_the_read_ends	1164	1014	42	37	0	0	0
+diverged_copies	12	genome_evidence, map-ont	1164	1014	42	37	0	0	0
+diverged_copies	12	genome_evidence, map-hifi	1164	1014	42	37	0	0	0
+diverged_copies	13	present	1294	1226	45	44	42	3	1
+diverged_copies	13	reach_16	1294	1223	45	44	40	1	1
+diverged_copies	13	reach_25	1294	1211	45	44	0	0	0
+diverged_copies	13	reach_25_unless_the_read_ends	1294	1226	45	44	0	0	0
+diverged_copies	13	genome_evidence, map-ont	1294	1226	45	44	0	0	0
+diverged_copies	13	genome_evidence, map-hifi	1294	1226	45	44	0	0	0
+diverged_copies	14	present	1282	1134	44	40	33	2	1
+diverged_copies	14	reach_16	1282	1130	44	40	0	0	0
+diverged_copies	14	reach_25	1282	1121	44	40	0	0	0
+diverged_copies	14	reach_25_unless_the_read_ends	1282	1134	44	40	0	0	0
+diverged_copies	14	genome_evidence, map-ont	1282	1134	44	40	0	0	0
+diverged_copies	14	genome_evidence, map-hifi	1282	1134	44	40	0	0	0
+diverged_copies	15	present	1304	1268	54	54	3	1	0
+diverged_copies	15	reach_16	1304	1264	54	54	3	1	0
+diverged_copies	15	reach_25	1304	1255	54	54	0	0	0
+diverged_copies	15	reach_25_unless_the_read_ends	1304	1268	54	54	0	0	0
+diverged_copies	15	genome_evidence, map-ont	1304	1268	54	54	0	0	0
+diverged_copies	15	genome_evidence, map-hifi	1304	1268	54	54	0	0	0
+diverged_copies	16	present	1216	1154	46	46	11	2	0
+diverged_copies	16	reach_16	1216	1150	46	46	0	0	0
+diverged_copies	16	reach_25	1216	1142	46	46	0	0	0
+diverged_copies	16	reach_25_unless_the_read_ends	1216	1154	46	46	0	0	0
+diverged_copies	16	genome_evidence, map-ont	1216	1154	46	46	0	0	0
+diverged_copies	16	genome_evidence, map-hifi	1216	1154	46	46	0	0	0
+diverged_copies	17	present	1068	1003	40	38	0	0	0
+diverged_copies	17	reach_16	1068	1001	40	38	0	0	0
+diverged_copies	17	reach_25	1068	995	40	38	0	0	0
+diverged_copies	17	reach_25_unless_the_read_ends	1068	1003	40	38	0	0	0
+diverged_copies	17	genome_evidence, map-ont	1068	1003	40	38	0	0	0
+diverged_copies	17	genome_evidence, map-hifi	1068	1003	40	38	0	0	0
+diverged_copies	18	present	1137	1046	46	46	0	0	0
+diverged_copies	18	reach_16	1137	1039	46	46	0	0	0
+diverged_copies	18	reach_25	1137	1032	46	46	0	0	0
+diverged_copies	18	reach_25_unless_the_read_ends	1137	1046	46	46	0	0	0
+diverged_copies	18	genome_evidence, map-ont	1137	1046	46	46	0	0	0
+diverged_copies	18	genome_evidence, map-hifi	1137	1046	46	46	0	0	0
+diverged_copies	19	present	951	929	35	34	31	1	1
+diverged_copies	19	reach_16	951	920	35	34	31	1	1
+diverged_copies	19	reach_25	951	914	35	34	0	0	0
+diverged_copies	19	reach_25_unless_the_read_ends	951	929	35	34	0	0	0
+diverged_copies	19	genome_evidence, map-ont	951	929	35	34	0	0	0
+diverged_copies	19	genome_evidence, map-hifi	951	929	35	34	0	0	0
+diverged_copies	20	present	1313	1242	54	51	0	0	0
+diverged_copies	20	reach_16	1313	1238	54	51	0	0	0
+diverged_copies	20	reach_25	1313	1228	54	51	0	0	0
+diverged_copies	20	reach_25_unless_the_read_ends	1313	1241	54	51	0	0	0
+diverged_copies	20	genome_evidence, map-ont	1313	1242	54	51	0	0	0
+diverged_copies	20	genome_evidence, map-hifi	1313	1242	54	51	0	0	0
+diverged_copies	total	present	12221	11404	455	435	120	9	3
+diverged_copies	total	reach_16	12221	11359	455	435	74	3	2
+diverged_copies	total	reach_25	12221	11279	455	435	0	0	0
+diverged_copies	total	reach_25_unless_the_read_ends	12221	11403	455	435	0	0	0
+diverged_copies	total	genome_evidence, map-ont	12221	11404	455	435	0	0	0
+diverged_copies	total	genome_evidence, map-hifi	12221	11404	455	435	0	0	0

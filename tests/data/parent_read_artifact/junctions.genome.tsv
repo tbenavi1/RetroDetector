@@ -1,0 +1,5 @@
+gene_id	transcript_id	junction_index	junction_position	contig	strand	intron_start	intron_end	intron_length	left_exon_length	right_exon_length
+gene017	tx017	1	167	chr3	+	55742	57239	1498	167	382
+gene017	tx017	2	549	chr3	+	57622	59076	1455	382	126
+gene017	tx017	3	675	chr3	+	59203	60604	1402	126	144
+gene017	tx017	4	819	chr3	+	60749	61805	1057	144	204

@@ -241,13 +241,17 @@ A *supporting read* is a read the stage reports for a junction.
   not align reads that match the transcript at about 80% of aligned bases to
   the transcript at all, and such reads may come from old, diverged copies
   (see :doc:`parameters`). The workflow therefore maps to the transcripts
-  with ``map-ont``, and the defect remains to be fixed in the junction rule.
+  with ``map-ont``. The junction rule is left as it is, and the reads are
+  told apart by their alignments to the genome (:doc:`genome_evidence`).
 
   For seed 14, every one of the 33 reads contains the exon end at the parent
   gene with its intron, on the haplotype the read came from. The other seeds
   were not checked read by read. The 23 reads of ``tx017`` are saved with
-  their alignments in ``tests/data/parent_read_artifact``, and a test on them
-  is marked as a known defect until the rule is tightened.
+  their alignments to the transcript and to the genome in
+  ``tests/data/parent_read_artifact``. ``genome-evidence`` puts all 23 in the
+  category ``parent_with_intron``, and the junction is no longer called. The
+  test of the original workflow script on the same reads stays marked as a
+  known defect, since that script is kept as it was.
 
 What a stricter preset costs
 ----------------------------

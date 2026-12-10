@@ -538,7 +538,8 @@ DEFAULTS = {
     "max_gap": 10,
     "max_shift": 10,
     "min_flank_identity": 0.6,
-    "short_exon": 20,
+    "short_exon": 22,
+    "short_terminal_exon": 20,
 }
 
 
@@ -1060,8 +1061,10 @@ def around_an_exon(length: int, reverse: bool, kind: str) -> list[dict]:
 
 
 @pytest.mark.parametrize("reverse", [False, True])
-@pytest.mark.parametrize(("length", "short"), [(19, True), (20, False), (21, False)])
-def test_a_junction_next_to_an_exon_of_fewer_than_20_bases_is_set_aside(length, short, reverse):
+@pytest.mark.parametrize(("length", "short"), [(21, True), (22, False), (23, False)])
+def test_a_junction_next_to_an_internal_exon_of_fewer_than_22_bases_is_set_aside(
+    length, short, reverse
+):
     expected = {
         "gene": ("intron_like", "intron_like"),
         "copy": ("no_intron", "no_intron"),
@@ -1121,11 +1124,81 @@ def test_a_short_first_or_last_exon_is_a_terminal_one(reverse):
     assert (second["left_exon_short"], second["right_exon_short"]) == ("internal", "no")
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(("length", "short"), [(19, True), (20, False), (21, False)])
+def test_a_terminal_exon_is_short_below_20_bases(length, short, reverse):
+    # exons of ``length``, 60, and 60 bases, then of 60, 60, and ``length``: an exon of 20
+    # or 21 bases at an end of the transcript sets nothing aside, where the same exon
+    # between two others would
+    wanted = "short_adjacent_exon" if short else "."
+    kind = "terminal" if short else "no"
+    junctions = [junction(length, 500, 1), junction(length + 60, 300, 2)]
+    first, second = rows_for(f"{length + 120}=", 1001, reverse, junctions)
+    assert (first["left_exon_short"], first["right_exon_short"]) == (kind, "no")
+    assert (first["set_aside"], second["set_aside"]) == (wanted, ".")
+    junctions = [junction(60, 500, 1), junction(120, 300, 2)]
+    first, second = rows_for(f"{length + 120}=", 1001, reverse, junctions)
+    assert (second["left_exon_short"], second["right_exon_short"]) == ("no", kind)
+    assert (first["set_aside"], second["set_aside"]) == (".", wanted)
+    # a transcript of two exons has two terminal exons and no internal one
+    (row,) = rows_for(f"{length + 21}=", 1001, reverse, [junction(length, 500, 1)])
+    assert (row["left_exon_short"], row["right_exon_short"]) == (kind, "no")
+    assert row["set_aside"] == wanted
+
+
+def test_each_exon_of_a_junction_is_asked_by_its_own_kind():
+    # exons of 21, 21, and 60 bases. The first is terminal and not short at 21. The
+    # second is internal and short at 21, which sets both of its junctions aside.
+    first, second = rows_for("102=", 1001, False, [junction(21, 500, 1), junction(42, 300, 2)])
+    assert (first["left_exon_short"], first["right_exon_short"]) == ("no", "internal")
+    assert (second["left_exon_short"], second["right_exon_short"]) == ("internal", "no")
+    assert (first["set_aside"], second["set_aside"]) == ("short_adjacent_exon",) * 2
+    # exons of 60, 21, and 21: the last one is terminal, and the middle one decides
+    first, second = rows_for("102=", 1001, False, [junction(60, 500, 1), junction(81, 300, 2)])
+    assert (second["left_exon_short"], second["right_exon_short"]) == ("internal", "no")
+    assert (first["set_aside"], second["set_aside"]) == ("short_adjacent_exon",) * 2
+
+
 def test_the_length_that_counts_as_short_is_an_option():
     junctions = [junction(60, 500, 1), junction(81, 300, 2)]
     for short_exon, wanted in ((20, "."), (21, "."), (22, "short_adjacent_exon"), (0, ".")):
         rows = rows_for("141=", 1001, False, junctions, short_exon=short_exon)
         assert {row["set_aside"] for row in rows} == {wanted}, short_exon
+    # the length for a terminal exon is an option of its own: exons of 21, 60, and 60
+    junctions = [junction(21, 500, 1), junction(81, 300, 2)]
+    for terminal, wanted in ((20, "."), (21, "."), (22, "short_adjacent_exon"), (0, ".")):
+        first, second = rows_for("141=", 1001, False, junctions, short_terminal_exon=terminal)
+        assert (first["set_aside"], second["set_aside"]) == (wanted, "."), terminal
+
+
+@pytest.mark.parametrize(
+    ("short_exon", "terminal"), [(22, 20), (30, 20), (20, 20), (15, 15), (1, 1), (0, 0)]
+)
+def test_options_that_name_one_length_are_read_as_runs_004_and_005_were_made(short_exon, terminal):
+    # a run from before the two kinds were told apart has no length for a terminal exon
+    old = SimpleNamespace(short_exon=short_exon)
+    assert assembly_junctions.short_limits(old) == (short_exon, terminal)
+    assert assembly_junctions.short_limits(
+        SimpleNamespace(short_exon=short_exon, short_terminal_exon=None)
+    ) == (short_exon, terminal)
+    # and a length that is given is taken as given, also above the one for an internal exon
+    given = SimpleNamespace(short_exon=short_exon, short_terminal_exon=25)
+    assert assembly_junctions.short_limits(given) == (short_exon, 25)
+
+
+def test_with_20_for_every_exon_the_rule_is_the_one_of_run_005():
+    # exons of 60, 20, and 60 bases, and of 20, 60, and 60: with --short-exon 20 neither
+    # sets anything aside, and an exon of 19 bases does in both places
+    old = {key: value for key, value in DEFAULTS.items() if key != "short_terminal_exon"}
+    for length, wanted in ((20, "."), (21, "."), (19, "short_adjacent_exon")):
+        options = SimpleNamespace(**{**old, "short_exon": 20})
+        for junctions in (
+            [junction(60, 500, 1), junction(60 + length, 300, 2)],
+            [junction(length, 500, 1), junction(60 + length, 300, 2)],
+        ):
+            stretches, total = assembly_junctions.segments(f"{120 + length}=", 1001, False)
+            rows = assembly_junctions.junction_rows(stretches, total, junctions, options)[0]
+            assert rows[0]["set_aside"] == wanted, (length, junctions)
     # with 0 nothing is set aside, however short the exon
     rows = rows_for("121=", 1001, False, [junction(60, 500, 1), junction(61, 300, 2)], short_exon=0)
     assert [row["set_aside"] for row in rows] == [".", "."]
@@ -1226,7 +1299,7 @@ def test_the_three_outputs_count_with_and_without_what_is_set_aside(tmp_path, ne
     # the exon before it is short, so it is set aside whatever the last exon is
     assert summary_of(tmp_path)["junctions_set_aside_unknown"] == 0
     summary = json.loads((tmp_path / "out.summary.json").read_text())
-    assert summary["short_exon"] == 20
+    assert (summary["short_exon"], summary["short_terminal_exon"]) == (22, 20)
     assert (summary["junctions"], summary["junctions_set_aside"]) == (5, 4)
     assert (summary["rows"], summary["rows_set_aside"]) == (6, 4)
     assert summary["rows_by_state"] == {"intron_like": 1, "no_intron": 4, "other_gap": 1}
@@ -1252,6 +1325,29 @@ def test_alignments_of_other_transcripts_than_the_table_was_written_for_are_refu
     assert done.returncode == 0, done.stderr
     done = run_script(tmp_path, table, sam_record("t", 0, 9001, "192="), "--short-exon", "-1")
     assert done.returncode != 0 and "--short-exon" in done.stderr
+    done = run_script(
+        tmp_path, table, sam_record("t", 0, 9001, "192="), "--short-terminal-exon", "-1"
+    )
+    assert done.returncode != 0 and "--short-terminal-exon" in done.stderr
+
+
+@pytest.mark.parametrize(
+    ("given", "wanted"),
+    [
+        ((), (22, 20)),
+        (("--short-exon", "20"), (20, 20)),
+        (("--short-exon", "30"), (30, 20)),
+        (("--short-exon", "0"), (0, 0)),
+        (("--short-terminal-exon", "25"), (22, 25)),
+        (("--short-exon", "0", "--short-terminal-exon", "12"), (0, 12)),
+    ],
+)
+def test_the_summary_names_both_lengths_as_they_were_used(tmp_path, given, wanted):
+    table = with_exon_lengths(SHORT_EXON, EXON_LENGTHS)
+    done = run_script(tmp_path, table, sam_record("t", 0, 9001, "192="), *given)
+    assert done.returncode == 0, done.stderr
+    summary = json.loads((tmp_path / "out.summary.json").read_text())
+    assert (summary["short_exon"], summary["short_terminal_exon"]) == wanted
 
 
 def per_junction_row(tmp_path) -> dict[str, str]:

@@ -1430,7 +1430,9 @@ def test_the_records_say_which_requirement_kept_a_row_from_being_written(tmp_pat
     assert (outside["alignment_start"], outside["alignment_end"]) == ("2450", "2549")
     summary = json.loads((tmp_path / "out.original.json").read_text())
     assert (summary["records"], summary["places"], summary["junctions"]) == (11, 9, 9)
-    assert summary["settings"] == RULES
+    # the summary of the rows names one length, as a run before the two kinds of exon
+    # were told apart does, and the step reads it with that length for every exon
+    assert summary["settings"] == {**RULES, "short_terminal_exon": 20}
     assert summary["junctions_by_original"]["flank_identity"] == 2
     assert summary["places_by_the_junction_that_came_furthest"] == {
         "row_between_the_flanks": 0,

@@ -77,19 +77,28 @@ then the row with the better weaker flank, then the one of the longer alignment.
     as long as both introns together. The first of the two looks like a junction that
     has lost its intron, and it is none.
 
-    So a junction with an exon of fewer than ``--short-exon`` bases (20 by default) on
-    either side is set aside. Its row is written as for any other junction, with the
-    state that the alignment shows, and ``set_aside`` is ``short_adjacent_exon``. On
-    all other rows it is a dot. ``left_exon_short`` and ``right_exon_short`` say which
-    exon it is: ``no``, ``internal`` for an exon with a junction on both sides, or
-    ``terminal`` for the first or last exon of the transcript. Left and right are in
-    transcript order, as everywhere, so the columns do not depend on the strand.
+    So a junction next to a short exon is set aside. Each of its two exons is asked by
+    its kind: an ``internal`` exon, with a junction on both sides, is short below
+    ``--short-exon`` bases (22 by default), and a ``terminal`` exon, the first or last
+    one of its transcript, below ``--short-terminal-exon`` bases (20 by default). The
+    row is written as for any other junction, with the state that the alignment shows,
+    and ``set_aside`` is ``short_adjacent_exon``. On all other rows it is a dot.
+    ``left_exon_short`` and ``right_exon_short`` say which exon it is: ``no``,
+    ``internal``, or ``terminal``. Left and right are in transcript order, as
+    everywhere, so the columns do not depend on the strand.
+
+    The two lengths come from the control of run 005 on the fly annotation, where the
+    junctions next to an internal exon of 20 or 21 bases were wrong 28 times in 228 and
+    those next to a terminal exon of that length never in 90 (``README.md``). When only
+    ``--short-exon`` is given, the length for a terminal exon is the smaller of that
+    and 20. So ``--short-exon 20`` is the rule of runs 004 and 005, with 20 for every
+    exon, and ``--short-exon 0`` sets nothing aside.
 
     Whether a junction is set aside depends on the annotation alone: on the lengths of
     its two exons, and on nothing that an alignment shows. It is therefore the same
     junction in every assembly, and the same whether the row is right or wrong. A row
     that is set aside is not evidence for a copy and not evidence against one. A copy
-    is still found through its other junctions. ``--short-exon 0`` sets nothing aside.
+    is still found through its other junctions.
 
 *gap*
     The assembly bases between the last aligned transcript base before the junction
@@ -170,6 +179,10 @@ from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 
 CIGAR = re.compile(r"(\d+)([MIDNSHP=X])")
+# The lengths below which an exon counts as short, for an exon with a junction on both
+# sides and for the first or last exon of a transcript (run 005, README.md).
+SHORT_EXON = 22
+SHORT_TERMINAL_EXON = 20
 COLUMNS = (
     "gene_id",
     "transcript_id",
@@ -378,6 +391,19 @@ def flank_within_one_place(breaks: list[dict], low: int, high: int, before: int,
     return low, high
 
 
+def short_limits(options) -> tuple[int, int]:
+    """The lengths below which an internal and a terminal exon count as short.
+
+    Options that name no length for a terminal exon, as those of a run from before the
+    two were told apart, get the smaller of ``short_exon`` and the default for one. A
+    run with ``--short-exon 20`` is then read with 20 for every exon, as it was made.
+    """
+    terminal = getattr(options, "short_terminal_exon", None)
+    if terminal is None:
+        terminal = min(options.short_exon, SHORT_TERMINAL_EXON)
+    return options.short_exon, terminal
+
+
 def short_exons(left: int | None, right: int | None, first: bool, last: bool, options) -> dict:
     """The three columns that say whether a junction lies next to a short exon.
 
@@ -387,12 +413,15 @@ def short_exons(left: int | None, right: int | None, first: bool, last: bool, op
     the exon before it, or after it, an end of the transcript.
     """
 
+    internal_limit, terminal_limit = short_limits(options)
+
     def kind(length: int | None, terminal: bool) -> str:
+        limit = terminal_limit if terminal else internal_limit
         if length is None:
             # an exon has at least one base, so with a limit of 0 or 1 none is short,
             # and that is known without its length
-            return "no" if options.short_exon <= 1 else "."
-        if length >= options.short_exon:
+            return "no" if limit <= 1 else "."
+        if length >= limit:
             return "no"
         return "terminal" if terminal else "internal"
 
@@ -643,8 +672,14 @@ def main() -> int:
     parser.add_argument(
         "--short-exon",
         type=int,
-        default=20,
-        help="a junction next to an exon of fewer bases than this is set aside",
+        default=SHORT_EXON,
+        help="a junction next to an internal exon of fewer bases than this is set aside",
+    )
+    parser.add_argument(
+        "--short-terminal-exon",
+        type=int,
+        help="the same for the first and the last exon of a transcript "
+        f"(default: {SHORT_TERMINAL_EXON}, or --short-exon when that is smaller)",
     )
     parser.add_argument(
         "--annotated-assembly",
@@ -656,8 +691,9 @@ def main() -> int:
         parser.error("need 1 <= --min-aligned <= --flank, and --max-gap of 0 or more")
     if options.max_shift < 0 or not 0 <= options.min_flank_identity <= 1:
         parser.error("need --max-shift of 0 or more, and --min-flank-identity from 0 to 1")
-    if options.short_exon < 0:
-        parser.error("need --short-exon of 0 or more")
+    if options.short_exon < 0 or (options.short_terminal_exon or 0) < 0:
+        parser.error("need --short-exon and --short-terminal-exon of 0 or more")
+    options.short_terminal_exon = short_limits(options)[1]
     junctions = read_junctions(options.junctions)
     annotated = {
         (transcript_id, row["junction_index"]): row
@@ -854,6 +890,7 @@ def main() -> int:
         "max_shift": options.max_shift,
         "min_flank_identity": options.min_flank_identity,
         "short_exon": options.short_exon,
+        "short_terminal_exon": options.short_terminal_exon,
         "annotated_assembly": options.annotated_assembly,
         "transcripts_in_the_junction_table": len(junctions),
         **{name: counts[name] for name in sorted(counts)},

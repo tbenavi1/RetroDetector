@@ -1,6 +1,6 @@
 # Truth sets
 
-Scripts for building truth tables without reads. Status: developed and tested on simulated genomes only. Nothing here has been run on a real assembly yet.
+Scripts for building truth tables without reads. Status: developed on simulated genomes, and run on four fly assemblies in runs 004 and 005 (`docs/dev/run-reports/`). No truth table is frozen yet.
 
 The design of the first truth set, with the changes of the review agent's review, is in [`DESIGN.md`](DESIGN.md). Rhyker confirmed it on 8 December 2026.
 
@@ -29,7 +29,7 @@ A retrocopy shows up as an alignment whose junctions are all `no_intron`. The pa
 
 An aligner cannot place an exon of a few bases by itself. At the gene itself it often lays the bases beside a neighboring exon, and one junction of the short exon then shows no gap, as if the gene had lost an intron. In run 004 this was 530 of the 651 junctions that did not come out right on the annotated assembly.
 
-A junction with an exon of fewer than `--short-exon` bases (20) on either side is therefore **set aside**. Nothing is removed:
+A junction next to a short exon is therefore **set aside**. Each of its two exons is asked by its kind. An internal exon, with a junction on both sides, is short below `--short-exon` bases (22). A terminal exon, the first or last of its transcript, is short below `--short-terminal-exon` bases (20). Nothing is removed:
 
 - Its rows are written with the state that the alignment shows, and `set_aside` is `short_adjacent_exon`. `left_exon_short` and `right_exon_short` say which exon is short, and whether it is `internal` or `terminal` (the first or last exon of the transcript).
 - The counts of an alignment, the table per junction, and the summary give every number for all rows and again for the rows that are not set aside.
@@ -37,7 +37,20 @@ A junction with an exon of fewer than `--short-exon` bases (20) on either side i
 
 Whether a junction is set aside follows from the annotation alone. It is the same junction in every assembly, and it does not depend on whether a row is right. A copy of a gene with a short exon is found through its other junctions. A copy of a gene whose every junction lies at a short exon cannot be told from the error, and is not counted.
 
-The length of 20 is provisional. On one constructed design the outcome moved with the length of the exon between about 16 and 28 bases, and with the bases at the ends of the introns (`docs/dev/benchmarks/short_exons/by_length.tsv`, 40 genomes a line, in random sequence). The numbers of junctions and of wrong ones on a real annotation, by exon length, are still to be counted.
+**Where the two lengths come from.** Runs 004 and 005 used 20 bases for every exon. Run 005 then counted the control on the fly annotation by exon length (`docs/dev/run-reports/005/control/`). Among the junctions whose shorter exon has 20 or 21 bases, those at an internal exon were not right 28 times in 228, and those at a terminal exon never in 90. At 22 and 23 bases, 2 of 123 were not right. `docs/dev/benchmarks/short_exon_rules.py` counts a rule as this script applies it, with each exon asked by its kind, from the tables of run 005 (`docs/dev/benchmarks/short_exon_rules/`, with the checksums of its inputs). With `-k 11 -w 3`:
+
+| Internal, terminal | Set aside | Of them not right | Still counted, not right | Still counted, any row without the intron at the gene |
+|---|---|---|---|---|
+| 20, 20 (runs 004 and 005) | 664 | 530 | 121 | 35 |
+| 22, 22 | 982 | 558 | 93 | 23 |
+| 22, 20 (the rule now) | 892 | 558 | 93 | 23 |
+| 24, 20 | 969 | 560 | 91 | 23 |
+
+With `-k 13 -w 5` the same rules set aside the same junctions and leave 109, 81, 81, and 79 that are not right. So 22 and 20 leaves what 22 for every exon leaves, and keeps 90 junctions that were all right. The review agent recommended this rule on 10 December 2026, and Rhyker decided it the same day.
+
+What this is, and no more: one annotation on one reference with one aligner, and both seed settings share that reference. The rule was chosen from this control and from nothing else. The Bai et al. panel had no part in it. On a constructed design the outcome moved with the length of the exon between about 16 and 28 bases, and with the bases at the ends of the introns (`docs/dev/benchmarks/short_exons/by_length.tsv`, 40 genomes a line, in random sequence), so another annotation or another aligner may need other lengths. Both are options, and the two exon lengths are on every row, so another rule needs no new alignment.
+
+When only `--short-exon` is given, the length for a terminal exon is the smaller of that and 20. `--short-exon 20` is therefore the rule of runs 004 and 005, and `--short-exon 0` sets nothing aside. The summary names both lengths as they were used.
 
 Use a junction table of the current `prepare-annotation`, which holds the two exon lengths. With an older table the script takes the length of a transcript from its SAM records, and a junction whose last exon it cannot measure is `unknown` in `set_aside` and counted apart.
 
@@ -167,7 +180,9 @@ sha256sum -c SHA256SUMS
 - `not_assessable` is a limit of the evidence, and it is reported apart from a biological negative. That holds for the entries without a spanned junction (1, 24, 26, 29, 55, 57, 58, 77), those without an alignment at the retrogene (37, 43, 45, 49, 73), entry 42 with an alignment off target, entry 53 without its control, and the published pairs that are not reproduced (48, 51, 62, 88), with entry 51 at a coverage of 0.6882 against 0.70.
 - Entry 31 stays `ambiguous` for its placement. That says the place is not unique. It says nothing about the history of the two genes.
 
-**What has not happened yet.** The panel has been compared with no result of this project: not with a table of run 004 or 005, and not with a call. Before the one comparison, the settings of the detector and the rule for matching an entry to a place are frozen (`DESIGN.md`). A fixed script then compares the two, once. The panel stays out of the choice of mapping settings and of the length below which an exon counts as short.
+**What has not happened yet.** The panel has been compared with no result of this project: not with a table of run 004 or 005, and not with a call. Before the one comparison, the settings of the detector and the rule for matching an entry to a place are frozen (`DESIGN.md`). A fixed script then compares the two. The lengths below which an exon counts as short were chosen without the panel.
+
+**How the panel may be used (Rhyker, 10 December 2026).** The detector may be scored on the panel while it is being developed, and what the score shows may be fixed. A number from the panel is then a number on data the tool was developed with, and a report or manuscript says so wherever it gives one. An accuracy that is claimed as held out needs other data. This is narrower than the third decision of 8 December in `DESIGN.md`, which kept the panel out of every choice, and the review agent has not weighed in on it yet.
 
 **If the protocol is revised,** the revision is a named second protocol and a second curation in a folder of its own. No outcome in this folder is edited, and the protocol file keeps its bytes, with its header that still reads "draft". The review agent's proposals for a version two, none of them applied here:
 
@@ -179,4 +194,5 @@ sha256sum -c SHA256SUMS
 
 - The three linked tables of the design (junction, locus allele, and evidence) for more than two assemblies, with one ID for a locus across assemblies.
 - An independent search of the joined exon ends, as a check on this one.
-- The first run on real assemblies. Its specification is `docs/dev/run-specs/004-truth-scripts-on-fly-assemblies.md`.
+- The places of the fly assemblies again, with the rule of 22 and 20 bases, from the alignments of run 004.
+- The rule for matching an entry of the Bai et al. panel to a place, and the comparison of the two.

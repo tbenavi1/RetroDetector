@@ -37,7 +37,15 @@ line-length = 100
 target-version = "py310"
 # The legacy workflow scripts and the first regression tests predate these checks.
 # They are replaced stage by stage as logic moves into the package.
-extend-exclude = ["workflow", "docs", "tests/test_evidence.py"]
+extend-exclude = [
+    "workflow",
+    "docs",
+    "tests/test_evidence.py",
+    # The frozen curation of the Bai et al. panel is kept byte for byte, its scripts too.
+    # Named apart from "docs" so that it is also skipped when a folder above it is given
+    # to ruff by name, as in "ruff format docs/dev/truth-sets".
+    "docs/dev/truth-sets/bai-panel-curation",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]

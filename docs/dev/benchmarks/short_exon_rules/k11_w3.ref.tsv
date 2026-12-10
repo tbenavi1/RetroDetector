@@ -1,0 +1,9 @@
+# made by docs/dev/benchmarks/short_exon_rules.py
+# k11_w3.ref.per_junction.tsv	sha256 68c58643b0b9e811b3a672e57483b7063301ae794b082d94e7b41b6271c51777
+# k11_w3.ref.control.tsv	sha256 8e2e5ce8bc58838325fd9df5880ecb88b9e085e101553af818894692088eb835
+# k11_w3.ref.junctions.tsv	sha256 c415f05c3b88f7d251cc05ccad16d3f4559b216d7f27373f5cccd7a780af3496
+short_exon	short_terminal_exon	junctions	uninformative	set_aside_unknown	set_aside_junctions	set_aside_not_right	set_aside_no_intron_at_gene	set_aside_any_no_intron_at_gene	counted_junctions	counted_not_right	counted_no_intron_at_gene	counted_any_no_intron_at_gene
+20	20	154743	0	0	664	530	117	117	154079	121	22	35
+22	22	154743	0	0	982	558	129	129	153761	93	10	23
+22	20	154743	0	0	892	558	129	129	153851	93	10	23
+24	20	154743	0	0	969	560	129	129	153774	91	10	23

@@ -247,3 +247,21 @@ def test_no_step_goes_on_to_the_panel_after_a_control_that_failed():
     assert "go on" not in TEXT.split("### C.")[1].split("### D.")[0].replace("do not go on", "")
     # the genome evidence stage is not scored in this run
     assert "run006" not in "\n".join(lines)
+
+
+def test_the_record_before_the_comparison_lists_every_table_that_is_compared():
+    lines = commands()
+    (listed,) = [line for line in lines if "logs/compared.sha256" in line]
+    read = set()
+    for line in lines:
+        if "bai_panel_match.py" not in line or "sha256sum" in line:
+            continue
+        mode, *words = line.split("bai_panel_match.py", 1)[1].split()
+        # the last word that is not an option or its value is the prefix of the output
+        paths = [word.split("=")[-1] for word in words if not word.startswith("--")]
+        prefix = next(word for word in paths if word.startswith("panel/"))
+        read.update(word for word in paths if word != prefix)
+    assert len(read) == 6 + 1 + 2 + 1, read
+    for path in read:
+        for setting in ("k11_w3", "k13_w5") if "$setting" in path else ("",):
+            assert path.replace("$setting", setting) in listed.split(), path

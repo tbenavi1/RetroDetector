@@ -36,11 +36,12 @@ For each junction the panel gives two places.
 A result is matched to the panel **by coordinates on Release 6 only**.
 
 - A junction of an annotation is the panel's junction when its intron has the same contig, first base, and last base. The transcript and its name play no part. The panel names RefSeq transcripts (`NM_…`), the truth method uses the same GTF, and the legacy tables of run 001 name the same introns under other transcript identifiers. All of them carry the place of the intron.
-- Several transcripts can share an intron. All junctions with that intron are taken together.
+- Several transcripts can share an intron. All junctions with that intron are taken together, with one limit for the truth method (next point).
+- **For the truth method, the junction must belong to the curated parent gene.** Two genes can have the same intron. A row of a transcript of another gene is not the parent's junction found, so only transcripts whose gene is the panel's parent gene are eligible and contribute rows. Every isoform of the parent that has the intron qualifies. Rows of other genes with the same intron are shown as a diagnostic and count for nothing.
 - The junction table must give `contig`, `intron_start`, and `intron_end`, and the script stops when `intron_length` is not `intron_end - intron_start + 1`, since the positions would then mean something else.
 - An intron of the panel that the junction table does not hold is reported as such (`intron_not_in_the_junction_table`) and is never counted as a miss of the method.
 
-The one name that is compared is the gene identifier of the parent in the places table of the truth method (`Dmel_CG…`). It comes from the same GTF as the panel. As a check on that, the script reports for every matched intron whether the junction table gives it to the gene that the panel names.
+The one name that is compared is the gene identifier of the parent (`Dmel_CG…`), in the junction table and in the places table of the truth method. Both come from the same GTF as the panel. The tables of the detector and of the legacy workflow name genes otherwise (`CG…`), so `support` and `calls` go by places alone and show the gene names without asking for them.
 
 ## The three comparisons
 
@@ -54,7 +55,7 @@ Inputs: the rows and the table per junction of `assembly_junctions.py` for `ref`
 - A row has the junction after the base `min(left_position, right_position)`. When something lies between its two sides, it has two such bases, one on either side.
 - The distance of a row from the panel's junction is 0 when one of those bases is among the bases that the panel allows, and otherwise the number of bases to the nearest one.
 - **A row lies at the junction when the distance is 10 bases or less.** This is the one tolerance of the rule. It is a design choice, fixed beforehand, for how far an aligner may place a junction from where a protein alignment projected it. It was not measured, and nothing calibrates it. The script also counts how many matches are exact and how many lie within 3 bases, among the junctions that are eligible, so that the effect of the tolerance can be read off without changing it.
-- A junction is **eligible** when the junction table holds its intron, it is not set aside for a short exon, and it is informative.
+- A junction is **eligible** when the junction table holds its intron in a transcript of the parent gene, it is not set aside for a short exon, and it is informative.
 
 | Result for a junction | Meaning |
 |---|---|
@@ -64,18 +65,21 @@ Inputs: the rows and the table per junction of `assembly_junctions.py` for `ref`
 | `row_in_another_state` | Rows lie at the junction, and none is `no_intron`. |
 | `row_elsewhere_in_the_retrogene` | A row of the junction lies in the retrogene, more than 10 bases from where the panel has it. |
 | `no_row` | No row of the junction in the retrogene. |
+| `intron_only_under_another_gene` | The annotation has that intron only in transcripts of another gene than the panel's parent. Not eligible, and not a miss. |
 | `intron_not_in_the_junction_table` | The annotation has no junction with that intron. |
+
+Each junction also says how many joined rows of other genes with the same intron lie there (`joined_rows_of_other_genes`), and the summary counts the junctions that are not found while such a row is there (`joined_only_in_a_row_of_another_gene`).
 
 **The two junctions over a longer stretch** (36.2 and 86.2) are never `joined`, and they are in no count of junctions found. They get one of four results, from rows on the strand of the retrogene.
 
 | Result | Meaning |
 |---|---|
-| `gap_between_the_ends_of_the_stretch` | A row has the stretch between its two sides, each within 10 bases of an end. It agrees with the panel that something lies between the two exons there. |
-| `joined_at_an_end_of_the_stretch` | A `no_intron` row within 10 bases of one end. |
-| `joined_inside_the_stretch` | A `no_intron` row inside the stretch, further from both ends. |
+| `gap_between_the_ends_of_the_stretch` | A row that is not `no_intron` has the stretch between its two sides, each within 10 bases of an end. It agrees with the panel that something lies between the two exons there. |
+| `joined_at_an_end_of_the_stretch` | A `no_intron` row with one of its two junction bases within 10 bases of one end. Both bases are asked of both ends. |
+| `joined_inside_the_stretch` | A `no_intron` row inside the stretch, with both bases further from both ends. |
 | `nothing_at_the_stretch` | None of these. |
 
-**For each entry**, `found_by_a_junction` is `yes` when at least one junction that the panel shows as a retrocopy is `joined`. It is `no` when none is and at least one of them is eligible. It is a dot when none is eligible, which is not a miss. **This is the stronger of the two measures:** it asks for the intron of the curated junction, the strand of the retrogene, and a joined row where the panel projects the junction. Any transcript of the parent that shares the intron qualifies, so an equivalent isoform is not penalized.
+**For each entry**, `found_by_a_junction` is `yes` when at least one junction that the panel shows as a retrocopy is `joined`. It is `no` when none is and at least one of them is eligible. It is a dot when none is eligible, which is not a miss. **This is the stronger of the two measures:** it asks for the intron of the curated junction in a transcript of the curated parent gene, the strand of the retrogene, and a joined row where the panel projects the junction. Any transcript of the parent that shares the intron qualifies, so an equivalent isoform is not penalized.
 
 **Places, a second and weaker measure.** `place_at_the_retrogene` asks the places table: does a place that counts overlap the span of the retrogene on its contig? It says that the method has a copy of the parent gene at the locus. It does not say that the curated junction was found.
 
@@ -164,3 +168,9 @@ The review agent ran the first draft on invented rows only and asked for these c
 - The junction measure is the stronger claim and the place measure the weaker one, as the review advised. The parent gene stays the key of the place measure.
 - A negative of the detector is reported as observed, without a claim about the genotype of the sample.
 - The freeze record was added.
+
+A second review, again with invented rows only, asked for three more.
+
+- A row of another gene with the same intron scored as the parent's junction found. Only transcripts of the curated parent gene are now eligible, and rows of other genes are a diagnostic.
+- At a longer stretch, only the lower of a joined row's two junction bases was asked of the ends. Both are now asked of both ends, and a `no_intron` row is never a gap between the ends.
+- The record before the comparison in run 007 now lists the six tables of what the other assemblies hold.

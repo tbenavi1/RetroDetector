@@ -271,7 +271,11 @@ git -C $C rev-parse HEAD | tee logs/commit.txt
 sha256sum $T/bai_panel_match.py $T/bai-panel-matching.md $T/bai-panel-curation/SHA256SUMS | tee logs/rule.sha256
 sha256sum rows/k11_w3.ref.junctions.tsv rows/k13_w5.ref.junctions.tsv \
     rows/k11_w3.ref.per_junction.tsv rows/k13_w5.ref.per_junction.tsv \
-    places/k11_w3.ref.places.tsv places/k13_w5.ref.places.tsv $J $SUPPORT3 $J3 $FINAL1 \
+    places/k11_w3.ref.places.tsv places/k13_w5.ref.places.tsv \
+    alleles/k11_w3/ref.at_iso1.alleles.tsv alleles/k11_w3/ref.at_a4.alleles.tsv \
+    alleles/k11_w3/ref.at_a4old.alleles.tsv alleles/k13_w5/ref.at_iso1.alleles.tsv \
+    alleles/k13_w5/ref.at_a4.alleles.tsv alleles/k13_w5/ref.at_a4old.alleles.tsv \
+    $J $SUPPORT3 $J3 $FINAL1 \
     | tee logs/compared.sha256
 ```
 
@@ -304,7 +308,7 @@ The panel is on Release 6, so the rows and places are those of `ref`. Put both `
 - `place_at_the_retrogene`: the four results. This is the secondary measure: a copy of the parent gene at the locus, which is less than the curated junction found.
 - for the entries with a place of the parent, `state_in_iso1`, `state_in_a4`, and `state_in_a4old`, as counted
 
-And for the 185 junctions that the panel shows as a retrocopy: how many are eligible, how many of those are `joined`, exactly, within 3 bases, and within 10, how many are `joined_on_the_other_strand`, how many are in each other result, how many are set aside, and `introns_that_the_junction_table_gives_to_another_gene`. That last number should be 0, since the panel and this run use the same annotation. If it is not, list the junctions. Report `other_junctions` as it is. It holds the results for the two junctions over a longer stretch, 36.2 and 86.2, which are never counted as found.
+And for the 185 junctions that the panel shows as a retrocopy: how many are eligible, how many of those are `joined`, exactly, within 3 bases, and within 10, how many are `joined_on_the_other_strand`, how many are in each other result, how many are set aside, and how many are `intron_only_under_another_gene`. That last number should be 0, since the panel and this run use the same annotation. If it is not, list the junctions. Only transcripts of the curated parent gene can make a junction found. Report `introns_that_another_gene_has_as_well` and `joined_only_in_a_row_of_another_gene`, and list the junctions of the second. Report `other_junctions` as it is. It holds the results for the two junctions over a longer stretch, 36.2 and 86.2, which are never counted as found.
 
 List every verified entry that is not found by a junction, and every verified entry without a place of the parent, with the columns of `panel/truth.SETTING.entries.tsv`. List every entry for which the two seed settings differ in `found_by_a_junction` or in `place_at_the_retrogene`. **Do not say why.** The 19 entries that are not assessable are reported as not assessable and are in no share.
 

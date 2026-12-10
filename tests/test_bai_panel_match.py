@@ -176,11 +176,12 @@ def test_a_place_as_the_legacy_table_writes_it():
 # ---- rows of the assembly method
 
 
-def rows_inputs(tmp_path, rows: str, aside: dict | None = None, uninformative=None):
-    (tmp_path / "table.tsv").write_text(TABLE)
+def rows_inputs(tmp_path, rows: str, aside: dict | None = None, uninformative=None, more=""):
+    (tmp_path / "table.tsv").write_text(TABLE + more)
     (tmp_path / "rows.tsv").write_text(ROW_HEADER + rows)
     lines = ["transcript_id\tjunction_index\tjunction_informative\tset_aside"]
-    for where in sorted(set(WHERE.values())):
+    added = {tuple(line.split("\t")[1:3]) for line in more.splitlines()}
+    for where in sorted(set(WHERE.values()) | added):
         informative = "no" if where in (uninformative or ()) else "yes"
         lines.append("\t".join((*where, informative, (aside or {}).get(where, "."))))
     (tmp_path / "per_junction.tsv").write_text("\n".join(lines) + "\n")
@@ -209,7 +210,8 @@ def test_rows_at_the_junctions_of_an_entry(tmp_path):
     assert junctions["4.1"]["result"] == "row_in_another_state"
     assert junctions["3.2"]["result"] == "no_row"
     assert junctions["2.1"]["annotation_junctions"] == ":".join(WHERE["2.1"])
-    assert {line["gene_is_the_parent"] for line in junctions.values()} == {"yes"}
+    assert {line["junctions_of_other_genes"] for line in junctions.values()} == {"."}
+    assert {line["joined_rows_of_other_genes"] for line in junctions.values()} == {"0"}
     assert {line["informative"] for line in junctions.values()} == {"yes"}
     entries = out_table(tmp_path / "out.entries.tsv", "entry")
     assert len(entries) == 97
@@ -238,7 +240,8 @@ def test_rows_at_the_junctions_of_an_entry(tmp_path):
     assert summary["retrocopy_junctions"]["joined_exactly"] == 1
     assert summary["retrocopy_junctions"]["eligible"] == 185
     assert summary["rule_version"] == 1
-    assert summary["introns_that_the_junction_table_gives_to_another_gene"] == 0
+    assert summary["introns_that_another_gene_has_as_well"] == 0
+    assert summary["retrocopy_junctions"]["intron_only_under_another_gene"] == 0
     assert summary["found_by_a_junction"]["verified"] == {"no": 64, "yes": 1}
     assert summary["found_by_a_junction"]["not_assessable"] == {".": 19}
     # the strict reading leaves out the three verified entries whose parent no list holds
@@ -353,6 +356,83 @@ def test_a_row_on_the_other_strand_is_not_the_junction_found(tmp_path):
     assert done.returncode != 0 and "a strand that is not + or -" in done.stderr
 
 
+def with_the_intron_of(junction: str, gene: str, transcript: str) -> str:
+    """A line of a junction table: another transcript with the intron of a panel junction."""
+    (found,) = [j for j in JUNCTIONS if j["junction"] == junction]
+    first, last = int(found["intron_first"]), int(found["intron_last"])
+    values = (gene, transcript, 1, 100, found["intron_contig"], "+", first, last)
+    return "\t".join(map(str, (*values, last - first + 1, 100, 100))) + "\n"
+
+
+def a_row_of(transcript: str, junction: str, low: int) -> str:
+    return a_row(junction, low).replace("\t".join(WHERE[junction]), f"{transcript}\t1")
+
+
+def test_only_a_transcript_of_the_curated_parent_makes_a_junction_found(tmp_path):
+    parent = ENTRIES["2"]["parent_gene_id"]
+    # another gene and a second isoform of the parent, both with the intron of 2.1,
+    # and another gene alone with the intron of 3.2
+    more = (
+        with_the_intron_of("2.1", "Dmel_other", "NM_other.1")
+        + with_the_intron_of("2.1", parent, "NM_isoform.1")
+        + with_the_intron_of("3.2", "Dmel_other", "NM_other.2")
+    )
+    here = between("2.1")
+    # the only row at 2.1 is of the other gene, exactly there and on the right strand
+    folder = tmp_path / "other"
+    folder.mkdir()
+    rows = a_row_of("NM_other.1", "2.1", here) + a_row_of("NM_other.2", "3.2", between("3.2"))
+    done = run(folder, *rows_inputs(folder, rows, more=more), "out")
+    assert done.returncode == 0, done.stderr
+    line = out_table(folder / "out.junctions.tsv", "junction")["2.1"]
+    assert (line["result"], line["distance"], line["joined_rows_of_other_genes"]) == (
+        "no_row",
+        ".",
+        "1",
+    )
+    assert line["annotation_junctions"] == f"{':'.join(WHERE['2.1'])};NM_isoform.1:1"
+    assert (line["junctions_of_other_genes"], line["other_genes"]) == ("NM_other.1:1", "Dmel_other")
+    entries = out_table(folder / "out.entries.tsv", "entry")
+    assert entries["2"]["found_by_a_junction"] == "no"
+    assert entries["3"]["found_by_a_junction"] == "no"
+    summary = json.loads((folder / "out.summary.json").read_text())
+    assert summary["retrocopy_junctions"]["joined"] == 0
+    assert summary["retrocopy_junctions"]["joined_only_in_a_row_of_another_gene"] == 2
+    assert summary["introns_that_another_gene_has_as_well"] == 2
+    # the row of a second isoform of the parent is the junction found
+    folder = tmp_path / "isoform"
+    folder.mkdir()
+    rows = a_row_of("NM_isoform.1", "2.1", here + 2)
+    done = run(folder, *rows_inputs(folder, rows, more=more), "out")
+    assert done.returncode == 0, done.stderr
+    line = out_table(folder / "out.junctions.tsv", "junction")["2.1"]
+    assert (line["result"], line["distance"], line["joined_rows_of_other_genes"]) == (
+        "joined",
+        "2",
+        "0",
+    )
+    assert out_table(folder / "out.entries.tsv", "entry")["2"]["found_by_a_junction"] == "yes"
+    # an intron that the junction table has under another gene alone
+    folder = tmp_path / "only"
+    folder.mkdir()
+    arguments = rows_inputs(folder, a_row_of("NM_other.2", "3.2", between("3.2")), more=more)
+    kept = [
+        text
+        for text in (folder / "table.tsv").read_text().splitlines()
+        if tuple(text.split("\t")[1:3]) != WHERE["3.2"]
+    ]
+    (folder / "table.tsv").write_text("\n".join(kept) + "\n")
+    done = run(folder, *arguments, "out")
+    assert done.returncode == 0, done.stderr
+    line = out_table(folder / "out.junctions.tsv", "junction")["3.2"]
+    assert (line["result"], line["annotation_junctions"]) == ("intron_only_under_another_gene", ".")
+    assert line["joined_rows_of_other_genes"] == "1"
+    entry = out_table(folder / "out.entries.tsv", "entry")["3"]
+    assert entry["retrocopy_junctions_only_under_another_gene"] == "1"
+    summary = json.loads((folder / "out.summary.json").read_text())
+    assert summary["retrocopy_junctions"]["intron_only_under_another_gene"] == 1
+
+
 def test_a_stretch_of_the_retrogene_between_two_exons_is_no_place_for_a_junction(tmp_path):
     # junction 36.2: the retrogene kept an intron of 57 bases there, 6067809 to 6067865
     (kept,) = [j for j in JUNCTIONS if j["junction"] == INTRON_36]
@@ -365,6 +445,12 @@ def test_a_stretch_of_the_retrogene_between_two_exons_is_no_place_for_a_junction
         # joined at one of its ends
         a_row(INTRON_36, first + 2): "joined_at_an_end_of_the_stretch",
         a_row(INTRON_36, last): "joined_at_an_end_of_the_stretch",
+        # a joined row with three bases between its two sides, 6067853 and 6067857: the
+        # upper of its two junction bases, 6067856, is nine from the upper end
+        a_row(INTRON_36, last - 12, gap=3): "joined_at_an_end_of_the_stretch",
+        a_row(INTRON_36, first + 11, gap=3): "joined_inside_the_stretch",
+        a_row(INTRON_36, first - 13, gap=3): "joined_at_an_end_of_the_stretch",
+        a_row(INTRON_36, first - 14, gap=3): "nothing_at_the_stretch",
         # the two exons with the kept intron between them
         a_row(INTRON_36, first, state="other_gap", gap=57): "gap_between_the_ends_of_the_stretch",
         a_row(INTRON_36, first + 3, state="intron_like", gap=52): (

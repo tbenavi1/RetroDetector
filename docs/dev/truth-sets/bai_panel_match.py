@@ -258,21 +258,25 @@ def at_a_stretch(first: int, last: int, rows: list[tuple[int, int, str, bool, bo
     between the two exons: an intron that the retrogene kept, or bases that the
     curation could not place.
 
-    A row that joins the two exons inside the stretch is not a junction found, and one
-    with the stretch between its two sides agrees with the panel that something lies
-    there. Only rows on the strand of the retrogene are looked at.
+    A row that joins the two exons inside the stretch is not a junction found, and a
+    row in another state with the stretch between its two sides agrees with the panel
+    that something lies there. Only rows on the strand of the retrogene are looked at.
     """
     results = set()
     for low, high, state, aside, on_strand in rows:
         if not on_strand:
             continue
         upper = max(low, high - 1)
-        if upper > low and abs(low - first) <= TOLERANCE and abs(upper - last) <= TOLERANCE:
-            results.add("gap_between_the_ends_of_the_stretch")
-        elif state == "no_intron" and not aside:
-            if min(abs(low - first), abs(low - last)) <= TOLERANCE:
+        if state != "no_intron":
+            if abs(low - first) <= TOLERANCE and abs(upper - last) <= TOLERANCE:
+                results.add("gap_between_the_ends_of_the_stretch")
+        elif not aside:
+            # a joined row can have its junction after either of two bases, when the
+            # aligner left a few bases between its two sides. Each is asked of each end.
+            sides = (low, upper)
+            if any(abs(side - end) <= TOLERANCE for side in sides for end in (first, last)):
                 results.add("joined_at_an_end_of_the_stretch")
-            elif first < low < last:
+            elif any(first < side < last for side in sides):
                 results.add("joined_inside_the_stretch")
     for name in (
         "gap_between_the_ends_of_the_stretch",
@@ -330,39 +334,51 @@ def rows_mode(options, panel: dict) -> None:
         names, start, end = panel["spans"][(entry["entry"], "retrogene")]
         counts = Counter()
         for junction in panel["by_entry"].get(entry["entry"], []):
-            keys = wanted[junction["junction"]]
+            # every transcript of the parent gene that has this intron, and no transcript
+            # of another gene: a row of another gene is not the parent's junction found
+            shared = wanted[junction["junction"]]
+            keys = [where for where in shared if gene_of[where] == junction["parent_gene_id"]]
+            others = [where for where in shared if gene_of[where] != junction["parent_gene_id"]]
             first, last = junction_points(junction["junction_interval"])
             set_aside = some(per_junction[where]["set_aside"] != "." for where in keys)
             informative = some(
                 per_junction[where]["junction_informative"] == "yes" for where in keys
             )
-            agrees = some(gene_of[where] == junction["parent_gene_id"] for where in keys)
-            totals["introns_under_another_gene"] += agrees in ("no", "some")
-            # the rows of the junction on the contig of the retrogene, inside its span
-            rows = []
-            for where in keys:
-                for row in found_rows[where]:
-                    low, high = sorted((int(row["left_position"]), int(row["right_position"])))
-                    if (
-                        row["contig"] in names
-                        and low <= end + TOLERANCE
-                        and high >= start - TOLERANCE
-                    ):
-                        rows.append(
-                            (
-                                low,
-                                high,
-                                row["state"],
-                                row["set_aside"] != ".",
-                                row["strand"] == entry["retrogene_strand"],
+            totals["introns_also_under_another_gene"] += bool(others)
+
+            def rows_of(junctions, entry=entry, names=names, start=start, end=end) -> list:
+                """Their rows on the contig of the retrogene, inside its span."""
+                rows = []
+                for where in junctions:
+                    for row in found_rows[where]:
+                        low, high = sorted((int(row["left_position"]), int(row["right_position"])))
+                        if (
+                            row["contig"] in names
+                            and low <= end + TOLERANCE
+                            and high >= start - TOLERANCE
+                        ):
+                            rows.append(
+                                (
+                                    low,
+                                    high,
+                                    row["state"],
+                                    row["set_aside"] != ".",
+                                    row["strand"] == entry["retrogene_strand"],
+                                )
                             )
-                        )
+                return rows
+
+            rows = rows_of(keys)
             shows = junction["junction_shows"]
             wide = last - first > TOLERANCE
             found = at_a_junction(first, last, [] if wide else rows)
             joined = sorted(found["joined"])
-            if not keys:
+            # what rows of other genes with the same intron show there, as a diagnostic
+            of_others = len(at_a_junction(first, last, [] if wide else rows_of(others))["joined"])
+            if not shared:
                 result = "intron_not_in_the_junction_table"
+            elif not keys:
+                result = "intron_only_under_another_gene"
             elif wide:
                 result = at_a_stretch(first, last, rows)
             elif joined:
@@ -379,6 +395,7 @@ def rows_mode(options, panel: dict) -> None:
                 result = "no_row"
             counts[(shows, result)] += 1
             if shows == "retrocopy":
+                totals["joined_only_in_a_row_of_another_gene"] += bool(of_others and not joined)
                 counts["retrocopy_set_aside"] += set_aside == "yes"
                 counts["retrocopy_uninformative"] += informative == "no"
                 totals["set_aside"] += set_aside == "yes"
@@ -400,7 +417,8 @@ def rows_mode(options, panel: dict) -> None:
                     "junction_interval": junction["junction_interval"],
                     "retrogene_strand": entry["retrogene_strand"],
                     "annotation_junctions": written(keys),
-                    "gene_is_the_parent": agrees,
+                    "junctions_of_other_genes": written(others),
+                    "other_genes": ";".join(sorted({gene_of[where] for where in others})) or ".",
                     "set_aside": set_aside,
                     "informative": informative,
                     "result": result,
@@ -408,6 +426,7 @@ def rows_mode(options, panel: dict) -> None:
                     "rows_at_the_junction": len(found["at"]),
                     "states_at_the_junction": ";".join(sorted(set(found["at"]))) or ".",
                     "joined_rows_on_the_other_strand": found["other_strand"],
+                    "joined_rows_of_other_genes": of_others,
                     "rows_elsewhere_in_the_retrogene": found["beside"],
                 }
             )
@@ -434,6 +453,9 @@ def rows_mode(options, panel: dict) -> None:
                 "retrocopy_junctions_without_a_row": counts[("retrocopy", "no_row")],
                 "retrocopy_junctions_not_in_the_table": counts[
                     ("retrocopy", "intron_not_in_the_junction_table")
+                ],
+                "retrocopy_junctions_only_under_another_gene": counts[
+                    ("retrocopy", "intron_only_under_another_gene")
                 ],
                 "retrocopy_junctions_set_aside": counts["retrocopy_set_aside"],
                 "retrocopy_junctions_uninformative": counts["retrocopy_uninformative"],
@@ -517,15 +539,16 @@ def rows_mode(options, panel: dict) -> None:
             "row_elsewhere_in_the_retrogene": totals["row_elsewhere_in_the_retrogene"],
             "no_row": totals["no_row"],
             "intron_not_in_the_junction_table": totals["intron_not_in_the_junction_table"],
+            "intron_only_under_another_gene": totals["intron_only_under_another_gene"],
             "set_aside": totals["set_aside"],
             "uninformative": totals["uninformative"],
+            # not found, while a transcript of another gene with the same intron is joined there
+            "joined_only_in_a_row_of_another_gene": totals["joined_only_in_a_row_of_another_gene"],
         },
         "other_junctions": {
             name[6:]: count for name, count in sorted(totals.items()) if name.startswith("other:")
         },
-        "introns_that_the_junction_table_gives_to_another_gene": totals[
-            "introns_under_another_gene"
-        ],
+        "introns_that_another_gene_has_as_well": totals["introns_also_under_another_gene"],
         "found_by_a_junction": by_outcome(entry_lines, "found_by_a_junction"),
     }
     if options.places:
@@ -540,7 +563,9 @@ def _pairs(counts: Counter) -> list[tuple[tuple[str, str], int]]:
 
 
 def support_mode(options, panel: dict) -> None:
-    by_intron, _ = introns_of(options.junction_table)
+    # by the place of the intron alone: a table of the detector can name the genes
+    # otherwise than the panel does, so the gene is shown and not asked for
+    by_intron, gene_of = introns_of(options.junction_table)
     needed = ("transcript_id", "junction_index", "supporting_molecules", "meets_min_support")
     support = {
         (row["transcript_id"], row["junction_index"]): row
@@ -598,6 +623,8 @@ def support_mode(options, panel: dict) -> None:
                     "junction_shows": junction["junction_shows"],
                     "intron": f"{intron[0]}:{intron[1]}-{intron[2]}",
                     "annotation_junctions": written(keys),
+                    "genes_of_the_junctions": ";".join(sorted({gene_of[where] for where in keys}))
+                    or ".",
                     "result": result,
                     "supporting_molecules": max(
                         (int(row["supporting_molecules"]) for row in rows), default=0

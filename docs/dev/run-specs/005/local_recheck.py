@@ -370,6 +370,10 @@ def original(options) -> int:
     if missing:
         raise SystemExit(f"{options.summary}: no setting {missing[0]}")
     rules = SimpleNamespace(**{name: settings[name] for name in SETTINGS})
+    # a summary from before the two kinds of exon were told apart names one length,
+    # which held for every exon, and the junction script reads it as that run was made
+    rules.short_terminal_exon = settings.get("short_terminal_exon")
+    rules.short_terminal_exon = junction_script.short_limits(rules)[1]
     junctions = junction_script.read_junctions(options.junctions)
     # every junction of a place, with whether it is set aside. Those are not asked
     # about, and a row of one between the flanks contradicts the reason all the same.
@@ -547,7 +551,10 @@ def original(options) -> int:
             by_place[ORIGINAL[furthest]] += 1
     summary = {
         "records": records,
-        "settings": {name: settings[name] for name in SETTINGS},
+        "settings": {
+            **{name: settings[name] for name in SETTINGS},
+            "short_terminal_exon": rules.short_terminal_exon,
+        },
         "places": len(targets),
         "junctions": sum(by_junction.values()),
         "junctions_by_original": {answer: by_junction[answer] for answer in ORIGINAL},

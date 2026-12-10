@@ -89,10 +89,14 @@ then the row with the better weaker flank, then the one of the longer alignment.
 
     The two lengths come from the control of run 005 on the fly annotation, where the
     junctions next to an internal exon of 20 or 21 bases were wrong 28 times in 228 and
-    those next to a terminal exon of that length never in 90 (``README.md``). When only
-    ``--short-exon`` is given, the length for a terminal exon is the smaller of that
-    and 20. So ``--short-exon 20`` is the rule of runs 004 and 005, with 20 for every
-    exon, and ``--short-exon 0`` sets nothing aside.
+    those next to a terminal exon of that length never in 90 (``README.md``).
+
+    Before 10 December 2026 the script had ``--short-exon`` alone, for every exon, and
+    run 005 was made with its default of 20. A command line of that time keeps its
+    meaning: when only ``--short-exon N`` is given, N holds for every exon. So
+    ``--short-exon 20`` is the rule of run 005, and ``--short-exon 0`` sets nothing
+    aside. With only ``--short-terminal-exon T``, an internal exon is short below 22.
+    The summary names both lengths as they were used.
 
     Whether a junction is set aside depends on the annotation alone: on the lengths of
     its two exons, and on nothing that an alignment shows. It is therefore the same
@@ -394,14 +398,13 @@ def flank_within_one_place(breaks: list[dict], low: int, high: int, before: int,
 def short_limits(options) -> tuple[int, int]:
     """The lengths below which an internal and a terminal exon count as short.
 
-    Options that name no length for a terminal exon, as those of a run from before the
-    two were told apart, get the smaller of ``short_exon`` and the default for one. A
-    run with ``--short-exon 20`` is then read with 20 for every exon, as it was made.
+    Settings that name one length are those of a run from before the two kinds were told
+    apart, when ``short_exon`` held for every exon. They are read as that run was made,
+    whatever the length: 24 is 24 for an internal and for a terminal exon. The defaults
+    of the command line are not applied here. ``main`` applies them to its own options.
     """
     terminal = getattr(options, "short_terminal_exon", None)
-    if terminal is None:
-        terminal = min(options.short_exon, SHORT_TERMINAL_EXON)
-    return options.short_exon, terminal
+    return options.short_exon, options.short_exon if terminal is None else terminal
 
 
 def short_exons(left: int | None, right: int | None, first: bool, last: bool, options) -> dict:
@@ -672,14 +675,15 @@ def main() -> int:
     parser.add_argument(
         "--short-exon",
         type=int,
-        default=SHORT_EXON,
-        help="a junction next to an internal exon of fewer bases than this is set aside",
+        help="a junction next to an internal exon of fewer bases than this is set aside "
+        f"(default: {SHORT_EXON}). Given without --short-terminal-exon, it holds for every "
+        "exon, as it did before the two kinds were told apart",
     )
     parser.add_argument(
         "--short-terminal-exon",
         type=int,
         help="the same for the first and the last exon of a transcript "
-        f"(default: {SHORT_TERMINAL_EXON}, or --short-exon when that is smaller)",
+        f"(default: {SHORT_TERMINAL_EXON}, or --short-exon when only that is given)",
     )
     parser.add_argument(
         "--annotated-assembly",
@@ -691,8 +695,15 @@ def main() -> int:
         parser.error("need 1 <= --min-aligned <= --flank, and --max-gap of 0 or more")
     if options.max_shift < 0 or not 0 <= options.min_flank_identity <= 1:
         parser.error("need --max-shift of 0 or more, and --min-flank-identity from 0 to 1")
-    if options.short_exon < 0 or (options.short_terminal_exon or 0) < 0:
+    if (options.short_exon or 0) < 0 or (options.short_terminal_exon or 0) < 0:
         parser.error("need --short-exon and --short-terminal-exon of 0 or more")
+    # Neither given: the two defaults. Only --short-exon: that length for every exon, as
+    # the option meant before there were two. Only --short-terminal-exon: the default
+    # for an internal exon beside it.
+    if options.short_exon is None:
+        if options.short_terminal_exon is None:
+            options.short_terminal_exon = SHORT_TERMINAL_EXON
+        options.short_exon = SHORT_EXON
     options.short_terminal_exon = short_limits(options)[1]
     junctions = read_junctions(options.junctions)
     annotated = {

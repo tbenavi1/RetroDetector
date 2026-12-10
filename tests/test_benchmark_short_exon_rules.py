@@ -106,6 +106,48 @@ def test_an_exon_of_unknown_length_and_rows_of_another_assembly(tmp_path):
 
 
 @pytest.mark.parametrize(
+    ("control", "rows", "message"),
+    [
+        # the outcome says the junction has no intron at its gene, and no row shows that
+        (
+            "t\t3\tno_intron_at_gene\n",
+            "",
+            "t junction 3 is no_intron_at_gene",
+        ),
+        # the outcome says there is no row at the gene, and one lacks the intron there
+        ("t\t2\tno_row_at_gene\n", "", "t junction 2 is no_row_at_gene"),
+        ("t\t3\tsomething_else\n", "", "unknown outcome something_else"),
+        # a junction of the rows that the table per junction does not have
+        ("", "x\t1\tno_intron\tyes\n", "not in pj.tsv"),
+    ],
+)
+def test_tables_that_contradict_each_other_are_refused(tmp_path, control, rows, message):
+    """As the script of run 005 does. The seed settings share every junction name."""
+    for name, text in (("pj.tsv", PER_JUNCTION), ("control.tsv", CONTROL + control)):
+        (tmp_path / name).write_text(text)
+    (tmp_path / "rows.tsv").write_text(ROWS + rows)
+    command = [sys.executable, str(SCRIPT), "pj.tsv", "control.tsv", "rows.tsv", "--out", "out.tsv"]
+    done = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True)
+    assert done.returncode != 0 and message in done.stderr, done.stderr
+    assert not (tmp_path / "out.tsv").exists()
+
+
+def test_the_reviewers_case_of_one_contradictory_junction(tmp_path):
+    (tmp_path / "pj.tsv").write_text(
+        "transcript_id\tjunction_index\tleft_exon_length\tright_exon_length\nt\t1\t60\t60\n"
+    )
+    (tmp_path / "control.tsv").write_text(
+        "transcript_id\tjunction_index\toutcome\nt\t1\tno_intron_at_gene\n"
+    )
+    (tmp_path / "rows.tsv").write_text(
+        "transcript_id\tjunction_index\tstate\tat_annotated_locus\nt\t1\tintron_like\tyes\n"
+    )
+    command = [sys.executable, str(SCRIPT), "pj.tsv", "control.tsv", "rows.tsv", "--out", "out.tsv"]
+    done = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True)
+    assert done.returncode != 0 and "t junction 1 is no_intron_at_gene" in done.stderr
+
+
+@pytest.mark.parametrize(
     ("setting", "left"), [("k11_w3", ("93", "10", "23")), ("k13_w5", ("81", "9", "15"))]
 )
 def test_the_published_tables_of_run_005(setting, left):

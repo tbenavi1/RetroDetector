@@ -1171,16 +1171,15 @@ def test_the_length_that_counts_as_short_is_an_option():
         assert (first["set_aside"], second["set_aside"]) == (wanted, "."), terminal
 
 
-@pytest.mark.parametrize(
-    ("short_exon", "terminal"), [(22, 20), (30, 20), (20, 20), (15, 15), (1, 1), (0, 0)]
-)
-def test_options_that_name_one_length_are_read_as_runs_004_and_005_were_made(short_exon, terminal):
-    # a run from before the two kinds were told apart has no length for a terminal exon
+@pytest.mark.parametrize("short_exon", [30, 24, 22, 20, 15, 1, 0])
+def test_settings_that_name_one_length_hold_it_for_every_exon(short_exon):
+    # a run from before the two kinds were told apart has no length for a terminal exon,
+    # and used the one it names for every exon, above 20 as well as below
     old = SimpleNamespace(short_exon=short_exon)
-    assert assembly_junctions.short_limits(old) == (short_exon, terminal)
+    assert assembly_junctions.short_limits(old) == (short_exon, short_exon)
     assert assembly_junctions.short_limits(
         SimpleNamespace(short_exon=short_exon, short_terminal_exon=None)
-    ) == (short_exon, terminal)
+    ) == (short_exon, short_exon)
     # and a length that is given is taken as given, also above the one for an internal exon
     given = SimpleNamespace(short_exon=short_exon, short_terminal_exon=25)
     assert assembly_junctions.short_limits(given) == (short_exon, 25)
@@ -1336,8 +1335,10 @@ def test_alignments_of_other_transcripts_than_the_table_was_written_for_are_refu
     [
         ((), (22, 20)),
         (("--short-exon", "20"), (20, 20)),
-        (("--short-exon", "30"), (30, 20)),
+        (("--short-exon", "24"), (24, 24)),
+        (("--short-exon", "22"), (22, 22)),
         (("--short-exon", "0"), (0, 0)),
+        (("--short-exon", "24", "--short-terminal-exon", "20"), (24, 20)),
         (("--short-terminal-exon", "25"), (22, 25)),
         (("--short-exon", "0", "--short-terminal-exon", "12"), (0, 12)),
     ],
@@ -1348,6 +1349,47 @@ def test_the_summary_names_both_lengths_as_they_were_used(tmp_path, given, wante
     assert done.returncode == 0, done.stderr
     summary = json.loads((tmp_path / "out.summary.json").read_text())
     assert (summary["short_exon"], summary["short_terminal_exon"]) == wanted
+
+
+# exons of 21, 60, and 60 bases in t, and of 60, 21, and 60 in u
+TERMINAL_OR_INTERNAL = with_exon_lengths(
+    HEADER
+    + "g\tt\t1\t21\tchr1\t+\t1022\t1521\t500\n"
+    + "g\tt\t2\t81\tchr1\t+\t1582\t1881\t300\n"
+    + "h\tu\t1\t60\tchr1\t+\t5061\t5560\t500\n"
+    + "h\tu\t2\t81\tchr1\t+\t5582\t5881\t300\n",
+    {("t", "1"): (21, 60), ("t", "2"): (60, 60), ("u", "1"): (60, 21), ("u", "2"): (21, 60)},
+)
+
+
+@pytest.mark.parametrize(
+    ("given", "terminal_aside", "internal_aside"),
+    [
+        # the defaults: a terminal exon of 21 bases counts, an internal one does not
+        ((), False, True),
+        # one length, as before the two kinds were told apart: it holds for every exon
+        (("--short-exon", "24"), True, True),
+        (("--short-exon", "22"), True, True),
+        (("--short-exon", "20"), False, False),
+        (("--short-exon", "0"), False, False),
+        (("--short-exon", "24", "--short-terminal-exon", "24"), True, True),
+        (("--short-exon", "24", "--short-terminal-exon", "20"), False, True),
+        (("--short-terminal-exon", "22"), True, True),
+        (("--short-terminal-exon", "0"), False, True),
+    ],
+)
+def test_a_command_line_of_before_keeps_its_meaning(
+    tmp_path, given, terminal_aside, internal_aside
+):
+    sam = sam_record("t", 0, 9001, "141=") + sam_record("u", 0, 12001, "141=")
+    rows = script_rows(tmp_path, TERMINAL_OR_INTERNAL, sam, *given)
+    aside = {(row["transcript_id"], row["junction_index"]): row["set_aside"] != "." for row in rows}
+    assert aside == {
+        ("t", "1"): terminal_aside,
+        ("t", "2"): False,
+        ("u", "1"): internal_aside,
+        ("u", "2"): internal_aside,
+    }
 
 
 def per_junction_row(tmp_path) -> dict[str, str]:

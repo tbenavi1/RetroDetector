@@ -1339,7 +1339,11 @@ def record(name: str, flag: int, position: int, cigar: str) -> str:
 
 
 def original(
-    tmp_path, names: list[str], sam_text: str, targets: list[tuple] | None = None
+    tmp_path,
+    names: list[str],
+    sam_text: str,
+    targets: list[tuple] | None = None,
+    rules: dict | None = None,
 ) -> subprocess.CompletedProcess:
     """One place per transcript, each asked about its first junction on the forward
     strand. The transcripts have 100 bases and a junction after base 40. ``v`` has
@@ -1354,7 +1358,7 @@ def original(
     annotation += [("g", "v", 1, 50, "c", "+", 9051, 9550, 500)]
     annotation += [("g", "v", 2, 55, "c", "+", 9556, 9855, 300)]
     table(tmp_path / "j.tsv", ANNOTATION, annotation)
-    (tmp_path / "rows.summary.json").write_text(json.dumps({**RULES, "rows": 5}))
+    (tmp_path / "rows.summary.json").write_text(json.dumps({**(rules or RULES), "rows": 5}))
     command = [sys.executable, str(SCRIPTS / "local_recheck.py"), "original"]
     command += [str(tmp_path / name) for name in ("targets.tsv", "j.tsv", "rows.summary.json")]
     return subprocess.run(
@@ -1499,6 +1503,23 @@ def test_the_records_say_which_requirement_kept_a_row_from_being_written(tmp_pat
         tmp_path / "other.tsv",
     )
     assert done.returncode != 0 and "is not a table of the junctions" in done.stderr
+
+
+@pytest.mark.parametrize(
+    ("named", "wanted"),
+    [
+        ({"short_exon": 24}, (24, 24)),
+        ({"short_exon": 0}, (0, 0)),
+        ({"short_exon": 22, "short_terminal_exon": 20}, (22, 20)),
+        ({"short_exon": 24, "short_terminal_exon": 30}, (24, 30)),
+    ],
+)
+def test_the_replay_names_the_lengths_of_the_run_it_reads(tmp_path, named, wanted):
+    """A summary with one length is of a run that used it for every exon, above 20 too."""
+    done = original(tmp_path, ["a"], record("a", 0, 101, "100="), rules={**RULES, **named})
+    assert done.returncode == 0, done.stderr
+    settings = json.loads((tmp_path / "out.original.json").read_text())["settings"]
+    assert (settings["short_exon"], settings["short_terminal_exon"]) == wanted
 
 
 def test_an_alignment_that_skips_the_whole_stretch_is_still_read(tmp_path):

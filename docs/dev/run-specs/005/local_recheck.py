@@ -370,8 +370,8 @@ def original(options) -> int:
     if missing:
         raise SystemExit(f"{options.summary}: no setting {missing[0]}")
     rules = SimpleNamespace(**{name: settings[name] for name in SETTINGS})
-    # a summary from before the two kinds of exon were told apart names one length, and
-    # the junction script then reads it as that run was made
+    # a summary from before the two kinds of exon were told apart names one length,
+    # which held for every exon, and the junction script reads it as that run was made
     rules.short_terminal_exon = settings.get("short_terminal_exon")
     rules.short_terminal_exon = junction_script.short_limits(rules)[1]
     junctions = junction_script.read_junctions(options.junctions)

@@ -19,8 +19,15 @@ junction script itself (``short_exons``), so that what is counted here is the ru
 that script applies it, for any pair of lengths.
 
 ``--rule INTERNAL:TERMINAL`` names a rule and can be given several times. Without it
-the table has 20 for every exon (runs 004 and 005), 22 for every exon, 22 and 20 (the
-rule since 10 December 2026), and 24 and 20.
+the table has 20 for every exon (the rule of run 005, the first run that set junctions
+aside), 22 for every exon, 22 and 20 (the rule since 10 December 2026), and 24 and 20.
+
+The three tables must be of the same rows. As in the script of run 005, an outcome that
+is not known ends the run, and so does a junction whose outcome and rows contradict
+each other: ``no_intron_at_gene`` without a row that lacks the intron at the gene, or
+``no_row_at_gene`` with one. The two seed settings of a run share every transcript and
+junction name, so a control table set beside the rows of the other setting would
+otherwise be counted without a word.
 
 One line per rule: the junctions it sets aside and those that still count, and of each
 how many are not right (their outcome is neither ``exact`` nor ``exact_after_shift``),
@@ -46,6 +53,15 @@ from pathlib import Path
 from types import SimpleNamespace
 
 TRUTH = Path(__file__).resolve().parents[1] / "truth-sets"
+OUTCOMES = (
+    "exact",
+    "exact_after_shift",
+    "uninformative",
+    "intron_elsewhere_in_gene",
+    "no_intron_at_gene",
+    "other_gap_at_gene",
+    "no_row_at_gene",
+)
 RIGHT = ("exact", "exact_after_shift")
 RULES = ((20, 20), (22, 22), (22, 20), (24, 20))
 COUNTS = ("junctions", "not_right", "no_intron_at_gene", "any_no_intron_at_gene")
@@ -100,10 +116,11 @@ def count(options) -> list[dict]:
     short_exons = load("assembly_junctions").short_exons
     key = ("transcript_id", "junction_index")
     junctions = read_table(options.per_junction, {*key, "left_exon_length", "right_exon_length"})
-    outcomes = {
-        (row["transcript_id"], row["junction_index"]): row["outcome"]
-        for row in read_table(options.control, {*key, "outcome"})
-    }
+    outcomes = {}
+    for row in read_table(options.control, {*key, "outcome"}):
+        if row["outcome"] not in OUTCOMES:
+            raise SystemExit(f"{options.control}: unknown outcome {row['outcome']}")
+        outcomes[(row["transcript_id"], row["junction_index"])] = row["outcome"]
     joined = set()
     answers = set()
     for row in read_table(options.rows, {*key, "state", "at_annotated_locus"}):
@@ -125,6 +142,17 @@ def count(options) -> list[dict]:
             f"{len(unknown)} junctions of the other two tables are not in {options.per_junction}, "
             f"for example {sorted(unknown)[0]}. The three tables must be of the same rows."
         )
+    # the control table and the rows must be of the same alignments
+    for name in sorted(names):
+        outcome, any_joined = outcomes.get(name, "exact"), name in joined
+        if (outcome == "no_intron_at_gene" and not any_joined) or (
+            outcome == "no_row_at_gene" and any_joined
+        ):
+            raise SystemExit(
+                f"{name[0]} junction {name[1]} is {outcome} in {options.control}, and "
+                f"{options.rows} has {'a' if any_joined else 'no'} row without its intron at "
+                "the gene. The two tables must be of the same rows."
+            )
     lines = []
     for internal, terminal in options.rule:
         rule = SimpleNamespace(short_exon=internal, short_terminal_exon=terminal)

@@ -1,0 +1,9 @@
+task 8: SRR933575
+https
+ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933575/SRR933575_1.fastq.gz
+ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933575/SRR933575_2.fastq.gz
+SRR933575	SRR933575_1.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933575/SRR933575_1.fastq.gz	7	.	0	2026-12-11T00:30:42-07:00
+SRR933575	SRR933575_2.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933575/SRR933575_2.fastq.gz	0	1106081830	1138	2026-12-11T00:49:40-07:00
+-rw-r--r-- 1 rranallo-benavidez domain users 1106081830 Dec 11 00:49 fastq/SRR933575_2.fastq.gz
+2026-12-11T00:49:41-07:00
+FILES_DONE SRR933575

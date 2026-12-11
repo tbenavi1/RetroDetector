@@ -1,0 +1,124 @@
+run	file	pass	url	curl_exit	bytes	seconds	ended_at
+SRR835228	SRR835228_1.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz	18	.	552	2026-12-11T00:29:20-07:00
+SRR835228	SRR835228_2.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_2.fastq.gz	18	.	8099	2026-12-11T02:35:07-07:00
+SRR835242	SRR835242_1.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835242/SRR835242_1.fastq.gz	18	.	1766	2026-12-11T00:49:35-07:00
+SRR835242	SRR835242_2.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835242/SRR835242_2.fastq.gz	18	.	1762	2026-12-11T00:49:31-07:00
+SRR018521	SRR018521_1.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018521/SRR018521_1.fastq.gz	0	1065638287	852	2026-12-11T00:34:22-07:00
+SRR018521	SRR018521_2.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018521/SRR018521_2.fastq.gz	0	1066524213	1033	2026-12-11T00:37:22-07:00
+SRR018522	SRR018522_1.fastq.gz	first	ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018522/SRR018522_1.fastq.gz	0	303142167	544	2026-12-11T00:29:17-07:00
+SRR018522	SRR018522_2.fastq.gz	first	ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018522/SRR018522_2.fastq.gz	0	309810500	1341	2026-12-11T00:42:34-07:00
+SRR018592	SRR018592_1.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018592/SRR018592_1.fastq.gz	18	.	54	2026-12-11T00:21:04-07:00
+SRR018592	SRR018592_2.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018592/SRR018592_2.fastq.gz	0	735548107	620	2026-12-11T00:30:30-07:00
+SRR018593	SRR018593_1.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018593/SRR018593_1.fastq.gz	0	774644868	633	2026-12-11T00:30:42-07:00
+SRR018593	SRR018593_2.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018593/SRR018593_2.fastq.gz	0	746564621	714	2026-12-11T00:32:03-07:00
+SRR018591	SRR018591_1.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018591/SRR018591_1.fastq.gz	7	.	0	2026-12-11T00:30:36-07:00
+SRR018591	SRR018591_2.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018591/SRR018591_2.fastq.gz	7	.	0	2026-12-11T00:30:36-07:00
+SRR933575	SRR933575_1.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933575/SRR933575_1.fastq.gz	7	.	0	2026-12-11T00:30:42-07:00
+SRR933575	SRR933575_2.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933575/SRR933575_2.fastq.gz	0	1106081830	1138	2026-12-11T00:49:40-07:00
+SRR933577	SRR933577_1.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933577/SRR933577_1.fastq.gz	0	1163175689	1334	2026-12-11T00:54:22-07:00
+SRR933577	SRR933577_2.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933577/SRR933577_2.fastq.gz	0	1158597314	1099	2026-12-11T00:50:27-07:00
+SRR835333	SRR835333_1.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835333/SRR835333_1.fastq.gz	0	2752050824	3409	2026-12-11T01:34:16-07:00
+SRR835333	SRR835333_2.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835333/SRR835333_2.fastq.gz	0	2636921699	2764	2026-12-11T01:23:31-07:00
+SRR933588	SRR933588_1.fastq.gz	first	ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933588/SRR933588_1.fastq.gz	0	1132960246	1710	2026-12-11T01:11:13-07:00
+SRR933588	SRR933588_2.fastq.gz	first	ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933588/SRR933588_2.fastq.gz	0	1195691593	2292	2026-12-11T01:20:55-07:00
+SRR933600	SRR933600_1.fastq.gz	first	ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933600/SRR933600_1.fastq.gz	18	.	1033	2026-12-11T01:07:12-07:00
+SRR933600	SRR933600_2.fastq.gz	first	ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933600/SRR933600_2.fastq.gz	18	.	287	2026-12-11T00:54:46-07:00
+total 27606861
+-rw-r--r-- 1 rranallo-benavidez domain users 1065638287 Dec 11 00:34 SRR018521_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1066524213 Dec 11 00:37 SRR018521_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  303142167 Dec 11 00:29 SRR018522_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  309810500 Dec 11 00:42 SRR018522_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users   53247746 Dec 11 00:21 SRR018592_1.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users  735548107 Dec 11 00:30 SRR018592_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  774644868 Dec 11 00:30 SRR018593_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  746564621 Dec 11 00:32 SRR018593_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  538570752 Dec 11 00:29 SRR835228_1.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users 7558000640 Dec 11 02:35 SRR835228_2.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users 1675463745 Dec 11 00:49 SRR835242_1.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users 1851791745 Dec 11 00:49 SRR835242_2.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users 2752050824 Dec 11 01:34 SRR835333_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 2636921699 Dec 11 01:23 SRR835333_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1106081830 Dec 11 00:49 SRR933575_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1163175689 Dec 11 00:54 SRR933577_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1158597314 Dec 11 00:50 SRR933577_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1132960246 Dec 11 01:11 SRR933588_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1195691593 Dec 11 01:20 SRR933588_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  267390976 Dec 11 01:07 SRR933600_1.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users  177602560 Dec 11 00:54 SRR933600_2.fastq.gz.part
++ [02:43:48] for run in $RUNS
++ [02:43:48] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR835228 --table archive/SRR835228.tsv --fastq fastq --out status/SRR835228.json
+SRR835228: file_missing fastq/SRR835228_1.fastq.gz is not there
++ [02:43:48] for run in $RUNS
++ [02:43:48] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR835242 --table archive/SRR835242.tsv --fastq fastq --out status/SRR835242.json
+SRR835242: file_missing fastq/SRR835242_1.fastq.gz is not there
++ [02:43:48] for run in $RUNS
++ [02:43:48] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR018521 --table archive/SRR018521.tsv --fastq fastq --out status/SRR018521.json
+SRR018521: verified
++ [02:43:57] for run in $RUNS
++ [02:43:57] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR018522 --table archive/SRR018522.tsv --fastq fastq --out status/SRR018522.json
+SRR018522: verified
++ [02:43:58] for run in $RUNS
++ [02:43:58] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR018592 --table archive/SRR018592.tsv --fastq fastq --out status/SRR018592.json
+SRR018592: file_missing fastq/SRR018592_1.fastq.gz is not there
++ [02:43:59] for run in $RUNS
++ [02:43:59] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR018593 --table archive/SRR018593.tsv --fastq fastq --out status/SRR018593.json
+SRR018593: verified
++ [02:44:03] for run in $RUNS
++ [02:44:03] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR018591 --table archive/SRR018591.tsv --fastq fastq --out status/SRR018591.json
+SRR018591: file_missing fastq/SRR018591_1.fastq.gz is not there
++ [02:44:03] for run in $RUNS
++ [02:44:03] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR933575 --table archive/SRR933575.tsv --fastq fastq --out status/SRR933575.json
+SRR933575: file_missing fastq/SRR933575_1.fastq.gz is not there
++ [02:44:03] for run in $RUNS
++ [02:44:03] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR933577 --table archive/SRR933577.tsv --fastq fastq --out status/SRR933577.json
+SRR933577: verified
++ [02:44:10] for run in $RUNS
++ [02:44:10] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR835333 --table archive/SRR835333.tsv --fastq fastq --out status/SRR835333.json
+SRR835333: verified
++ [02:44:29] for run in $RUNS
++ [02:44:29] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR933588 --table archive/SRR933588.tsv --fastq fastq --out status/SRR933588.json
+SRR933588: verified
++ [02:44:39] for run in $RUNS
++ [02:44:39] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR933600 --table archive/SRR933600.tsv --fastq fastq --out status/SRR933600.json
+SRR933600: file_missing fastq/SRR933600_1.fastq.gz is not there
+https
+SRR835228: SRR835228_1.fastq.gz, fetched once more (first status file_missing)
+SRR835228: SRR835228_2.fastq.gz, fetched once more (first status file_missing)
+SRR835242: SRR835242_1.fastq.gz, fetched once more (first status file_missing)
+SRR835242: SRR835242_2.fastq.gz, fetched once more (first status file_missing)
+SRR018592: SRR018592_1.fastq.gz, fetched once more (first status file_missing)
+SRR018591: SRR018591_1.fastq.gz, fetched once more (first status file_missing)
+SRR018591: SRR018591_2.fastq.gz, fetched once more (first status file_missing)
+SRR933575: SRR933575_1.fastq.gz, fetched once more (first status file_missing)
+SRR933600: SRR933600_1.fastq.gz, fetched once more (first status file_missing)
+SRR933600: SRR933600_2.fastq.gz, fetched once more (first status file_missing)
+SRR835228: file_missing fastq/SRR835228_1.fastq.gz is not there
+SRR835242: file_missing fastq/SRR835242_1.fastq.gz is not there
+SRR018592: verified
+SRR018591: file_missing fastq/SRR018591_1.fastq.gz is not there
+SRR933575: file_missing fastq/SRR933575_1.fastq.gz is not there
+SRR933600: file_missing fastq/SRR933600_1.fastq.gz is not there
+total 29826230
+-rw-r--r-- 1 rranallo-benavidez domain users 1065638287 Dec 11 00:34 SRR018521_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1066524213 Dec 11 00:37 SRR018521_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  303142167 Dec 11 00:29 SRR018522_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  309810500 Dec 11 00:42 SRR018522_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  768448141 Dec 11 05:40 SRR018592_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  735548107 Dec 11 00:30 SRR018592_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  774644868 Dec 11 00:30 SRR018593_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  746564621 Dec 11 00:32 SRR018593_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  538570752 Dec 11 00:29 SRR835228_1.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users 5527236608 Dec 11 04:15 SRR835228_2.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users 1082167745 Dec 11 04:31 SRR835242_1.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users 4002521378 Dec 11 05:29 SRR835242_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 2752050824 Dec 11 01:34 SRR835333_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 2636921699 Dec 11 01:23 SRR835333_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1106081830 Dec 11 00:49 SRR933575_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1163175689 Dec 11 00:54 SRR933577_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1158597314 Dec 11 00:50 SRR933577_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1132960246 Dec 11 01:11 SRR933588_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1195691593 Dec 11 01:20 SRR933588_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  267390976 Dec 11 01:07 SRR933600_1.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users  177602560 Dec 11 00:54 SRR933600_2.fastq.gz.part
+2026-12-11T05:40:50-07:00
+VERIFY_DONE

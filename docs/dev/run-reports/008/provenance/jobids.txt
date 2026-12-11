@@ -1,0 +1,8 @@
+setup=41696593
+fetch=41696594 (steps A and B)
+measure=41696595 (step C, an array of twelve tasks)
+summary=41696596 (step D and the checksums of the files that stay)
+files=41697212 (step B, the files: an array of twelve tasks, six at a time; submitted after the first fetch job was cancelled)
+verify=41697213 (step B, the checksums and the one second fetch)
+measure_second=41697214 (step C, an array of twelve tasks; the same script as the first, which never started)
+summary_second=41697215 (step D and the checksums of the files that stay; the same script as the first, which never started)

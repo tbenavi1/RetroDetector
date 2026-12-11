@@ -1,0 +1,3 @@
+/scratch/rranallo-benavidez/retrodetector-work/run008/env/bin/python
+/usr/bin/curl
+/usr/bin/md5sum

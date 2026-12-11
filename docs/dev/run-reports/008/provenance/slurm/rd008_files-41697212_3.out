@@ -1,0 +1,10 @@
+task 3: SRR018521
+https
+ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018521/SRR018521_1.fastq.gz
+ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018521/SRR018521_2.fastq.gz
+SRR018521	SRR018521_1.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018521/SRR018521_1.fastq.gz	0	1065638287	852	2026-12-11T00:34:22-07:00
+SRR018521	SRR018521_2.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018521/SRR018521_2.fastq.gz	0	1066524213	1033	2026-12-11T00:37:22-07:00
+-rw-r--r-- 1 rranallo-benavidez domain users 1065638287 Dec 11 00:34 fastq/SRR018521_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1066524213 Dec 11 00:37 fastq/SRR018521_2.fastq.gz
+2026-12-11T00:37:22-07:00
+FILES_DONE SRR018521

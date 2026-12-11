@@ -1,0 +1,343 @@
+host=g-c-1-4-11 job=41697213 start=2026-12-11T02:43:45-07:00
+++ [02:43:45] cut -f2
+++ [02:43:45] tail -n +2 /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/truth-sets/tan-2016/runs.tsv
++ [02:43:45] RUNS='SRR835228
+SRR835242
+SRR018521
+SRR018522
+SRR018592
+SRR018593
+SRR018591
+SRR933575
+SRR933577
+SRR835333
+SRR933588
+SRR933600'
+++ [02:43:45] wc -w
+++ [02:43:45] echo SRR835228 SRR835242 SRR018521 SRR018522 SRR018592 SRR018593 SRR018591 SRR933575 SRR933577 SRR835333 SRR933588 SRR933600
++ [02:43:45] '[' 12 -ne 12 ']'
++ [02:43:45] FIELDS=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes
++ [02:43:45] tee logs/verify.checkout-status.txt
++ [02:43:45] cd /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector
++ [02:43:45] git status --porcelain
++ [02:43:48] printf 'run\tfile\tpass\turl\tcurl_exit\tbytes\tseconds\tended_at\n'
++ [02:43:48] '[' -e logs/fetch.first-job.tsv ']'
++ [02:43:48] awk '-F\t' '$5 == 0'
++ [02:43:48] tail -n +2 logs/fetch.first-job.tsv
++ [02:43:48] for run in $RUNS
++ [02:43:48] '[' -e logs/fetch/SRR835228.tsv ']'
++ [02:43:48] cat logs/fetch/SRR835228.tsv
++ [02:43:48] for run in $RUNS
++ [02:43:48] '[' -e logs/fetch/SRR835242.tsv ']'
++ [02:43:48] cat logs/fetch/SRR835242.tsv
++ [02:43:48] for run in $RUNS
++ [02:43:48] '[' -e logs/fetch/SRR018521.tsv ']'
++ [02:43:48] cat logs/fetch/SRR018521.tsv
++ [02:43:48] for run in $RUNS
++ [02:43:48] '[' -e logs/fetch/SRR018522.tsv ']'
++ [02:43:48] cat logs/fetch/SRR018522.tsv
++ [02:43:48] for run in $RUNS
++ [02:43:48] '[' -e logs/fetch/SRR018592.tsv ']'
++ [02:43:48] cat logs/fetch/SRR018592.tsv
++ [02:43:48] for run in $RUNS
++ [02:43:48] '[' -e logs/fetch/SRR018593.tsv ']'
++ [02:43:48] cat logs/fetch/SRR018593.tsv
++ [02:43:48] for run in $RUNS
++ [02:43:48] '[' -e logs/fetch/SRR018591.tsv ']'
++ [02:43:48] cat logs/fetch/SRR018591.tsv
++ [02:43:48] for run in $RUNS
++ [02:43:48] '[' -e logs/fetch/SRR933575.tsv ']'
++ [02:43:48] cat logs/fetch/SRR933575.tsv
++ [02:43:48] for run in $RUNS
++ [02:43:48] '[' -e logs/fetch/SRR933577.tsv ']'
++ [02:43:48] cat logs/fetch/SRR933577.tsv
++ [02:43:48] for run in $RUNS
++ [02:43:48] '[' -e logs/fetch/SRR835333.tsv ']'
++ [02:43:48] cat logs/fetch/SRR835333.tsv
++ [02:43:48] for run in $RUNS
++ [02:43:48] '[' -e logs/fetch/SRR933588.tsv ']'
++ [02:43:48] cat logs/fetch/SRR933588.tsv
++ [02:43:48] for run in $RUNS
++ [02:43:48] '[' -e logs/fetch/SRR933600.tsv ']'
++ [02:43:48] cat logs/fetch/SRR933600.tsv
++ [02:43:48] cat logs/fetch.tsv
++ [02:43:48] tee logs/fastq.after_the_first_fetch.txt
++ [02:43:48] ls -l fastq
++ [02:44:40] cat logs/archive.txt
++ [02:44:40] SCHEME=none
++ [02:44:40] curl -sS --fail --max-time 120 -o /dev/null -I https://ftp.sra.ebi.ac.uk/vol1/fastq/
++ [02:44:41] SCHEME=https
++ [02:44:41] tee logs/verify.scheme.txt
++ [02:44:41] echo https
++ [02:44:41] mkdir -p logs/first-status logs/fetch
++ [02:44:41] :
++ [02:44:41] for run in $RUNS
+++ [02:44:41] python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' status/SRR835228.json
++ [02:44:41] state=file_missing
++ [02:44:41] '[' file_missing = verified ']'
++ [02:44:41] cp status/SRR835228.json logs/first-status/SRR835228.json
++ [02:44:41] '[' '!' -s archive/SRR835228.tsv ']'
++ [02:44:41] '[' -s archive/SRR835228.tsv ']'
++ [02:44:41] IFS='	'
+++ [02:44:41] listed SRR835228
++ [02:44:41] read -r location md5
+++ [02:44:41] python - SRR835228
++ [02:44:41] name=SRR835228_1.fastq.gz
++ [02:44:41] '[' -e fastq/SRR835228_1.fastq.gz ']'
++ [02:44:41] echo 'SRR835228: SRR835228_1.fastq.gz, fetched once more (first status file_missing)'
++ [02:44:41] fetch_file SRR835228 ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz second
+++ [02:44:41] date +%s
++ [02:44:41] local run=SRR835228 location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz pass=second name=SRR835228_1.fastq.gz started=1796982281 code=0 bytes=.
++ [02:44:41] curl -sS --fail --retry 3 --retry-delay 60 --connect-timeout 120 -o fastq/SRR835228_1.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz
++ [02:44:42] code=7
++ [02:44:42] '[' 7 -eq 0 ']'
+++ [02:44:42] date +%s
+++ [02:44:42] date -Is
++ [02:44:42] printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' SRR835228 SRR835228_1.fastq.gz second https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz 7 . 1 2026-12-11T02:44:42-07:00
++ [02:44:42] IFS='	'
++ [02:44:42] read -r location md5
++ [02:44:42] name=SRR835228_2.fastq.gz
++ [02:44:42] '[' -e fastq/SRR835228_2.fastq.gz ']'
++ [02:44:42] echo 'SRR835228: SRR835228_2.fastq.gz, fetched once more (first status file_missing)'
++ [02:44:42] fetch_file SRR835228 ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_2.fastq.gz second
+++ [02:44:42] date +%s
++ [02:44:42] local run=SRR835228 location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_2.fastq.gz pass=second name=SRR835228_2.fastq.gz started=1796982282 code=0 bytes=.
++ [02:44:42] curl -sS --fail --retry 3 --retry-delay 60 --connect-timeout 120 -o fastq/SRR835228_2.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_2.fastq.gz
++ [04:15:29] code=18
++ [04:15:29] '[' 18 -eq 0 ']'
+++ [04:15:29] date +%s
+++ [04:15:29] date -Is
++ [04:15:29] printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' SRR835228 SRR835228_2.fastq.gz second https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_2.fastq.gz 18 . 5447 2026-12-11T04:15:29-07:00
++ [04:15:29] IFS='	'
++ [04:15:29] read -r location md5
++ [04:15:29] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR835228 --table archive/SRR835228.tsv --fastq fastq --out status/SRR835228.json
++ [04:15:29] for run in $RUNS
+++ [04:15:29] python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' status/SRR835242.json
++ [04:15:29] state=file_missing
++ [04:15:29] '[' file_missing = verified ']'
++ [04:15:29] cp status/SRR835242.json logs/first-status/SRR835242.json
++ [04:15:29] '[' '!' -s archive/SRR835242.tsv ']'
++ [04:15:29] '[' -s archive/SRR835242.tsv ']'
++ [04:15:29] IFS='	'
+++ [04:15:29] listed SRR835242
++ [04:15:29] read -r location md5
+++ [04:15:29] python - SRR835242
++ [04:15:29] name=SRR835242_1.fastq.gz
++ [04:15:29] '[' -e fastq/SRR835242_1.fastq.gz ']'
++ [04:15:29] echo 'SRR835242: SRR835242_1.fastq.gz, fetched once more (first status file_missing)'
++ [04:15:29] fetch_file SRR835242 ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835242/SRR835242_1.fastq.gz second
+++ [04:15:29] date +%s
++ [04:15:29] local run=SRR835242 location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835242/SRR835242_1.fastq.gz pass=second name=SRR835242_1.fastq.gz started=1796987729 code=0 bytes=.
++ [04:15:29] curl -sS --fail --retry 3 --retry-delay 60 --connect-timeout 120 -o fastq/SRR835242_1.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835242/SRR835242_1.fastq.gz
++ [04:31:45] code=18
++ [04:31:45] '[' 18 -eq 0 ']'
+++ [04:31:45] date +%s
+++ [04:31:45] date -Is
++ [04:31:45] printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' SRR835242 SRR835242_1.fastq.gz second https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835242/SRR835242_1.fastq.gz 18 . 976 2026-12-11T04:31:45-07:00
++ [04:31:45] IFS='	'
++ [04:31:45] read -r location md5
++ [04:31:45] name=SRR835242_2.fastq.gz
++ [04:31:45] '[' -e fastq/SRR835242_2.fastq.gz ']'
++ [04:31:45] echo 'SRR835242: SRR835242_2.fastq.gz, fetched once more (first status file_missing)'
++ [04:31:45] fetch_file SRR835242 ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835242/SRR835242_2.fastq.gz second
+++ [04:31:45] date +%s
++ [04:31:45] local run=SRR835242 location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835242/SRR835242_2.fastq.gz pass=second name=SRR835242_2.fastq.gz started=1796988705 code=0 bytes=.
++ [04:31:45] curl -sS --fail --retry 3 --retry-delay 60 --connect-timeout 120 -o fastq/SRR835242_2.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835242/SRR835242_2.fastq.gz
++ [05:29:39] '[' 0 -eq 0 ']'
++ [05:29:39] mv fastq/SRR835242_2.fastq.gz.part fastq/SRR835242_2.fastq.gz
+++ [05:29:39] stat -c %s fastq/SRR835242_2.fastq.gz
++ [05:29:39] bytes=4002521378
+++ [05:29:39] date +%s
+++ [05:29:39] date -Is
++ [05:29:39] printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' SRR835242 SRR835242_2.fastq.gz second https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835242/SRR835242_2.fastq.gz 0 4002521378 3474 2026-12-11T05:29:39-07:00
++ [05:29:39] IFS='	'
++ [05:29:39] read -r location md5
++ [05:29:39] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR835242 --table archive/SRR835242.tsv --fastq fastq --out status/SRR835242.json
++ [05:29:39] for run in $RUNS
+++ [05:29:39] python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' status/SRR018521.json
++ [05:29:39] state=verified
++ [05:29:39] '[' verified = verified ']'
++ [05:29:39] continue
++ [05:29:39] for run in $RUNS
+++ [05:29:39] python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' status/SRR018522.json
++ [05:29:39] state=verified
++ [05:29:39] '[' verified = verified ']'
++ [05:29:39] continue
++ [05:29:39] for run in $RUNS
+++ [05:29:39] python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' status/SRR018592.json
++ [05:29:39] state=file_missing
++ [05:29:39] '[' file_missing = verified ']'
++ [05:29:39] cp status/SRR018592.json logs/first-status/SRR018592.json
++ [05:29:39] '[' '!' -s archive/SRR018592.tsv ']'
++ [05:29:39] '[' -s archive/SRR018592.tsv ']'
++ [05:29:39] IFS='	'
+++ [05:29:39] listed SRR018592
++ [05:29:39] read -r location md5
+++ [05:29:39] python - SRR018592
++ [05:29:39] name=SRR018592_1.fastq.gz
++ [05:29:39] '[' -e fastq/SRR018592_1.fastq.gz ']'
++ [05:29:39] echo 'SRR018592: SRR018592_1.fastq.gz, fetched once more (first status file_missing)'
++ [05:29:39] fetch_file SRR018592 ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018592/SRR018592_1.fastq.gz second
+++ [05:29:39] date +%s
++ [05:29:39] local run=SRR018592 location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018592/SRR018592_1.fastq.gz pass=second name=SRR018592_1.fastq.gz started=1796992179 code=0 bytes=.
++ [05:29:39] curl -sS --fail --retry 3 --retry-delay 60 --connect-timeout 120 -o fastq/SRR018592_1.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018592/SRR018592_1.fastq.gz
++ [05:40:40] '[' 0 -eq 0 ']'
++ [05:40:40] mv fastq/SRR018592_1.fastq.gz.part fastq/SRR018592_1.fastq.gz
+++ [05:40:40] stat -c %s fastq/SRR018592_1.fastq.gz
++ [05:40:40] bytes=768448141
+++ [05:40:40] date +%s
+++ [05:40:40] date -Is
++ [05:40:40] printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' SRR018592 SRR018592_1.fastq.gz second https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018592/SRR018592_1.fastq.gz 0 768448141 661 2026-12-11T05:40:40-07:00
++ [05:40:40] IFS='	'
++ [05:40:40] read -r location md5
++ [05:40:40] name=SRR018592_2.fastq.gz
++ [05:40:40] '[' -e fastq/SRR018592_2.fastq.gz ']'
+++ [05:40:40] cut -d ' ' -f 1
+++ [05:40:40] md5sum fastq/SRR018592_2.fastq.gz
++ [05:40:41] '[' 9f283c167a296d17132f8a38a5fa8b68 = 9f283c167a296d17132f8a38a5fa8b68 ']'
++ [05:40:41] continue
++ [05:40:41] IFS='	'
++ [05:40:41] read -r location md5
++ [05:40:41] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR018592 --table archive/SRR018592.tsv --fastq fastq --out status/SRR018592.json
++ [05:40:45] for run in $RUNS
+++ [05:40:45] python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' status/SRR018593.json
++ [05:40:45] state=verified
++ [05:40:45] '[' verified = verified ']'
++ [05:40:45] continue
++ [05:40:45] for run in $RUNS
+++ [05:40:45] python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' status/SRR018591.json
++ [05:40:45] state=file_missing
++ [05:40:45] '[' file_missing = verified ']'
++ [05:40:45] cp status/SRR018591.json logs/first-status/SRR018591.json
++ [05:40:45] '[' '!' -s archive/SRR018591.tsv ']'
++ [05:40:45] '[' -s archive/SRR018591.tsv ']'
++ [05:40:45] IFS='	'
+++ [05:40:45] listed SRR018591
++ [05:40:45] read -r location md5
+++ [05:40:45] python - SRR018591
++ [05:40:45] name=SRR018591_1.fastq.gz
++ [05:40:45] '[' -e fastq/SRR018591_1.fastq.gz ']'
++ [05:40:45] echo 'SRR018591: SRR018591_1.fastq.gz, fetched once more (first status file_missing)'
++ [05:40:45] fetch_file SRR018591 ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018591/SRR018591_1.fastq.gz second
+++ [05:40:45] date +%s
++ [05:40:45] local run=SRR018591 location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018591/SRR018591_1.fastq.gz pass=second name=SRR018591_1.fastq.gz started=1796992845 code=0 bytes=.
++ [05:40:45] curl -sS --fail --retry 3 --retry-delay 60 --connect-timeout 120 -o fastq/SRR018591_1.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018591/SRR018591_1.fastq.gz
++ [05:40:45] code=7
++ [05:40:45] '[' 7 -eq 0 ']'
+++ [05:40:45] date +%s
+++ [05:40:45] date -Is
++ [05:40:45] printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' SRR018591 SRR018591_1.fastq.gz second https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018591/SRR018591_1.fastq.gz 7 . 0 2026-12-11T05:40:45-07:00
++ [05:40:45] IFS='	'
++ [05:40:45] read -r location md5
++ [05:40:45] name=SRR018591_2.fastq.gz
++ [05:40:45] '[' -e fastq/SRR018591_2.fastq.gz ']'
++ [05:40:45] echo 'SRR018591: SRR018591_2.fastq.gz, fetched once more (first status file_missing)'
++ [05:40:45] fetch_file SRR018591 ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018591/SRR018591_2.fastq.gz second
+++ [05:40:45] date +%s
++ [05:40:45] local run=SRR018591 location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018591/SRR018591_2.fastq.gz pass=second name=SRR018591_2.fastq.gz started=1796992845 code=0 bytes=.
++ [05:40:45] curl -sS --fail --retry 3 --retry-delay 60 --connect-timeout 120 -o fastq/SRR018591_2.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018591/SRR018591_2.fastq.gz
++ [05:40:45] code=7
++ [05:40:45] '[' 7 -eq 0 ']'
+++ [05:40:45] date +%s
+++ [05:40:45] date -Is
++ [05:40:45] printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' SRR018591 SRR018591_2.fastq.gz second https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR018/SRR018591/SRR018591_2.fastq.gz 7 . 0 2026-12-11T05:40:45-07:00
++ [05:40:45] IFS='	'
++ [05:40:45] read -r location md5
++ [05:40:45] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR018591 --table archive/SRR018591.tsv --fastq fastq --out status/SRR018591.json
++ [05:40:45] for run in $RUNS
+++ [05:40:45] python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' status/SRR933575.json
++ [05:40:45] state=file_missing
++ [05:40:45] '[' file_missing = verified ']'
++ [05:40:45] cp status/SRR933575.json logs/first-status/SRR933575.json
++ [05:40:45] '[' '!' -s archive/SRR933575.tsv ']'
++ [05:40:45] '[' -s archive/SRR933575.tsv ']'
++ [05:40:45] IFS='	'
+++ [05:40:45] listed SRR933575
++ [05:40:45] read -r location md5
+++ [05:40:45] python - SRR933575
++ [05:40:45] name=SRR933575_1.fastq.gz
++ [05:40:45] '[' -e fastq/SRR933575_1.fastq.gz ']'
++ [05:40:45] echo 'SRR933575: SRR933575_1.fastq.gz, fetched once more (first status file_missing)'
++ [05:40:45] fetch_file SRR933575 ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933575/SRR933575_1.fastq.gz second
+++ [05:40:45] date +%s
++ [05:40:45] local run=SRR933575 location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933575/SRR933575_1.fastq.gz pass=second name=SRR933575_1.fastq.gz started=1796992845 code=0 bytes=.
++ [05:40:45] curl -sS --fail --retry 3 --retry-delay 60 --connect-timeout 120 -o fastq/SRR933575_1.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933575/SRR933575_1.fastq.gz
++ [05:40:45] code=7
++ [05:40:45] '[' 7 -eq 0 ']'
+++ [05:40:45] date +%s
+++ [05:40:45] date -Is
++ [05:40:45] printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' SRR933575 SRR933575_1.fastq.gz second https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933575/SRR933575_1.fastq.gz 7 . 0 2026-12-11T05:40:45-07:00
++ [05:40:45] IFS='	'
++ [05:40:45] read -r location md5
++ [05:40:45] name=SRR933575_2.fastq.gz
++ [05:40:45] '[' -e fastq/SRR933575_2.fastq.gz ']'
+++ [05:40:45] cut -d ' ' -f 1
+++ [05:40:45] md5sum fastq/SRR933575_2.fastq.gz
++ [05:40:48] '[' 216468588668cb3a44e20c4f27f487c4 = 216468588668cb3a44e20c4f27f487c4 ']'
++ [05:40:48] continue
++ [05:40:48] IFS='	'
++ [05:40:48] read -r location md5
++ [05:40:48] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR933575 --table archive/SRR933575.tsv --fastq fastq --out status/SRR933575.json
++ [05:40:48] for run in $RUNS
+++ [05:40:48] python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' status/SRR933577.json
++ [05:40:48] state=verified
++ [05:40:48] '[' verified = verified ']'
++ [05:40:48] continue
++ [05:40:48] for run in $RUNS
+++ [05:40:48] python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' status/SRR835333.json
++ [05:40:48] state=verified
++ [05:40:48] '[' verified = verified ']'
++ [05:40:48] continue
++ [05:40:48] for run in $RUNS
+++ [05:40:48] python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' status/SRR933588.json
++ [05:40:48] state=verified
++ [05:40:48] '[' verified = verified ']'
++ [05:40:48] continue
++ [05:40:48] for run in $RUNS
+++ [05:40:48] python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' status/SRR933600.json
++ [05:40:48] state=file_missing
++ [05:40:48] '[' file_missing = verified ']'
++ [05:40:48] cp status/SRR933600.json logs/first-status/SRR933600.json
++ [05:40:48] '[' '!' -s archive/SRR933600.tsv ']'
++ [05:40:48] '[' -s archive/SRR933600.tsv ']'
++ [05:40:48] IFS='	'
+++ [05:40:48] listed SRR933600
++ [05:40:48] read -r location md5
+++ [05:40:48] python - SRR933600
++ [05:40:49] name=SRR933600_1.fastq.gz
++ [05:40:49] '[' -e fastq/SRR933600_1.fastq.gz ']'
++ [05:40:49] echo 'SRR933600: SRR933600_1.fastq.gz, fetched once more (first status file_missing)'
++ [05:40:49] fetch_file SRR933600 ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933600/SRR933600_1.fastq.gz second
+++ [05:40:49] date +%s
++ [05:40:49] local run=SRR933600 location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933600/SRR933600_1.fastq.gz pass=second name=SRR933600_1.fastq.gz started=1796992849 code=0 bytes=.
++ [05:40:49] curl -sS --fail --retry 3 --retry-delay 60 --connect-timeout 120 -o fastq/SRR933600_1.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933600/SRR933600_1.fastq.gz
++ [05:40:49] code=7
++ [05:40:49] '[' 7 -eq 0 ']'
+++ [05:40:49] date +%s
+++ [05:40:49] date -Is
++ [05:40:49] printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' SRR933600 SRR933600_1.fastq.gz second https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933600/SRR933600_1.fastq.gz 7 . 0 2026-12-11T05:40:49-07:00
++ [05:40:49] IFS='	'
++ [05:40:49] read -r location md5
++ [05:40:49] name=SRR933600_2.fastq.gz
++ [05:40:49] '[' -e fastq/SRR933600_2.fastq.gz ']'
++ [05:40:49] echo 'SRR933600: SRR933600_2.fastq.gz, fetched once more (first status file_missing)'
++ [05:40:49] fetch_file SRR933600 ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933600/SRR933600_2.fastq.gz second
+++ [05:40:49] date +%s
++ [05:40:49] local run=SRR933600 location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933600/SRR933600_2.fastq.gz pass=second name=SRR933600_2.fastq.gz started=1796992849 code=0 bytes=.
++ [05:40:49] curl -sS --fail --retry 3 --retry-delay 60 --connect-timeout 120 -o fastq/SRR933600_2.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933600/SRR933600_2.fastq.gz
++ [05:40:49] code=7
++ [05:40:49] '[' 7 -eq 0 ']'
+++ [05:40:49] date +%s
+++ [05:40:49] date -Is
++ [05:40:49] printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' SRR933600 SRR933600_2.fastq.gz second https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933600/SRR933600_2.fastq.gz 7 . 0 2026-12-11T05:40:49-07:00
++ [05:40:49] IFS='	'
++ [05:40:49] read -r location md5
++ [05:40:49] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR933600 --table archive/SRR933600.tsv --fastq fastq --out status/SRR933600.json
++ [05:40:49] cat logs/fetched_once_more.txt
++ [05:40:49] '[' -e logs/archive.second.txt ']'
++ [05:40:49] cat logs/archive.second.txt
++ [05:40:49] tee logs/fastq.after_step_B.txt
++ [05:40:49] ls -l fastq
++ [05:40:49] cd /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector
++ [05:40:49] git status --porcelain
++ [05:40:50] set +x

@@ -1,23 +1,45 @@
 #!/usr/bin/env python3
 """Run 006, the review agent's draw: write review.md from the files of work/review.
 
-    review_md.py REVIEW_DIR JUNCTIONS.tsv SACCT_LINE OUT.md
+    review_md.py REVIEW_DIR TRACE_DIR FIRST_DIR JUNCTIONS.tsv SACCT_LINE CORRECTION_SACCT_LINE OUT.md ATTEMPT_DIR ATTEMPT_SACCT_LINE
 
 Written by the HPC agent. Every number of the twelve readings comes from the tables that
 review_trace.py wrote in the job (trace.genome_records.tsv, trace.read_bases.tsv,
-trace.transcript_records.tsv) and from trace.evidence_rows.tsv, the twelve lines of the evidence
-table of run 006. The sentences are made from those numbers. Nothing is decided here: no result is
-changed, and nothing says whether a reading is a copy.
+trace.transcript_records.tsv, trace.evidence_rows.tsv). The sentences are made from those
+numbers. Nothing is decided here: no result is changed, and nothing says whether a reading is a
+copy.
+
+Corrected on 10 December 2026, after the review of pull request 39:
+
+- REVIEW_DIR holds the files of steps 1 and 2 (the draw, draw.records.txt, draw.transcript.sam,
+  and the small files of the first job). TRACE_DIR holds the four trace tables of the corrected
+  helper. FIRST_DIR holds the first version: its four trace tables and its review.md.
+- The record of the line among the transcript records comes from ``review_rule.py``, the rule
+  that ``review_trace.py`` uses too, and the script stops if the table of the helper marks
+  another record than the rule finds here.
+- A line of the evidence table is taken by record number, read, transcript, and junction.
+- Sections 1 to 6 are made as before and compared, byte for byte, with the review.md of the
+  first version. Section 7, the correction, is added after them. If sections 1 to 6 differ, the
+  difference is written to OUT.md.sections-1-to-6.diff and section 7 says so.
+- ATTEMPT_DIR holds the tables of the first run of the correction job, which stopped at this
+  script: the first corrected version used the name ``first`` for FIRST_DIR and, further down,
+  for a list of columns. Section 7 says whether the tables of the two runs are the same.
 """
 
 from __future__ import annotations
 
 import csv
+import difflib
 import re
 import sys
 from pathlib import Path
 
-review, junctions_path, sacct_line, out = Path(sys.argv[1]), sys.argv[2], sys.argv[3], Path(sys.argv[4])
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from review_rule import ends, record_of_the_line  # noqa: E402
+
+review, trace, first_dir = (Path(p) for p in sys.argv[1:4])
+junctions_path, sacct_line, correction_line, out = sys.argv[4], sys.argv[5], sys.argv[6], Path(sys.argv[7])
+attempt_dir, attempt_line = Path(sys.argv[8]), sys.argv[9]
 RAN, READ = "**[ran]**", "**[read]**"
 
 
@@ -39,10 +61,12 @@ def n(value):
 draw = table(review / "draw.tsv")
 wanted = {(line["transcript_id"], line["junction_index"]) for line in draw}
 introns = {(r["transcript_id"], r["junction_index"]): r for r in table(junctions_path) if (r["transcript_id"], r["junction_index"]) in wanted}
-records = table(review / "trace.genome_records.tsv")
-bases = table(review / "trace.read_bases.tsv")
-transcripts = table(review / "trace.transcript_records.tsv")
-evidence = {(r["record_number"], r["read_name"]): r for r in table(review / "trace.evidence_rows.tsv")}
+records = table(trace / "trace.genome_records.tsv")
+bases = table(trace / "trace.read_bases.tsv")
+transcripts = table(trace / "trace.transcript_records.tsv")
+evidence = {(r["record_number"], r["read_name"], r["transcript_id"], r["junction_index"]): r for r in table(trace / "trace.evidence_rows.tsv")}
+if len(evidence) != len(draw):
+    raise SystemExit(f"{len(evidence)} lines of the evidence table for {len(draw)} readings")
 
 
 def strand(sign):
@@ -87,20 +111,17 @@ def with_intron(record, intron):
 
 
 def transcript_table(reading, line):
-    row = evidence[(line["record_number"], line["read_name"])]
-    rows, of_line = [], 0
-    for r in transcripts:
-        if r["reading"] != str(reading):
-            continue
-        ops = [(int(length), code) for length, code in re.findall(r"(\d+)([MIDNSHP=X])", r["cigar"])]
-        end = int(r["position"]) + sum(length for length, code in ops if code in "MDN=X") - 1
-        left = ops[0][0] if ops[0][1] in "SH" else 0
-        right = ops[-1][0] if ops[-1][1] in "SH" else 0
-        same = (r["flag"], r["position"], str(end), str(left), str(right)) == (row["flag"], row["alignment_start"], row["alignment_end"], row["left_clip"], row["right_clip"])
-        of_line += same
+    row = evidence[(line["record_number"], line["read_name"], line["transcript_id"], line["junction_index"])]
+    mine = [r for r in transcripts if r["reading"] == str(reading)]
+    # the one rule, of review_rule.py, as review_trace.py applies it
+    the_one, _how = record_of_the_line(reading, row, [(r.get("record_number"), r["flag"], r["position"], r["cigar"]) for r in mine])
+    rows = []
+    for index, r in enumerate(mine):
+        end = ends(r["position"], r["cigar"])[0]
+        same = index == the_one
+        if (r["is_the_record_of_the_line"] == "yes") != same:
+            raise SystemExit(f"reading {reading}: the table of the helper marks another record than the rule finds")
         rows.append([r["flag"], r["kind"], r["strand"], r["position"], end, r["mapq"], "yes" if same else "no", f"`{r['cigar']}`"])
-    if of_line != 1:
-        raise SystemExit(f"reading {reading}: {of_line} transcript records are the record of the line")
     text = md(["Flag", "Kind", "Strand", "First base on the transcript", "Last base", "MAPQ", f"Record {line['record_number']} of the line", "CIGAR"], rows, right=(0, 3, 4, 5))
     return len(rows), text
 
@@ -339,5 +360,83 @@ tail = f"""
 
 `files.sha256` of `docs/dev/run-reports/006/` now lists these files too. Its 95 earlier lines are unchanged. {RAN}
 """
-out.write_text(head + "\n".join(parts) + tail)
-print(out, len((head + "\n".join(parts) + tail).splitlines()), "lines")
+as_before = head + "\n".join(parts) + tail
+
+# ---- section 7: the correction ----
+first_text = (first_dir / "review.md").read_text()
+sections_same = as_before == first_text
+if not sections_same:
+    Path(str(out) + ".sections-1-to-6.diff").write_text("".join(difflib.unified_diff(
+        first_text.splitlines(True), as_before.splitlines(True), "review.md of the first version", "sections 1 to 6 as made now")))
+old = table(first_dir / "trace.transcript_records.tsv")
+if len(old) != len(transcripts) or any((a["reading"], a["flag"], a["position"], a["cigar"]) != (b["reading"], b["flag"], b["position"], b["cigar"]) for a, b in zip(old, transcripts)):
+    raise SystemExit("the table of the first version and the corrected one do not list the same records in the same order")
+old_yes = [i for i, r in enumerate(old) if r["is_the_record_of_the_line"] == "yes"]
+new_yes = [i for i, r in enumerate(transcripts) if r["is_the_record_of_the_line"] == "yes"]
+wrong = [i for i in old_yes if i not in new_yes]
+if [i for i in new_yes if i not in old_yes]:
+    raise SystemExit("a record that is now the record of the line was not marked in the first version")
+
+
+def insertion(cigar):
+    return max([int(length) for length in re.findall(r"(\d+)I", cigar)], default=0)
+
+
+def about(r):
+    return f"{n(r['position'])} to {n(r['last_base'])}", r["record_number"], n(insertion(r["cigar"]))
+
+
+wrong_rows = []
+for i in wrong:
+    (right,) = [j for j in new_yes if transcripts[j]["reading"] == transcripts[i]["reading"]]
+    bad, good = transcripts[i], transcripts[right]
+    wrong_rows.append([bad["reading"], i + 2, *about(bad), right + 2, *about(good)])
+same_file = {name: (first_dir / name).read_bytes() == (trace / name).read_bytes() for name in ("trace.genome_records.tsv", "trace.read_bases.tsv", "trace.evidence_rows.tsv")}
+c_job, c_name, c_state, c_start, c_elapsed, c_cpus, c_mem, c_node, c_code = correction_line.split("|")
+a_job, _a_name, a_state, a_start, a_elapsed, _a_cpus, _a_mem, _a_node, a_code = attempt_line.split("|")
+attempt_files = ("trace.genome_records.tsv", "trace.read_bases.tsv", "trace.transcript_records.tsv", "trace.evidence_rows.tsv", "draw.transcript.record_numbers.tsv")
+attempt_same = [name for name in attempt_files if (attempt_dir / name).read_bytes() == (trace / name).read_bytes()]
+attempt_said = (f"All {len(attempt_files)} files that it wrote before that are byte for byte those of the second run" if len(attempt_same) == len(attempt_files)
+                else f"Of the {len(attempt_files)} files that it wrote before that, {len(attempt_same)} are byte for byte those of the second run, and the others DIFFER")
+numbers = table(trace / "draw.transcript.record_numbers.tsv")
+by_rule = sum(r["flag_first_last_and_clips_of_the_evidence_line"] == "yes" for r in transcripts)
+by_rule_and_line = sum(r["flag_first_last_and_clips_of_the_evidence_line"] == "yes" and r["is_the_record_of_the_line"] == "yes" for r in transcripts)
+if len(new_yes) != len(draw) or by_rule_and_line != len(draw):
+    raise SystemExit("not one record of the line for each reading")
+word = lambda same: "byte for byte the table of the first version" if same else "NOT the table of the first version, byte for byte"  # noqa: E731
+correction = f"""
+## 7. Correction of 10 December 2026, after the review of pull request 39
+
+Sections 1 to 6 are as they were. This section was added, and one table under `provenance/` was made again. {RAN}
+
+- {READ} **What was wrong.** The review agent found that `provenance/trace.transcript_records.tsv` marked {len(old_yes)} records with `is_the_record_of_the_line` `yes` for {len(draw)} readings (the notes of 10 December 2026, "one correction for pull request 39"). The first `review_trace.py` matched a record by flag and first base. `review_md.py` also asked for the last base and the clips, and for exactly one record. So sections 1 to 6 named the right {len(draw)} records, and the table named {len(wrong)} more.
+- {RAN} **The {len(wrong)} records that were wrongly marked,** by their line in the table (the header is line 1). The table has the same records in the same order in both versions:
+
+"""
+correction += md(["Reading", "Line wrongly `yes`", "Its transcript bases", "Its record number", "Longest insertion in its CIGAR", "Line rightly `yes`", "Its transcript bases", "Its record number", "Longest insertion in its CIGAR"],
+                 wrong_rows, right=range(9))
+correction += f"""
+- {RAN} **One rule for both scripts,** in `provenance/review_rule.py`, which `review_trace.py` and `review_md.py` both import. The record of the line is the record with the `record_number` of the line, counted in the full transcript BAM as `retrodetector junction-evidence` counted it. That record must also have the flag, first base, last base, and clips of the line of the evidence table. Both scripts stop unless each reading has exactly one record, and `review_md.py` stops if the table marks another record than the rule finds.
+- {RAN} **The record numbers.** `samtools view $TX_BAM` was read once more and the records of the twelve reads were written with their position among all records (`provenance/draw.transcript.record_numbers.tsv`, {len(numbers)} lines; the command is in `provenance/review_correction.sbatch`). Without the numbers they are the {len(numbers)} records of `draw.transcript.sam`, in the same order (`cmp`). Nothing was aligned, and steps 1 and 2 were not run again.
+- {RAN} **The corrected table** marks {len(new_yes)} records, one for each reading. Its new column `flag_first_last_and_clips_of_the_evidence_line` is `yes` for {by_rule} records, and they are the same {by_rule_and_line}: the record number and the four values name the same record in every reading. Four more columns are new: `record_number`, `last_base`, `left_clip`, and `right_clip`.
+- {RAN} **`trace.evidence_rows.tsv` is now written by `review_trace.py`,** which takes a line of the evidence table by record number, read, transcript, and junction together. The first version was made with an `awk` command on the login node, by the same four values, and that command was in no script of this folder. The new file is {word(same_file["trace.evidence_rows.tsv"])}.
+- {RAN} **The other two tables.** `trace.genome_records.tsv` is {word(same_file["trace.genome_records.tsv"])}, and `trace.read_bases.tsv` is {word(same_file["trace.read_bases.tsv"])}.
+- {RAN} **Sections 1 to 6** were made again by the corrected `review_md.py` from the corrected tables. {"They came out byte for byte as they were in the first version." if sections_same else "They did NOT come out as they were. The difference is in `provenance/review.md.sections-1-to-6.diff`, and the text above is the new one."}
+- {RAN} **The job.** `{c_job}` (`{c_name}`, `provenance/review_correction.sbatch`): {c_cpus} cores, {c_mem} asked, started {c_start}. It is the second run of that script. The first run, `{a_job}` (started {a_start}, {a_state}, exit code {a_code}), wrote the tables and stopped at its last step, `review_md.py`, with a `TypeError`: my corrected script used the name `first` for two things. I changed that name and nothing else, and ran the job again into new directories. {attempt_said}. The output of both runs is under `provenance/`.
+- {RAN} **Nothing else was changed:** not the draw, not `draw.records.txt`, not `draw.transcript.sam`, and no table of run 006 outside `review/`. This section does not say whether a reading is a copy.
+
+The first version is kept under `provenance/first-version/`. Where sections 2 and 6 name one of these paths, the file of the first job is now there: {RAN}
+
+| Path as sections 2 and 6 name it | Where the first version is now | What is at the old path now |
+|---|---|---|
+| `provenance/trace.transcript_records.tsv` | `provenance/first-version/trace.transcript_records.tsv` | The corrected table |
+| `provenance/trace.evidence_rows.tsv` | `provenance/first-version/trace.evidence_rows.tsv` | The file that the corrected helper wrote |
+| `provenance/trace.genome_records.tsv`, `provenance/trace.read_bases.tsv` | `provenance/first-version/`, same names | The tables that the corrected helper wrote |
+| `provenance/review_trace.py`, `provenance/review_md.py` | `provenance/first-version/`, same names | The corrected helpers |
+| `provenance/review.sbatch` | `provenance/first-version/review.sbatch` | Nothing. It is the script of the first job, which ran steps 1 and 2 and the first helper. The correction ran as `provenance/review_correction.sbatch` |
+| `provenance/rd006_review-{job}.out`, `.err` | `provenance/first-version/`, same names | Nothing. The output of the correction is `provenance/rd006_review_correction-{a_job}.out`, `.err` (the first run) and `provenance/rd006_review_correction-{c_job}.out`, `.err` |
+
+New files: `provenance/review_rule.py`, `provenance/review_correction.sbatch`, `provenance/draw.transcript.record_numbers.tsv`, `provenance/correction.check.txt`, and the output of the job. The small files of steps 1 and 2 (`draw.sha256`, `draw.check.txt`, `names.txt`, `commit.txt`, `step1.time`, `step2.time`) are where they were. `files.sha256` of `docs/dev/run-reports/006/` lists the files as they are now, and its 95 lines for the files outside `review/` are unchanged. {RAN}
+"""
+out.write_text(as_before + correction)
+print(out, len((as_before + correction).splitlines()), "lines;", "sections 1 to 6 are byte for byte those of the first version" if sections_same else "SECTIONS 1 TO 6 DIFFER from the first version")

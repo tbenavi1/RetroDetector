@@ -1,0 +1,27 @@
+commit of the checkout: f0255b45516376c279d43e4085a55defdcf254f9
+changes in the checkout: []
+review/draw.tsv: OK
+review/draw.tsv: the file of the first commit (review/draw.tsv)
+review/draw.records.txt: the file of the first commit (review/draw.records.txt)
+review/draw.transcript.sam: the file of the first commit (review/draw.transcript.sam)
+review/first-version/trace.genome_records.tsv: the file of the first commit (review/provenance/trace.genome_records.tsv)
+review/first-version/trace.read_bases.tsv: the file of the first commit (review/provenance/trace.read_bases.tsv)
+review/first-version/trace.transcript_records.tsv: the file of the first commit (review/provenance/trace.transcript_records.tsv)
+review/first-version/trace.evidence_rows.tsv: the file of the first commit (review/provenance/trace.evidence_rows.tsv)
+review/first-version/review.md: the file of the first commit (review/review.md)
+alignment records in the full transcript BAM: 16783462
+records of the twelve reads, with their numbers: 438
+without the numbers they are the records of draw.transcript.sam, in the same order: yes
+the record of the line was found by: record number of the full BAM
+readings 12 reads 12 genome records 26 transcript records 438
+trace.genome_records.tsv: byte for byte the table of the first version
+trace.read_bases.tsv: byte for byte the table of the first version
+trace.evidence_rows.tsv: byte for byte the table of the first version
+records marked as the record of the line, first version: 15
+records marked as the record of the line, corrected: 12
+lines of trace.evidence_rows.tsv after its header: 12
+review/correction/review.md 664 lines; sections 1 to 6 are byte for byte those of the first version
+review.md: its first 68668 bytes are the review.md of the first version, byte for byte
+changes in the checkout after the job: []
+2026-12-11T00:04:49-07:00
+REVIEW_CORRECTION_DONE

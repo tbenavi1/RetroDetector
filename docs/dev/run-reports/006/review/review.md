@@ -627,3 +627,38 @@ The 3 records of the read on this transcript in `draw.transcript.sam`. The recor
 | `provenance/draw.sha256`, `draw.check.txt`, `names.txt`, `commit.txt`, `step1.time`, `step2.time` | Small files of the job |
 
 `files.sha256` of `docs/dev/run-reports/006/` now lists these files too. Its 95 earlier lines are unchanged. **[ran]**
+
+## 7. Correction of 10 December 2026, after the review of pull request 39
+
+Sections 1 to 6 are as they were. This section was added, and one table under `provenance/` was made again. **[ran]**
+
+- **[read]** **What was wrong.** The review agent found that `provenance/trace.transcript_records.tsv` marked 15 records with `is_the_record_of_the_line` `yes` for 12 readings (the notes of 10 December 2026, "one correction for pull request 39"). The first `review_trace.py` matched a record by flag and first base. `review_md.py` also asked for the last base and the clips, and for exactly one record. So sections 1 to 6 named the right 12 records, and the table named 3 more.
+- **[ran]** **The 3 records that were wrongly marked,** by their line in the table (the header is line 1). The table has the same records in the same order in both versions:
+
+| Reading | Line wrongly `yes` | Its transcript bases | Its record number | Longest insertion in its CIGAR | Line rightly `yes` | Its transcript bases | Its record number | Longest insertion in its CIGAR |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 9 | 22 | 1 to 600 | 12697188 | 55 | 23 | 1 to 571 | 12697189 | 9 |
+| 11 | 32 | 78 to 266 | 7861882 | 0 | 31 | 78 to 1,102 | 7861881 | 54 |
+| 12 | 36 | 1 to 449 | 7855183 | 0 | 35 | 1 to 1,358 | 7855182 | 53 |
+
+- **[ran]** **One rule for both scripts,** in `provenance/review_rule.py`, which `review_trace.py` and `review_md.py` both import. The record of the line is the record with the `record_number` of the line, counted in the full transcript BAM as `retrodetector junction-evidence` counted it. That record must also have the flag, first base, last base, and clips of the line of the evidence table. Both scripts stop unless each reading has exactly one record, and `review_md.py` stops if the table marks another record than the rule finds.
+- **[ran]** **The record numbers.** `samtools view $TX_BAM` was read once more and the records of the twelve reads were written with their position among all records (`provenance/draw.transcript.record_numbers.tsv`, 438 lines; the command is in `provenance/review_correction.sbatch`). Without the numbers they are the 438 records of `draw.transcript.sam`, in the same order (`cmp`). Nothing was aligned, and steps 1 and 2 were not run again.
+- **[ran]** **The corrected table** marks 12 records, one for each reading. Its new column `flag_first_last_and_clips_of_the_evidence_line` is `yes` for 12 records, and they are the same 12: the record number and the four values name the same record in every reading. Four more columns are new: `record_number`, `last_base`, `left_clip`, and `right_clip`.
+- **[ran]** **`trace.evidence_rows.tsv` is now written by `review_trace.py`,** which takes a line of the evidence table by record number, read, transcript, and junction together. The first version was made with an `awk` command on the login node, by the same four values, and that command was in no script of this folder. The new file is byte for byte the table of the first version.
+- **[ran]** **The other two tables.** `trace.genome_records.tsv` is byte for byte the table of the first version, and `trace.read_bases.tsv` is byte for byte the table of the first version.
+- **[ran]** **Sections 1 to 6** were made again by the corrected `review_md.py` from the corrected tables. They came out byte for byte as they were in the first version.
+- **[ran]** **The job.** `41696863` (`rd006_review_correction`, `provenance/review_correction.sbatch`): 2 cores, 8G asked, started 2026-12-11T00:03:56. It is the second run of that script. The first run, `41696827` (started 2026-12-11T00:01:56, FAILED, exit code 1:0), wrote the tables and stopped at its last step, `review_md.py`, with a `TypeError`: my corrected script used the name `first` for two things. I changed that name and nothing else, and ran the job again into new directories. All 5 files that it wrote before that are byte for byte those of the second run. The output of both runs is under `provenance/`.
+- **[ran]** **Nothing else was changed:** not the draw, not `draw.records.txt`, not `draw.transcript.sam`, and no table of run 006 outside `review/`. This section does not say whether a reading is a copy.
+
+The first version is kept under `provenance/first-version/`. Where sections 2 and 6 name one of these paths, the file of the first job is now there: **[ran]**
+
+| Path as sections 2 and 6 name it | Where the first version is now | What is at the old path now |
+|---|---|---|
+| `provenance/trace.transcript_records.tsv` | `provenance/first-version/trace.transcript_records.tsv` | The corrected table |
+| `provenance/trace.evidence_rows.tsv` | `provenance/first-version/trace.evidence_rows.tsv` | The file that the corrected helper wrote |
+| `provenance/trace.genome_records.tsv`, `provenance/trace.read_bases.tsv` | `provenance/first-version/`, same names | The tables that the corrected helper wrote |
+| `provenance/review_trace.py`, `provenance/review_md.py` | `provenance/first-version/`, same names | The corrected helpers |
+| `provenance/review.sbatch` | `provenance/first-version/review.sbatch` | Nothing. It is the script of the first job, which ran steps 1 and 2 and the first helper. The correction ran as `provenance/review_correction.sbatch` |
+| `provenance/rd006_review-41695985.out`, `.err` | `provenance/first-version/`, same names | Nothing. The output of the correction is `provenance/rd006_review_correction-41696827.out`, `.err` (the first run) and `provenance/rd006_review_correction-41696863.out`, `.err` |
+
+New files: `provenance/review_rule.py`, `provenance/review_correction.sbatch`, `provenance/draw.transcript.record_numbers.tsv`, `provenance/correction.check.txt`, and the output of the job. The small files of steps 1 and 2 (`draw.sha256`, `draw.check.txt`, `names.txt`, `commit.txt`, `step1.time`, `step2.time`) are where they were. `files.sha256` of `docs/dev/run-reports/006/` lists the files as they are now, and its 95 lines for the files outside `review/` are unchanged. **[ran]**

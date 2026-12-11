@@ -1,121 +1,121 @@
-gene_id	contig	intron_start	intron_end	rows	read_names	between_genes+between_genes	other_exon+other_exon	other_exon+other_intron	parent_exon+parent_exon	parent_exon+parent_intron	parent_intron+parent_intron	other_genes	junctions	junctions_still_called	majorities_in_run_003
-Dmel_CG10274	NT_037436.4	6180116	6180180	130	130	0	130	0	0	0	0	Dmel_CG10269:130	1	1	intron_present
-Dmel_CG10842	NT_033778.4	9241451	9241504	8	8	0	0	8	0	0	0	Dmel_CG10843:8	1	1	mapped_elsewhere
-Dmel_CG10843	NT_033778.4	9243470	9243521	99	99	0	0	99	0	0	0	Dmel_CG10842:99	1	1	intron_present
-Dmel_CG11407	NT_033777.3	19782023	19782074	130	130	0	0	130	0	0	0	Dmel_CG6300:104,Dmel_CG11659:26	1	1	intron_present
-Dmel_CG11466	NT_033777.3	12403594	12403650	69	69	0	69	0	0	0	0	Dmel_CG17875:69	1	1	intron_present
-Dmel_CG11956	NT_033777.3	29246725	29246783	40	13	0	13	0	0	0	0	Dmel_CG11951:13	5	5	intron_present,mapped_elsewhere
-Dmel_CG11956	NT_033777.3	29247859	29247921	15	3	0	0	3	0	0	0	Dmel_CG31445:3	5	5	mapped_elsewhere
-Dmel_CG12047	NC_004354.4	14252876	14252935	23	23	0	0	0	23	0	0	Dmel_CR46473:23	1	1	intron_deleted
-Dmel_CG12047	NC_004354.4	14252876	14253061	5	5	0	0	0	5	0	0	Dmel_CR46473:5	1	1	conflicting
-Dmel_CG12519	NT_037436.4	19472555	19472609	140	70	0	0	70	0	0	0	Dmel_CR33940:70	2	2	none
-Dmel_CG12819	NT_033777.3	10337160	10337221	272	136	0	136	0	0	0	0	Dmel_CG12592:136	2	2	intron_present
-Dmel_CG13063	NT_037436.4	16306659	16306720	188	188	0	188	0	0	0	0	Dmel_CG13043:188	1	1	intron_present
-Dmel_CG13793	NT_033779.5	7717322	7717387	56	56	0	0	56	0	0	0	Dmel_CG13795:56	1	1	intron_present
-Dmel_CG13794	NT_033779.5	7720181	7720238	153	153	0	0	153	0	0	0	Dmel_CG13795:153	1	1	intron_present
-Dmel_CG13794	NT_033779.5	7720975	7721115	139	139	0	0	139	0	0	0	Dmel_CG13795:138,Dmel_CR46074:138,Dmel_CG33296:1	1	1	intron_present
-Dmel_CG14031	NT_033779.5	5268748	5268799	7	7	0	0	7	0	0	0	Dmel_CG14032:7	1	1	intron_present
-Dmel_CG14205	NC_004354.4	19594538	19594640	62	62	0	4	58	0	0	0	Dmel_CG14219:62	1	1	intron_present
-Dmel_CG15645	NC_004354.4	15577750	15577810	106	106	0	0	106	0	0	0	Dmel_CG42299:94,Dmel_CG42300:12	1	1	intron_present
-Dmel_CG15645	NC_004354.4	15577766	15577810	24	24	0	0	24	0	0	0	Dmel_CG42300:13,Dmel_CG42299:11	2	2	mapped_elsewhere
-Dmel_CG1637	NC_004354.4	10870845	10870903	100	100	0	0	0	100	0	0	.	1	1	intron_present
-Dmel_CG17174	NT_033779.5	12920294	12920365	147	147	0	0	147	0	0	0	Dmel_CG5983:147	1	1	intron_present
-Dmel_CG17176	NT_033779.5	12924689	12924758	625	125	0	0	125	0	0	0	Dmel_CG17174:125	5	5	intron_present
-Dmel_CG17759	NT_033778.4	12616942	12617071	11	11	0	0	11	0	0	0	Dmel_CG30054:10,Dmel_CG17760:1	1	1	mapped_elsewhere
-Dmel_CG17759	NT_033778.4	12617201	12617455	53	53	0	0	53	0	0	0	Dmel_CG17760:44,Dmel_CG30054:9	1	1	intron_present
-Dmel_CG17759	NT_033778.4	12617585	12617794	65	65	0	0	65	0	0	0	Dmel_CG30054:65	1	1	intron_present
-Dmel_CG18000	NC_004354.4	20229073	20229139	90	6	0	6	0	0	0	0	Dmel_CG46277:6	15	15	mapped_elsewhere
-Dmel_CG18273	NC_004354.4	483829	483883	135	135	135	0	0	0	0	0	.	1	1	intron_present
-Dmel_CG18617	NT_033777.3	18391518	18391577	14	7	0	7	0	0	0	0	Dmel_CG7678:7	2	2	mapped_elsewhere
-Dmel_CG18749	NT_033777.3	8246401	8246454	112	56	0	0	56	0	0	0	Dmel_CG15864:56	2	2	intron_present
-Dmel_CG2060	NT_033778.4	8446547	8446606	35	21	0	0	21	0	0	0	Dmel_CG2062:21	2	2	intron_present,mapped_elsewhere
-Dmel_CG2671	NT_033779.5	20021	21135	164	164	0	0	0	164	0	0	.	1	1	intron_present
-Dmel_CG30359	NT_033778.4	8463574	8463630	375	125	0	125	0	0	0	0	Dmel_CG8695:125	3	3	intron_present
-Dmel_CG30359	NT_033778.4	8464084	8464144	357	119	0	119	0	0	0	0	Dmel_CG8695:119	3	3	intron_present
-Dmel_CG30360	NT_033778.4	8466313	8466390	48	24	0	24	0	0	0	0	Dmel_CG8696:24	2	2	mapped_elsewhere
-Dmel_CG31300	NT_033777.3	25284246	25284306	130	130	0	130	0	0	0	0	Dmel_CG11893:130	1	1	intron_present
-Dmel_CG31352	NT_033777.3	9695224	9695281	220	55	0	55	0	0	0	0	Dmel_CG31332:55,Dmel_CG33105:55	4	4	intron_present
-Dmel_CG31445	NT_033777.3	29242184	29242236	2	1	0	0	1	0	0	0	Dmel_CG11956:1	2	2	mapped_elsewhere
-Dmel_CG31668	NT_033779.5	2205431	2205486	133	133	0	1	132	0	0	0	Dmel_CG33124:133	1	1	intron_present
-Dmel_CG31668	NT_033779.5	2205868	2205933	145	145	0	0	145	0	0	0	Dmel_CG33124:145	1	1	intron_present
-Dmel_CG31680	NT_033779.5	20640193	20640263	150	150	0	0	150	0	0	0	Dmel_CG17472:150	1	1	intron_present
-Dmel_CG3242	NT_033779.5	3578709	3578854	3	3	0	3	0	0	0	0	Dmel_CG3851:3	1	1	mapped_elsewhere
-Dmel_CG32473	NT_033777.3	13311109	13311173	3	1	1	0	0	0	0	0	.	3	3	mapped_elsewhere
-Dmel_CG32473	NT_033777.3	13311318	13311403	6	2	2	0	0	0	0	0	.	3	3	mapped_elsewhere
-Dmel_CG32506	NC_004354.4	20461597	20461650	36	18	0	18	0	0	0	0	Dmel_CG1695:18	2	2	mapped_elsewhere
-Dmel_CG32506	NC_004354.4	20464239	20464793	36	18	0	18	0	0	0	0	Dmel_CG1695:18	2	2	mapped_elsewhere
-Dmel_CG32574	NC_004354.4	16743849	16743931	128	128	0	128	0	0	0	0	Dmel_CG32570:128	1	1	intron_present
-Dmel_CG32580	NC_004354.4	16015692	16016482	63	63	0	0	0	63	0	0	.	1	1	mapped_elsewhere
-Dmel_CG32580	NC_004354.4	16019348	16019639	47	47	0	0	0	47	0	0	.	1	1	mapped_elsewhere
-Dmel_CG32580	NC_004354.4	16030134	16030304	58	58	0	0	0	58	0	0	.	1	1	mapped_elsewhere
-Dmel_CG32580	NC_004354.4	16031425	16031489	35	35	0	0	0	35	0	0	.	1	1	mapped_elsewhere
-Dmel_CG32580	NC_004354.4	16034044	16034095	83	83	0	0	0	81	2	0	.	1	1	mapped_elsewhere
-Dmel_CG32580	NC_004354.4	16048677	16049412	55	55	0	0	0	55	0	0	.	1	1	mapped_elsewhere
-Dmel_CG32580	NC_004354.4	16052390	16052465	91	91	0	0	0	90	1	0	.	1	1	mapped_elsewhere
-Dmel_CG32580	NC_004354.4	16053435	16053607	69	69	0	0	0	68	1	0	.	1	1	mapped_elsewhere
-Dmel_CG32580	NC_004354.4	16057629	16057773	9	9	0	0	0	9	0	0	.	1	1	intron_present
-Dmel_CG32602	NC_004354.4	14281416	14281530	51	51	0	0	0	50	1	0	.	1	1	none
-Dmel_CG32602	NC_004354.4	14282191	14282248	107	107	0	0	0	107	0	0	.	1	1	intron_present
-Dmel_CG32602	NC_004354.4	14283932	14284004	45	45	0	0	0	45	0	0	.	1	1	none
-Dmel_CG3264	NT_033778.4	22209505	22209562	10	5	0	5	0	0	0	0	Dmel_CG3292:5	2	2	mapped_elsewhere
-Dmel_CG32744	NC_004354.4	6278754	6279135	287	147	0	0	147	0	0	0	Dmel_CG11700:147	2	2	intron_present
-Dmel_CG32823	NC_004354.4	20190416	20190482	12	4	0	2	2	0	0	0	Dmel_CG46277:2,Dmel_CG9580:2	3	3	conflicting
-Dmel_CG3290	NT_033778.4	22206650	22206718	4	4	0	4	0	0	0	0	Dmel_CG3292:4	1	1	mapped_elsewhere
-Dmel_CG3292	NT_033778.4	22203920	22203984	168	168	0	168	0	0	0	0	Dmel_CG3264:143,Dmel_CG3290:25	1	1	intron_present
-Dmel_CG33124	NT_033779.5	2208104	2208161	62	62	0	61	1	0	0	0	Dmel_CG31668:62	1	1	intron_present
-Dmel_CG33124	NT_033779.5	2208214	2208269	64	64	0	0	64	0	0	0	Dmel_CG31668:64	1	1	intron_present
-Dmel_CG33124	NT_033779.5	2208752	2208811	70	70	0	0	70	0	0	0	Dmel_CG31668:70	1	1	intron_present
-Dmel_CG33156	NT_033778.4	13549917	13549986	94	94	0	94	0	0	0	0	Dmel_CG6145:94	1	1	intron_present
-Dmel_CG33196	NT_033779.5	4534975	4535243	710	61	0	0	0	59	14	0	.	12	12	intron_present
-Dmel_CG33196	NT_033779.5	4538828	4538912	833	77	0	0	0	77	0	0	.	12	12	intron_present
-Dmel_CG33196	NT_033779.5	4540357	4540441	474	40	0	0	0	40	0	0	.	12	12	intron_deleted
-Dmel_CG33497	NC_004354.4	20182692	20182758	9	3	0	3	0	0	0	0	Dmel_CG46277:3	3	3	conflicting
-Dmel_CG33722	NT_033777.3	8246401	8246454	112	56	0	0	56	0	0	0	Dmel_CG15864:56	2	2	intron_present
-Dmel_CG3458	NC_004354.4	6285368	6285431	80	41	41	0	0	0	0	0	.	2	2	intron_present
-Dmel_CG40196	NT_033778.4	1516662	1521331	72	18	0	0	0	18	0	0	.	4	4	intron_deleted
-Dmel_CG40813	NC_004354.4	22143418	22143490	3	3	0	0	3	0	0	0	Dmel_CG46513:2,Dmel_CG46512:1	1	1	mapped_elsewhere
-Dmel_CG4094	NC_004354.4	6680499	6680567	2	1	0	0	1	0	0	0	Dmel_CG4095:1	2	2	mapped_elsewhere
-Dmel_CG4095	NC_004354.4	6682423	6682505	98	98	0	0	98	0	0	0	Dmel_CG4094:98	1	1	mapped_elsewhere
-Dmel_CG41562	NC_004354.4	22251942	22252014	7	7	0	0	7	0	0	0	Dmel_CG46506:7	1	1	mapped_elsewhere
-Dmel_CG45784	NT_033777.3	2461593	2503676	65	65	0	0	0	0	0	65	.	1	1	intron_present
-Dmel_CG4587	NT_033779.5	15679344	15679620	54	54	0	0	0	0	54	0	.	1	1	intron_present
-Dmel_CG4587	NT_033779.5	15714341	15714617	67	67	0	0	0	0	67	0	.	1	1	intron_present
-Dmel_CG46275	NC_004354.4	20198132	20198198	2	2	0	0	2	0	0	0	Dmel_CG9580:2	1	1	conflicting
-Dmel_CG46504	NC_004354.4	22148149	22148221	52	52	0	0	52	0	0	0	Dmel_CG46506:14,Dmel_CG46513:11,Dmel_CG46507:9,Dmel_CG46511:8,Dmel_CG46505:5	1	1	intron_present
-Dmel_CG46505	NC_004354.4	22153202	22153274	54	54	0	0	54	0	0	0	Dmel_CG46506:20,Dmel_CG46513:11,Dmel_CG46507:9,Dmel_CG46511:8,Dmel_CG46512:5	1	1	intron_present
-Dmel_CG46506	NC_004354.4	22158247	22158319	39	39	0	0	39	0	0	0	Dmel_CG46513:11,Dmel_CG46507:9,Dmel_CG46511:8,Dmel_CG46505:5,Dmel_CG46512:5	1	1	intron_present
-Dmel_CG46507	NC_004354.4	22163283	22163355	45	45	0	0	45	0	0	0	Dmel_CG46506:20,Dmel_CG46511:8,Dmel_CG46513:6,Dmel_CG46505:5,Dmel_CG46512:5	1	1	intron_present
-Dmel_CG46508	NC_004354.4	22168015	22168087	52	52	0	0	52	0	0	0	Dmel_CG46506:20,Dmel_CG46511:8,Dmel_CG46513:7,Dmel_CG46512:6,Dmel_CG46505:5	1	1	intron_present
-Dmel_CG46509	NC_004354.4	22173001	22173073	49	49	0	0	49	0	0	0	Dmel_CG46506:19,Dmel_CG46511:8,Dmel_CG46513:7,Dmel_CG46512:6,Dmel_CG46505:5	1	1	intron_present
-Dmel_CG46510	NC_004354.4	22177865	22177937	59	59	0	0	59	0	0	0	Dmel_CG46506:20,Dmel_CG46513:12,Dmel_CG46507:8,Dmel_CG46511:8,Dmel_CG46512:6	1	1	intron_present
-Dmel_CG46511	NC_004354.4	22182853	22182925	48	48	0	0	48	0	0	0	Dmel_CG46506:16,Dmel_CG46513:12,Dmel_CG46507:8,Dmel_CG46512:6,Dmel_CG46505:5	1	1	intron_present
-Dmel_CG46512	NC_004354.4	22187730	22187802	47	47	0	0	47	0	0	0	Dmel_CG46506:16,Dmel_CG46513:12,Dmel_CG46507:8,Dmel_CG46511:8,Dmel_CG46505:2	1	1	intron_present
-Dmel_CG46513	NC_004354.4	22192633	22192705	39	39	0	0	39	0	0	0	Dmel_CG46506:16,Dmel_CG46507:8,Dmel_CG46511:8,Dmel_CG46512:4,Dmel_CG46505:2	1	1	intron_present
-Dmel_CG46514	NC_004354.4	22197534	22197606	40	40	0	0	40	0	0	0	Dmel_CG46506:16,Dmel_CG46511:8,Dmel_CG46507:5,Dmel_CG46512:4,Dmel_CG46513:4	1	1	intron_present
-Dmel_CG46515	NC_004354.4	22202543	22202615	20	20	0	0	20	0	0	0	Dmel_CG46506:12,Dmel_CG46512:4,Dmel_CG46511:3,Dmel_CG46513:1	1	1	mapped_elsewhere
-Dmel_CG46516	NC_004354.4	22212688	22212760	6	6	0	0	6	0	0	0	Dmel_CG46506:4,Dmel_CG46504:1,Dmel_CG46505:1	1	1	mapped_elsewhere
-Dmel_CG46517	NC_004354.4	22217739	22217811	14	14	0	0	14	0	0	0	Dmel_CG46506:9,Dmel_CG46505:4,Dmel_CG46504:1	1	1	mapped_elsewhere
-Dmel_CG46518	NC_004354.4	22226933	22227005	26	26	0	0	26	0	0	0	Dmel_CG46506:18,Dmel_CG46505:5,Dmel_CG46511:2,Dmel_CG46504:1	1	1	mapped_elsewhere
-Dmel_CG46519	NC_004354.4	22231930	22232002	26	26	0	0	26	0	0	0	Dmel_CG46506:18,Dmel_CG46505:5,Dmel_CG46511:2,Dmel_CG46504:1	1	1	mapped_elsewhere
-Dmel_CG46520	NC_004354.4	22236925	22236997	26	26	0	0	26	0	0	0	Dmel_CG46506:18,Dmel_CG46505:5,Dmel_CG46511:2,Dmel_CG46504:1	1	1	mapped_elsewhere
-Dmel_CG46521	NC_004354.4	22241932	22242004	26	26	0	0	26	0	0	0	Dmel_CG46506:18,Dmel_CG46505:5,Dmel_CG46511:2,Dmel_CG46504:1	1	1	mapped_elsewhere
-Dmel_CG46522	NC_004354.4	22246960	22247032	23	23	0	0	23	0	0	0	Dmel_CG46506:15,Dmel_CG46505:5,Dmel_CG46511:2,Dmel_CG46504:1	1	1	mapped_elsewhere
-Dmel_CG4766	NC_004354.4	5998823	5998946	56	56	0	0	56	0	0	0	Dmel_CG4746:56	1	1	mapped_elsewhere
-Dmel_CG4766	NC_004354.4	5999501	5999993	65	65	0	65	0	0	0	0	Dmel_CG4746:65	1	1	mapped_elsewhere
-Dmel_CG5468	NT_033777.3	26619182	26619258	65	65	0	65	0	0	0	0	Dmel_CG5476:65	1	1	mapped_elsewhere
-Dmel_CG5887	NT_033777.3	12446315	12446375	30	6	0	0	6	0	0	0	Dmel_CG5925:6	5	5	intron_present
-Dmel_CG5925	NT_033777.3	12437071	12437188	113	113	0	0	113	0	0	0	Dmel_CG5887:113	1	1	intron_present
-Dmel_CG6045	NT_033777.3	15546670	15546728	204	102	0	102	0	0	0	0	Dmel_CG18522:102	2	2	intron_present
-Dmel_CG6145	NT_033778.4	13538856	13538971	380	95	0	0	95	0	0	0	Dmel_CG33156:95	4	4	intron_present
-Dmel_CG6372	NT_037436.4	8618499	8618555	9	9	0	0	9	0	0	0	Dmel_CG32351:9	1	1	intron_present
-Dmel_CG6447	NT_033777.3	26625524	26625587	113	113	0	113	0	0	0	0	Dmel_CG5476:113	1	1	intron_present
-Dmel_CG6478	NT_033777.3	26623414	26623481	51	51	0	51	0	0	0	0	Dmel_CG5476:51	1	1	intron_present
-Dmel_CG6738	NT_033777.3	23100682	23100734	14	14	0	0	14	0	0	0	Dmel_CG6733:14	1	1	intron_present
-Dmel_CG6830	NT_033777.3	11683089	11683150	160	160	0	0	160	0	0	0	Dmel_CG6834:160	1	1	intron_present
-Dmel_CG6834	NT_033777.3	11686854	11686910	4	4	0	0	4	0	0	0	Dmel_CG6830:4	1	1	mapped_elsewhere
-Dmel_CG7333	NT_033777.3	19601068	19601126	89	89	0	89	0	0	0	0	Dmel_CG16727:89	1	1	mapped_elsewhere
-Dmel_CG8234	NT_033778.4	11676131	11676211	69	69	0	0	69	0	0	0	Dmel_CG30035:69	1	1	intron_present
-Dmel_CG8690	NT_033778.4	8473084	8473140	21	21	0	21	0	0	0	0	Dmel_CG8696:21	1	1	mapped_elsewhere
-Dmel_CG9463	NT_033779.5	8766597	8766659	34	17	0	0	17	0	0	0	Dmel_CG9465:17	2	2	intron_present
-Dmel_CG9468	NT_033779.5	8778913	8778976	78	78	0	0	78	0	0	0	Dmel_CG9466:78	1	1	intron_present
-Dmel_CG9580	NC_004354.4	20174865	20174931	2	2	0	2	0	0	0	0	Dmel_CG46277:2	1	1	intron_present
+gene_id	contig	intron_start	intron_end	rows	read_names	between_genes+between_genes	other_exon+other_exon	other_exon+other_nonexon	parent_exon+parent_exon	parent_exon+parent_nonexon	parent_nonexon+parent_nonexon	most_read_names	other_genes	junctions	junctions_in_the_comparison	junctions_still_called	majorities_in_run_003
+Dmel_CG10274	NT_037436.4	6180116	6180180	130	130	0	130	0	0	0	0	other_exon+other_exon	Dmel_CG10269:130	1	1	1	intron_present
+Dmel_CG10842	NT_033778.4	9241451	9241504	8	8	0	0	8	0	0	0	other_exon+other_nonexon	Dmel_CG10843:8	1	1	1	mapped_elsewhere
+Dmel_CG10843	NT_033778.4	9243470	9243521	99	99	0	0	99	0	0	0	other_exon+other_nonexon	Dmel_CG10842:99	1	1	1	intron_present
+Dmel_CG11407	NT_033777.3	19782023	19782074	130	130	0	0	130	0	0	0	other_exon+other_nonexon	Dmel_CG6300:104,Dmel_CG11659:26	1	1	1	intron_present
+Dmel_CG11466	NT_033777.3	12403594	12403650	69	69	0	69	0	0	0	0	other_exon+other_exon	Dmel_CG17875:69	1	1	1	intron_present
+Dmel_CG11956	NT_033777.3	29246725	29246783	40	13	0	13	0	0	0	0	other_exon+other_exon	Dmel_CG11951:13	5	5	5	intron_present,mapped_elsewhere
+Dmel_CG11956	NT_033777.3	29247859	29247921	15	3	0	0	3	0	0	0	other_exon+other_nonexon	Dmel_CG31445:3	5	5	5	mapped_elsewhere
+Dmel_CG12047	NC_004354.4	14252876	14252935	23	23	0	0	0	23	0	0	parent_exon+parent_exon	Dmel_CR46473:23	1	1	1	intron_deleted
+Dmel_CG12047	NC_004354.4	14252876	14253061	5	5	0	0	0	5	0	0	parent_exon+parent_exon	Dmel_CR46473:5	1	1	1	conflicting
+Dmel_CG12519	NT_037436.4	19472555	19472609	140	70	0	0	70	0	0	0	other_exon+other_nonexon	Dmel_CR33940:70	2	2	2	none
+Dmel_CG12819	NT_033777.3	10337160	10337221	272	136	0	136	0	0	0	0	other_exon+other_exon	Dmel_CG12592:136	2	2	2	intron_present
+Dmel_CG13063	NT_037436.4	16306659	16306720	188	188	0	188	0	0	0	0	other_exon+other_exon	Dmel_CG13043:188	1	1	1	intron_present
+Dmel_CG13793	NT_033779.5	7717322	7717387	56	56	0	0	56	0	0	0	other_exon+other_nonexon	Dmel_CG13795:56	1	1	1	intron_present
+Dmel_CG13794	NT_033779.5	7720181	7720238	153	153	0	0	153	0	0	0	other_exon+other_nonexon	Dmel_CG13795:153	1	1	1	intron_present
+Dmel_CG13794	NT_033779.5	7720975	7721115	139	139	0	0	139	0	0	0	other_exon+other_nonexon	Dmel_CG13795:138,Dmel_CR46074:138,Dmel_CG33296:1	1	1	1	intron_present
+Dmel_CG14031	NT_033779.5	5268748	5268799	7	7	0	0	7	0	0	0	other_exon+other_nonexon	Dmel_CG14032:7	1	1	1	intron_present
+Dmel_CG14205	NC_004354.4	19594538	19594640	62	62	0	4	58	0	0	0	other_exon+other_nonexon	Dmel_CG14219:62	1	1	1	intron_present
+Dmel_CG15645	NC_004354.4	15577750	15577810	106	106	0	0	106	0	0	0	other_exon+other_nonexon	Dmel_CG42299:94,Dmel_CG42300:12	1	1	1	intron_present
+Dmel_CG15645	NC_004354.4	15577766	15577810	24	24	0	0	24	0	0	0	other_exon+other_nonexon	Dmel_CG42300:13,Dmel_CG42299:11	2	2	2	mapped_elsewhere
+Dmel_CG1637	NC_004354.4	10870845	10870903	100	100	0	0	0	100	0	0	parent_exon+parent_exon	.	1	1	1	intron_present
+Dmel_CG17174	NT_033779.5	12920294	12920365	147	147	0	0	147	0	0	0	other_exon+other_nonexon	Dmel_CG5983:147	1	1	1	intron_present
+Dmel_CG17176	NT_033779.5	12924689	12924758	625	125	0	0	125	0	0	0	other_exon+other_nonexon	Dmel_CG17174:125	5	5	5	intron_present
+Dmel_CG17759	NT_033778.4	12616942	12617071	11	11	0	0	11	0	0	0	other_exon+other_nonexon	Dmel_CG30054:10,Dmel_CG17760:1	1	1	1	mapped_elsewhere
+Dmel_CG17759	NT_033778.4	12617201	12617455	53	53	0	0	53	0	0	0	other_exon+other_nonexon	Dmel_CG17760:44,Dmel_CG30054:9	1	1	1	intron_present
+Dmel_CG17759	NT_033778.4	12617585	12617794	65	65	0	0	65	0	0	0	other_exon+other_nonexon	Dmel_CG30054:65	1	1	1	intron_present
+Dmel_CG18000	NC_004354.4	20229073	20229139	90	6	0	6	0	0	0	0	other_exon+other_exon	Dmel_CG46277:6	15	15	15	mapped_elsewhere
+Dmel_CG18273	NC_004354.4	483829	483883	135	135	135	0	0	0	0	0	between_genes+between_genes	.	1	1	1	intron_present
+Dmel_CG18617	NT_033777.3	18391518	18391577	14	7	0	7	0	0	0	0	other_exon+other_exon	Dmel_CG7678:7	2	2	2	mapped_elsewhere
+Dmel_CG18749	NT_033777.3	8246401	8246454	112	56	0	0	56	0	0	0	other_exon+other_nonexon	Dmel_CG15864:56	2	2	2	intron_present
+Dmel_CG2060	NT_033778.4	8446547	8446606	35	21	0	0	21	0	0	0	other_exon+other_nonexon	Dmel_CG2062:21	2	2	2	intron_present,mapped_elsewhere
+Dmel_CG2671	NT_033779.5	20021	21135	164	164	0	0	0	164	0	0	parent_exon+parent_exon	.	1	1	1	intron_present
+Dmel_CG30359	NT_033778.4	8463574	8463630	375	125	0	125	0	0	0	0	other_exon+other_exon	Dmel_CG8695:125	3	3	3	intron_present
+Dmel_CG30359	NT_033778.4	8464084	8464144	357	119	0	119	0	0	0	0	other_exon+other_exon	Dmel_CG8695:119	3	3	3	intron_present
+Dmel_CG30360	NT_033778.4	8466313	8466390	48	24	0	24	0	0	0	0	other_exon+other_exon	Dmel_CG8696:24	2	2	2	mapped_elsewhere
+Dmel_CG31300	NT_033777.3	25284246	25284306	130	130	0	130	0	0	0	0	other_exon+other_exon	Dmel_CG11893:130	1	1	1	intron_present
+Dmel_CG31352	NT_033777.3	9695224	9695281	220	55	0	55	0	0	0	0	other_exon+other_exon	Dmel_CG31332:55,Dmel_CG33105:55	4	4	4	intron_present
+Dmel_CG31445	NT_033777.3	29242184	29242236	2	1	0	0	1	0	0	0	other_exon+other_nonexon	Dmel_CG11956:1	2	2	2	mapped_elsewhere
+Dmel_CG31668	NT_033779.5	2205431	2205486	133	133	0	1	132	0	0	0	other_exon+other_nonexon	Dmel_CG33124:133	1	1	1	intron_present
+Dmel_CG31668	NT_033779.5	2205868	2205933	145	145	0	0	145	0	0	0	other_exon+other_nonexon	Dmel_CG33124:145	1	1	1	intron_present
+Dmel_CG31680	NT_033779.5	20640193	20640263	150	150	0	0	150	0	0	0	other_exon+other_nonexon	Dmel_CG17472:150	1	1	1	intron_present
+Dmel_CG3242	NT_033779.5	3578709	3578854	3	3	0	3	0	0	0	0	other_exon+other_exon	Dmel_CG3851:3	1	1	1	mapped_elsewhere
+Dmel_CG32473	NT_033777.3	13311109	13311173	3	1	1	0	0	0	0	0	between_genes+between_genes	.	3	3	3	mapped_elsewhere
+Dmel_CG32473	NT_033777.3	13311318	13311403	6	2	2	0	0	0	0	0	between_genes+between_genes	.	3	3	3	mapped_elsewhere
+Dmel_CG32506	NC_004354.4	20461597	20461650	36	18	0	18	0	0	0	0	other_exon+other_exon	Dmel_CG1695:18	2	2	2	mapped_elsewhere
+Dmel_CG32506	NC_004354.4	20464239	20464793	36	18	0	18	0	0	0	0	other_exon+other_exon	Dmel_CG1695:18	2	2	2	mapped_elsewhere
+Dmel_CG32574	NC_004354.4	16743849	16743931	128	128	0	128	0	0	0	0	other_exon+other_exon	Dmel_CG32570:128	1	1	1	intron_present
+Dmel_CG32580	NC_004354.4	16015692	16016482	63	63	0	0	0	63	0	0	parent_exon+parent_exon	.	1	1	1	mapped_elsewhere
+Dmel_CG32580	NC_004354.4	16019348	16019639	47	47	0	0	0	47	0	0	parent_exon+parent_exon	.	1	1	1	mapped_elsewhere
+Dmel_CG32580	NC_004354.4	16030134	16030304	58	58	0	0	0	58	0	0	parent_exon+parent_exon	.	1	1	1	mapped_elsewhere
+Dmel_CG32580	NC_004354.4	16031425	16031489	35	35	0	0	0	35	0	0	parent_exon+parent_exon	.	1	1	1	mapped_elsewhere
+Dmel_CG32580	NC_004354.4	16034044	16034095	83	83	0	0	0	81	2	0	parent_exon+parent_exon	.	1	1	1	mapped_elsewhere
+Dmel_CG32580	NC_004354.4	16048677	16049412	55	55	0	0	0	55	0	0	parent_exon+parent_exon	.	1	1	1	mapped_elsewhere
+Dmel_CG32580	NC_004354.4	16052390	16052465	91	91	0	0	0	90	1	0	parent_exon+parent_exon	.	1	1	1	mapped_elsewhere
+Dmel_CG32580	NC_004354.4	16053435	16053607	69	69	0	0	0	68	1	0	parent_exon+parent_exon	.	1	1	1	mapped_elsewhere
+Dmel_CG32580	NC_004354.4	16057629	16057773	9	9	0	0	0	9	0	0	parent_exon+parent_exon	.	1	1	1	intron_present
+Dmel_CG32602	NC_004354.4	14281416	14281530	51	51	0	0	0	50	1	0	parent_exon+parent_exon	.	1	1	1	none
+Dmel_CG32602	NC_004354.4	14282191	14282248	107	107	0	0	0	107	0	0	parent_exon+parent_exon	.	1	1	1	intron_present
+Dmel_CG32602	NC_004354.4	14283932	14284004	45	45	0	0	0	45	0	0	parent_exon+parent_exon	.	1	1	1	none
+Dmel_CG3264	NT_033778.4	22209505	22209562	10	5	0	5	0	0	0	0	other_exon+other_exon	Dmel_CG3292:5	2	2	2	mapped_elsewhere
+Dmel_CG32744	NC_004354.4	6278754	6279135	287	147	0	0	147	0	0	0	other_exon+other_nonexon	Dmel_CG11700:147	2	2	2	intron_present
+Dmel_CG32823	NC_004354.4	20190416	20190482	12	4	0	2	2	0	0	0	no_majority	Dmel_CG46277:2,Dmel_CG9580:2	3	3	3	conflicting
+Dmel_CG3290	NT_033778.4	22206650	22206718	4	4	0	4	0	0	0	0	other_exon+other_exon	Dmel_CG3292:4	1	1	1	mapped_elsewhere
+Dmel_CG3292	NT_033778.4	22203920	22203984	168	168	0	168	0	0	0	0	other_exon+other_exon	Dmel_CG3264:143,Dmel_CG3290:25	1	1	1	intron_present
+Dmel_CG33124	NT_033779.5	2208104	2208161	62	62	0	61	1	0	0	0	other_exon+other_exon	Dmel_CG31668:62	1	1	1	intron_present
+Dmel_CG33124	NT_033779.5	2208214	2208269	64	64	0	0	64	0	0	0	other_exon+other_nonexon	Dmel_CG31668:64	1	1	1	intron_present
+Dmel_CG33124	NT_033779.5	2208752	2208811	70	70	0	0	70	0	0	0	other_exon+other_nonexon	Dmel_CG31668:70	1	1	1	intron_present
+Dmel_CG33156	NT_033778.4	13549917	13549986	94	94	0	94	0	0	0	0	other_exon+other_exon	Dmel_CG6145:94	1	1	1	intron_present
+Dmel_CG33196	NT_033779.5	4534975	4535243	710	61	0	0	0	59	14	0	parent_exon+parent_exon	.	12	12	12	intron_present
+Dmel_CG33196	NT_033779.5	4538828	4538912	833	77	0	0	0	77	0	0	parent_exon+parent_exon	.	12	12	12	intron_present
+Dmel_CG33196	NT_033779.5	4540357	4540441	474	40	0	0	0	40	0	0	parent_exon+parent_exon	.	12	12	12	intron_deleted
+Dmel_CG33497	NC_004354.4	20182692	20182758	9	3	0	3	0	0	0	0	other_exon+other_exon	Dmel_CG46277:3	3	3	3	conflicting
+Dmel_CG33722	NT_033777.3	8246401	8246454	112	56	0	0	56	0	0	0	other_exon+other_nonexon	Dmel_CG15864:56	2	2	2	intron_present
+Dmel_CG3458	NC_004354.4	6285368	6285431	80	41	41	0	0	0	0	0	between_genes+between_genes	.	2	2	2	intron_present
+Dmel_CG40196	NT_033778.4	1516662	1521331	72	18	0	0	0	18	0	0	parent_exon+parent_exon	.	4	4	4	intron_deleted
+Dmel_CG40813	NC_004354.4	22143418	22143490	3	3	0	0	3	0	0	0	other_exon+other_nonexon	Dmel_CG46513:2,Dmel_CG46512:1	1	1	1	mapped_elsewhere
+Dmel_CG4094	NC_004354.4	6680499	6680567	2	1	0	0	1	0	0	0	other_exon+other_nonexon	Dmel_CG4095:1	2	2	2	mapped_elsewhere
+Dmel_CG4095	NC_004354.4	6682423	6682505	98	98	0	0	98	0	0	0	other_exon+other_nonexon	Dmel_CG4094:98	1	1	1	mapped_elsewhere
+Dmel_CG41562	NC_004354.4	22251942	22252014	7	7	0	0	7	0	0	0	other_exon+other_nonexon	Dmel_CG46506:7	1	1	1	mapped_elsewhere
+Dmel_CG45784	NT_033777.3	2461593	2503676	65	65	0	0	0	0	0	65	parent_nonexon+parent_nonexon	.	1	1	1	intron_present
+Dmel_CG4587	NT_033779.5	15679344	15679620	54	54	0	0	0	0	54	0	parent_exon+parent_nonexon	.	1	1	1	intron_present
+Dmel_CG4587	NT_033779.5	15714341	15714617	67	67	0	0	0	0	67	0	parent_exon+parent_nonexon	.	1	1	1	intron_present
+Dmel_CG46275	NC_004354.4	20198132	20198198	2	2	0	0	2	0	0	0	other_exon+other_nonexon	Dmel_CG9580:2	1	1	1	conflicting
+Dmel_CG46504	NC_004354.4	22148149	22148221	52	52	0	0	52	0	0	0	other_exon+other_nonexon	Dmel_CG46506:14,Dmel_CG46513:11,Dmel_CG46507:9,Dmel_CG46511:8,Dmel_CG46505:5	1	1	1	intron_present
+Dmel_CG46505	NC_004354.4	22153202	22153274	54	54	0	0	54	0	0	0	other_exon+other_nonexon	Dmel_CG46506:20,Dmel_CG46513:11,Dmel_CG46507:9,Dmel_CG46511:8,Dmel_CG46512:5	1	1	1	intron_present
+Dmel_CG46506	NC_004354.4	22158247	22158319	39	39	0	0	39	0	0	0	other_exon+other_nonexon	Dmel_CG46513:11,Dmel_CG46507:9,Dmel_CG46511:8,Dmel_CG46505:5,Dmel_CG46512:5	1	1	1	intron_present
+Dmel_CG46507	NC_004354.4	22163283	22163355	45	45	0	0	45	0	0	0	other_exon+other_nonexon	Dmel_CG46506:20,Dmel_CG46511:8,Dmel_CG46513:6,Dmel_CG46505:5,Dmel_CG46512:5	1	1	1	intron_present
+Dmel_CG46508	NC_004354.4	22168015	22168087	52	52	0	0	52	0	0	0	other_exon+other_nonexon	Dmel_CG46506:20,Dmel_CG46511:8,Dmel_CG46513:7,Dmel_CG46512:6,Dmel_CG46505:5	1	1	1	intron_present
+Dmel_CG46509	NC_004354.4	22173001	22173073	49	49	0	0	49	0	0	0	other_exon+other_nonexon	Dmel_CG46506:19,Dmel_CG46511:8,Dmel_CG46513:7,Dmel_CG46512:6,Dmel_CG46505:5	1	1	1	intron_present
+Dmel_CG46510	NC_004354.4	22177865	22177937	59	59	0	0	59	0	0	0	other_exon+other_nonexon	Dmel_CG46506:20,Dmel_CG46513:12,Dmel_CG46507:8,Dmel_CG46511:8,Dmel_CG46512:6	1	1	1	intron_present
+Dmel_CG46511	NC_004354.4	22182853	22182925	48	48	0	0	48	0	0	0	other_exon+other_nonexon	Dmel_CG46506:16,Dmel_CG46513:12,Dmel_CG46507:8,Dmel_CG46512:6,Dmel_CG46505:5	1	1	1	intron_present
+Dmel_CG46512	NC_004354.4	22187730	22187802	47	47	0	0	47	0	0	0	other_exon+other_nonexon	Dmel_CG46506:16,Dmel_CG46513:12,Dmel_CG46507:8,Dmel_CG46511:8,Dmel_CG46505:2	1	1	1	intron_present
+Dmel_CG46513	NC_004354.4	22192633	22192705	39	39	0	0	39	0	0	0	other_exon+other_nonexon	Dmel_CG46506:16,Dmel_CG46507:8,Dmel_CG46511:8,Dmel_CG46512:4,Dmel_CG46505:2	1	1	1	intron_present
+Dmel_CG46514	NC_004354.4	22197534	22197606	40	40	0	0	40	0	0	0	other_exon+other_nonexon	Dmel_CG46506:16,Dmel_CG46511:8,Dmel_CG46507:5,Dmel_CG46512:4,Dmel_CG46513:4	1	1	1	intron_present
+Dmel_CG46515	NC_004354.4	22202543	22202615	20	20	0	0	20	0	0	0	other_exon+other_nonexon	Dmel_CG46506:12,Dmel_CG46512:4,Dmel_CG46511:3,Dmel_CG46513:1	1	1	1	mapped_elsewhere
+Dmel_CG46516	NC_004354.4	22212688	22212760	6	6	0	0	6	0	0	0	other_exon+other_nonexon	Dmel_CG46506:4,Dmel_CG46504:1,Dmel_CG46505:1	1	1	1	mapped_elsewhere
+Dmel_CG46517	NC_004354.4	22217739	22217811	14	14	0	0	14	0	0	0	other_exon+other_nonexon	Dmel_CG46506:9,Dmel_CG46505:4,Dmel_CG46504:1	1	1	1	mapped_elsewhere
+Dmel_CG46518	NC_004354.4	22226933	22227005	26	26	0	0	26	0	0	0	other_exon+other_nonexon	Dmel_CG46506:18,Dmel_CG46505:5,Dmel_CG46511:2,Dmel_CG46504:1	1	1	1	mapped_elsewhere
+Dmel_CG46519	NC_004354.4	22231930	22232002	26	26	0	0	26	0	0	0	other_exon+other_nonexon	Dmel_CG46506:18,Dmel_CG46505:5,Dmel_CG46511:2,Dmel_CG46504:1	1	1	1	mapped_elsewhere
+Dmel_CG46520	NC_004354.4	22236925	22236997	26	26	0	0	26	0	0	0	other_exon+other_nonexon	Dmel_CG46506:18,Dmel_CG46505:5,Dmel_CG46511:2,Dmel_CG46504:1	1	1	1	mapped_elsewhere
+Dmel_CG46521	NC_004354.4	22241932	22242004	26	26	0	0	26	0	0	0	other_exon+other_nonexon	Dmel_CG46506:18,Dmel_CG46505:5,Dmel_CG46511:2,Dmel_CG46504:1	1	1	1	mapped_elsewhere
+Dmel_CG46522	NC_004354.4	22246960	22247032	23	23	0	0	23	0	0	0	other_exon+other_nonexon	Dmel_CG46506:15,Dmel_CG46505:5,Dmel_CG46511:2,Dmel_CG46504:1	1	1	1	mapped_elsewhere
+Dmel_CG4766	NC_004354.4	5998823	5998946	56	56	0	0	56	0	0	0	other_exon+other_nonexon	Dmel_CG4746:56	1	1	1	mapped_elsewhere
+Dmel_CG4766	NC_004354.4	5999501	5999993	65	65	0	65	0	0	0	0	other_exon+other_exon	Dmel_CG4746:65	1	1	1	mapped_elsewhere
+Dmel_CG5468	NT_033777.3	26619182	26619258	65	65	0	65	0	0	0	0	other_exon+other_exon	Dmel_CG5476:65	1	1	1	mapped_elsewhere
+Dmel_CG5887	NT_033777.3	12446315	12446375	30	6	0	0	6	0	0	0	other_exon+other_nonexon	Dmel_CG5925:6	5	5	5	intron_present
+Dmel_CG5925	NT_033777.3	12437071	12437188	113	113	0	0	113	0	0	0	other_exon+other_nonexon	Dmel_CG5887:113	1	1	1	intron_present
+Dmel_CG6045	NT_033777.3	15546670	15546728	204	102	0	102	0	0	0	0	other_exon+other_exon	Dmel_CG18522:102	2	2	2	intron_present
+Dmel_CG6145	NT_033778.4	13538856	13538971	380	95	0	0	95	0	0	0	other_exon+other_nonexon	Dmel_CG33156:95	4	4	4	intron_present
+Dmel_CG6372	NT_037436.4	8618499	8618555	9	9	0	0	9	0	0	0	other_exon+other_nonexon	Dmel_CG32351:9	1	1	1	intron_present
+Dmel_CG6447	NT_033777.3	26625524	26625587	113	113	0	113	0	0	0	0	other_exon+other_exon	Dmel_CG5476:113	1	1	1	intron_present
+Dmel_CG6478	NT_033777.3	26623414	26623481	51	51	0	51	0	0	0	0	other_exon+other_exon	Dmel_CG5476:51	1	1	1	intron_present
+Dmel_CG6738	NT_033777.3	23100682	23100734	14	14	0	0	14	0	0	0	other_exon+other_nonexon	Dmel_CG6733:14	1	1	1	intron_present
+Dmel_CG6830	NT_033777.3	11683089	11683150	160	160	0	0	160	0	0	0	other_exon+other_nonexon	Dmel_CG6834:160	1	1	1	intron_present
+Dmel_CG6834	NT_033777.3	11686854	11686910	4	4	0	0	4	0	0	0	other_exon+other_nonexon	Dmel_CG6830:4	1	1	1	mapped_elsewhere
+Dmel_CG7333	NT_033777.3	19601068	19601126	89	89	0	89	0	0	0	0	other_exon+other_exon	Dmel_CG16727:89	1	1	1	mapped_elsewhere
+Dmel_CG8234	NT_033778.4	11676131	11676211	69	69	0	0	69	0	0	0	other_exon+other_nonexon	Dmel_CG30035:69	1	1	1	intron_present
+Dmel_CG8690	NT_033778.4	8473084	8473140	21	21	0	21	0	0	0	0	other_exon+other_exon	Dmel_CG8696:21	1	1	1	mapped_elsewhere
+Dmel_CG9463	NT_033779.5	8766597	8766659	34	17	0	0	17	0	0	0	other_exon+other_nonexon	Dmel_CG9465:17	2	2	2	intron_present
+Dmel_CG9468	NT_033779.5	8778913	8778976	78	78	0	0	78	0	0	0	other_exon+other_nonexon	Dmel_CG9466:78	1	1	1	intron_present
+Dmel_CG9580	NC_004354.4	20174865	20174931	2	2	0	2	0	0	0	0	other_exon+other_exon	Dmel_CG46277:2	1	1	1	intron_present

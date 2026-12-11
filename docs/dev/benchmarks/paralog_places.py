@@ -72,7 +72,9 @@ The columns of calls. The sets are made for each sample before anything is talli
     number in its gene. The others are counted for a junction that they do not hold.
 
 How the molecules fit, on the rows of ``as_the_package`` (0 on the others): of the
-molecules that count for an intron, ``only_here`` have no row at another gene, and for
+molecules that count for an intron, ``only_here`` have no mate with a row at this
+intron and a row at another gene, so nothing is compared for them. Another mate of
+such a molecule can still have a row at another gene. For
 each measure ``here_better``, ``alike``, ``elsewhere_better``, and ``mates_disagree``
 say what the mates with a row at this intron and at another gene say. For a paralog,
 ``elsewhere_better`` is a molecule that fits the gene it came from better.

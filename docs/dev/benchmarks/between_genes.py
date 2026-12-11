@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Molecules that count for introns of two genes, and which gene each fits better.
 
-With the workflow's options ``bwa mem`` writes every place of a read as a record, and
-``retrodetector`` counts records. So one pair can count for an intron of a gene and
-for an intron of its paralog. This script says which molecules those are, which gene
-each fits better, and what a call would be under two rules that take such molecules
-away. ``paralog_places.py`` runs it on simulated samples, where the origin of a
-molecule is known, and a run specification runs it on a real sample, where nobody
-knows. **It describes. It changes no count and no call of the package, and neither
-rule is in the package.**
+In the simulated samples that were examined, ``bwa mem`` with the workflow's options
+wrote a second place of a read as a record, and ``retrodetector`` counts records. So
+one pair can count for an intron of a gene and for an intron of its paralog. This
+script counts, for an intron, the molecules that are shared with another gene, how
+many of them fit which gene better, and whether the intron would keep its call under
+two rules that take such molecules away. Its results are counts for an intron and for
+a pair of genes. It does not give a molecule to a gene. ``paralog_places.py`` runs it
+on simulated samples, where the origin of a molecule is known, and a run specification
+runs it on a real sample, where nobody knows. **It describes. It changes no count and
+no call of the package, and neither rule is in the package.**
 
 Two steps.
 

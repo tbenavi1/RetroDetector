@@ -14,8 +14,8 @@ and it does not say where. This script says where, for every row of a table:
         --out docs/dev/benchmarks/opposed_readings/probe50
 
 ``--rows`` is a table with ``gene_id``, ``transcript_id``, ``junction_index``,
-``read_name``, ``category``, ``genome_before``, and ``genome_after``: the table of
-opposed readings of run 006, or a whole ``genome_evidence.tsv``. ``--junctions`` and
+``read_name``, ``category``, ``genome_before``, and ``genome_after``: a table of
+readings of run 006, or a whole ``genome_evidence.tsv``. ``--junctions`` and
 ``--transcripts`` are the two tables of ``retrodetector prepare-annotation``. ``--calls``
 is the junction table of run 006's comparison, which says for each junction what most
 of its reads were in run 003 and whether it is still called.
@@ -34,9 +34,9 @@ whose intron differs from the annotation's is counted too, and keeps the annotat
     in an exon of the gene of the row, in any of its transcripts.
 ``other_exon``
     in an exon of another gene.
-``parent_intron``
-    inside the gene of the row, in no exon of it.
-``other_intron``
+``parent_nonexon``
+    inside the gene of the row, from its first base to its last, in no exon of it.
+``other_nonexon``
     inside another gene, in no exon.
 ``between_genes``
     in no gene.
@@ -47,18 +47,40 @@ pattern ``no_place``, and one whose bases lie on another contig than the intron 
 ``other_contig``. ``distance`` is the smaller distance of the two bases from the
 intron, in bases, and 0 inside it.
 
-For a base that is in no exon, ``in_an_intron_of`` names every other gene with an
-annotated intron there, and the length of the shortest such intron of each. A
-neighboring gene with an intron of its own a few bases from the homologous junction
-shows as one base in its exon and the other in that intron: ``exon_and_intron_of``
-names a gene that has an exon at one base and an annotated intron at the other, and
-``its_intron_length`` the length of that intron. When several genes do, the one with
-the shortest intron is named.
+**A pattern is two places and nothing about what lies between them.** Inside a gene
+and in no exon is less than an annotated intron, and two bases in exons can be of two
+genes or of one gene with an intron between them. So four columns say more, each
+whatever the places are:
 
-Three files: ``.rows.tsv`` (every row, with the columns that say which reading it is
-and the new columns), ``.introns.tsv`` (for each
-intron of a gene: rows, distinct read names, the read names by pattern, the other
-genes named, and from ``--calls`` what its junctions are), and ``.summary.json``.
+``other_genes``
+    every other gene with an exon at either base.
+``exons_of_one_gene``
+    every other gene with an exon at both bases, each with the number of its annotated
+    introns that lie wholly between the two bases.
+``in_an_intron_of``, ``in_an_intron_of_the_parent``
+    every other gene with an annotated intron that holds either base, with the length
+    of the shortest, and the same for the gene of the row. An exon of one transcript
+    can be an intron of another, so a base can be in an exon and in an intron.
+``exon_and_intron_of``, ``its_intron_length``
+    another gene with an exon at one base and an annotated intron at the other base,
+    and the length of that intron. When several genes do, the one with the shortest
+    intron is named. A neighboring gene with an intron of its own a few bases from the
+    homologous junction shows so.
+
+Three files. ``.rows.tsv`` has every row, with the columns that say which reading it
+is and the new columns. ``.introns.tsv`` has, for each intron of a gene, its rows, its
+distinct read names, the read names by pattern, ``most_read_names`` (the one pattern
+that more than half of its read names have, or ``no_majority``, or ``several``, since
+a read name can have rows of two patterns), the other genes named, and from ``--calls``
+its junctions, how many of them are in the comparison, how many are still called, and
+what they are. ``.summary.json`` has the counts.
+
+**Groups.** The counts of rows are given by group. A group is the values of the
+columns of ``--group-by`` (for a table of readings: ``reading,examined``) and, with
+``--calls``, what most reads of the junction were in run 003 and whether the junction
+is still called. A junction that the comparison does not have is
+``not_in_the_comparison``, and an intron is put into a group by its junctions only
+when every one of them is in the comparison.
 
 **It describes where bases lie. It does not say where a read came from,** and a gene at
 a place is not thereby shown to be a paralog.
@@ -76,19 +98,21 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-PLACES = ("parent_exon", "other_exon", "parent_intron", "other_intron", "between_genes")
+PLACES = ("parent_exon", "other_exon", "parent_nonexon", "other_nonexon", "between_genes")
 BIN = 10_000
 ACCESSION = re.compile(r"_([A-Z]{2}_\d+\.\d+)_\d+$")
 ROW_COLUMNS = ("gene_id", "transcript_id", "junction_index", "read_name", "category")
 ROW_COLUMNS += ("genome_before", "genome_after")
-OPTIONAL_COLUMNS = ("record_number", "class_in_run_003", "extra", "records")
+OPTIONAL_COLUMNS = ("record_number", "class_in_run_003", "reading", "examined", "extra", "records")
 NEW_COLUMNS = ("annotation_gene", "intron_contig", "intron_start", "intron_end", "place_before")
-NEW_COLUMNS += ("place_after", "pattern", "distance", "other_genes", "in_an_intron_of")
-NEW_COLUMNS += ("exon_and_intron_of", "its_intron_length")
+NEW_COLUMNS += ("place_after", "pattern", "distance", "other_genes", "exons_of_one_gene")
+NEW_COLUMNS += ("in_an_intron_of", "in_an_intron_of_the_parent", "exon_and_intron_of")
+NEW_COLUMNS += ("its_intron_length",)
 DISTANCES = ((0, "in_the_intron"), (100, "up_to_100"), (1_000, "up_to_1000"))
 DISTANCES += ((10_000, "up_to_10000"), (100_000, "up_to_100000"))
 LENGTHS = ((150, "up_to_150"), (1_000, "up_to_1000"))
 OTHER_GENES_SHOWN = 5
+NOT_LABELED = "not_in_the_comparison"
 
 
 def table(path: str, needed: tuple[str, ...]):
@@ -164,47 +188,59 @@ class Annotation:
             if self.span[gene][1] <= position <= self.span[gene][2]
         ]
 
-    def place(self, parent: str, contig: str, position: int):
-        """The place of a base, the other genes with an exon there, and the other genes
-        with an annotated intron there, each with the length of its shortest one."""
+    def shortest_intron(self, gene: str, position: int) -> int | None:
+        """The length of the shortest annotated intron of a gene that holds a base."""
+        lengths = [end - start + 1 for start, end in self.introns[gene] if start <= position <= end]
+        return min(lengths) if lengths else None
+
+    def introns_between(self, gene: str, first: int, second: int) -> int:
+        """The annotated introns of a gene that lie wholly between two bases."""
+        low, high = min(first, second), max(first, second)
+        return sum(low < start and end < high for start, end in self.introns[gene])
+
+    def at(self, parent: str, contig: str, position: int):
+        """The place of a base, and beside it, whatever the place: the other genes with
+        an exon there, the other genes with an annotated intron there and the length of
+        the shortest, and the shortest annotated intron of the parent there."""
         genes = self.genes_at(contig, position)
-        with_exon = [gene for gene in genes if self.in_exon(gene, position)]
-        others = sorted(gene for gene in with_exon if gene != parent)
+        with_exon = {gene for gene in genes if self.in_exon(gene, position)}
+        with_intron = {}
+        for gene in genes:
+            length = self.shortest_intron(gene, position)
+            if length is not None:
+                with_intron[gene] = length
+        of_parent = with_intron.pop(parent, None)
         if parent in with_exon:
-            return PLACES[0], others, []
-        if others:
-            return PLACES[1], others, []
-        holding = []
-        for gene in sorted(genes):
-            if gene == parent:
-                continue
-            lengths = [
-                end - start + 1 for start, end in self.introns[gene] if start <= position <= end
-            ]
-            if lengths:
-                holding.append(f"{gene}:{min(lengths)}")
-        if parent in genes:
-            return PLACES[2], [], holding
-        if genes:
-            return PLACES[3], [], holding
-        return PLACES[4], [], []
+            place = PLACES[0]
+        elif with_exon:
+            place = PLACES[1]
+        elif parent in genes:
+            place = PLACES[2]
+        elif genes:
+            place = PLACES[3]
+        else:
+            place = PLACES[4]
+        return place, with_exon - {parent}, with_intron, of_parent
 
 
 def grouped(found: dict, name: str) -> list[dict]:
-    """Counts by a category and one more name, each with the rows by what most reads of
-    the junction were in run 003 and whether the junction is still called."""
+    """Counts by a category and one more name, each with its rows by group."""
     return [
         {
             "category": category,
             name: value,
             "rows": sum(groups.values()),
-            "by_majority_in_run_003_and_still_called": {
-                f"{majority}/{still}": number
-                for (majority, still), number in sorted(groups.items())
-            },
+            "by_group": {"/".join(group): number for group, number in sorted(groups.items())},
         }
         for (category, value), groups in sorted(found.items())
     ]
+
+
+def most_of(names: dict[str, set], everyone: set) -> str:
+    """The one pattern that more than half of the read names of an intron have. A read
+    name can have rows of two patterns, so two patterns can each have more than half."""
+    over = [pattern for pattern, found in names.items() if 2 * len(found) > len(everyone)]
+    return over[0] if len(over) == 1 else "several" if over else "no_majority"
 
 
 def parsed(value: str):
@@ -220,6 +256,7 @@ def main() -> int:
     parser.add_argument("--junctions", required=True)
     parser.add_argument("--transcripts", required=True)
     parser.add_argument("--calls")
+    parser.add_argument("--group-by", default="")
     parser.add_argument("--gene-prefix", default="Dmel_")
     parser.add_argument("--out", required=True)
     options = parser.parse_args()
@@ -229,21 +266,24 @@ def main() -> int:
     source = open(options.rows, newline="")  # noqa: SIM115
     rows = csv.DictReader(source, delimiter="\t")
     header = list(rows.fieldnames or ())
-    missing = [name for name in ROW_COLUMNS if name not in header]
+    group_by = [name for name in options.group_by.split(",") if name]
+    missing = [name for name in (*ROW_COLUMNS, *group_by) if name not in header]
     if missing:
         raise SystemExit(f"{options.rows}: no column {', '.join(missing)}")
     own_intron = all(name in header for name in ("contig", "intron_start", "intron_end"))
     kept = [name for name in (*ROW_COLUMNS, *OPTIONAL_COLUMNS) if name in header]
+    kept += [name for name in group_by if name not in kept]
     read_names: set[str] = set()
     calls: dict[tuple[str, str], dict[str, str]] = {}
     if options.calls:
         needed = ("transcript_id", "junction_index", "majority_in_run_003", "still_called")
         for row in table(options.calls, needed)[1]:
             calls[(row["transcript_id"], row["junction_index"])] = row
+    groups_are = [*group_by, *(("majority_in_run_003", "still_called") if options.calls else ())]
 
     counts: Counter = Counter()
     by_pattern: dict[tuple[str, str], Counter] = defaultdict(Counter)
-    by_size = {name: defaultdict(Counter) for name in ("distance", "length")}
+    by_size = {name: defaultdict(Counter) for name in ("distance", "length", "between")}
     introns: dict[tuple, dict] = {}
     Path(options.out).parent.mkdir(parents=True, exist_ok=True)
     with open(options.out + ".rows.tsv", "w") as out:
@@ -279,38 +319,76 @@ def main() -> int:
                 elif any(base[0] != contig for base in bases):
                     values["pattern"] = "other_contig"
                 else:
-                    places, others, holding = [], set(), []
-                    for _contig, position in bases:
-                        place, with_exon, with_intron = annotation.place(parent, contig, position)
-                        places.append(place)
-                        others.update(with_exon)
-                        holding += [item for item in with_intron if item not in holding]
+                    positions = [position for _contig, position in bases]
+                    seen = [annotation.at(parent, contig, position) for position in positions]
+                    places = [place for place, _exons, _introns, _parent in seen]
+                    exons = [with_exon for _place, with_exon, _introns, _parent in seen]
+                    held = [with_intron for _place, _exons, with_intron, _parent in seen]
                     values["place_before"], values["place_after"] = places
                     values["pattern"] = "+".join(sorted(places, key=PLACES.index))
-                    values["distance"] = min(
+                    far = min(
                         0
                         if start <= position <= end
                         else min(abs(position - start), abs(position - end))
-                        for _contig, position in bases
+                        for position in positions
                     )
-                    values["other_genes"] = ",".join(sorted(others)) or "."
-                    values["in_an_intron_of"] = ",".join(holding) or "."
-                    both = [
-                        (int(length), other)
-                        for other, _, length in (item.rpartition(":") for item in holding)
-                        if other in others
+                    values["distance"] = far
+                    sizes["distance"] = next(
+                        (name for limit, name in DISTANCES if far <= limit), "farther"
+                    )
+                    values["other_genes"] = ",".join(sorted(exons[0] | exons[1])) or "."
+                    # one other gene with an exon at both bases, and its annotated
+                    # introns that lie wholly between them
+                    shared = {
+                        other: annotation.introns_between(other, *positions)
+                        for other in exons[0] & exons[1]
+                    }
+                    if shared:
+                        values["exons_of_one_gene"] = ",".join(
+                            f"{other}:{number}" for other, number in sorted(shared.items())
+                        )
+                        fewest = min(shared.values())
+                        sizes["between"] = "none" if fewest == 0 else "one_or_more"
+                    both_introns = {
+                        other: min(
+                            length for side in held if other in side for length in [side[other]]
+                        )
+                        for other in held[0].keys() | held[1].keys()
+                    }
+                    values["in_an_intron_of"] = (
+                        ",".join(
+                            f"{other}:{length}" for other, length in sorted(both_introns.items())
+                        )
+                        or "."
+                    )
+                    of_parent = [length for *_rest, length in seen if length is not None]
+                    if of_parent:
+                        values["in_an_intron_of_the_parent"] = min(of_parent)
+                    # one other gene with an exon at one base and an annotated intron at
+                    # the other base
+                    across = [
+                        (held[1 - side][other], other)
+                        for side in (0, 1)
+                        for other in exons[side]
+                        if other in held[1 - side]
                     ]
-                    if both:
-                        length, other = min(both)
+                    if across:
+                        length, other = min(across)
                         values["exon_and_intron_of"], values["its_intron_length"] = other, length
-                        size = next((name for limit, name in LENGTHS if length <= limit), "longer")
-                        sizes["length"] = size
-                    far = values["distance"]
-                    size = next((name for limit, name in DISTANCES if far <= limit), "farther")
-                    sizes["distance"] = size
+                        sizes["length"] = next(
+                            (name for limit, name in LENGTHS if length <= limit), "longer"
+                        )
                 pattern = values["pattern"]
-                call = calls.get((row["transcript_id"], row["junction_index"]), {})
-                group = (call.get("majority_in_run_003", "."), call.get("still_called", "."))
+                where = (row["transcript_id"], row["junction_index"])
+                group = [row[name] for name in group_by]
+                if options.calls:
+                    call = calls.get(where)
+                    group += (
+                        [call["majority_in_run_003"], call["still_called"]]
+                        if call
+                        else [NOT_LABELED, NOT_LABELED]
+                    )
+                group = tuple(group)
                 by_pattern[(row["category"], pattern)][group] += 1
                 for name, size in sizes.items():
                     by_size[name][(row["category"], size)][group] += 1
@@ -328,15 +406,19 @@ def main() -> int:
                 for other in values["other_genes"].split(","):
                     if other != ".":
                         here["others"][other].add(row["read_name"])
-                here["junctions"].add((row["transcript_id"], row["junction_index"]))
+                here["junctions"].add(where)
             line = [*(row[name] for name in kept), *map(str, values.values())]
             out.write("\t".join(line) + "\n")
     source.close()
 
     patterns = sorted({pattern for _category, pattern in by_pattern})
+    most: Counter = Counter()
+    labels: Counter = Counter()
+    labeled: Counter = Counter()
     with open(options.out + ".introns.tsv", "w") as out:
         columns = ["gene_id", "contig", "intron_start", "intron_end", "rows", "read_names"]
-        columns += [*patterns, "other_genes", "junctions", "junctions_still_called"]
+        columns += [*patterns, "most_read_names", "other_genes", "junctions"]
+        columns += ["junctions_in_the_comparison", "junctions_still_called"]
         columns += ["majorities_in_run_003"]
         out.write("\t".join(columns) + "\n")
         for key in sorted(introns):
@@ -344,14 +426,28 @@ def main() -> int:
             names = set().union(*here["names"].values())
             shown = sorted(here["others"].items(), key=lambda item: (-len(item[1]), item[0]))
             known = [calls[junction] for junction in sorted(here["junctions"]) if junction in calls]
+            majority = most_of(here["names"], names)
+            most[majority] += 1
             values = [*key, here["rows"], len(names)]
             values += [len(here["names"].get(pattern, ())) for pattern in patterns]
+            values.append(majority)
             values.append(
                 ",".join(f"{gene}:{len(found)}" for gene, found in shown[:OTHER_GENES_SHOWN]) or "."
             )
             values.append(len(here["junctions"]))
-            values.append(sum(call["still_called"] == "yes" for call in known) if calls else ".")
-            values.append(",".join(sorted({call["majority_in_run_003"] for call in known})) or ".")
+            if options.calls:
+                still = sum(call["still_called"] == "yes" for call in known)
+                majorities = ",".join(sorted({call["majority_in_run_003"] for call in known}))
+                values += [len(known), still, majorities or "."]
+                if len(known) == len(here["junctions"]):
+                    labels["every_junction"] += 1
+                    # only an intron of which every junction is in the comparison is
+                    # put into a group by what its junctions are
+                    labeled[(majorities, "yes" if still else "no", majority)] += 1
+                else:
+                    labels["some_junctions" if known else "no_junction"] += 1
+            else:
+                values += [".", ".", "."]
             out.write("\t".join(map(str, values)) + "\n")
 
     summary = {
@@ -369,12 +465,31 @@ def main() -> int:
         "rows_whose_intron_differs_from_the_annotation": (
             counts["rows_whose_intron_differs_from_the_annotation"] if own_intron else None
         ),
+        "read_names": len(read_names),
         "introns": len(introns),
         "genes": len({key[0] for key in introns}),
-        "read_names": len(read_names),
+        "introns_by_the_pattern_of_most_read_names": dict(sorted(most.items())),
+        "introns_by_junctions_in_the_comparison": (
+            {name: labels[name] for name in ("every_junction", "some_junctions", "no_junction")}
+            if options.calls
+            else None
+        ),
+        "introns_with_every_junction_in_the_comparison": [
+            {
+                "majorities_in_run_003": majorities,
+                "a_junction_still_called": still,
+                "most_read_names": majority,
+                "introns": number,
+            }
+            for (majorities, still, majority), number in sorted(labeled.items())
+        ],
+        "groups_are": groups_are,
         "rows_by_category_and_distance_from_the_intron": grouped(by_size["distance"], "distance"),
         "rows_with_an_exon_and_an_intron_of_one_other_gene_by_category_and_intron_length": grouped(
             by_size["length"], "intron_length"
+        ),
+        "rows_with_exons_of_one_other_gene_by_category_and_its_introns_between": grouped(
+            by_size["between"], "introns_between"
         ),
         "rows_by_category_and_pattern": grouped(by_pattern, "pattern"),
     }

@@ -36,7 +36,12 @@ file, when:
   (``introns_with_support_before``), so a table that lost a row is no zero,
 - the runs of the lines were not made alike, or not as the rule says: a probe of 10, a
   slack of 10, a minimum of 10, the insertion allowance of 10 as read from the summary
-  of the evidence stage, and uninformative junctions not counted,
+  of the evidence stage, uninformative junctions not counted, a window of 10 bases in
+  the evidence stage, the junction table of the evidence stage by its digest, and
+  genome alignments whose header has the sequences of the introns. A summary of a
+  version of the package that does not write these is refused,
+- the lines were not all run with one junction table, or ``--junctions-sha256`` is
+  given and that table has another checksum,
 - an eligible intron has a row that does not say ``junction_informative`` ``yes``. All
   nine are 62 to 311 bases long, so anything else means another junction table,
 - ``--events-sha256`` or ``--lines-sha256`` is given and the file has another checksum.
@@ -89,6 +94,12 @@ RULE_SETTINGS = {
     "max_insertions": 10,
     "max_insertions_from": "evidence summary",
     "count_uninformative_junctions": False,
+    # the window of junction-evidence, which the genome stage carries from its summary
+    "junction_overhang": 10,
+    # the junction table of the genome stage is the file that the evidence was made
+    # with, and the genome alignments have the sequences of its introns in their header
+    "junction_table_check": "same_as_the_evidence",
+    "reference_check": "contigs_and_lengths_in_the_header",
 }
 PRIMARY = 10
 CUTOFFS = (10, 5, 2)
@@ -140,6 +151,11 @@ SETTINGS = (
     "max_insertions",
     "max_insertions_from",
     "count_uninformative_junctions",
+    "junction_overhang",
+    "junction_table_check",
+    "reference_check",
+    # one junction table for every line. --junctions-sha256 says which.
+    "junction_table_sha256",
 )
 ROWS_WRITTEN = "introns_with_support_before"  # one for each row of the table
 INTRON_COLUMNS = (
@@ -325,6 +341,7 @@ def score(
     out: str,
     events_sha256: str | None = None,
     lines_sha256: str | None = None,
+    junctions_sha256: str | None = None,
 ) -> dict:
     read = {str(events): sha256(events), str(lines): sha256(lines)}
     for path, wanted in ((events, events_sha256), (lines, lines_sha256)):
@@ -362,6 +379,12 @@ def score(
     if len(made) > 1:
         raise SystemExit(
             f"{support}: the lines were not all run alike: " + " and ".join(sorted(made))
+        )
+    tables = {str(found["junction_table_sha256"]) for found in settings.values()}
+    if junctions_sha256 is not None and tables - {junctions_sha256.lower()}:
+        raise SystemExit(
+            f"{support}: the junction table of the runs has the SHA-256 "
+            f"{' and '.join(sorted(tables))}, and not {junctions_sha256}. Nothing is scored."
         )
     intron_rows, event_rows, gene_rows = [], [], []
     for event in all_events:
@@ -462,6 +485,11 @@ def main() -> int:
     parser.add_argument("--out", required=True)
     parser.add_argument("--events-sha256", help="the checksum of --events in the freeze record")
     parser.add_argument("--lines-sha256", help="the checksum of --lines in the freeze record")
+    parser.add_argument(
+        "--junctions-sha256",
+        help="the checksum of the junction table in the freeze record, which the summary "
+        "of every run of genome-evidence must name",
+    )
     options = parser.parse_args()
     summary = score(
         options.events,
@@ -470,6 +498,7 @@ def main() -> int:
         options.out,
         options.events_sha256,
         options.lines_sha256,
+        options.junctions_sha256,
     )
     found, events = summary["found"][str(PRIMARY)], summary["events"]
     print(

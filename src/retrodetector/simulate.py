@@ -20,8 +20,9 @@ Copies that have diverged from their parent are an option (``Scenario.diverged_c
 They differ from the transcript by substitutions and, with
 ``Scenario.diverged_indels``, by short insertions and deletions.
 
-Not simulated yet: repeat-flanked insertions, paralogs, chimeric copies, and genes with
-several isoforms.
+Not simulated yet: repeat-flanked insertions, chimeric copies, and genes with several
+isoforms. A paralog is simulated (``Scenario.paralogs``): one second gene on a contig of
+its own. A family of several related genes, or a paralog next to its gene, is not.
 """
 
 from __future__ import annotations

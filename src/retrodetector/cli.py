@@ -228,6 +228,15 @@ def _build_parser() -> argparse.ArgumentParser:
         help="as for junction-evidence: let a junction with a very short intron meet the minimum",
     )
     genome.add_argument(
+        "--unverified-junction-table",
+        action="store_true",
+        help=(
+            "take a junction table that is not the file the evidence was made with, by the "
+            "digest in the summary of junction-evidence. For a table derived from that "
+            "one. The summary of this run then says that the table was not verified"
+        ),
+    )
+    genome.add_argument(
         "--max-insertions",
         type=int,
         default=None,
@@ -459,6 +468,7 @@ def _run(args: argparse.Namespace) -> int:
                     min_support=args.min_support,
                     count_uninformative=args.count_uninformative_junctions,
                     max_insertions=args.max_insertions,
+                    unverified_junction_table=args.unverified_junction_table,
                 )
             finally:
                 if stream is not sys.stdin:

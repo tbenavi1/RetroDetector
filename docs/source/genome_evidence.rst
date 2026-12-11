@@ -9,7 +9,7 @@ This command finds those reads and leaves them out of the count.
 
 ::
 
-   samtools view reads.genome.bam | \
+   samtools view -h reads.genome.bam | \
        retrodetector genome-evidence \
            --junctions reference/dmel/dmel.junctions.tsv \
            --evidence evidence/sample1/sample1.junction_evidence.tsv \
@@ -27,6 +27,42 @@ genome must be the one that table was made for. The command compares the two
 tables: the position of each junction in its transcript, its gene, and the
 length of its intron. If they differ, or the junction table lists a junction
 twice with different values, it stops with an error.
+
+What ties a run to its inputs
+-----------------------------
+
+A wrong input can look like a result: reads of a gene count as lying somewhere
+else when the genome names its sequences otherwise than the junction table, or
+when the junction table has the same junctions at other places. So the command
+checks what it can, and its summary says what it could not check.
+
+* **The junction table.** ``junction-evidence`` writes the SHA-256 of its
+  junction table into its summary. This command stops when the table it is
+  given has another digest. ``--unverified-junction-table`` takes a table that
+  was derived from that one, with other columns or fewer lines, and the summary
+  then has ``junction_table_check`` ``not_verified_another_table``. Without the
+  summary of the evidence stage beside the evidence table, nothing can be
+  compared, and it is ``not_verified``. Otherwise it is ``same_as_the_evidence``.
+* **The reference.** Give the genome alignments with their header
+  (``samtools view -h``). The command then stops when an intron with evidence
+  lies on a sequence that the header does not have, or ends beyond the length
+  that the header gives, and ``reference_check`` is
+  ``contigs_and_lengths_in_the_header``. Alignments without ``@SQ`` lines are
+  taken, for a file that was cut down to the records of some reads, and
+  ``reference_check`` is then ``not_verified_no_header``.
+* **The reads.** A read is a read group, a read name, and a mate, and it has one
+  length, counted with its clipped bases. The command stops when the evidence
+  table has two lengths for one read: these are two reads under one name, and
+  which genome record belongs to which could not be told. It also stops when a
+  read group of the evidence has no record at all in the genome alignments,
+  aligned or not, since every read of it would then count as not aligned.
+  ``reads_by_read_group`` in the summary counts, for each read group, the reads
+  with a genome record that was used, those with unmapped records only, and
+  those without any record.
+
+The summary also has the digests of the two tables
+(``junction_table_sha256`` and ``evidence_table_sha256``) and the window of the
+evidence stage (``junction_overhang``, from its summary).
 
 The question
 ------------

@@ -58,6 +58,10 @@ SETTINGS = {
     "max_insertions": 10,
     "max_insertions_from": "evidence summary",
     "count_uninformative_junctions": False,
+    "junction_overhang": 10,
+    "junction_table_check": "same_as_the_evidence",
+    "reference_check": "contigs_and_lengths_in_the_header",
+    "junction_table_sha256": "ab" * 32,
 }
 
 
@@ -326,6 +330,13 @@ def test_the_runs_must_be_made_as_the_rule_says_and_alike(tmp_path):
         ("count_uninformative_junctions", True),
         ("probe", 10.0),
         ("count_uninformative_junctions", 0),
+        # the cases of the dev code review of 11 December 2026: another window of the
+        # evidence stage, another junction table, and a genome without a header
+        ("junction_overhang", 25),
+        ("junction_overhang", None),
+        ("junction_table_check", "not_verified"),
+        ("junction_table_check", "not_verified_another_table"),
+        ("reference_check", "not_verified_no_header"),
     ):
         beside.write_text(json.dumps(whole | {name: value}))
         done = score(tmp_path)
@@ -433,11 +444,21 @@ def test_it_reads_the_table_that_the_package_writes(tmp_path):
         genome.append(f"{name}\t0\tother\t5001\t60\t400M\t*\t0\t0\t*\t*\n")
     out = tmp_path / "support"
     write_junction_evidence(transcript, junctions, out, "tx")
+    # with the header of the genome, which a scored run must have
+    header = [f"@SQ\tSN:{contig}\tLN:{int(end) + 1000}\n", "@SQ\tSN:other\tLN:100000\n"]
     write_genome_evidence(
-        genome, junctions, out / "tx/tx.junction_evidence.tsv", out, "306", probe=10
+        [*header, *genome], junctions, out / "tx/tx.junction_evidence.tsv", out, "306", probe=10
     )
     write(tmp_path, {line: [] for line in LINES if line != "306"})
-    done = score(tmp_path)
+    # the made-up lines name another junction table than the run of the package
+    assert refused(score(tmp_path), tmp_path, "the lines were not all run alike")
+    digest = hashlib.sha256(junctions.read_bytes()).hexdigest()
+    for path in out.glob("*/*.genome_evidence.summary.json"):
+        path.write_text(path.read_text().replace("ab" * 32, digest))
+    assert refused(
+        score(tmp_path, "--junctions-sha256", "0" * 64), tmp_path, "the junction table of the runs"
+    )
+    done = score(tmp_path, "--junctions-sha256", digest.upper())
     assert done.returncode == 0, done.stderr
     seventh = next(row for row in read(tmp_path, "events") if row["event"] == "T07")
     # six molecules on each of two transcripts: twelve at the intron

@@ -16,6 +16,7 @@ counts, and are not called. See ``junction_informative``.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
@@ -143,6 +144,14 @@ class TranscriptJunctions:
         return None, None
 
 
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def junction_informative(intron_length: int | None, max_insertions: int) -> str:
     """Whether support for a junction can show that its intron is missing.
 
@@ -167,6 +176,9 @@ class EvidenceSummary:
     retrodetector_version: str = __version__
     schema_version: int = SCHEMA_VERSION
     junction_table: str = ""
+    # SHA-256 of the junction table, so that a later stage can tell that it is given
+    # the same table and not another with the same junctions at other places
+    junction_table_sha256: str = ""
     junction_overhang: int = 0
     max_insertions: int = 0
     min_support: int = 0
@@ -494,6 +506,7 @@ def write_junction_evidence(
     molecules: set[tuple[str, str]] = set()
     with OutputSet(outdir, prefix, _OUTPUTS) as handles:
         junctions = load_junctions(Path(junction_table))
+        summary.junction_table_sha256 = file_sha256(Path(junction_table))
         for transcript in junctions.values():
             known = transcript.intron_lengths or (None,) * len(transcript.junctions)
             classes = [junction_informative(length, max_insertions) for length in known]

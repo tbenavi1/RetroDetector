@@ -1,0 +1,1 @@
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa: OK

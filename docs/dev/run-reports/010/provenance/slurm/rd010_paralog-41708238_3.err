@@ -1,0 +1,34 @@
+host=g-c-1-4-06 job=41708238 threads=1 start=2026-12-11T11:38:08-07:00
++ [11:38:08] S=/scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/run-specs/010
++ [11:38:08] B=/scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/benchmarks
++ [11:38:08] mkdir -p index bam tags evidence genome compare benchmark
++ [11:38:08] mkdir -p logs
++ [11:38:08] LENGTHS=(150 76 45)
++ [11:38:08] which bwa samtools python
++ [11:38:08] for length in ${LENGTHS[$((SLURM_ARRAY_TASK_ID - 1))]}
++ [11:38:08] /usr/bin/time -v -o logs/H.paralog_places.45.time python /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/benchmarks/paralog_places.py --seeds 11 12 13 14 15 --read-lengths 45 --out benchmark/calls_45.tsv
+read length 45, identity 0.99, seed 11
+read length 45, identity 0.99, seed 12
+read length 45, identity 0.99, seed 13
+read length 45, identity 0.99, seed 14
+read length 45, identity 0.99, seed 15
+read length 45, identity 0.95, seed 11
+read length 45, identity 0.95, seed 12
+read length 45, identity 0.95, seed 13
+read length 45, identity 0.95, seed 14
+read length 45, identity 0.95, seed 15
+read length 45, identity 0.9, seed 11
+read length 45, identity 0.9, seed 12
+read length 45, identity 0.9, seed 13
+read length 45, identity 0.9, seed 14
+read length 45, identity 0.9, seed 15
++ [11:58:05] cmp /dev/fd/63 /dev/fd/62
+++ [11:58:05] tail -n +3 /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/benchmarks/paralog_places/calls_45.tsv
+++ [11:58:05] tail -n +3 benchmark/calls_45.tsv
++ [11:58:05] tee logs/H.comparison.45.txt
++ [11:58:05] echo 'calls_45.tsv equals the committed table'
++ [11:58:05] sed -n 2p benchmark/calls_45.tsv
++ [11:58:05] sed -n 2p /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/benchmarks/paralog_places/calls_45.tsv
++ [11:58:05] cd /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector
++ [11:58:05] git status --porcelain
++ [11:58:06] set +x

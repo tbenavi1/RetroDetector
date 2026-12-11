@@ -1,0 +1,14 @@
+{
+  "reads": 16047882,
+  "records": 87315431,
+  "records_with_XA": 0,
+  "XA_places": 0,
+  "XA_places_that_a_record_has": 0,
+  "XA_places_added": 0,
+  "XA_places_named_again": 0,
+  "records_with_SA": 71200271,
+  "SA_places": 1334758502,
+  "SA_places_that_a_record_has": 1334758502,
+  "SA_places_without_a_record": 0,
+  "records_written": 87315431
+}

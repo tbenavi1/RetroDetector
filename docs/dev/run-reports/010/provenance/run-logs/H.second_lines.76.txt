@@ -1,0 +1,2 @@
+# bwa Version: 0.7.17-r1188. samtools 1.16.1. Using htslib 1.21.
+# bwa Version: 0.7.17-r1188. samtools 1.16.1. Using htslib 1.16.

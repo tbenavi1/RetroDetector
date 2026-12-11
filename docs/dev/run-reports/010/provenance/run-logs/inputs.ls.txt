@@ -1,0 +1,6 @@
+-rw-r--r-- 1 rranallo-benavidez domain users  3553497189 Dec  6 13:24 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10728584_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  3833028678 Dec  6 13:29 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10728584_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 11141691649 Dec  6 15:09 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam
+-rw-r--r-- 1 rranallo-benavidez domain users   145657746 Dec  8 14:53 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa
+-rw-r--r-- 1 rranallo-benavidez domain users    11729494 Dec  9 17:30 /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    90610944 Dec  9 17:30 /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.multiexon.fa

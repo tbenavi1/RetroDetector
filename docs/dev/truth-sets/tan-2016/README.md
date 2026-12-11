@@ -20,6 +20,7 @@ Ten retrocopies that Tan et al. confirmed by PCR, each in one line of the DGRP, 
 - `assay_junctions.py`: finds the two primers of each event in the spliced transcripts of its parent gene, lists the annotated junctions between them as candidates, and says which of them are eligible for scoring.
 - `assay_events.tsv` and `assay_junctions.tsv`: what that script wrote for the annotation above (ran, on copies of the two cluster files, with the checksums above).
 - `scoring-rule.md`: the rule, proposed and not yet frozen.
+- `score.py`: the scoring script. It reads the events, the lines table of the preflight, and the table of `genome-evidence` for the introns of each line, and it counts nothing itself. It checks every input before it scores, and a file that is empty, cut off, or of another run gives an error and no result. Until the freeze it is run on made-up tables only (`tests/test_tan_2016_score.py`).
 
 ## The runs
 

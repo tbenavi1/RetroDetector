@@ -221,13 +221,39 @@ class, ``molecules`` (all of them), the number in each category,
 ``resolved_meets_min_support``, and ``met_min_support_before``, which says
 whether the junction met the minimum when every molecule counted.
 
+``<prefix>.genome_intron_support.tsv`` has one row for each intron of a gene
+with any support, over every transcript of the gene that has the intron. A
+gene with twelve transcripts that share an intron has twelve rows in the
+table above and one row here. A molecule counts once for the intron, with the
+first of the categories that its rows have there, in the order ``elsewhere``,
+``parent_without_intron``, ``unclear``, ``not_aligned``,
+``parent_with_intron``, whichever mate and whichever transcript the row is
+of. So a molecule is left out only when every one of its rows at the intron
+is ``parent_with_intron``. The columns are those of the table above, with the
+place of the intron (``contig``, ``intron_start``, ``intron_end``) for the
+transcript and the junction, ``junctions`` for the junctions of transcripts
+that were added up, and ``a_junction_meets_min_support``, which says whether
+any of them meets the minimum by itself.
+
+The two tables can differ. An aligner that writes one record for a read and
+names its other places in a tag, as ``bwa mem`` does with its defaults in
+``XA``, puts each read on one transcript, and the package reads records only.
+The molecules of an intron are then divided among the transcripts, and no
+junction may reach the minimum where the intron does. The workflow's options
+for ``bwa mem`` write the other place as a supplementary record, and then the
+two tables agree (``docs/dev/benchmarks/shared_introns`` in the repository,
+on simulated pairs). The same intron under another gene is another row, and
+nothing is added up across genes.
+
 ``<prefix>.genome_evidence.summary.json`` has the settings, how many genome
 records were read and used, the rows and the molecules in each category, how
 many rows one record explains and how many two, how many rows have two records
 that cannot be taken together (these are not counted as explained), how many
 rows have explanations that disagree or too many records, and how many junctions and
 genes meet the minimum support before and after, and with the resolved
-molecules alone.
+molecules alone. It has the same counts for the introns of genes, how many
+introns more than one transcript has, and how many introns meet the minimum
+while no junction of a transcript does.
 
 What it does not do
 -------------------

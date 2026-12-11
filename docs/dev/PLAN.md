@@ -73,7 +73,7 @@ Parent recovery is scored separately, including for truncated and chimeric copie
 - Negative controls: parent only, intron-bearing DNA duplication, intron deletion at the parent, close paralog, and cDNA contamination.
 - Copies that have diverged from their parent, at several levels of identity. Run 003 showed that a mapping preset can lose reads that differ from the transcript, and the first simulations could not show it, because their copies are identical to their parents. Done (`--diverged-copies`, and `--diverged-indels` for insertions and deletions inside a copy).
 - For short reads, asked for by the review agent on 10 December 2026: a gene alone with an intact short intron that one mate can read through, on either side of the allowance of ten inserted bases, and a close paralog that shares the flanks of a junction, in a sample with a true copy. Not simulated yet.
-- Genes with several transcripts that share introns. Not simulated yet, and needed to measure how the molecules of an intron are counted across transcripts (Phase 3).
+- Genes with several transcripts that share introns. A first form exists in the benchmarks, outside the simulator: a second transcript without the first exon (`tests/short_read_stage.add_second_transcripts`). Not yet in the simulator, and no more than two transcripts.
 - Small cases run in continuous integration. Large cases run on the HPC.
 
 **Phase 3. Fix evidence loss.**
@@ -82,7 +82,7 @@ Parent recovery is scored separately, including for truncated and chimeric copie
 - Turn parent proximity into an annotation instead of a filter.
 - Count aligned query bases on each side of a junction.
 - Make read assignment deterministic and keep tied explanations.
-- Count the molecules of an intron once across the transcripts of a gene that share it. `junction-evidence` counts for each transcript apart and does not read the other places that `bwa` gives in its `XA` tag (read). With several transcripts the molecules of one intron may be divided among the rows (inferred, not measured).
+- Count the molecules of an intron once across the transcripts of a gene that share it. Done in `genome-evidence`, which writes one row for each intron of a gene (`genome_intron_support.tsv`), with a molecule once and in the first of its rows' categories. Measured on simulated pairs with a second transcript for each gene (`docs/dev/benchmarks/shared_introns/`): with the workflow's `bwa` options the other place of a read is a supplementary record, nothing is divided, and a junction and its intron get the same call. With `bwa`'s defaults the other place is only in an `XA` tag, which the package does not read, and a junction of a transcript keeps its call for 24 of 52, 17 of 44, and 10 of 32 introns at 150, 76, and 45 bases, while the row for the intron calls all of them. Still to do: `junction-evidence` alone has no such row, and a close paralog, long reads, and more than two transcripts are not measured.
 - Estimate fragment size per library, with an override.
 
 **Phase 4. BAM and CRAM input, and scale.**

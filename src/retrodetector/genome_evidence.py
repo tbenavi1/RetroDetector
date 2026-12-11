@@ -169,6 +169,7 @@ PROBE_STEPS = (0, 1, 2, 3)  # tried in turn when a probe base is not aligned
 _OUTPUTS = {
     "rows": "genome_evidence.tsv",
     "support": "genome_support.tsv",
+    "introns": "genome_intron_support.tsv",
     "summary": "genome_evidence.summary.json",
 }
 _EVIDENCE_COLUMNS = (
@@ -233,6 +234,27 @@ SUPPORT_COLUMNS = (
 )
 
 
+# one row for an intron of a gene, over every transcript of the gene that has it
+INTRON_SUPPORT_COLUMNS = (
+    "gene_id",
+    "contig",
+    "intron_start",
+    "intron_end",
+    "intron_length",
+    "junction_informative",
+    "junctions",
+    "molecules",
+    *CATEGORIES,
+    "supporting_molecules",
+    "resolved_molecules",
+    "unresolved_molecules",
+    "meets_min_support",
+    "resolved_meets_min_support",
+    "met_min_support_before",
+    "a_junction_meets_min_support",
+)
+
+
 class GenomeEvidenceError(RetroDetectorError):
     """The genome evidence cannot be worked out from these inputs."""
 
@@ -274,6 +296,13 @@ class GenomeEvidenceSummary:
     junctions_meeting_min_support_on_resolved_molecules: int = 0
     genes_meeting_min_support_before: int = 0
     genes_meeting_min_support: int = 0
+    introns_with_support_before: int = 0
+    introns_of_several_transcripts: int = 0
+    introns_meeting_min_support_before: int = 0
+    introns_meeting_min_support: int = 0
+    introns_meeting_min_support_on_resolved_molecules: int = 0
+    introns_meeting_min_support_with_no_junction_that_does: int = 0
+    genes_meeting_min_support_by_an_intron: int = 0
 
 
 def probes(before: int, after: int, distance: int, whole: int) -> tuple[int, int] | None:
@@ -846,6 +875,9 @@ def write_genome_evidence(
         # mates of a pair are one molecule
         best: dict[tuple[str, str], dict[tuple[str, str], int]] = defaultdict(dict)
         about: dict[tuple[str, str], dict[str, str]] = {}
+        # the same for an intron of a gene: (gene, contig, first base, last base)
+        best_of_intron: dict[tuple, dict[tuple[str, str], int]] = defaultdict(dict)
+        junctions_of_intron: dict[tuple, set[tuple[str, str]]] = defaultdict(set)
         handles["rows"].write("\t".join(ROW_COLUMNS) + "\n")
         for row in evidence:
             where = (row["transcript_id"], row["junction_index"])
@@ -869,6 +901,11 @@ def write_genome_evidence(
             summary.rows_with_explanations_that_disagree += result.disagree
             summary.rows_with_too_many_records += result.too_many
             best[where][molecule[:2]] = min(best[where].get(molecule[:2], len(CATEGORIES)), rank)
+            shared = (row["gene_id"], intron.contig, intron.start, intron.end)
+            best_of_intron[shared][molecule[:2]] = min(
+                best_of_intron[shared].get(molecule[:2], len(CATEGORIES)), rank
+            )
+            junctions_of_intron[shared].add(where)
             values = [row[column] for column in ROW_COLUMNS[:10]]
             values += [intron.contig, str(intron.start), str(intron.end)]
             values += [".", "."] if result.pair is None else [str(base) for base in result.pair]
@@ -929,6 +966,53 @@ def write_genome_evidence(
         summary.molecule_junctions_by_category = {name: molecules_by[name] for name in CATEGORIES}
         summary.genes_meeting_min_support_before = len(genes_before)
         summary.genes_meeting_min_support = len(genes_after)
+        # an intron of a gene, with every molecule once: the first of the categories that
+        # its rows have, in any transcript of the gene that has the intron
+        handles["introns"].write("\t".join(INTRON_SUPPORT_COLUMNS) + "\n")
+        genes_by_an_intron: set[str] = set()
+        for shared in sorted(best_of_intron):
+            junctions = sorted(
+                junctions_of_intron[shared], key=lambda found: (found[0], int(found[1]))
+            )
+            row = about[junctions[0]]
+            counts = Counter(CATEGORIES[index] for index in best_of_intron[shared].values())
+            total = sum(counts.values())
+            counted = total - counts[NOT_COUNTED]
+            resolved = sum(counts[name] for name in RESOLVED)
+            informative = row["junction_informative"] != "no" or count_uninformative
+            before = total >= min_support and informative
+            meets = counted >= min_support and informative
+            on_resolved = resolved >= min_support and informative
+            by_a_junction = (
+                any(
+                    len(best[where])
+                    - sum(rank == CATEGORIES.index(NOT_COUNTED) for rank in best[where].values())
+                    >= min_support
+                    for where in junctions
+                )
+                and informative
+            )
+            summary.introns_with_support_before += 1
+            summary.introns_of_several_transcripts += len(junctions) > 1
+            summary.introns_meeting_min_support_before += before
+            summary.introns_meeting_min_support += meets
+            summary.introns_meeting_min_support_on_resolved_molecules += on_resolved
+            summary.introns_meeting_min_support_with_no_junction_that_does += (
+                meets and not by_a_junction
+            )
+            if meets:
+                genes_by_an_intron.add(shared[0])
+            gene, contig, start, end = shared
+            values = [gene, contig, str(start), str(end), str(end - start + 1)]
+            values += [row["junction_informative"]]
+            values += [";".join(f"{transcript}:{index}" for transcript, index in junctions)]
+            values += [str(total)] + [str(counts[name]) for name in CATEGORIES]
+            values += [str(counted), str(resolved), str(counted - resolved)]
+            values += [
+                "yes" if flag else "no" for flag in (meets, on_resolved, before, by_a_junction)
+            ]
+            handles["introns"].write("\t".join(values) + "\n")
+        summary.genes_meeting_min_support_by_an_intron = len(genes_by_an_intron)
         json.dump(asdict(summary), handles["summary"], indent=2)
         handles["summary"].write("\n")
     return summary

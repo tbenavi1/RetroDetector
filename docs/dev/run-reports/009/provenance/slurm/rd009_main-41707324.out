@@ -1,0 +1,92 @@
+STEPS=[checks A B C D E F left]
+/scratch/rranallo-benavidez/retrodetector-work/run009/tools/bin/samtools
+/scratch/rranallo-benavidez/retrodetector-work/run009/env/bin/retrodetector
+/scratch/rranallo-benavidez/retrodetector-work/run009/env/bin/python
+samtools 1.16.1
+Using htslib 1.21
+retrodetector 0.2.0.dev0
+Python 3.12.16
+===== step checks starts 2026-12-11T10:50:01-07:00 =====
+results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam: OK
+legacy.junctions.tsv: OK
+replay/ont_run001/ont_run001.junction_support.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_support.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam: OK
+report 006: 128 files listed, 128 hold, 128 files in the folder but files.sha256
+report 007: 176 files listed, 176 hold, 176 files in the folder but files.sha256
+step checks: 12 seconds
+===== step A starts 2026-12-11T10:50:13-07:00 =====
+evidence/w10/w10.junction_evidence.tsv is /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv, byte for byte
+evidence/w10/w10.junction_support.tsv is /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_support.tsv, byte for byte
+step A: 342 seconds
+===== step B starts 2026-12-11T10:55:55-07:00 =====
+   673273 evidence/w10/w10.junction_evidence.tsv
+   521124 evidence/w100/w100.junction_evidence.tsv
+   569359 evidence/w25/w25.junction_evidence.tsv
+   547338 evidence/w50/w50.junction_evidence.tsv
+     3197 evidence/w10/w10.junction_support.tsv
+      566 evidence/w100/w100.junction_support.tsv
+      844 evidence/w25/w25.junction_support.tsv
+      695 evidence/w50/w50.junction_support.tsv
+  2316396 total
+step B: 1032 seconds
+===== step C starts 2026-12-11T11:13:07-07:00 =====
+the counts of the rows that cover, are over the allowance, and pass are those of windows/records.summary.tsv
+step C: 111 seconds
+===== step D starts 2026-12-11T11:14:58-07:00 =====
+genome/cli.w10/cli.w10.genome_support.tsv is /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/006/genome/ont_run001.probe50.genome_support.tsv, byte for byte
+       57 genome/cli.w10/cli.w10.genome_evidence.summary.json
+   673273 genome/cli.w10/cli.w10.genome_evidence.tsv
+     1414 genome/cli.w10/cli.w10.genome_intron_support.tsv
+     3197 genome/cli.w10/cli.w10.genome_support.tsv
+       57 genome/cli.w100/cli.w100.genome_evidence.summary.json
+   521124 genome/cli.w100/cli.w100.genome_evidence.tsv
+      241 genome/cli.w100/cli.w100.genome_intron_support.tsv
+      566 genome/cli.w100/cli.w100.genome_support.tsv
+       57 genome/cli.w25/cli.w25.genome_evidence.summary.json
+   569359 genome/cli.w25/cli.w25.genome_evidence.tsv
+      385 genome/cli.w25/cli.w25.genome_intron_support.tsv
+      844 genome/cli.w25/cli.w25.genome_support.tsv
+       57 genome/cli.w50/cli.w50.genome_evidence.summary.json
+   547338 genome/cli.w50/cli.w50.genome_evidence.tsv
+      297 genome/cli.w50/cli.w50.genome_intron_support.tsv
+      695 genome/cli.w50/cli.w50.genome_support.tsv
+       57 genome/span_only.w100/span_only.w100.genome_evidence.summary.json
+   565217 genome/span_only.w100/span_only.w100.genome_evidence.tsv
+      491 genome/span_only.w100/span_only.w100.genome_intron_support.tsv
+     1028 genome/span_only.w100/span_only.w100.genome_support.tsv
+       57 genome/span_only.w25/span_only.w25.genome_evidence.summary.json
+   592302 genome/span_only.w25/span_only.w25.genome_evidence.tsv
+      582 genome/span_only.w25/span_only.w25.genome_intron_support.tsv
+     1196 genome/span_only.w25/span_only.w25.genome_support.tsv
+       57 genome/span_only.w50/span_only.w50.genome_evidence.summary.json
+   581099 genome/span_only.w50/span_only.w50.genome_evidence.tsv
+      528 genome/span_only.w50/span_only.w50.genome_intron_support.tsv
+     1100 genome/span_only.w50/span_only.w50.genome_support.tsv
+  4062675 total
+step D: 249 seconds
+===== step E starts 2026-12-11T11:19:07-07:00 =====
+step E: 0 seconds
+===== step F starts 2026-12-11T11:19:07-07:00 =====
+step F: 1 seconds
+===== step left starts 2026-12-11T11:19:08-07:00 =====
+path	bytes	lines	sha256
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/evidence/w10/w10.junction_evidence.tsv	110496888	673273	3f36a76f3e7f015497bc0a12198e1e9566d7aaeed0dec8a480c63b707acd5eaa
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/evidence/w25/w25.junction_evidence.tsv	93694300	569359	d1c11b45a7f2053f0e30e1ef25e7f00dde925b2638cb9d9a397e8d2f62f1ed53
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/evidence/w50/w50.junction_evidence.tsv	90197199	547338	69abaf20743bd661176e46dab21a2d95306bc97226111bf862cbe28d14b9fd42
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/evidence/w100/w100.junction_evidence.tsv	86303401	521124	6d0b9a5699a91392c5c8169e85c3c36b549ee5ea6faa8083f67c8f7d0e019ea3
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/windows/records.rows.tsv	121231222	673273	6d87c682b9bbbaf2098f1ef77ada401292446477e69b4705f8c58c581bb6df2f
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/windows/records.span_only.w25.junction_evidence.tsv	97171012	592302	02210048995378314367c92d1c262a5076965a8224464a5f71f3a8bd9aaaa405
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/windows/records.span_only.w50.junction_evidence.tsv	95337755	581099	21ee031c54f7bfeb34ae0abaf74eee56f5f439798708a4866ba07c3a0636f8ec
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/windows/records.span_only.w100.junction_evidence.tsv	92742388	565217	8b0bf995cd700e1ae2f7df20942ca831bf61ebd4b32b2a2fe6b643d1ebd718ab
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv	142109840	673273	1411a6b6f5599948fa864ed52dc792cad58ce14cc1149275836a0f43e3a4abb0
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w25/cli.w25.genome_evidence.tsv	119532956	569359	2bb52a974b761a96ac6b4ec4c50b5f7be924de533e268e1d99eb5cee6681f423
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w50/cli.w50.genome_evidence.tsv	114871400	547338	53728c853364d2fedb75cb9db8035e7893217b693981ca1cfcab40b514469d7d
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w100/cli.w100.genome_evidence.tsv	109345452	521124	57f2caa5e6ac463ec9991952a9626c32cf72a8575fe6c5bcd5d20981484430df
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/span_only.w25/span_only.w25.genome_evidence.tsv	124378793	592302	fc26115ef0f56c764d0a7a40f86328d4be70946e026020e1be3ef02d98bd3d2d
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/span_only.w50/span_only.w50.genome_evidence.tsv	122010292	581099	7a5e40450706530a0f58fd99dab934c19d080e840562efb683f074e1c63c8114
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/span_only.w100/span_only.w100.genome_evidence.tsv	118657379	565217	05d59c64f8398f439600af70fefc63e1d7e8e109aebc056ef960b7f03e07c74f
+step left: 2 seconds
+2026-12-11T11:19:11-07:00
+MAIN_DONE steps: checks A B C D E F left

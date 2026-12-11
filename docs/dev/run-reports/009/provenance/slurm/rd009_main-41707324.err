@@ -1,0 +1,170 @@
+host=g-c-1-6-24 job=41707324 threads=4 start=2026-12-11T10:50:01-07:00
++ [10:50:01] S=/scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-specs/009
++ [10:50:01] mkdir -p evidence windows genome compare panel
++ [10:50:01] mkdir -p logs
++ [10:50:01] STEPS='checks A B C D E F left'
++ [10:50:01] echo 'threads 4'
++ [10:50:01] echo 'STEPS=[checks A B C D E F left]'
++ [10:50:01] which samtools retrodetector python
++ [10:50:01] samtools --version
++ [10:50:01] head -2
++ [10:50:01] retrodetector --version
++ [10:50:01] python --version
++ [10:50:01] for step in $STEPS
++ [10:50:01] set +x
++ [10:50:01] step_checks
++ [10:50:01] cd /scratch/rranallo-benavidez/retrodetector-work/RetroDetector
++ [10:50:01] tee logs/check.tx_bam.txt
++ [10:50:01] grep -E '  results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/[^ ]*\.sorted\.bam$' /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/001/provenance/counts/merged_bams.sha256
++ [10:50:01] sha256sum -c -
++ [10:50:03] for path in legacy.junctions.tsv replay/ont_run001/ont_run001.junction_support.tsv
++ [10:50:03] awk -F '\t' -v path=legacy.junctions.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/003/not-copied.tsv
++ [10:50:03] for path in legacy.junctions.tsv replay/ont_run001/ont_run001.junction_support.tsv
++ [10:50:03] awk -F '\t' -v path=replay/ont_run001/ont_run001.junction_support.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/003/not-copied.tsv
++ [10:50:03] tee logs/check.run003_work.txt
++ [10:50:03] cd /scratch/rranallo-benavidez/retrodetector-work/run003/work
++ [10:50:03] sha256sum -c /scratch/rranallo-benavidez/retrodetector-work/run009/work/logs/not-copied.expected.sha256
++ [10:50:03] for path in $BASE $BASE_SUPPORT $GENOME
++ [10:50:03] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/006/left-on-cluster.tsv
++ [10:50:03] for path in $BASE $BASE_SUPPORT $GENOME
++ [10:50:03] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_support.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/006/left-on-cluster.tsv
++ [10:50:03] for path in $BASE $BASE_SUPPORT $GENOME
++ [10:50:03] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/006/left-on-cluster.tsv
++ [10:50:03] sha256sum -c logs/left-on-cluster.expected.sha256
++ [10:50:03] tee logs/check.run006_work.txt
+++ [10:50:12] cat logs/check.tx_bam.txt logs/check.run003_work.txt logs/check.run006_work.txt
+++ [10:50:12] grep -c ': OK$'
++ [10:50:12] '[' 6 -ne 6 ']'
+++ [10:50:12] wc -l
+++ [10:50:12] cat logs/check.tx_bam.txt logs/check.run003_work.txt logs/check.run006_work.txt
++ [10:50:12] '[' 6 -ne 6 ']'
++ [10:50:12] cd /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/006
++ [10:50:12] sha256sum -c files.sha256
++ [10:50:12] cd /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/007
++ [10:50:12] sha256sum -c files.sha256
++ [10:50:13] for n in 006 007
+++ [10:50:13] wc -l
++ [10:50:13] listed=128
+++ [10:50:13] grep -c ': OK$' logs/check.report006.txt
++ [10:50:13] held=128
+++ [10:50:13] cd /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/006
+++ [10:50:13] find . -type f '!' -name files.sha256
+++ [10:50:13] wc -l
++ [10:50:13] there=128
++ [10:50:13] tee -a logs/check.reports.txt
++ [10:50:13] echo 'report 006: 128 files listed, 128 hold, 128 files in the folder but files.sha256'
++ [10:50:13] '[' 128 -ne 128 ']'
++ [10:50:13] '[' 128 -ne 128 ']'
++ [10:50:13] for n in 006 007
+++ [10:50:13] wc -l
++ [10:50:13] listed=176
+++ [10:50:13] grep -c ': OK$' logs/check.report007.txt
++ [10:50:13] held=176
+++ [10:50:13] cd /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/007
+++ [10:50:13] find . -type f '!' -name files.sha256
+++ [10:50:13] wc -l
++ [10:50:13] there=176
++ [10:50:13] echo 'report 007: 176 files listed, 176 hold, 176 files in the folder but files.sha256'
++ [10:50:13] tee -a logs/check.reports.txt
++ [10:50:13] '[' 176 -ne 176 ']'
++ [10:50:13] '[' 176 -ne 176 ']'
++ [10:50:13] ls -l /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run003/work/replay/ont_run001/ont_run001.junction_support.tsv /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_support.tsv /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam
++ [10:50:13] set +x
++ [10:50:13] for step in $STEPS
++ [10:50:13] set +x
++ [10:50:13] step_A
++ [10:50:13] /usr/bin/time -v -o logs/A.samtools_view.time samtools view -h /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
++ [10:50:13] /usr/bin/time -v -o logs/A.junction_evidence.time retrodetector junction-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv --outdir evidence --prefix w10
+Read 16783462 alignment records. 532079 records from 60986 molecules cross a junction. Junctions with at least 10 supporting molecules: 1501, in 462 genes.
++ [10:55:55] for pair in "junction_evidence $BASE" "junction_support $BASE_SUPPORT"
++ [10:55:55] set -- junction_evidence /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv
++ [10:55:55] cmp evidence/w10/w10.junction_evidence.tsv /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv
++ [10:55:55] tee -a logs/A.comparison.txt
++ [10:55:55] echo 'evidence/w10/w10.junction_evidence.tsv is /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv, byte for byte'
++ [10:55:55] for pair in "junction_evidence $BASE" "junction_support $BASE_SUPPORT"
++ [10:55:55] set -- junction_support /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_support.tsv
++ [10:55:55] cmp evidence/w10/w10.junction_support.tsv /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_support.tsv
++ [10:55:55] echo 'evidence/w10/w10.junction_support.tsv is /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_support.tsv, byte for byte'
++ [10:55:55] tee -a logs/A.comparison.txt
++ [10:55:55] set +x
++ [10:55:55] for step in $STEPS
++ [10:55:55] set +x
++ [10:55:55] step_B
++ [10:55:55] for W in 25 50 100
++ [10:55:55] /usr/bin/time -v -o logs/B.samtools_view.w25.time samtools view -h /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
++ [10:55:55] /usr/bin/time -v -o logs/B.junction_evidence.w25.time retrodetector junction-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv --outdir evidence --prefix w25 --junction-overhang 25
+Read 16783462 alignment records. 438797 records from 24783 molecules cross a junction. Junctions with at least 10 supporting molecules: 651, in 165 genes.
++ [11:01:41] for W in 25 50 100
++ [11:01:41] /usr/bin/time -v -o logs/B.samtools_view.w50.time samtools view -h /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
++ [11:01:41] /usr/bin/time -v -o logs/B.junction_evidence.w50.time retrodetector junction-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv --outdir evidence --prefix w50 --junction-overhang 50
+Read 16783462 alignment records. 423699 records from 20317 molecules cross a junction. Junctions with at least 10 supporting molecules: 552, in 134 genes.
++ [11:07:23] for W in 25 50 100
++ [11:07:23] /usr/bin/time -v -o logs/B.samtools_view.w100.time samtools view -h /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
++ [11:07:23] /usr/bin/time -v -o logs/B.junction_evidence.w100.time retrodetector junction-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv --outdir evidence --prefix w100 --junction-overhang 100
+Read 16783462 alignment records. 410692 records from 17471 molecules cross a junction. Junctions with at least 10 supporting molecules: 455, in 114 genes.
++ [11:13:07] tee logs/B.lines.txt
++ [11:13:07] wc -l evidence/w10/w10.junction_evidence.tsv evidence/w100/w100.junction_evidence.tsv evidence/w25/w25.junction_evidence.tsv evidence/w50/w50.junction_evidence.tsv evidence/w10/w10.junction_support.tsv evidence/w100/w100.junction_support.tsv evidence/w25/w25.junction_support.tsv evidence/w50/w50.junction_support.tsv
++ [11:13:07] set +x
++ [11:13:07] for step in $STEPS
++ [11:13:07] set +x
++ [11:13:07] step_C
++ [11:13:07] /usr/bin/time -v -o logs/C.window_records.time python /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-specs/009/window_records.py --evidence evidence/w10/w10.junction_evidence.tsv --out windows/records --package 25=evidence/w25/w25.junction_evidence.tsv --package 50=evidence/w50/w50.junction_evidence.tsv --package 100=evidence/w100/w100.junction_evidence.tsv --draw /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/006/review/draw.tsv
++ [11:13:07] /usr/bin/time -v -o logs/C.samtools_view.time samtools view -h /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
++ [11:14:51] /usr/bin/time -v -o logs/C.window_tabulate.time python /scratch/rranallo-benavidez/retrodetector-work/run009/hpc/scripts/window_tabulate.py windows/records.rows.tsv windows/records.summary.tsv windows/records
++ [11:14:51] tee logs/C.tabulate.txt
++ [11:14:58] set +x
++ [11:14:58] for step in $STEPS
++ [11:14:58] set +x
++ [11:14:58] step_D
++ [11:14:58] /usr/bin/time -v -o logs/D.genome_evidence.cli.w10.time retrodetector genome-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv --evidence evidence/w10/w10.junction_evidence.tsv --sam /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam --outdir genome --prefix cli.w10 --probe 50
+Looked up 673272 evidence rows of 60986 molecules in 69643 genome alignment records. 77621 pairs of a molecule and a junction hold the intron at the parent gene and do not count. Junctions with at least 10 supporting molecules: 767, of 1501 before. 739 of them meet it with the molecules that are shown to lack the intron there.
+Warning: 1 of 60986 molecules have no genome alignment record that could be used. Their rows are not_aligned and count as support.
++ [11:15:45] cmp genome/cli.w10/cli.w10.genome_support.tsv /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/006/genome/ont_run001.probe50.genome_support.tsv
++ [11:15:45] echo 'genome/cli.w10/cli.w10.genome_support.tsv is /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/006/genome/ont_run001.probe50.genome_support.tsv, byte for byte'
++ [11:15:45] tee logs/D.comparison.txt
++ [11:15:45] for W in 25 50 100
++ [11:15:45] /usr/bin/time -v -o logs/D.genome_evidence.cli.w25.time retrodetector genome-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv --evidence evidence/w25/w25.junction_evidence.tsv --sam /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam --outdir genome --prefix cli.w25 --probe 50
+Looked up 569358 evidence rows of 24783 molecules in 29194 genome alignment records. 4441 pairs of a molecule and a junction hold the intron at the parent gene and do not count. Junctions with at least 10 supporting molecules: 621, of 651 before. 603 of them meet it with the molecules that are shown to lack the intron there.
+Warning: 1 of 24783 molecules have no genome alignment record that could be used. Their rows are not_aligned and count as support.
++ [11:16:19] /usr/bin/time -v -o logs/D.genome_evidence.span_only.w25.time retrodetector genome-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv --evidence windows/records.span_only.w25.junction_evidence.tsv --sam /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam --outdir genome --prefix span_only.w25 --probe 50 --max-insertions 10
+Looked up 592301 evidence rows of 29861 molecules in 35875 genome alignment records. 7178 pairs of a molecule and a junction hold the intron at the parent gene and do not count. Junctions with at least 10 supporting molecules: 711, of 764 before. 691 of them meet it with the molecules that are shown to lack the intron there.
+Warning: 1 of 29861 molecules have no genome alignment record that could be used. Their rows are not_aligned and count as support.
++ [11:16:55] for W in 25 50 100
++ [11:16:55] /usr/bin/time -v -o logs/D.genome_evidence.cli.w50.time retrodetector genome-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv --evidence evidence/w50/w50.junction_evidence.tsv --sam /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam --outdir genome --prefix cli.w50 --probe 50
+Looked up 547337 evidence rows of 20317 molecules in 24295 genome alignment records. 1154 pairs of a molecule and a junction hold the intron at the parent gene and do not count. Junctions with at least 10 supporting molecules: 549, of 552 before. 535 of them meet it with the molecules that are shown to lack the intron there.
+Warning: 1 of 20317 molecules have no genome alignment record that could be used. Their rows are not_aligned and count as support.
++ [11:17:27] /usr/bin/time -v -o logs/D.genome_evidence.span_only.w50.time retrodetector genome-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv --evidence windows/records.span_only.w50.junction_evidence.tsv --sam /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam --outdir genome --prefix span_only.w50 --probe 50 --max-insertions 10
+Looked up 581098 evidence rows of 27185 molecules in 32920 genome alignment records. 4029 pairs of a molecule and a junction hold the intron at the parent gene and do not count. Junctions with at least 10 supporting molecules: 677, of 705 before. 659 of them meet it with the molecules that are shown to lack the intron there.
+Warning: 1 of 27185 molecules have no genome alignment record that could be used. Their rows are not_aligned and count as support.
++ [11:18:01] for W in 25 50 100
++ [11:18:01] /usr/bin/time -v -o logs/D.genome_evidence.cli.w100.time retrodetector genome-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv --evidence evidence/w100/w100.junction_evidence.tsv --sam /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam --outdir genome --prefix cli.w100 --probe 50
+Looked up 521123 evidence rows of 17471 molecules in 20712 genome alignment records. 978 pairs of a molecule and a junction hold the intron at the parent gene and do not count. Junctions with at least 10 supporting molecules: 455, of 455 before. 442 of them meet it with the molecules that are shown to lack the intron there.
++ [11:18:32] /usr/bin/time -v -o logs/D.genome_evidence.span_only.w100.time retrodetector genome-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv --evidence windows/records.span_only.w100.junction_evidence.tsv --sam /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam --outdir genome --prefix span_only.w100 --probe 50 --max-insertions 10
+Looked up 565216 evidence rows of 24734 molecules in 29730 genome alignment records. 3846 pairs of a molecule and a junction hold the intron at the parent gene and do not count. Junctions with at least 10 supporting molecules: 622, of 647 before. 604 of them meet it with the molecules that are shown to lack the intron there.
+Warning: 1 of 24734 molecules have no genome alignment record that could be used. Their rows are not_aligned and count as support.
++ [11:19:05] find genome -type f
++ [11:19:05] sort
++ [11:19:05] xargs wc -l
++ [11:19:05] tee logs/D.lines.txt
++ [11:19:07] set +x
++ [11:19:07] for step in $STEPS
++ [11:19:07] set +x
++ [11:19:07] step_E
++ [11:19:07] /usr/bin/time -v -o logs/E.by_window.time python /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-specs/009/by_window.py --classes /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/006/compare/probe50.junctions.tsv --out compare/windows --support cli:10=genome/cli.w10/cli.w10.genome_support.tsv cli:25=genome/cli.w25/cli.w25.genome_support.tsv cli:50=genome/cli.w50/cli.w50.genome_support.tsv cli:100=genome/cli.w100/cli.w100.genome_support.tsv span_only:25=genome/span_only.w25/span_only.w25.genome_support.tsv span_only:50=genome/span_only.w50/span_only.w50.genome_support.tsv span_only:100=genome/span_only.w100/span_only.w100.genome_support.tsv
++ [11:19:07] set +x
++ [11:19:07] for step in $STEPS
++ [11:19:07] set +x
++ [11:19:07] step_F
++ [11:19:07] /usr/bin/time -v -o logs/F.bai_panel_match.time python /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/truth-sets/bai_panel_match.py support evidence/w10/w10.junction_support.tsv /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv panel/evidence.w10
+++ [11:19:08] sha256sum evidence/w10/w10.junction_support.tsv
+++ [11:19:08] cut '-d ' -f1
++ [11:19:08] /usr/bin/time -v -o logs/F.same_panel_result.time python /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-specs/009/same_panel_result.py --published /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/007/panel/detector.run003 --made panel/evidence.w10 --support-sha256 8afe5694b367c24fd3a98543a71bc51a9ec6ab2c0e86b87f615eb183b75075a5 --out panel/evidence.w10.check.json
++ [11:19:08] set +x
++ [11:19:08] for step in $STEPS
++ [11:19:08] set +x
++ [11:19:08] step_left
++ [11:19:08] set +x
++ [11:19:10] set +x
++ [11:19:10] cd /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector
++ [11:19:10] git status --porcelain
++ [11:19:11] set +x

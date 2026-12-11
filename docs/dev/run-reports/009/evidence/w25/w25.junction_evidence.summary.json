@@ -1,0 +1,33 @@
+{
+  "retrodetector_version": "0.2.0.dev0",
+  "schema_version": 4,
+  "junction_table": "/scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv",
+  "junction_overhang": 25,
+  "max_insertions": 10,
+  "min_support": 10,
+  "transcripts_in_junction_table": 27191,
+  "header_references": 27194,
+  "header_references_in_junction_table": 27191,
+  "alignment_records": 16783462,
+  "records_unmapped": 0,
+  "records_on_references_in_junction_table": 16782360,
+  "records_on_references_not_in_junction_table": 1102,
+  "supporting_records": 438797,
+  "supporting_records_without_read_name": 0,
+  "evidence_rows": 569358,
+  "supporting_molecules": 24783,
+  "junctions_with_support": 843,
+  "junctions_meeting_min_support": 651,
+  "transcripts_meeting_min_support": 374,
+  "genes_meeting_min_support": 165,
+  "count_uninformative_junctions": false,
+  "junctions_in_junction_table": 149545,
+  "uninformative_junctions_in_junction_table": 0,
+  "junctions_with_unknown_intron_length": 0,
+  "uninformative_junctions_with_support": 0,
+  "uninformative_junctions_reaching_min_support": 0,
+  "supporting_records_by_origin": {
+    "secondary": 438200,
+    "supplementary": 597
+  }
+}

@@ -1,0 +1,3 @@
+setup=41707323
+main=41707324 (checks, steps A to F, and the files that stay)
+aligned=41708067 (an addition to step C: the aligned bases of the rows that pass, in bins)

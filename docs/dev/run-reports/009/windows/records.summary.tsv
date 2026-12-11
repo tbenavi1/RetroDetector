@@ -1,0 +1,5 @@
+overhang	rows	with_span	with_span_over_the_allowance	pass	without_span_over_the_allowance	with_an_insertion_of_20_or_more
+10	673272	673272	0	673272	0	0
+25	673272	592301	22943	569358	1	14238
+50	673272	581098	33761	547337	199	19063
+100	673272	565216	44093	521123	2236	25544

@@ -1,0 +1,15 @@
+majority_in_run_003	kept_by_run_006	junctions	genes	called_cli:10	genes_called_cli:10	called_cli:25	genes_called_cli:25	called_cli:50	genes_called_cli:50	called_cli:100	genes_called_cli:100	called_span_only:25	genes_called_span_only:25	called_span_only:50	genes_called_span_only:50	called_span_only:100	genes_called_span_only:100
+conflicting	yes	10	6	10	6	2	2	2	2	2	2	10	6	10	6	10	6
+conflicting	all	10	6	10	6	2	2	2	2	2	2	10	6	10	6	10	6
+intron_deleted	yes	45	21	45	21	45	21	43	20	35	17	45	21	45	21	37	18
+intron_deleted	all	45	21	45	21	45	21	43	20	35	17	45	21	45	21	37	18
+intron_present	no	734	254	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+intron_present	yes	133	69	133	69	75	27	61	19	50	15	111	54	109	53	107	51
+intron_present	all	867	315	133	69	75	27	61	19	50	15	111	54	109	53	107	51
+mapped_elsewhere	yes	574	130	574	130	494	103	440	96	365	84	540	124	508	118	465	109
+mapped_elsewhere	all	574	130	574	130	494	103	440	96	365	84	540	124	508	118	465	109
+none	yes	4	2	4	2	4	2	2	1	2	1	4	2	4	2	2	1
+none	all	4	2	4	2	4	2	2	1	2	1	4	2	4	2	2	1
+unclear	yes	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+unclear	all	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1	1
+all	all	1501	462	767	219	621	148	549	132	455	114	711	199	677	192	622	177

@@ -1,0 +1,3 @@
+/scratch/rranallo-benavidez/retrodetector-work/run009/env/bin/python
+/scratch/rranallo-benavidez/retrodetector-work/run009/env/bin/retrodetector
+/scratch/rranallo-benavidez/retrodetector-work/run009/tools/bin/samtools

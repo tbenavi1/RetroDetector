@@ -1,0 +1,27 @@
+{
+  "published": "/scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/007/panel/detector.run003.summary.json",
+  "made": "panel/evidence.w10.summary.json",
+  "checks": {
+    "rule": true,
+    "rule_version": true,
+    "mode": true,
+    "tolerance": true,
+    "panel_digest": true,
+    "entries": true,
+    "entries_by_outcome": true,
+    "retrocopy_junctions": true,
+    "parent_detected": true,
+    "junction_table_sha256": true,
+    "support_sha256_is_the_one_given": true,
+    "every_other_field_of_the_summary": true,
+    "the_entries_table_whole": true,
+    "the_junctions_table_whole": true,
+    "every_entry": true,
+    "every_junction": true
+  },
+  "verified_entries": 65,
+  "verified_entries_with_parent_detected": 16,
+  "verified_junctions_that_show_the_copy": 146,
+  "of_those_called": 41,
+  "same": true
+}

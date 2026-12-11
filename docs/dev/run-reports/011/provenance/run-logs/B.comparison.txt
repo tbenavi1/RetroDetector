@@ -1,0 +1,5 @@
+readings/probe50.junctions.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.junctions.tsv, byte for byte
+readings/probe50.cross.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.cross.tsv, byte for byte
+readings/probe50.opposed.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.opposed.tsv, byte for byte
+readings/probe50.for_review.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.for_review.tsv, byte for byte
+readings/probe50.summary.json is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.summary.json, byte for byte

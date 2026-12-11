@@ -1,0 +1,5 @@
+junction	read	junctions	read_names_at_junctions	rows
+all_examined	examined	1274	134249	227016
+capped	examined	227	45400	168653
+capped	not_examined	227	22158	273984
+not_in_the_comparison	not_examined	1695	3598	3619

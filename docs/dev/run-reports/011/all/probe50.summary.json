@@ -1,0 +1,830 @@
+{
+  "inputs_sha256": {
+    "rows": "1411a6b6f5599948fa864ed52dc792cad58ce14cc1149275836a0f43e3a4abb0",
+    "junctions": "cc8efddcb548394855e527e2da79f14e94cc76d2b48df7178ee5b8ffbd4e90d1",
+    "transcripts": "d0e0308cb33fa28cef3c883c6659362462799c7e07c6ed8efbf848254d44f6dc",
+    "calls": "ea364b6b6e61fc91c2fa4371f2982d0633cbb6db87760da66c5bc202a04a19ac"
+  },
+  "rows": 673272,
+  "rows_not_in_the_annotation": 0,
+  "rows_with_another_gene_in_the_annotation": 0,
+  "rows_whose_intron_differs_from_the_annotation": 0,
+  "read_names": 60986,
+  "introns": 1413,
+  "genes": 1059,
+  "introns_by_the_pattern_of_most_read_names": {
+    "between_genes+between_genes": 9,
+    "no_majority": 20,
+    "no_place": 89,
+    "other_contig": 186,
+    "other_exon+other_exon": 76,
+    "other_exon+other_nonexon": 103,
+    "other_exon+parent_nonexon": 1,
+    "other_nonexon+other_nonexon": 2,
+    "parent_exon+other_exon": 16,
+    "parent_exon+parent_exon": 152,
+    "parent_exon+parent_nonexon": 736,
+    "parent_nonexon+between_genes": 1,
+    "parent_nonexon+other_nonexon": 1,
+    "parent_nonexon+parent_nonexon": 12,
+    "several": 9
+  },
+  "introns_by_junctions_in_the_comparison": {
+    "every_junction": 615,
+    "some_junctions": 12,
+    "no_junction": 786
+  },
+  "introns_with_every_junction_in_the_comparison": [
+    {
+      "majorities_in_run_003": "conflicting",
+      "a_junction_still_called": "yes",
+      "most_read_names": "no_majority",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "conflicting",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_exon+other_exon",
+      "introns": 3
+    },
+    {
+      "majorities_in_run_003": "conflicting",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_exon+parent_exon",
+      "introns": 2
+    },
+    {
+      "majorities_in_run_003": "intron_deleted",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_exon+parent_exon",
+      "introns": 21
+    },
+    {
+      "majorities_in_run_003": "intron_deleted",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_exon+parent_nonexon",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "no",
+      "most_read_names": "parent_exon+other_exon",
+      "introns": 5
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "no",
+      "most_read_names": "parent_exon+parent_exon",
+      "introns": 25
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "no",
+      "most_read_names": "parent_exon+parent_nonexon",
+      "introns": 233
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "no",
+      "most_read_names": "parent_nonexon+other_nonexon",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "no",
+      "most_read_names": "parent_nonexon+parent_nonexon",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "between_genes+between_genes",
+      "introns": 2
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "no_place",
+      "introns": 4
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_exon+other_exon",
+      "introns": 16
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_exon+other_nonexon",
+      "introns": 38
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_exon+parent_exon",
+      "introns": 6
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_exon+parent_nonexon",
+      "introns": 6
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_nonexon+parent_nonexon",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "several",
+      "introns": 3
+    },
+    {
+      "majorities_in_run_003": "intron_present,mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "no_place",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "intron_present,mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_exon+other_nonexon",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "between_genes+between_genes",
+      "introns": 4
+    },
+    {
+      "majorities_in_run_003": "mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "no_place",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_contig",
+      "introns": 163
+    },
+    {
+      "majorities_in_run_003": "mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_exon+other_exon",
+      "introns": 42
+    },
+    {
+      "majorities_in_run_003": "mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_exon+other_nonexon",
+      "introns": 21
+    },
+    {
+      "majorities_in_run_003": "mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_nonexon+other_nonexon",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_exon+parent_exon",
+      "introns": 4
+    },
+    {
+      "majorities_in_run_003": "mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "several",
+      "introns": 4
+    },
+    {
+      "majorities_in_run_003": "none",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_exon+other_nonexon",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "none",
+      "a_junction_still_called": "yes",
+      "most_read_names": "several",
+      "introns": 2
+    },
+    {
+      "majorities_in_run_003": "unclear",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_exon+parent_exon",
+      "introns": 1
+    }
+  ],
+  "groups_are": [
+    "majority_in_run_003",
+    "still_called"
+  ],
+  "rows_by_category_and_distance_from_the_intron": [
+    {
+      "category": "elsewhere",
+      "distance": "farther",
+      "rows": 19432,
+      "by_group": {
+        "mapped_elsewhere/yes": 19390,
+        "not_in_the_comparison/not_in_the_comparison": 42
+      }
+    },
+    {
+      "category": "elsewhere",
+      "distance": "up_to_100",
+      "rows": 3512,
+      "by_group": {
+        "conflicting/yes": 183,
+        "intron_deleted/yes": 128,
+        "intron_present/yes": 307,
+        "mapped_elsewhere/yes": 2228,
+        "none/yes": 660,
+        "not_in_the_comparison/not_in_the_comparison": 6
+      }
+    },
+    {
+      "category": "elsewhere",
+      "distance": "up_to_1000",
+      "rows": 39633,
+      "by_group": {
+        "conflicting/yes": 6,
+        "intron_deleted/yes": 487,
+        "intron_present/yes": 3567,
+        "mapped_elsewhere/yes": 21847,
+        "none/yes": 13684,
+        "not_in_the_comparison/not_in_the_comparison": 42
+      }
+    },
+    {
+      "category": "elsewhere",
+      "distance": "up_to_10000",
+      "rows": 241106,
+      "by_group": {
+        "conflicting/yes": 35,
+        "intron_deleted/yes": 3455,
+        "intron_present/yes": 22850,
+        "mapped_elsewhere/yes": 178950,
+        "none/yes": 35616,
+        "not_in_the_comparison/not_in_the_comparison": 200
+      }
+    },
+    {
+      "category": "elsewhere",
+      "distance": "up_to_100000",
+      "rows": 123673,
+      "by_group": {
+        "conflicting/yes": 101,
+        "intron_present/yes": 2432,
+        "mapped_elsewhere/yes": 120854,
+        "none/yes": 280,
+        "not_in_the_comparison/not_in_the_comparison": 6
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "distance": "in_the_intron",
+      "rows": 86552,
+      "by_group": {
+        "conflicting/yes": 206,
+        "intron_deleted/yes": 53,
+        "intron_present/no": 72658,
+        "intron_present/yes": 4659,
+        "mapped_elsewhere/yes": 4925,
+        "none/yes": 1344,
+        "not_in_the_comparison/not_in_the_comparison": 2707
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "distance": "up_to_100",
+      "rows": 41,
+      "by_group": {
+        "conflicting/yes": 3,
+        "intron_present/no": 24,
+        "intron_present/yes": 2,
+        "mapped_elsewhere/yes": 1,
+        "none/yes": 2,
+        "not_in_the_comparison/not_in_the_comparison": 9
+      }
+    },
+    {
+      "category": "parent_without_intron",
+      "distance": "up_to_100",
+      "rows": 4335,
+      "by_group": {
+        "intron_deleted/yes": 4335
+      }
+    },
+    {
+      "category": "unclear",
+      "distance": "farther",
+      "rows": 4,
+      "by_group": {
+        "mapped_elsewhere/yes": 4
+      }
+    },
+    {
+      "category": "unclear",
+      "distance": "in_the_intron",
+      "rows": 2152,
+      "by_group": {
+        "conflicting/yes": 92,
+        "intron_deleted/yes": 13,
+        "intron_present/no": 15,
+        "intron_present/yes": 1046,
+        "mapped_elsewhere/yes": 772,
+        "none/yes": 198,
+        "not_in_the_comparison/not_in_the_comparison": 16
+      }
+    },
+    {
+      "category": "unclear",
+      "distance": "up_to_100",
+      "rows": 1622,
+      "by_group": {
+        "conflicting/yes": 136,
+        "intron_deleted/yes": 380,
+        "intron_present/yes": 87,
+        "mapped_elsewhere/yes": 475,
+        "none/yes": 436,
+        "not_in_the_comparison/not_in_the_comparison": 29,
+        "unclear/yes": 79
+      }
+    },
+    {
+      "category": "unclear",
+      "distance": "up_to_1000",
+      "rows": 4764,
+      "by_group": {
+        "intron_deleted/yes": 437,
+        "intron_present/yes": 342,
+        "mapped_elsewhere/yes": 1702,
+        "none/yes": 2280,
+        "not_in_the_comparison/not_in_the_comparison": 3
+      }
+    },
+    {
+      "category": "unclear",
+      "distance": "up_to_10000",
+      "rows": 17707,
+      "by_group": {
+        "conflicting/yes": 48,
+        "intron_deleted/yes": 35,
+        "intron_present/yes": 1742,
+        "mapped_elsewhere/yes": 9330,
+        "none/yes": 6545,
+        "not_in_the_comparison/not_in_the_comparison": 7
+      }
+    },
+    {
+      "category": "unclear",
+      "distance": "up_to_100000",
+      "rows": 17563,
+      "by_group": {
+        "conflicting/yes": 43,
+        "intron_present/yes": 10,
+        "mapped_elsewhere/yes": 17510
+      }
+    }
+  ],
+  "rows_with_an_exon_and_an_intron_of_one_other_gene_by_category_and_intron_length": [
+    {
+      "category": "elsewhere",
+      "intron_length": "longer",
+      "rows": 314,
+      "by_group": {
+        "conflicting/yes": 5,
+        "intron_deleted/yes": 7,
+        "intron_present/yes": 168,
+        "mapped_elsewhere/yes": 133,
+        "not_in_the_comparison/not_in_the_comparison": 1
+      }
+    },
+    {
+      "category": "elsewhere",
+      "intron_length": "up_to_1000",
+      "rows": 975,
+      "by_group": {
+        "conflicting/yes": 178,
+        "intron_deleted/yes": 285,
+        "intron_present/yes": 504,
+        "mapped_elsewhere/yes": 4,
+        "not_in_the_comparison/not_in_the_comparison": 4
+      }
+    },
+    {
+      "category": "elsewhere",
+      "intron_length": "up_to_150",
+      "rows": 11051,
+      "by_group": {
+        "conflicting/yes": 72,
+        "intron_present/yes": 5045,
+        "mapped_elsewhere/yes": 5477,
+        "none/yes": 280,
+        "not_in_the_comparison/not_in_the_comparison": 177
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "intron_length": "longer",
+      "rows": 3864,
+      "by_group": {
+        "intron_present/no": 3862,
+        "not_in_the_comparison/not_in_the_comparison": 2
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "intron_length": "up_to_1000",
+      "rows": 1860,
+      "by_group": {
+        "conflicting/yes": 206,
+        "intron_deleted/yes": 49,
+        "intron_present/no": 1563,
+        "not_in_the_comparison/not_in_the_comparison": 42
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "intron_length": "up_to_150",
+      "rows": 252,
+      "by_group": {
+        "intron_present/no": 242,
+        "not_in_the_comparison/not_in_the_comparison": 10
+      }
+    },
+    {
+      "category": "parent_without_intron",
+      "intron_length": "up_to_1000",
+      "rows": 79,
+      "by_group": {
+        "intron_deleted/yes": 79
+      }
+    },
+    {
+      "category": "unclear",
+      "intron_length": "longer",
+      "rows": 3,
+      "by_group": {
+        "not_in_the_comparison/not_in_the_comparison": 3
+      }
+    },
+    {
+      "category": "unclear",
+      "intron_length": "up_to_1000",
+      "rows": 126,
+      "by_group": {
+        "conflicting/yes": 92,
+        "intron_deleted/yes": 34
+      }
+    }
+  ],
+  "rows_with_exons_of_one_other_gene_by_category_and_its_introns_between": [
+    {
+      "category": "elsewhere",
+      "introns_between": "none",
+      "rows": 20430,
+      "by_group": {
+        "conflicting/yes": 253,
+        "intron_deleted/yes": 301,
+        "intron_present/yes": 3622,
+        "mapped_elsewhere/yes": 16225,
+        "not_in_the_comparison/not_in_the_comparison": 29
+      }
+    },
+    {
+      "category": "elsewhere",
+      "introns_between": "one_or_more",
+      "rows": 328,
+      "by_group": {
+        "intron_present/yes": 245,
+        "mapped_elsewhere/yes": 58,
+        "not_in_the_comparison/not_in_the_comparison": 25
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "introns_between": "none",
+      "rows": 1342,
+      "by_group": {
+        "conflicting/yes": 206,
+        "intron_deleted/yes": 49,
+        "intron_present/no": 1059,
+        "not_in_the_comparison/not_in_the_comparison": 28
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "introns_between": "one_or_more",
+      "rows": 679,
+      "by_group": {
+        "intron_present/no": 678,
+        "not_in_the_comparison/not_in_the_comparison": 1
+      }
+    },
+    {
+      "category": "parent_without_intron",
+      "introns_between": "none",
+      "rows": 79,
+      "by_group": {
+        "intron_deleted/yes": 79
+      }
+    },
+    {
+      "category": "parent_without_intron",
+      "introns_between": "one_or_more",
+      "rows": 64,
+      "by_group": {
+        "intron_deleted/yes": 64
+      }
+    },
+    {
+      "category": "unclear",
+      "introns_between": "none",
+      "rows": 127,
+      "by_group": {
+        "conflicting/yes": 92,
+        "intron_deleted/yes": 34,
+        "not_in_the_comparison/not_in_the_comparison": 1
+      }
+    },
+    {
+      "category": "unclear",
+      "introns_between": "one_or_more",
+      "rows": 360,
+      "by_group": {
+        "conflicting/yes": 91,
+        "intron_present/yes": 10,
+        "mapped_elsewhere/yes": 259
+      }
+    }
+  ],
+  "rows_by_category_and_pattern": [
+    {
+      "category": "elsewhere",
+      "pattern": "between_genes+between_genes",
+      "rows": 1298,
+      "by_group": {
+        "intron_present/yes": 345,
+        "mapped_elsewhere/yes": 943,
+        "not_in_the_comparison/not_in_the_comparison": 10
+      }
+    },
+    {
+      "category": "elsewhere",
+      "pattern": "other_contig",
+      "rows": 84433,
+      "by_group": {
+        "intron_present/yes": 3,
+        "mapped_elsewhere/yes": 84298,
+        "not_in_the_comparison/not_in_the_comparison": 132
+      }
+    },
+    {
+      "category": "elsewhere",
+      "pattern": "other_exon+other_exon",
+      "rows": 20268,
+      "by_group": {
+        "conflicting/yes": 64,
+        "intron_present/yes": 3867,
+        "mapped_elsewhere/yes": 16283,
+        "not_in_the_comparison/not_in_the_comparison": 54
+      }
+    },
+    {
+      "category": "elsewhere",
+      "pattern": "other_exon+other_nonexon",
+      "rows": 11693,
+      "by_group": {
+        "conflicting/yes": 72,
+        "intron_present/yes": 5549,
+        "mapped_elsewhere/yes": 5614,
+        "none/yes": 280,
+        "not_in_the_comparison/not_in_the_comparison": 178
+      }
+    },
+    {
+      "category": "elsewhere",
+      "pattern": "other_nonexon+other_nonexon",
+      "rows": 991,
+      "by_group": {
+        "mapped_elsewhere/yes": 989,
+        "not_in_the_comparison/not_in_the_comparison": 2
+      }
+    },
+    {
+      "category": "elsewhere",
+      "pattern": "parent_exon+parent_exon",
+      "rows": 374566,
+      "by_group": {
+        "conflicting/yes": 189,
+        "intron_deleted/yes": 3874,
+        "intron_present/yes": 18169,
+        "mapped_elsewhere/yes": 304312,
+        "none/yes": 48010,
+        "not_in_the_comparison/not_in_the_comparison": 12
+      }
+    },
+    {
+      "category": "elsewhere",
+      "pattern": "parent_exon+parent_nonexon",
+      "rows": 9449,
+      "by_group": {
+        "intron_deleted/yes": 196,
+        "intron_present/yes": 1032,
+        "mapped_elsewhere/yes": 6314,
+        "none/yes": 1885,
+        "not_in_the_comparison/not_in_the_comparison": 22
+      }
+    },
+    {
+      "category": "elsewhere",
+      "pattern": "parent_nonexon+parent_nonexon",
+      "rows": 9091,
+      "by_group": {
+        "intron_present/yes": 194,
+        "mapped_elsewhere/yes": 8814,
+        "none/yes": 65,
+        "not_in_the_comparison/not_in_the_comparison": 18
+      }
+    },
+    {
+      "category": "not_aligned",
+      "pattern": "no_place",
+      "rows": 26589,
+      "by_group": {
+        "conflicting/yes": 3,
+        "intron_deleted/yes": 472,
+        "intron_present/no": 191,
+        "intron_present/yes": 2084,
+        "mapped_elsewhere/yes": 17684,
+        "none/yes": 5759,
+        "not_in_the_comparison/not_in_the_comparison": 396
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "pattern": "other_exon+parent_nonexon",
+      "rows": 2,
+      "by_group": {
+        "not_in_the_comparison/not_in_the_comparison": 2
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "pattern": "parent_exon+other_exon",
+      "rows": 1245,
+      "by_group": {
+        "intron_present/no": 1218,
+        "not_in_the_comparison/not_in_the_comparison": 27
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "pattern": "parent_exon+parent_exon",
+      "rows": 6043,
+      "by_group": {
+        "conflicting/yes": 209,
+        "intron_deleted/yes": 53,
+        "intron_present/no": 3956,
+        "intron_present/yes": 1577,
+        "mapped_elsewhere/yes": 1,
+        "none/yes": 2,
+        "not_in_the_comparison/not_in_the_comparison": 245
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "pattern": "parent_exon+parent_nonexon",
+      "rows": 77895,
+      "by_group": {
+        "intron_present/no": 67281,
+        "intron_present/yes": 3081,
+        "mapped_elsewhere/yes": 3755,
+        "none/yes": 1344,
+        "not_in_the_comparison/not_in_the_comparison": 2434
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "pattern": "parent_nonexon+between_genes",
+      "rows": 1,
+      "by_group": {
+        "not_in_the_comparison/not_in_the_comparison": 1
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "pattern": "parent_nonexon+other_nonexon",
+      "rows": 159,
+      "by_group": {
+        "intron_present/no": 159
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "pattern": "parent_nonexon+parent_nonexon",
+      "rows": 1248,
+      "by_group": {
+        "intron_present/no": 68,
+        "intron_present/yes": 3,
+        "mapped_elsewhere/yes": 1170,
+        "not_in_the_comparison/not_in_the_comparison": 7
+      }
+    },
+    {
+      "category": "parent_without_intron",
+      "pattern": "parent_exon+parent_exon",
+      "rows": 4137,
+      "by_group": {
+        "intron_deleted/yes": 4137
+      }
+    },
+    {
+      "category": "parent_without_intron",
+      "pattern": "parent_exon+parent_nonexon",
+      "rows": 198,
+      "by_group": {
+        "intron_deleted/yes": 198
+      }
+    },
+    {
+      "category": "unclear",
+      "pattern": "other_contig",
+      "rows": 154,
+      "by_group": {
+        "mapped_elsewhere/yes": 130,
+        "not_in_the_comparison/not_in_the_comparison": 24
+      }
+    },
+    {
+      "category": "unclear",
+      "pattern": "other_exon+other_exon",
+      "rows": 360,
+      "by_group": {
+        "conflicting/yes": 91,
+        "intron_present/yes": 10,
+        "mapped_elsewhere/yes": 259
+      }
+    },
+    {
+      "category": "unclear",
+      "pattern": "parent_exon+between_genes",
+      "rows": 2,
+      "by_group": {
+        "none/yes": 2
+      }
+    },
+    {
+      "category": "unclear",
+      "pattern": "parent_exon+other_nonexon",
+      "rows": 1,
+      "by_group": {
+        "none/yes": 1
+      }
+    },
+    {
+      "category": "unclear",
+      "pattern": "parent_exon+parent_exon",
+      "rows": 37149,
+      "by_group": {
+        "conflicting/yes": 228,
+        "intron_deleted/yes": 865,
+        "intron_present/yes": 2134,
+        "mapped_elsewhere/yes": 25057,
+        "none/yes": 8751,
+        "not_in_the_comparison/not_in_the_comparison": 35,
+        "unclear/yes": 79
+      }
+    },
+    {
+      "category": "unclear",
+      "pattern": "parent_exon+parent_nonexon",
+      "rows": 3800,
+      "by_group": {
+        "intron_present/no": 15,
+        "intron_present/yes": 1073,
+        "mapped_elsewhere/yes": 1989,
+        "none/yes": 705,
+        "not_in_the_comparison/not_in_the_comparison": 18
+      }
+    },
+    {
+      "category": "unclear",
+      "pattern": "parent_nonexon+parent_nonexon",
+      "rows": 2500,
+      "by_group": {
+        "intron_present/yes": 10,
+        "mapped_elsewhere/yes": 2488,
+        "not_in_the_comparison/not_in_the_comparison": 2
+      }
+    }
+  ]
+}

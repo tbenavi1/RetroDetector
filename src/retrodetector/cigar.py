@@ -265,3 +265,56 @@ def junction_window(
         elif code == "I" and window_start <= last < window_end:
             inserted += length
     return JunctionWindow(inserted, aligned_left, aligned_right)
+
+
+@dataclass(frozen=True)
+class JunctionBoundary:
+    """What an alignment does at the two reference bases that meet at a junction."""
+
+    before_aligned: bool  # a read base is aligned to the last base before the junction
+    after_aligned: bool  # and to the first base after it
+    crossed_by: str  # "D" or "N" when one deletion or skip covers both bases, else ""
+    gap_length: int  # reference bases of the longest deletion or skip that covers either
+    inserted: int  # read bases inserted between the two bases
+
+
+def junction_boundary(
+    operations: tuple[Operation, ...], position: int, junction: int
+) -> JunctionBoundary:
+    """What an alignment does at a junction itself, on its reference.
+
+    ``position`` is the leftmost reference base of the alignment and ``junction`` is the
+    last reference base before the junction. The two bases asked about are ``junction``
+    and ``junction + 1``. A read holds the junction as the reference has it when a read
+    base is aligned to each of the two and no read base is inserted between them.
+
+    ``junction_window`` counts the aligned bases on each side. It cannot say this:
+    ``9M2D9M`` on a junction after its tenth base has nine aligned bases on each side,
+    and neither of the two bases that meet at the junction. A deletion that ends or
+    begins at the junction covers one of them and does not cross it, so ``crossed_by``
+    is empty and one of the two is not aligned.
+
+    A base that the alignment does not reach is not aligned.
+    """
+    before = after = False
+    crossed = ""
+    gap = inserted = 0
+    last = position - 1  # last reference base consumed so far
+    for length, code in operations:
+        if code in REFERENCE_CONSUMING:
+            start, end = last + 1, last + length
+            holds_before = start <= junction <= end
+            holds_after = start <= junction + 1 <= end
+            if code in ALIGNED:
+                before = before or holds_before
+                after = after or holds_after
+            elif holds_before or holds_after:
+                gap = max(gap, length)
+                if holds_before and holds_after:
+                    crossed = code
+            last = end
+            if last > junction:
+                break
+        elif code == "I" and last == junction:
+            inserted += length
+    return JunctionBoundary(before, after, crossed, gap, inserted)

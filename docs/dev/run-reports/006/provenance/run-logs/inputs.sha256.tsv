@@ -1,0 +1,8 @@
+path	bytes	sha256	checked_against
+/scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam	23911783979	7ef5da00e10f60caf324890e9c3abfeb5d2a07acce88223e7fa81e785622f27b	provenance/counts/merged_bams.sha256 of run report 001
+/scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam.bai	1865440	217331322122ba7a0dfafaf2a6ac06ef9cab639a805ccd4d2804f65f5249e984	provenance/counts/merged_bams.sha256 of run report 001
+/scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam	645151447	f7393ad535a7488c7ea5c1953cd96d22656c4605135c374cb97d17c2c022bc04	provenance/counts/merged_bams.sha256 of run report 001
+/scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv	13391317	4cd03d5ebe08e2aa2dac8d51bc597617fb5c84e74a54aef55d2e3ab42f79982a	not-copied.tsv of run report 003
+/scratch/rranallo-benavidez/retrodetector-work/run003/work/replay/ont_run001/ont_run001.junction_evidence.tsv	101663049	9888825ff72d2c36f3e29f403d6d7c9b4974ba4578238ec4ebef12e20a48c092	not-copied.tsv of run report 003
+/scratch/rranallo-benavidez/retrodetector-work/run006/RetroDetector/docs/dev/run-reports/003/introns/ont_run001.junctions.tsv	180931	49c082a66451ce7cda03f3e31020c55a3078f2666ef4c0b83868820c3cff47a6	files.sha256 of run report 003
+/scratch/rranallo-benavidez/retrodetector-work/run006/RetroDetector/docs/dev/run-reports/003/reach/ont_run001.junctions.tsv	270364	fb1df2e49403e66a83f3f4d6bf61457ee337368ee0bf8ecd74e4fe0e5e35724f	files.sha256 of run report 003

@@ -1,0 +1,4 @@
+-rw-r--r-- 1 rranallo-benavidez domain users 23911783979 Dec  6 15:15 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam
+-rw-r--r-- 1 rranallo-benavidez domain users   645151447 Dec  6 15:14 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
+-rw-r--r-- 1 rranallo-benavidez domain users    13391317 Dec  7 10:32 /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users   101663049 Dec  7 10:37 /scratch/rranallo-benavidez/retrodetector-work/run003/work/replay/ont_run001/ont_run001.junction_evidence.tsv

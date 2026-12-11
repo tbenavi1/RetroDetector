@@ -1,0 +1,17 @@
+path	bytes	sha256	checked_against
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa	145657746	4e14dbd8ea213a19ebf27057ab62a57ca83951e79ae0c2501ae4c460b7c3d415	left-on-cluster.tsv of run report 004
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.ref.bam	13786528	7d4f852ca201b51a97e677b11f6d46bb97a9c94a8b03dbfda57c6a5dfedcb3a6	left-on-cluster.tsv of run report 004
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.ref.bam	6765444	d6a1def9a2606411937decb1df7d44d4f82847b663b179e8838bd72cd532cf20	left-on-cluster.tsv of run report 004
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa	170685809	082d0fd6b2b8304c38a1e9d13b0edde2b637a4c97c2baf78d1da95252fc0e8c1	left-on-cluster.tsv of run report 004
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.iso1.bam	16771278	501c69bdbf91016a8f06259502cd2ca8330c06a6bbc95856f48aac5784a6bf07	left-on-cluster.tsv of run report 004
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.iso1.bam	9822278	426ec502ff650cdae6273c54122b5d66f611972b7e160ef514855367a5d73af3	left-on-cluster.tsv of run report 004
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa	172393178	e2eda9c91c02b765190d066ba24fd68e761003df2991324cff6e936f97c27a38	left-on-cluster.tsv of run report 004
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4.bam	17797298	eb06c42c2297ed8d03a882a421ff66d528ffc8f4cde41c2172dd65d68f622298	left-on-cluster.tsv of run report 004
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4.bam	10806383	9db96c913398a3b20381d068b7cb0684fc2ec367d68f2c2ad5a2175b6c362c75	left-on-cluster.tsv of run report 004
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa	145940863	34e801a5d6e7eb8f111f38d755350f832fed56fbe4d0275d3615e53c564d417a	left-on-cluster.tsv of run report 004
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4old.bam	14621394	2682144fcc9b1d28c62c992240675d0c942b626d2922da100a6790f87cbf1601	left-on-cluster.tsv of run report 004
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4old.bam	9736109	f6149017defba02bb4b21defe4e8d056f78ac62c4fb603615761ec81b9e3c69c	left-on-cluster.tsv of run report 004
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv	11729494	cc8efddcb548394855e527e2da79f14e94cc76d2b48df7178ee5b8ffbd4e90d1	the specification, and left-on-cluster.tsv of run report 005
+/scratch/rranallo-benavidez/retrodetector-work/run003/work/replay/ont_run001/ont_run001.junction_support.tsv	220337	0edcd690d6a08259f162f2102668e0e525e650b7964f72b2c80ffaf58dc5aabd	the specification (not-copied.tsv of run report 003)
+/scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv	13391317	4cd03d5ebe08e2aa2dac8d51bc597617fb5c84e74a54aef55d2e3ab42f79982a	the specification (not-copied.tsv of run report 003)
+/scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/run-reports/001/result-files/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv	17657	39682980353f7f49a5622caa950221fed5b1726c57e5bb13855362c3ad98a04b	the specification (result-files.sha256 of run report 001)

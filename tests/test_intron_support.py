@@ -246,6 +246,106 @@ def test_an_intron_of_which_no_transcript_gives_the_length_stays_unknown(tmp_pat
     assert introns[0]["meets_min_support"] == "yes"
 
 
+@pytest.mark.parametrize("on_the_known", [0, 1])
+@pytest.mark.parametrize(("unknown", "known"), [("a", "b"), ("b", "a")])
+def test_a_transcript_without_a_read_can_hold_the_only_known_length(
+    tmp_path, unknown, known, on_the_known
+):
+    """The case of the second review of pull request 36. The same intron of eight bases
+    on two transcripts, and the table gives its length for one of them only. Ten
+    molecules on the other one alone must give what eleven give when one of them lies
+    on the transcript with the length: the intron is known to be too short to judge."""
+    reads = ten_on_each(unknown, known)[:10]
+    if on_the_known:
+        reads.append(
+            (
+                [record("extra", 0, known, 1, "100S200M100S")],
+                [record("extra", 0, "chr2", 5001, "400M")],
+            )
+        )
+    junctions, introns, summary = stage(tmp_path, reads, junctions=short_intron(unknown, known))
+    by_transcript = {row["transcript_id"]: row for row in junctions}
+    assert set(by_transcript) == ({unknown, known} if on_the_known else {unknown})
+    assert by_transcript[unknown]["meets_min_support"] == "yes"
+    (intron,) = introns
+    assert intron["molecules"] == str(10 + on_the_known)
+    # only the junctions with a read are named, and both are counted
+    assert intron["junctions"].count(":") == 1 + on_the_known
+    assert intron["junctions_in_the_junction_table"] == "2"
+    assert intron["junction_informative"] == "no"
+    assert intron["meets_min_support"] == "no" and intron["met_min_support_before"] == "no"
+    assert intron["a_junction_meets_min_support"] == "yes"
+    assert summary.introns_meeting_min_support == 0
+    assert summary.introns_not_meeting_min_support_with_a_junction_that_does == 1
+    assert (summary.max_insertions, summary.max_insertions_from) == (10, "evidence summary")
+
+
+def test_the_allowance_is_that_of_the_evidence_stage(tmp_path):
+    """An intron of eight bases is informative when the evidence was made with an
+    allowance of five, and the length comes from a transcript without a read."""
+    table = tmp_path / "junctions.tsv"
+    table.write_text(short_intron("a", "b"))
+    reads = ten_on_each("a", "b")[:10]
+    transcript = [line for on_transcript, _genome in reads for line in on_transcript]
+    genome = [line for _transcript, on_genome in reads for line in on_genome]
+    write_junction_evidence(transcript, table, tmp_path / "out", "tx", max_insertions=5)
+    evidence = tmp_path / "out/tx/tx.junction_evidence.tsv"
+
+    def intron_of(prefix: str, **options):
+        summary = write_genome_evidence(
+            genome, table, evidence, tmp_path / "out", prefix, **options
+        )
+        with open(
+            tmp_path / f"out/{prefix}/{prefix}.genome_intron_support.tsv", newline=""
+        ) as handle:
+            (row,) = csv.DictReader(handle, delimiter="\t")
+        return row, summary
+
+    # read from the summary beside the evidence table
+    row, summary = intron_of("read")
+    assert (summary.max_insertions, summary.max_insertions_from) == (5, "evidence summary")
+    assert (row["junction_informative"], row["meets_min_support"]) == ("yes", "yes")
+    # given, it goes before the summary
+    row, summary = intron_of("given", max_insertions=8)
+    assert (summary.max_insertions, summary.max_insertions_from) == (8, "given")
+    assert (row["junction_informative"], row["meets_min_support"]) == ("no", "no")
+    # without the summary it is the default of the evidence stage
+    moved = tmp_path / "moved.tsv"
+    moved.write_text(evidence.read_text())
+    summary = write_genome_evidence(genome, table, moved, tmp_path / "out", "moved")
+    assert (summary.max_insertions, summary.max_insertions_from) == (10, "default")
+    with pytest.raises(GenomeEvidenceError, match="must not be negative"):
+        write_genome_evidence(genome, table, evidence, tmp_path / "out", "bad", max_insertions=-1)
+    # a summary that does not say it is no reason to guess
+    (tmp_path / "out/tx/tx.junction_evidence.summary.json").write_text("{}")
+    with pytest.raises(GenomeEvidenceError, match="no usable max_insertions"):
+        write_genome_evidence(genome, table, evidence, tmp_path / "out", "empty")
+
+
+def test_an_allowance_that_the_evidence_contradicts_is_an_error(tmp_path):
+    """The evidence was made with the default of ten and says that an intron of eight
+    bases is not informative. An allowance of five says that it is."""
+    table = tmp_path / "junctions.tsv"
+    table.write_text(short_intron("a", "b", lengths=("8", "8")))
+    reads = ten_on_each("a", "b")
+    write_junction_evidence(
+        [line for on_transcript, _genome in reads for line in on_transcript],
+        table,
+        tmp_path / "out",
+        "tx",
+    )
+    genome = [line for _transcript, on_genome in reads for line in on_genome]
+    with pytest.raises(GenomeEvidenceError, match="insertion allowance of 5 .given. does not give"):
+        write_genome_evidence(
+            genome,
+            table,
+            tmp_path / "out/tx/tx.junction_evidence.tsv",
+            tmp_path / "out",
+            "g",
+            max_insertions=5,
+        )
+
+
 def test_an_intron_on_both_strands_is_an_error(tmp_path):
     with pytest.raises(GenomeEvidenceError, match="on both strands"):
         stage(

@@ -1,0 +1,7 @@
+columns: 27
+last four columns: ['left_exon_length', 'right_exon_length', 'read_base_before', 'read_base_after']
+rows: 673272
+rows with an empty read_base_before: 0
+rows with an empty read_base_after: 0
+rows with either empty: 0
+read groups: 1 {'': 673272}

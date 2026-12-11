@@ -89,6 +89,24 @@ def table(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 
+def pairs_at(spanning: set[str], at_junctions: list[set[str]]) -> dict[str, int]:
+    """Of the pairs that span an intron, how many have a row at its junctions.
+
+    ``at_junctions`` has one set of names for every junction that the annotation has for
+    the intron, and an empty set for a junction without a row. A pair is at every
+    junction only when no set lacks it, so one junction without a row makes that zero.
+    """
+    if not at_junctions:
+        return dict.fromkeys(COLUMNS[5:], 0)
+    return {
+        "in_junction_evidence_at_the_intron": len(spanning & set().union(*at_junctions)),
+        "in_junction_evidence_most_at_one_junction": max(
+            len(spanning & names) for names in at_junctions
+        ),
+        "in_junction_evidence_at_every_junction": len(spanning.intersection(*at_junctions)),
+    }
+
+
 def measure(mapped) -> dict[str, Counter]:
     """Counts by the kind of intron, for one mapped sample."""
     work = mapped.work
@@ -129,8 +147,11 @@ def measure(mapped) -> dict[str, Counter]:
         intron = intron_of[where]
         kind = KINDS[len(transcripts_of[intron]) > 1]
         spanning = set().union(*mapped.mate_spanning.get(where, {}).values())
+        # every junction that the annotation has for the intron, also one with no row
         at_junctions = [
-            names for junction, names in by_junction.items() if intron_of[junction] == intron
+            by_junction.get(junction, set())
+            for junction, its_intron in intron_of.items()
+            if its_intron == intron
         ]
         here = found[kind]
         here["introns"] += 1
@@ -138,13 +159,7 @@ def measure(mapped) -> dict[str, Counter]:
         here["called_by_a_junction"] += intron in junction_calls
         here["called_by_the_intron"] += intron in intron_calls
         here["spanning"] += len(spanning)
-        here["in_junction_evidence_at_the_intron"] += len(spanning & set().union(*at_junctions))
-        here["in_junction_evidence_at_every_junction"] += (
-            len(spanning.intersection(*at_junctions)) if at_junctions else 0
-        )
-        here["in_junction_evidence_most_at_one_junction"] += max(
-            (len(spanning & names) for names in at_junctions), default=0
-        )
+        here.update(pairs_at(spanning, at_junctions))
     return found
 
 

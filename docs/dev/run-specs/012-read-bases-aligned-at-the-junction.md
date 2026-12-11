@@ -13,7 +13,7 @@ Plan reference: `docs/dev/PLAN.md`, Section 3 (the junction check counts referen
 `docs/dev/benchmarks/aligned_at_junction.py` counts that. It applies each of eleven conditions to the rows of the genome stage, row by row, and then counts the molecules of every intron again. The conditions and what they do on simulated pairs of known origin are in `docs/dev/benchmarks/anchored_support/`. This run applies the same script to two real samples, where nobody knows the origin of a read.
 
 1. **Part L, the long reads of run 001,** with the rows that run 009 made with the window of 10 and a probe of 50. The junctions are set beside what runs 003 and 006 said of them. This part can run at once.
-2. **Part S, the pairs of ISO1,** with the tables that run 010 leaves. This part waits for run 010. It is the sample that the review asked for before the rule for Tan et al. is frozen.
+2. **Part S, the pairs of ISO1,** with the tables that run 010 left. It is the sample that the review asked for before the rule for Tan et al. is frozen.
 
 **This run measures no accuracy, changes no call, and chooses nothing.** It aligns nothing. A junction that loses its call under a condition is not thereby shown to be wrong, and one that keeps it is not shown to be right.
 
@@ -41,7 +41,7 @@ Plan reference: `docs/dev/PLAN.md`, Section 3 (the junction check counts referen
 | `TX_BAM` | The reads of `A4xISO1_F1` aligned to the transcripts, run 001 | as in run specification 006 | `provenance/counts/merged_bams.sha256` of run report 001 |
 | `E` | The evidence table of run 006, window of 10 | `/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv` | `left-on-cluster.tsv` of run report 006. 673,273 lines |
 | `ROWS` | The rows of the genome stage that run 009 made from it, probe of 50 | `/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv` | `left-on-cluster.tsv` of run report 009. 673,273 lines |
-| `PLACES` | Where the two read bases of every row lie, run 011 | `/scratch/rranallo-benavidez/retrodetector-work/run011/work/all/probe50.rows.tsv` | `left-on-cluster.tsv` of run report 011: SHA-256 `84fcecf158153dbb962e0b316f95ffffe666a2a8fee4a0a8678c608bfeec5a9e`, 159,393,199 bytes, 673,273 lines. That manifest is in the checkout if the report is merged, and otherwise in commit `9b10162875fb18ab66636fa4fc5939c002facfc3` of its pull request (44) |
+| `PLACES` | Where the two read bases of every row lie, run 011 | `/scratch/rranallo-benavidez/retrodetector-work/run011/work/all/probe50.rows.tsv` | `left-on-cluster.tsv` of run report 011: SHA-256 `84fcecf158153dbb962e0b316f95ffffe666a2a8fee4a0a8678c608bfeec5a9e`, 159,393,199 bytes, 673,273 lines. The report is merged (pull request 44), and the manifest is in the checkout |
 | `W10` | The work directory of run 010 | `/scratch/rranallo-benavidez/retrodetector-work/run010/work` | see part S |
 
 The support tables of run 009 and the table of junctions of run 006 that part L reads from `$REP9` and `$REP6` are in the checkout. Verify them against the `files.sha256` of their reports, and `TX_BAM`, `E`, `ROWS`, and `PLACES` against the manifests named above, before anything else. If a checksum differs, stop and report.
@@ -105,7 +105,7 @@ and from `long/aligned.kinds.tsv`, the rows by `boundary` and `crossed_by`, the 
 
 ### C. The pairs of ISO1: what every record does at its junction
 
-**This part waits for run 010.** Its four tables and its alignment are read from `$W10`. Verify each of the five files against the manifest of run report 010 that lists it (`left-on-cluster.tsv` or `files.sha256`), in the checkout if that report is merged, and otherwise in the commit of its pull request, which the report of this run then names. If run 010 ended with an error in its step D or E, do not run this part, and say so.
+**Run 010 is done** (pull request 47, commit `2bd5ec59154218a351538a1e916153d8c39e21b8`). Its four tables and its alignment are read from `$W10`. Verify each of the five files against the manifest of run report 010 that lists it: `left-on-cluster.tsv` for the alignment, the evidence table, and the rows of the genome stage, and `files.sha256` for the two support tables. The report is in the checkout if it is merged, and otherwise in that commit, which the report of this run then names.
 
 ```sh
 samtools view $W10/bam/transcripts.bam | python $B/aligned_at_junction.py records \
@@ -150,7 +150,5 @@ Open a pull request against `dev` from a branch named `hpc/012-read-bases-aligne
 2. Of part L: `long/aligned.conditions.tsv`, `long/aligned.by_class.tsv`, `long/aligned.by_row_class.tsv`, `long/aligned.kinds.tsv`, `long/aligned.summary.json`, `long/aligned.introns.tsv`, and `long/aligned.junctions.tsv`.
 3. Of part S: `short/aligned.conditions.tsv`, `short/aligned.kinds.tsv`, `short/aligned.summary.json`, and `short/aligned.introns.tsv` and `short/aligned.junctions.tsv`, each if it is under 5 MB. Otherwise its size, line count, and checksum.
 4. `files.sha256` over everything in the folder but itself, and `left-on-cluster.tsv` with the path, size, line count, and checksum of `long/records.tsv`, `short/records.tsv`, and any table of point 3 that is not in the folder.
-
-If part S has to wait, open the pull request with part L, say that part S is outstanding, and add part S to the same branch when run 010 is done.
 
 The pull request must not change any tracked file outside `docs/dev/run-reports/012/`.

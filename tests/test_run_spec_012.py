@@ -56,11 +56,15 @@ def test_the_specification_names_what_exists():
         assert f'"{option}"' in script, option
     assert sorted(blocks()) == ["A", "B", "C", "D", "start"]
     # the two files of runs 006 and 009 are those that the runs left on the cluster
-    for run, lines in (("006", "673273"), ("009", "673273")):
+    for run, lines in (("006", "673273"), ("009", "673273"), ("011", "673273")):
         left = (REPORTS / run / "left-on-cluster.tsv").read_text().splitlines()
         (path,) = re.findall(rf"`(/scratch/\S+run{run}/\S+)`", text)
         (line,) = [line for line in left if line.startswith(path + "\t")]
         assert line.split("\t")[2] == lines
+        if run == "011":
+            # the table of run 011 is named with its checksum and its size
+            assert line.split("\t")[3] in text
+            assert f"{int(line.split(chr(9))[1]):,} bytes" in text
     assert text.count("673,273 lines") == 3
     # the table of run 011, whose report says what it left, and the column that the step names
     assert "run011/work/all/probe50.rows.tsv" in text

@@ -1,0 +1,10 @@
+iniconfig==2.3.1
+mappy==2.31
+packaging @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_packaging_hc364b38_1795582404/work
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0
+-e git+https://github.com/tbenavi1/RetroDetector.git@f0255b45516376c279d43e4085a55defdcf254f9#egg=retrodetector
+ruff==0.17.7
+setuptools==84.2.1
+wheel==0.48.0

@@ -1,0 +1,4 @@
+packaging @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_packaging_hc364b38_1795582404/work
+-e git+https://github.com/tbenavi1/RetroDetector.git@f0255b45516376c279d43e4085a55defdcf254f9#egg=retrodetector
+setuptools==84.2.1
+wheel==0.48.0

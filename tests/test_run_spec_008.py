@@ -221,6 +221,131 @@ def test_a_file_that_cannot_be_read_makes_the_run_unusable(tmp_path, text, wante
     assert lines["1"]["state"] == "a_planned_run_failed" and lines["1"]["bases"] == "0"
 
 
+def test_a_file_replaced_after_it_was_verified_is_not_measured(tmp_path):
+    """The case of the second review: verified with mates of 74 and 74 bases, and the
+    files then replaced at the same paths by mates of 75 and 73. The old status is kept."""
+    prepare(tmp_path, "R", *pairs("R", 1, 74, 74), reads=1, bases=148)
+    first = measured(tmp_path, "R")
+    assert first["md5_of_the_bytes_measured"] == first["files"]
+    one, two = pairs("R", 1, 75, 73)
+    fastq(tmp_path / "fastq/R_1.fastq.gz", one)
+    fastq(tmp_path / "fastq/R_2.fastq.gz", two)
+    done = command(
+        "measure", "--status", tmp_path / "status/R.json", "--out", tmp_path / "mates/R.json"
+    )
+    assert done.returncode == 0 and "changed after it was verified" in done.stderr
+    found = measured(tmp_path, "R")
+    assert "changed after it was verified" in found["error"] and "lengths_1" not in found
+    runs, lines = summarize(tmp_path, [("1", "R", 1, 148, "if_the_preflight_passes", "75;73")])
+    assert (runs["R"]["used"], runs["R"]["state"]) == ("no", "did_not_pass")
+    assert runs["R"]["archive_status"] == "unreadable" and lines["1"]["bases"] == "0"
+    # a measurement that claims the new files without their checksum ends the summary
+    del first["md5_of_the_bytes_measured"]
+    (tmp_path / "mates/R.json").write_text(json.dumps(first))
+    done = summary(tmp_path, [("1", "R", 1, 148, "yes")])
+    assert done.returncode != 0 and "not of the bytes" in done.stderr
+
+
+def test_the_checksum_of_a_file_that_is_not_compressed(tmp_path):
+    sys.path.insert(0, str(SCRIPT.parent))
+    try:
+        import fastq_mates
+    finally:
+        sys.path.pop(0)
+    path = tmp_path / "plain.fastq"
+    path.write_text("".join(f"@r{number}\nACGT\n+\nIIII\n" for number in range(5000)))
+    read: dict = {}
+    assert sum(length for _name, length in fastq_mates.records(path, read)) == 20000
+    assert read == {"plain.fastq": md5(path)}
+    compressed = fastq(tmp_path / "c.fastq.gz", [(f"r{number}", 30) for number in range(3000)])
+    read = {}
+    assert len(list(fastq_mates.records(compressed, read))) == 3000
+    assert read == {"c.fastq.gz": md5(compressed)}
+
+
+@pytest.mark.parametrize("damage", ["not_gzip", "cut_off", "flipped"])
+def test_a_damaged_gzip_file_does_not_end_the_loop(tmp_path, damage):
+    """With the archive's checksum for the damaged bytes, as in the second review."""
+    first, second = pairs("R", 400, 45, 45)
+    good = fastq(tmp_path / "fastq/R_1.fastq.gz", first)
+    bad = fastq(tmp_path / "fastq/R_2.fastq.gz", second)
+    whole = bad.read_bytes()
+    if damage == "not_gzip":
+        bad.write_bytes(b"this is no gzip file\n" * 10)
+    elif damage == "cut_off":
+        bad.write_bytes(whole[: len(whole) // 2])
+    else:
+        middle = len(whole) // 2
+        bad.write_bytes(whole[:middle] + bytes(255 - byte for byte in whole[middle:]))
+    for alone in (False, True):
+        # as a mate file, and as the third file, which the archive command reads
+        folder = tmp_path / ("alone" if alone else "mate")
+        files = {good.name: md5(good), bad.name: md5(bad)}
+        if alone:
+            third = tmp_path / "fastq/R.fastq.gz"
+            third.write_bytes(bad.read_bytes())
+            fastq(bad, second)
+            files = {good.name: md5(good), bad.name: md5(bad), third.name: md5(third)}
+        table = archive_table(folder, "R", files, reads=400, bases=36000)
+        status = folder / "status/R.json"
+        done = command(
+            "archive",
+            "--run",
+            "R",
+            "--table",
+            table,
+            "--fastq",
+            tmp_path / "fastq",
+            "--out",
+            status,
+        )
+        assert done.returncode == 0, done.stderr
+        if alone:
+            found = json.loads(status.read_text())
+            assert (
+                found["status"] == "file_unreadable"
+                and "R.fastq.gz cannot be read" in found["note"]
+            )
+            continue
+        assert json.loads(status.read_text())["status"] == "verified"
+        done = command("measure", "--status", status, "--out", folder / "mates/R.json")
+        assert done.returncode == 0 and "cannot be read" in done.stderr
+        assert "cannot be read" in measured(folder, "R")["error"]
+        runs, lines = summarize(folder, [("1", "R", 400, 36000, "yes")])
+        assert runs["R"]["state"] == "technical_failure"
+        assert lines["1"]["state"] == "a_planned_run_failed"
+
+
+def test_an_archive_line_with_fewer_fields_than_its_header(tmp_path):
+    table = tmp_path / "archive/R.tsv"
+    table.parent.mkdir()
+    table.write_text("run_accession\tfastq_md5\tfastq_ftp\tread_count\tbase_count\nR\n")
+    out = tmp_path / "R.json"
+    done = command("archive", "--run", "R", "--table", table, "--fastq", tmp_path, "--out", out)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(out.read_text())["status"] == "no_files_listed"
+    # a line with more fields than the header
+    table.write_text("run_accession\tfastq_md5\nR\tx\ty\tz\n")
+    done = command("archive", "--run", "R", "--table", table, "--fastq", tmp_path, "--out", out)
+    assert done.returncode == 0 and json.loads(out.read_text())["status"] == "no_files_listed"
+    # a table that is not text
+    table.write_bytes(b"\xff\xfe\x00run")
+    done = command("archive", "--run", "R", "--table", table, "--fastq", tmp_path, "--out", out)
+    assert done.returncode == 0 and json.loads(out.read_text())["status"] == "no_archive_table"
+    # and whatever else goes wrong is written down too: the folder of the files is a file
+    first, second = pairs("R", 2, 45, 45)
+    one = fastq(tmp_path / "fastq/R_1.fastq.gz", first)
+    two = fastq(tmp_path / "fastq/R_2.fastq.gz", second)
+    table = archive_table(tmp_path, "R", {one.name: md5(one), two.name: md5(two)})
+    (tmp_path / "fastq/R_2.fastq.gz").unlink()
+    (tmp_path / "fastq/R_2.fastq.gz").mkdir()
+    done = command(
+        "archive", "--run", "R", "--table", table, "--fastq", tmp_path / "fastq", "--out", out
+    )
+    assert done.returncode == 0, done.stderr
+    assert json.loads(out.read_text())["status"] == "file_unreadable"
+
+
 # ---- summarize
 
 

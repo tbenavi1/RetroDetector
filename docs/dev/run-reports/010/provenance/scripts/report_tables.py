@@ -138,10 +138,10 @@ def step_c():
     ok = all(s[k] == 0 for s in (old, new) for k in ("records_with_XA", "XA_places_added", "SA_places_without_a_record"))
     assert ok
     made = {name: len(text(f"tags/{name}.made.tsv").splitlines()) for name in ("archive", "new")}
-    parts.append(f"**The expectation holds in both alignments:** no record with an `XA` tag, `XA_places_added` of 0, and `SA_places_without_a_record` of 0. Every place of a read is a record, in the archived alignment and in the new one, and the two do not differ in any of this. "
+    parts.append(f"**The expectation holds in both alignments:** no record with an `XA` tag, `XA_places_added` of 0, and `SA_places_without_a_record` of 0. Every audited `SA` entry had a corresponding alignment record, in the archived alignment and in the new one, and the two do not differ in any of this. "
                  f"`tag_audit.py` says `same` `yes` for both: the summaries' counts of tagged records are the direct counts. `tags/archive.made.tsv` and `tags/new.made.tsv` have {made['archive']} line each, the header. {RAN}\n")
     assert made == {"archive": 1, "new": 1}
-    parts.append(f"The two alignments differ in size: the archived one has {n(old['records'])} records of {n(old['reads'])} reads, and the new one {n(new['records'])} of {n(new['reads'])}. {RAN} "
+    parts.append(f"The two alignments differ in size: the archived one has {n(old['records'])} records of {n(old['reads'])} read names, and the new one {n(new['records'])} records of {n(new['reads'])} read names. {RAN} "
                  "The specification names two differences of the command (`-R` and `-K 100000000`), and the transcripts are of another file of the same annotation. I did not look for which of these makes the difference. **[read]**\n")
     parts.append(f"**Step G was not run:** `XA_places_added` of `tags/new.summary.json` is {new['XA_places_added']} (`provenance/run-logs/G.skipped.txt`). {RAN}\n")
     write("C", parts)
@@ -233,7 +233,10 @@ def step_f(genes_before):
              n(b["introns_called_that_meet_without_elsewhere_better_by_edit_and_clips"]), n(b["introns_called_that_meet_on_here_best_by_edit_and_clips"])],
             ["Genes called", n(b["genes_called"]), n(b["genes_called_that_keep_an_intron_without_elsewhere_better_by_edit"]), n(b["genes_called_that_keep_an_intron_on_here_best_by_edit"]),
              n(b["genes_called_that_keep_an_intron_without_elsewhere_better_by_edit_and_clips"]), n(b["genes_called_that_keep_an_intron_on_here_best_by_edit_and_clips"])]]
-    parts.append("The two rules of the script, neither of them the package's, by the two measures. \"Without elsewhere better\" leaves out the molecules that fit another gene better. \"On here best\" counts only the molecules that are at this gene alone or fit it best:\n")
+    parts.append("The two rules of the script, neither of them the package's. \"Without elsewhere better\" leaves out the molecules that fit another gene better. "
+                 "\"On here best\" is the stricter rule: count a molecule if no mate supporting this intron also has a competing junction record at another gene, or if the within-mate comparison favors this gene. "
+                 "A molecule is `only_here` when no same-mate comparison is possible, and its other mate can still have a row at another gene. **[read]** (`docs/dev/benchmarks/between_genes.py`)\n")
+    parts.append("The called introns and genes that would still meet the minimum under each rule, by the two measures:\n")
     parts.append(md(["", "Called", "Still meet: without elsewhere better, by edit", "On here best, by edit", "Without elsewhere better, by edit and clips", "On here best, by edit and clips"], rows, right=range(1, 6)))
     parts.append(f"Pairs of genes with a molecule at both: {n(b['gene_pairs'])}; with both genes called: {n(b['gene_pairs_with_both_called'])}; with the minimum support at both: {n(b['gene_pairs_with_min_support_at_both'])}. "
                  f"`genes_called_before_the_genome_stage` is {n(b['genes_called_before_the_genome_stage'])}, which is the count of genes by an intron that section 10 takes from the table of introns ({n(genes_before)}). {RAN}\n")
@@ -256,7 +259,7 @@ def step_f(genes_before):
     for name, cols in (("By edit", ("only_here", "here_better_by_edit", "alike_by_edit", "elsewhere_better_by_edit", "mates_disagree_by_edit")),
                        ("By edit and clips", ("only_here", "here_better_by_edit_and_clips", "alike_by_edit_and_clips", "elsewhere_better_by_edit_and_clips", "mates_disagree_by_edit_and_clips"))):
         rows.append([name, n(sum(int(r["supporting"]) for r in called)), *(n(sum(int(r[c]) for r in called)) for c in cols)])
-    parts.append(f"The supporting molecules of the {n(len(called))} called introns, summed over the introns, by how they fit (`compare/between_genes.introns.tsv`; a molecule at two introns is counted at both):\n")
+    parts.append(f"The supporting molecules of the {n(len(called))} called introns, summed over the introns, by how they fit (`compare/between_genes.introns.tsv`; a molecule at two introns is counted at both). \"Only here\" is `only_here`, as described above:\n")
     parts.append(md(["Measure", "Supporting", "Only here", "Here better", "Alike", "Elsewhere better", "Mates disagree"], rows, right=range(1, 7)))
     write("F", parts)
 
@@ -310,7 +313,7 @@ def answers(tx, ge, genes_before):
     g, b = genome, between
     parts = []
     parts.append(f"1. **Step B.** {n(tx['in total'])} mapped records to the transcripts ({n(tx['primary'])} primary, {n(tx['supplementary'])} supplementary) and {n(ge['in total'])} to the genome ({n(ge['primary'])} primary, {n(ge['supplementary'])} supplementary). No secondary record in either. {RAN}\n")
-    parts.append(f"2. **Step C.** In both alignments no record has an `XA` tag, `XA_places_added` is 0, and `SA_places_without_a_record` is 0: every one of the {n(old['SA_places'])} (archived) and {n(new['SA_places'])} (new) places of an `SA` tag is a record. So step G was not run. {RAN}\n")
+    parts.append(f"2. **Step C.** In both alignments no record has an `XA` tag, `XA_places_added` is 0, and `SA_places_without_a_record` is 0: every audited `SA` entry had a corresponding alignment record ({n(old['SA_places'])} entries in the archived alignment and {n(new['SA_places'])} in the new one). So step G was not run. {RAN}\n")
     parts.append(f"3. **Step D.** {n(evidence['supporting_records'])} records of {n(evidence['supporting_molecules'])} molecules cross a junction. {n(evidence['junctions_meeting_min_support'])} junctions have ten molecules, in {n(evidence['genes_meeting_min_support'])} genes. {RAN}\n")
     mj = g["molecule_junctions_by_category"]
     parts.append(f"4. **Step E.** No genome record is of another length. Of the {n(sum(mj.values()))} pairs of a molecule and a junction, {n(mj['elsewhere'])} are `elsewhere` ({pct(mj['elsewhere'], sum(mj.values()))}), {n(mj['parent_with_intron'])} hold the intron at the gene and do not count, "
@@ -320,7 +323,8 @@ def answers(tx, ge, genes_before):
     parts.append(f"5. **Step F.** {n(b['molecules_at_two_or_more_genes'])} of {n(b['molecules'])} molecules have a row at two or more genes, and {n(b['molecules_counting_for_two_or_more_genes'])} count for two or more. "
                  f"{n(b['introns_called_with_a_molecule_at_another_gene'])} of the {n(b['introns_called'])} called introns, in {n(b['genes_called_with_a_molecule_at_another_gene'])} of the {n(b['genes_called'])} called genes, have a supporting molecule with a row at another gene. "
                  f"Without the molecules that fit another gene better, {n(b['introns_called_that_meet_without_elsewhere_better_by_edit'])} introns (by edit) and {n(b['introns_called_that_meet_without_elsewhere_better_by_edit_and_clips'])} (by edit and clips) would still meet the minimum. "
-                 f"With the molecules that fit this gene best alone: {n(b['introns_called_that_meet_on_here_best_by_edit'])} and {n(b['introns_called_that_meet_on_here_best_by_edit_and_clips'])}. This describes, and it is no rule. {RAN}\n")
+                 f"Under the stricter rule, which counts a molecule if no mate supporting this intron also has a competing junction record at another gene, or if the within-mate comparison favors this gene: "
+                 f"{n(b['introns_called_that_meet_on_here_best_by_edit'])} and {n(b['introns_called_that_meet_on_here_best_by_edit_and_clips'])}. This describes, and it is no rule. {RAN}\n")
     parts.append(f"6. **Step H.** The three tables of the paralog benchmark equal the committed ones from the third line on. {RAN}\n")
     write("answers", parts)
 

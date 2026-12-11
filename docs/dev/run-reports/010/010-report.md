@@ -20,13 +20,13 @@ A call here is an intron with ten molecules that are not shown to hold the intro
 
 1. **Step B.** 87,315,431 mapped records to the transcripts (30,694,240 primary, 56,621,191 supplementary) and 78,941,969 to the genome (78,362,603 primary, 579,366 supplementary). No secondary record in either. **[ran]**
 
-2. **Step C.** In both alignments no record has an `XA` tag, `XA_places_added` is 0, and `SA_places_without_a_record` is 0: every one of the 1,177,239,852 (archived) and 1,334,758,502 (new) places of an `SA` tag is a record. So step G was not run. **[ran]**
+2. **Step C.** In both alignments no record has an `XA` tag, `XA_places_added` is 0, and `SA_places_without_a_record` is 0: every audited `SA` entry had a corresponding alignment record (1,177,239,852 entries in the archived alignment and 1,334,758,502 in the new one). So step G was not run. **[ran]**
 
 3. **Step D.** 99,435 records of 51,509 molecules cross a junction. 495 junctions have ten molecules, in 179 genes. **[ran]**
 
 4. **Step E.** No genome record is of another length. Of the 73,736 pairs of a molecule and a junction, 62,729 are `elsewhere` (85.1%), 7,251 hold the intron at the gene and do not count, 927 lack it there, 269 are unclear, and 2,560 are `not_aligned`. After the stage 370 of 495 junctions meet the minimum, 184 of 240 introns, and 134 of 187 genes by an intron. On resolved molecules alone: 363 junctions and 179 introns. **[ran]**
 
-5. **Step F.** 4,562 of 51,509 molecules have a row at two or more genes, and 4,495 count for two or more. 31 of the 184 called introns, in 28 of the 134 called genes, have a supporting molecule with a row at another gene. Without the molecules that fit another gene better, 184 introns (by edit) and 183 (by edit and clips) would still meet the minimum. With the molecules that fit this gene best alone: 176 and 175. This describes, and it is no rule. **[ran]**
+5. **Step F.** 4,562 of 51,509 molecules have a row at two or more genes, and 4,495 count for two or more. 31 of the 184 called introns, in 28 of the 134 called genes, have a supporting molecule with a row at another gene. Without the molecules that fit another gene better, 184 introns (by edit) and 183 (by edit and clips) would still meet the minimum. Under the stricter rule, which counts a molecule if no mate supporting this intron also has a competing junction record at another gene, or if the within-mate comparison favors this gene: 176 and 175. This describes, and it is no rule. **[ran]**
 
 6. **Step H.** The three tables of the paralog benchmark equal the committed ones from the third line on. **[ran]**
 
@@ -553,9 +553,9 @@ new_sa	71200271
 }
 ```
 
-**The expectation holds in both alignments:** no record with an `XA` tag, `XA_places_added` of 0, and `SA_places_without_a_record` of 0. Every place of a read is a record, in the archived alignment and in the new one, and the two do not differ in any of this. `tag_audit.py` says `same` `yes` for both: the summaries' counts of tagged records are the direct counts. `tags/archive.made.tsv` and `tags/new.made.tsv` have 1 line each, the header. **[ran]**
+**The expectation holds in both alignments:** no record with an `XA` tag, `XA_places_added` of 0, and `SA_places_without_a_record` of 0. Every audited `SA` entry had a corresponding alignment record, in the archived alignment and in the new one, and the two do not differ in any of this. `tag_audit.py` says `same` `yes` for both: the summaries' counts of tagged records are the direct counts. `tags/archive.made.tsv` and `tags/new.made.tsv` have 1 line each, the header. **[ran]**
 
-The two alignments differ in size: the archived one has 80,475,773 records of 14,753,873 reads, and the new one 87,315,431 of 16,047,882. **[ran]** The specification names two differences of the command (`-R` and `-K 100000000`), and the transcripts are of another file of the same annotation. I did not look for which of these makes the difference. **[read]**
+The two alignments differ in size: the archived one has 80,475,773 records of 14,753,873 read names, and the new one 87,315,431 records of 16,047,882 read names. **[ran]** The specification names two differences of the command (`-R` and `-K 100000000`), and the transcripts are of another file of the same annotation. I did not look for which of these makes the difference. **[read]**
 
 **Step G was not run:** `XA_places_added` of `tags/new.summary.json` is 0 (`provenance/run-logs/G.skipped.txt`). **[ran]**
 
@@ -806,7 +806,9 @@ What the specification asks to state, from the summary: **[ran]**
 | Called introns that have one | 30 of 184 |
 | Called genes that have one | 27 of 134 |
 
-The two rules of the script, neither of them the package's, by the two measures. "Without elsewhere better" leaves out the molecules that fit another gene better. "On here best" counts only the molecules that are at this gene alone or fit it best: **[ran]**
+The two rules of the script, neither of them the package's. "Without elsewhere better" leaves out the molecules that fit another gene better. "On here best" is the stricter rule: count a molecule if no mate supporting this intron also has a competing junction record at another gene, or if the within-mate comparison favors this gene. A molecule is `only_here` when no same-mate comparison is possible, and its other mate can still have a row at another gene. **[read]** (`docs/dev/benchmarks/between_genes.py`)
+
+The called introns and genes that would still meet the minimum under each rule, by the two measures: **[ran]**
 
 |  | Called | Still meet: without elsewhere better, by edit | On here best, by edit | Without elsewhere better, by edit and clips | On here best, by edit and clips |
 |---|---:|---:|---:|---:|---:|
@@ -832,7 +834,7 @@ The ten pairs of genes with the most molecules at both, as rows of `compare/betw
 
 The ten pairs hold 4,573 of the 4,659 molecules at both genes of a pair, summed over the 38 pairs. **[ran]**
 
-The supporting molecules of the 184 called introns, summed over the introns, by how they fit (`compare/between_genes.introns.tsv`; a molecule at two introns is counted at both): **[ran]**
+The supporting molecules of the 184 called introns, summed over the introns, by how they fit (`compare/between_genes.introns.tsv`; a molecule at two introns is counted at both). "Only here" is `only_here`, as described above: **[ran]**
 
 | Measure | Supporting | Only here | Here better | Alike | Elsewhere better | Mates disagree |
 |---|---:|---:|---:|---:|---:|---:|
@@ -929,7 +931,7 @@ Bytes on scratch by folder of the run directory, from `du -sb` (`provenance/run-
 
 1. **`samtools collate` used 20 GB of memory,** far more than any other command. The specification warns of some gigabytes for `tag_places.py`, which used 1.4 GB and 1.5 GB. **[ran]**
 2. **Step C took 75 of the 116 minutes of the main job:** 39 minutes for the archived alignment and 31 for the new one, for an audit that found what was expected. The genome stage of step E took 8 seconds. **[ran]**
-3. **The archived alignment is smaller than the new one** by 6,839,658 records and 1,294,009 reads with a mapped record (section 8). I did not look for the cause. **[ran]**
+3. **The archived alignment is smaller than the new one** by 6,839,658 records and 1,294,009 read names (section 8). I did not look for the cause. **[ran]**
 4. **One pair of genes has 4,065 molecules at both,** and the 38 pairs together have 4,659 (a molecule at two pairs is counted at both). So the counts of molecules at two or more genes in step F are mostly the counts of that one pair. Both of its genes have one called intron. I did not look at what the genes are. **[ran]**
 5. **Six of the ten pairs are the pairs among four genes,** each pair with 19 molecules, all of which fit both genes alike by both measures. **[ran]**
 6. **Every intron with support is `junction_informative` `yes`,** so the split by `yes`, `no`, and `unknown` that the specification asks for has one line. **[ran]**

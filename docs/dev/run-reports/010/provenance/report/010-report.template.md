@@ -121,7 +121,7 @@ The legacy lists are of another program, with other rules, on the transcripts of
 
 1. **`samtools collate` used 20 GB of memory,** far more than any other command. The specification warns of some gigabytes for `tag_places.py`, which used 1.4 GB and 1.5 GB. **[ran]**
 2. **Step C took 75 of the 116 minutes of the main job:** 39 minutes for the archived alignment and 31 for the new one, for an audit that found what was expected. The genome stage of step E took 8 seconds. **[ran]**
-3. **The archived alignment is smaller than the new one** by 6,839,658 records and 1,294,009 reads with a mapped record (section 8). I did not look for the cause. **[ran]**
+3. **The archived alignment is smaller than the new one** by 6,839,658 records and 1,294,009 read names (section 8). I did not look for the cause. **[ran]**
 4. **One pair of genes has 4,065 molecules at both,** and the 38 pairs together have 4,659 (a molecule at two pairs is counted at both). So the counts of molecules at two or more genes in step F are mostly the counts of that one pair. Both of its genes have one called intron. I did not look at what the genes are. **[ran]**
 5. **Six of the ten pairs are the pairs among four genes,** each pair with 19 molecules, all of which fit both genes alike by both measures. **[ran]**
 6. **Every intron with support is `junction_informative` `yes`,** so the split by `yes`, `no`, and `unknown` that the specification asks for has one line. **[ran]**

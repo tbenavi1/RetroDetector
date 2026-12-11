@@ -62,7 +62,9 @@ What the specification asks to state, from the summary: **[ran]**
 | Called introns that have one | 30 of 184 |
 | Called genes that have one | 27 of 134 |
 
-The two rules of the script, neither of them the package's, by the two measures. "Without elsewhere better" leaves out the molecules that fit another gene better. "On here best" counts only the molecules that are at this gene alone or fit it best: **[ran]**
+The two rules of the script, neither of them the package's. "Without elsewhere better" leaves out the molecules that fit another gene better. "On here best" is the stricter rule: count a molecule if no mate supporting this intron also has a competing junction record at another gene, or if the within-mate comparison favors this gene. A molecule is `only_here` when no same-mate comparison is possible, and its other mate can still have a row at another gene. **[read]** (`docs/dev/benchmarks/between_genes.py`)
+
+The called introns and genes that would still meet the minimum under each rule, by the two measures: **[ran]**
 
 |  | Called | Still meet: without elsewhere better, by edit | On here best, by edit | Without elsewhere better, by edit and clips | On here best, by edit and clips |
 |---|---:|---:|---:|---:|---:|
@@ -88,7 +90,7 @@ The ten pairs of genes with the most molecules at both, as rows of `compare/betw
 
 The ten pairs hold 4,573 of the 4,659 molecules at both genes of a pair, summed over the 38 pairs. **[ran]**
 
-The supporting molecules of the 184 called introns, summed over the introns, by how they fit (`compare/between_genes.introns.tsv`; a molecule at two introns is counted at both): **[ran]**
+The supporting molecules of the 184 called introns, summed over the introns, by how they fit (`compare/between_genes.introns.tsv`; a molecule at two introns is counted at both). "Only here" is `only_here`, as described above: **[ran]**
 
 | Measure | Supporting | Only here | Here better | Alike | Elsewhere better | Mates disagree |
 |---|---:|---:|---:|---:|---:|---:|

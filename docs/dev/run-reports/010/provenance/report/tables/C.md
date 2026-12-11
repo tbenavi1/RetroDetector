@@ -63,8 +63,8 @@ new_sa	71200271
 }
 ```
 
-**The expectation holds in both alignments:** no record with an `XA` tag, `XA_places_added` of 0, and `SA_places_without_a_record` of 0. Every place of a read is a record, in the archived alignment and in the new one, and the two do not differ in any of this. `tag_audit.py` says `same` `yes` for both: the summaries' counts of tagged records are the direct counts. `tags/archive.made.tsv` and `tags/new.made.tsv` have 1 line each, the header. **[ran]**
+**The expectation holds in both alignments:** no record with an `XA` tag, `XA_places_added` of 0, and `SA_places_without_a_record` of 0. Every audited `SA` entry had a corresponding alignment record, in the archived alignment and in the new one, and the two do not differ in any of this. `tag_audit.py` says `same` `yes` for both: the summaries' counts of tagged records are the direct counts. `tags/archive.made.tsv` and `tags/new.made.tsv` have 1 line each, the header. **[ran]**
 
-The two alignments differ in size: the archived one has 80,475,773 records of 14,753,873 reads, and the new one 87,315,431 of 16,047,882. **[ran]** The specification names two differences of the command (`-R` and `-K 100000000`), and the transcripts are of another file of the same annotation. I did not look for which of these makes the difference. **[read]**
+The two alignments differ in size: the archived one has 80,475,773 records of 14,753,873 read names, and the new one 87,315,431 records of 16,047,882 read names. **[ran]** The specification names two differences of the command (`-R` and `-K 100000000`), and the transcripts are of another file of the same annotation. I did not look for which of these makes the difference. **[read]**
 
 **Step G was not run:** `XA_places_added` of `tags/new.summary.json` is 0 (`provenance/run-logs/G.skipped.txt`). **[ran]**

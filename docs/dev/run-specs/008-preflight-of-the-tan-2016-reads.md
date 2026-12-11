@@ -45,11 +45,13 @@ Use Bash, and start every job script with:
 
 ```sh
 set -euo pipefail
-mkdir -p archive fastq mates logs
+mkdir -p archive fastq status mates logs
 RUNS=$(tail -n +2 $T/runs.tsv | cut -f2)
 ```
 
 `RUNS` must be twelve accessions. If not, stop and report.
+
+**Every loop below goes on when one run fails.** A run that cannot be fetched, whose checksum differs, or whose files cannot be read gets a status that says so, and the summary of step D sets it beside the others. Do not take a run out of `RUNS`, and do not write a status or a measurement by hand.
 
 ### A. What the archive lists
 
@@ -58,62 +60,78 @@ For each run, fetch the archive's own record of its files. The European Nucleoti
 ```sh
 for run in $RUNS; do
     curl -sS --fail -o archive/$run.tsv \
-        "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=$run&result=read_run&fields=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes"
+        "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=$run&result=read_run&fields=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes" \
+        || { rm -f archive/$run.tsv; echo "$run" >> logs/table_not_fetched.txt; }
 done
 ```
 
-The first line of each table must name `fastq_ftp` as its column 7 and `fastq_md5` as its column 8 (`head -1 archive/$run.tsv | cut -f7,8`), since step B cuts those two columns. If the archive orders its columns otherwise, take the two columns by their names and say so.
+Put the tables in the report, whole, and name the runs of `logs/table_not_fetched.txt` if there are any. The script reads the columns by their names, so their order does not matter.
 
-Put the twelve tables in the report, whole. For each run, state the `sample_accession`, the layout, the number of FASTQ files, and whether `read_count` and `base_count` equal those of `$T/runs.tsv`. A difference is reported and does not stop the run.
+Two comparisons are kept apart in this run, and the report says which is which:
 
-If the archive cannot be reached from the cluster, or lists no FASTQ file for a run, report that for the run and go on with the others. Another source for the same run, such as the SRA with `fasterq-dump`, is a deviation: say which tool and version, and that no checksum of the archive could then be compared.
+- **The archive of today beside the list.** `$T/runs.tsv` is the list of the runs as it was reviewed, with the reads and bases that the archive gave on 10 December 2026. If the archive's table of today gives other counts for a run, that is reported, in the column `archive_now_as_in_the_list` of step D. It does not stop the run.
+- **The files beside the list.** What is in the two files of mates, counted in step C, beside the same list.
 
-### B. The files
+Another source for a run, such as the SRA with `fasterq-dump`, is a deviation and no substitute: no checksum of the archive can then be compared, the run stays without a verified status, and the report says which tool and version were tried.
+
+### B. The files and their checksums
 
 Fetch every file that `fastq_ftp` names, into `fastq/`, under the name it has in the archive. The column gives a host and a path without a scheme. Use FTP or HTTPS, whichever the cluster reaches, and record which. A run that the archive gives as paired has two files, `RUN_1.fastq.gz` and `RUN_2.fastq.gz`, and sometimes a third without a number, which holds reads without a mate.
 
-Compare the MD5 of every file with `fastq_md5`:
+Then, for every run:
 
 ```sh
 for run in $RUNS; do
-    paste -d ' ' <(tail -n +2 archive/$run.tsv | cut -f8 | tr ';' '\n') \
-                 <(tail -n +2 archive/$run.tsv | cut -f7 | tr ';' '\n' | sed 's#.*/#fastq/#')
-done | sed 's/ /  /' > logs/archive.md5
-md5sum -c logs/archive.md5 | tee logs/md5.check.txt
+    python $S/fastq_mates.py archive --run $run \
+        --table archive/$run.tsv --fastq fastq --out status/$run.json
+done 2> logs/archive.txt
 ```
 
-Every file must say `OK`. A file that does not is fetched once more. If it differs again, report it, leave that run out of step C, and go on. Report the size of every file, and of a third file its number of records (`zcat FILE | awk 'NR % 4 == 1' | wc -l`).
+The command computes the MD5 of each file that the archive lists and compares it with the archive's. It writes a status for every run and ends without an error, also when the table or a file is missing. Put `logs/archive.txt` in the report, and the status of every run.
+
+**A file whose checksum differs, or that is missing, is fetched once more, and the command is run again for that run. Once, and no more.** If the status is then still not `verified`:
+
+- for a run that `runs.tsv` marks `yes`, the run is a technical failure. Go on with the other runs. The report is then partial: it says so in its first lines, names the run and what was tried, and the preflight is not complete until the failure is corrected and the steps are run again for that run.
+- for SRR018591, which is marked `if_the_preflight_passes`, the answer of step E is no. It is used only with verified checksums.
 
 ### C. The mates
 
 ```sh
 for run in $RUNS; do
-    python $S/fastq_mates.py measure --run $run \
-        --mate-1 fastq/${run}_1.fastq.gz --mate-2 fastq/${run}_2.fastq.gz \
-        --out mates/$run.json
-done
-python $S/fastq_mates.py summarize --runs $T/runs.tsv --mates mates --out preflight
+    python $S/fastq_mates.py measure \
+        --status status/$run.json --out mates/$run.json
+done 2> logs/measure.txt
 ```
 
-The first command reads both files of a run record by record and writes the number of records of each, whether the names agree in order, and how many mates have each length. It aligns nothing. The largest run has about 162 million pairs, so give it a job of its own.
+The command measures a run only when its status is `verified`, and says so otherwise. It reads both files of mates record by record and writes the number of records of each, whether the names agree in order, and how many mates have each length. It aligns nothing. A file that cannot be read as FASTQ gives a measurement that holds the error, and the run is then not usable. The largest run has about 162 million pairs, so the loop can be split into one job for each run, with the same command.
 
-If a run has only one file, do not run the command for it. Report the run as single, with the lengths of its reads (`zcat FILE | awk 'NR % 4 == 2 {n[length($0)]++} END {for (l in n) print l, n[l]}'`), and stop before `summarize`, which needs all twelve.
+### D. The summary
 
-Put `preflight.runs.tsv` and `preflight.lines.tsv` in the report, whole, and the twelve JSON files in the folder. State for each run:
+```sh
+python $S/fastq_mates.py summarize --runs $T/runs.tsv \
+    --status status --mates mates --out preflight
+```
 
-- whether the mates are in step, and if not the first names that differ
-- the lengths of the mates, and whether the two files have the same lengths
-- whether the records and the bases are those of the archive's table
+It ends with an error when a run has no status, when a verified run has no measurement, or when a status or a measurement belongs to another run or to other files. Report such an error and do not work around it.
 
-### D. Run SRR018591
+Put `preflight.runs.tsv` and `preflight.lines.tsv` in the report, whole, and the status and measurement of every run in the folder. The columns are explained at the top of the script. State for each run:
 
-`preflight.runs.tsv` says in its last column whether SRR018591 is used. The criterion is that of the scoring rule: the archive's checksums hold (step B), there are two files with the same number of records, the names agree in order, every mate of the first file has 75 bases, and every mate of the second has 73. The two lengths are in `expected_mate_lengths` of `$T/runs.tsv`. Report what was measured for each of these, and the answer. If the mates are in step and have other lengths, the answer is no, and the lengths that were measured go to the review before the rule is frozen. Do not use any other criterion, and do not decide it by looking at reads.
+- its status, and whether its mates are in step. If not, the first names that differ
+- the lengths of the mates of each file
+- whether the two files hold the records and bases of the list, with or without the reads of a third file, and whether the archive of today gives the counts of the list
+- whether it is usable, whether it is used, and its state
 
-### E. The depth of each line
+**A run that was planned and is not usable counts for nothing.** Its line says `a_planned_run_failed`, and neither its pairs nor its bases are in the depth of the line. That is a finding of the preflight and no reason to change a file.
 
-From `preflight.lines.tsv`: for each of the nine lines the runs that are used, the pairs, the bases, the depth at 168 Mb, and the lengths of the mates. Set the bases beside the table in `$T/README.md`.
+### E. Run SRR018591
 
-### F. Resources
+`preflight.runs.tsv` says in the column `used` whether SRR018591 is used. The criterion is that of the scoring rule: the archive's checksums hold, there are two files with the same number of records, the names agree in order, every mate of the first file has 75 bases, and every mate of the second has 73. The two lengths are in `expected_mate_lengths` of `$T/runs.tsv`. Report what was measured for each of these, and the answer. If the mates are in step and have other lengths, the answer is no, and the lengths that were measured go to the review before the rule is frozen. Do not use any other criterion, and do not decide it by looking at reads.
+
+### F. The depth of each line
+
+From `preflight.lines.tsv`: for each of the nine lines the runs that are used and those that are not, the pairs, the bases, the depth at 168 Mb, the lengths of the mates, and the state. The depth is of pairs only. Reads without a mate are counted in `preflight.runs.tsv` and are in no depth. Set the bases beside the table in `$T/README.md`.
+
+### G. Resources
 
 Wall time and peak memory of the measurement of each run, from `/usr/bin/time -v`, and the bytes on scratch.
 
@@ -130,11 +148,12 @@ Open a pull request against `dev` from a branch named `hpc/008-preflight-of-the-
 1. `008-report.md` with:
    - the commit, the tool versions, and the date of the fetch
    - the exact commands, the Slurm scripts, and every deviation from this specification
-   - the results of steps A to F, with the tables asked for above
+   - in its first lines, whether the preflight is complete or partial, and for a partial one the runs that failed
+   - the results of steps A to G, with the tables asked for above
    - a statement, in your own words, that nothing was aligned and no step of RetroDetector was run on these reads, or what was done instead
    - anything surprising
-2. `archive/` (the twelve tables), `logs/archive.md5`, and `logs/md5.check.txt`.
-3. `mates/` (the twelve JSON files), `preflight.runs.tsv`, and `preflight.lines.tsv`.
+2. `archive/` (the tables), `status/` (one file for each of the twelve runs), and `logs/`.
+3. `mates/` (one file for each verified run), `preflight.runs.tsv`, and `preflight.lines.tsv`.
 4. `files.sha256` over everything in the folder but itself, and `left-on-cluster.tsv` with the path, size, and checksum of each FASTQ file that stays on the cluster.
 
 The pull request must not change any tracked file outside `docs/dev/run-reports/008/`.

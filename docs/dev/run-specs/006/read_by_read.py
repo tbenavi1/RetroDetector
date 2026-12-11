@@ -64,6 +64,12 @@ Neither rule is truth, and ``same`` does not show that either is right.
     junction, and no read twice, so that they are twenty molecules at twenty junctions.
 ``OUT_PREFIX.summary.json``
     The totals.
+``OUT_PREFIX.readings.tsv``
+    Only with ``--all-readings``, which run specification 011 added: every reading, with
+    the columns of the opposed ones and two more, whether it is ``same``, ``opposed``,
+    or ``other``, and whether every read of its junction was examined. Its opposed
+    lines are the lines of ``OUT_PREFIX.opposed.tsv``. Nothing else that the script
+    writes changes with the option.
 
 It needs Python 3.10 and nothing else.
 """
@@ -141,6 +147,7 @@ def main() -> int:
     parser.add_argument("genome_evidence")
     parser.add_argument("prefix")
     parser.add_argument("--max-reads", type=int, default=200)
+    parser.add_argument("--all-readings", action="store_true")
     options = parser.parse_args()
     before = run_003()
     classes = before.CLASSES
@@ -235,6 +242,7 @@ def main() -> int:
     cross: dict[tuple[str, str], Counter] = defaultdict(Counter)
     readings = Counter()
     opposed = []
+    every = []
     with open(f"{options.prefix}.junctions.tsv", "x") as out:
         header = ("gene_id", "transcript_id", "junction_index", "supporting_reads")
         header += ("reads_examined", "examined", "majority_in_run_003", *CATEGORIES)
@@ -252,6 +260,7 @@ def main() -> int:
                     cross[(group, pair[0])][pair[1]] += 1
                 if reading(*pair) == "opposed":
                     opposed.append((where, name, *pair))
+                every.append((where, name, *pair, reading(*pair), examined))
             readings.update({(examined, name): count for name, count in how.items()})
             values = [row["gene_id"], *where, row["supporting_reads"], row["reads_examined"]]
             values += [examined, row["majority"], *(str(now[name]) for name in CATEGORIES)]
@@ -275,6 +284,15 @@ def main() -> int:
     with open(f"{options.prefix}.opposed.tsv", "x") as out:
         out.write("\t".join(header) + "\n")
         out.writelines("\t".join(line) + "\n" for line in lines)
+    if options.all_readings:
+        every.sort(key=lambda found: (found[0][0], int(found[0][1]), found[1]))
+        with open(f"{options.prefix}.readings.tsv", "x") as out:
+            out.write("\t".join((*header, "reading", "examined")) + "\n")
+            for where, name, earlier_class, category, kind, examined in every:
+                row = best[(where, name)]
+                values = [junctions[where]["gene_id"], *where, name, earlier_class, category]
+                values += [row[column] for column in SHOWN]
+                out.write("\t".join([*values, kind, examined]) + "\n")
     # twenty molecules at twenty junctions, ten of each direction
     taken_junctions: set[tuple[str, str]] = set()
     taken_reads: set[str] = set()

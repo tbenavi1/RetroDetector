@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -177,7 +178,7 @@ WANTED = {
 }
 
 
-def both_rules(tmp_path, max_reads=200, genome=GENOME):
+def both_rules(tmp_path, *more, max_reads=200, genome=GENOME):
     """Run 003's script and the stage on the same reads, and then the comparison."""
     tmp_path.mkdir(exist_ok=True)
     (tmp_path / "junctions.tsv").write_text(JUNCTIONS)
@@ -206,7 +207,7 @@ def both_rules(tmp_path, max_reads=200, genome=GENOME):
         str(tmp_path / "out/genome/genome.genome_evidence.tsv"),
     ]
     return subprocess.run(
-        [*command, str(tmp_path / "reads"), *limit], capture_output=True, text=True
+        [*command, str(tmp_path / "reads"), *limit, *more], capture_output=True, text=True
     )
 
 
@@ -264,6 +265,28 @@ def test_the_two_rules_on_the_same_reads(tmp_path):
     assert "1000M\treference 1201-2200\tread 1-1000" in shown.stdout
     assert "record 5: flag 2048, supplementary, chr2:5001-5400, forward strand" in shown.stdout
     assert "400M\treference 5001-5400\tread 1201-1600" in shown.stdout
+
+
+def test_every_reading_is_written_when_asked_and_nothing_else_changes(tmp_path):
+    plain = both_rules(tmp_path / "plain")
+    assert plain.returncode == 0, plain.stderr
+    asked = both_rules(tmp_path / "asked", "--all-readings")
+    assert asked.returncode == 0, asked.stderr
+    assert not (tmp_path / "plain/reads.readings.tsv").exists()
+    for name in ("junctions.tsv", "cross.tsv", "opposed.tsv", "for_review.tsv", "summary.json"):
+        assert (tmp_path / f"plain/reads.{name}").read_bytes() == (
+            tmp_path / f"asked/reads.{name}"
+        ).read_bytes()
+    readings = table(tmp_path / "asked/reads.readings.tsv")
+    assert Counter(row["reading"] for row in readings) == {"same": 4, "opposed": 1, "other": 1}
+    assert {row["examined"] for row in readings} == {"all_examined"}
+    assert {row["read_name"]: (row["class_in_run_003"], row["category"]) for row in readings} == (
+        WANTED
+    )
+    # the opposed readings are the lines of the opposed table, with the two columns more
+    (opposed,) = table(tmp_path / "asked/reads.opposed.tsv")
+    (same,) = [row for row in readings if row["reading"] == "opposed"]
+    assert same == {**opposed, "reading": "opposed", "examined": "all_examined"}
 
 
 def test_a_junction_of_which_run_003_examined_a_part(tmp_path):

@@ -253,8 +253,9 @@ wrote beside the evidence table. ``--max-insertions`` gives it when that file
 is elsewhere, and without either it is 10, the default of that stage. The
 summary of this stage says which it was (``max_insertions`` and
 ``max_insertions_from``). Evidence rows that say otherwise than the allowance
-gives, rows that say ``yes`` and ``no`` of one intron, and an intron on both
-strands are errors.
+gives, rows that say ``yes`` and ``no`` of one intron, and an intron that the
+junction table has on both strands for one gene, in transcripts with or
+without a read, are errors.
 
 A junction can meet the minimum where its intron does not: its own row may
 not know the length of an intron that another transcript shows to be too

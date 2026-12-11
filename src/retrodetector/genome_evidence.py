@@ -625,6 +625,7 @@ class Intron(NamedTuple):
     end: int
     gene_id: str | None
     junction_position: str | None
+    strand: str | None = None
 
 
 def _load_junctions(path: Path) -> dict[tuple[str, str], Intron]:
@@ -654,7 +655,12 @@ def _load_junctions(path: Path) -> dict[tuple[str, str], Intron]:
                     f"intron_start to intron_end are {end - start + 1} bases"
                 )
             intron = Intron(
-                row["contig"], start, end, row.get("gene_id"), row.get("junction_position")
+                row["contig"],
+                start,
+                end,
+                row.get("gene_id"),
+                row.get("junction_position"),
+                row.get("strand") or None,
             )
             where = (row["transcript_id"], row["junction_index"])
             if introns.setdefault(where, intron) != intron:
@@ -878,6 +884,8 @@ def write_genome_evidence(
         # the same for an intron of a gene: (gene, contig, first base, last base)
         best_of_intron: dict[tuple, dict[tuple[str, str], int]] = defaultdict(dict)
         junctions_of_intron: dict[tuple, set[tuple[str, str]]] = defaultdict(set)
+        strands_of_intron: dict[tuple, set[str]] = defaultdict(set)
+        meets_of_junction: dict[tuple[str, str], bool] = {}
         handles["rows"].write("\t".join(ROW_COLUMNS) + "\n")
         for row in evidence:
             where = (row["transcript_id"], row["junction_index"])
@@ -906,6 +914,8 @@ def write_genome_evidence(
                 best_of_intron[shared].get(molecule[:2], len(CATEGORIES)), rank
             )
             junctions_of_intron[shared].add(where)
+            if intron.strand:
+                strands_of_intron[shared].add(intron.strand)
             values = [row[column] for column in ROW_COLUMNS[:10]]
             values += [intron.contig, str(intron.start), str(intron.end)]
             values += [".", "."] if result.pair is None else [str(base) for base in result.pair]
@@ -949,6 +959,7 @@ def write_genome_evidence(
             meets = counted >= min_support and informative
             on_resolved = resolved >= min_support and informative
             summary.junctions_with_support_before += 1
+            meets_of_junction[where] = meets
             summary.junctions_meeting_min_support_before += before
             summary.junctions_meeting_min_support += meets
             summary.junctions_no_longer_meeting_min_support += before and not meets
@@ -974,24 +985,33 @@ def write_genome_evidence(
             junctions = sorted(
                 junctions_of_intron[shared], key=lambda found: (found[0], int(found[1]))
             )
-            row = about[junctions[0]]
+            gene, contig, start, end = shared
+            place = f"the intron {contig}:{start}-{end} of {gene}"
+            if len(strands_of_intron[shared]) > 1:
+                raise GenomeEvidenceError(
+                    f"{junction_table}: {place} is on both strands in the junction table"
+                )
+            # what is known of the intron goes before what is not: a transcript whose
+            # row does not say the length of the intron does not decide for the others.
+            # The result must not depend on the names of the transcripts.
+            said = {about[where]["junction_informative"] for where in junctions}
+            known = said - {"unknown"}
+            if len(known) > 1:
+                raise GenomeEvidenceError(
+                    f"{evidence_table}: {place} is informative for one transcript and not "
+                    "for another"
+                )
+            informative_class = known.pop() if known else "unknown"
             counts = Counter(CATEGORIES[index] for index in best_of_intron[shared].values())
             total = sum(counts.values())
             counted = total - counts[NOT_COUNTED]
             resolved = sum(counts[name] for name in RESOLVED)
-            informative = row["junction_informative"] != "no" or count_uninformative
+            informative = informative_class != "no" or count_uninformative
             before = total >= min_support and informative
             meets = counted >= min_support and informative
             on_resolved = resolved >= min_support and informative
-            by_a_junction = (
-                any(
-                    len(best[where])
-                    - sum(rank == CATEGORIES.index(NOT_COUNTED) for rank in best[where].values())
-                    >= min_support
-                    for where in junctions
-                )
-                and informative
-            )
+            # as the rows of the junctions say it themselves
+            by_a_junction = any(meets_of_junction[where] for where in junctions)
             summary.introns_with_support_before += 1
             summary.introns_of_several_transcripts += len(junctions) > 1
             summary.introns_meeting_min_support_before += before
@@ -1002,9 +1022,8 @@ def write_genome_evidence(
             )
             if meets:
                 genes_by_an_intron.add(shared[0])
-            gene, contig, start, end = shared
             values = [gene, contig, str(start), str(end), str(end - start + 1)]
-            values += [row["junction_informative"]]
+            values += [informative_class]
             values += [";".join(f"{transcript}:{index}" for transcript, index in junctions)]
             values += [str(total)] + [str(counts[name]) for name in CATEGORIES]
             values += [str(counted), str(resolved), str(counted - resolved)]

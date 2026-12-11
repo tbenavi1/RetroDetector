@@ -76,15 +76,20 @@ def test_the_control_is_the_other_benchmark(read_length):
     assert one["called_by_a_junction"] == int(other["junctions_called"])
     assert one["called_by_the_intron"] == int(other["junctions_called"])
     assert one["spanning"] == int(other["spanning"])
-    assert one["counted_at_the_intron"] == int(other["spanning_counted"])
+    assert one["in_junction_evidence_at_the_intron"] == int(other["spanning_counted"])
 
 
 @pytest.mark.parametrize(
-    ("read_length", "with_ten", "pairs", "by_a_junction_with_defaults", "most_with_defaults"),
-    [(150, 52, 917, 24, 586), (76, 44, 768, 17, 490), (45, 32, 622, 10, 388)],
+    ("read_length", "with_ten", "pairs", "by_a_junction_with_defaults", "with_defaults"),
+    [
+        # with bwa's defaults: the pairs at the junction with the most, and at every junction
+        (150, 52, 917, 24, (586, 0)),
+        (76, 44, 768, 17, (490, 9)),
+        (45, 32, 622, 10, (388, 0)),
+    ],
 )
 def test_the_numbers_that_the_documents_quote(
-    read_length, with_ten, pairs, by_a_junction_with_defaults, most_with_defaults
+    read_length, with_ten, pairs, by_a_junction_with_defaults, with_defaults
 ):
     """README.md of the benchmark, genome_evidence.rst, and PLAN.md."""
     here = published(read_length, "total")
@@ -95,14 +100,18 @@ def test_the_numbers_that_the_documents_quote(
     for arm in (workflow, defaults):
         assert (arm["introns"], arm["with_10_spanning"], arm["spanning"]) == (56, with_ten, pairs)
         # the row for the intron: every pair once, and a call wherever ten pairs span
-        assert arm["counted_at_the_intron"] == pairs
+        assert arm["in_junction_evidence_at_the_intron"] == pairs
         assert arm["called_by_the_intron"] == with_ten
     # the workflow's options: every pair is a molecule of both junctions
     assert workflow["called_by_a_junction"] == with_ten
-    assert workflow["most_at_one_junction"] == pairs
+    assert workflow["in_junction_evidence_most_at_one_junction"] == pairs
+    assert workflow["in_junction_evidence_at_every_junction"] == pairs
     # bwa's defaults: the pairs are divided, and junctions lose their call
     assert defaults["called_by_a_junction"] == by_a_junction_with_defaults
-    assert defaults["most_at_one_junction"] == most_with_defaults
+    assert (
+        defaults["in_junction_evidence_most_at_one_junction"],
+        defaults["in_junction_evidence_at_every_junction"],
+    ) == with_defaults
     # the introns of one transcript are the same in the two arms
     assert (
         here[("two_transcripts", "of_one_transcript")]

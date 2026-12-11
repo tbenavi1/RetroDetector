@@ -222,7 +222,9 @@ class, ``molecules`` (all of them), the number in each category,
 whether the junction met the minimum when every molecule counted.
 
 ``<prefix>.genome_intron_support.tsv`` has one row for each intron of a gene
-with any support, over every transcript of the gene that has the intron. A
+with any support, over every transcript of the gene that has the intron.
+**This row is the unit for saying that a parent gene has a copy.** The rows
+for junctions of transcripts are the detail behind it. A
 gene with twelve transcripts that share an intron has twelve rows in the
 table above and one row here. A molecule counts once for the intron, with the
 first of the categories that its rows have there, in the order ``elsewhere``,
@@ -233,7 +235,13 @@ is ``parent_with_intron``. The columns are those of the table above, with the
 place of the intron (``contig``, ``intron_start``, ``intron_end``) for the
 transcript and the junction, ``junctions`` for the junctions of transcripts
 that were added up, and ``a_junction_meets_min_support``, which says whether
-any of them meets the minimum by itself.
+any of them meets the minimum in its own row of the table above.
+``junction_informative`` is what the rows of the junctions say of the intron,
+and a row that knows the length of the intron goes before one that does not:
+an intron is ``unknown`` only when no transcript gives its length. Rows that
+say ``yes`` and ``no`` of one intron, or an intron on both strands, are an
+error. The result does not depend on the names or the order of the
+transcripts.
 
 The two tables can differ. An aligner that writes one record for a read and
 names its other places in a tag, as ``bwa mem`` does with its defaults in

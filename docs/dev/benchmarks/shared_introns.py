@@ -28,12 +28,19 @@ One row for a read length, a seed or ``total``, an arm, and a kind of intron. Th
 introns are those of copies that the reference lacks, of parents with no copy in the reference
 (``absent_no_reference_copy``), by whether two transcripts of the annotation share
 them. ``introns`` is their number and ``with_10_spanning`` those with 10 pairs in which
-a mate holds 10 transcript bases of a copy on each side. ``called_by_a_junction`` have a
-junction of a transcript that meets the minimum in ``genome_support.tsv``, and
-``called_by_the_intron`` meet it in ``genome_intron_support.tsv``. ``spanning`` counts
-(pair, intron) for the pairs that span by a mate, ``counted_at_the_intron`` those that
-are molecules of the intron, and ``most_at_one_junction`` those that are molecules of
-the junction of the intron that has the most.
+a mate holds 10 transcript bases of a copy on each side.
+
+The two columns of calls are read after ``genome-evidence``: ``called_by_a_junction``
+have a junction of a transcript that meets the minimum in ``genome_support.tsv``, and
+``called_by_the_intron`` meet it in ``genome_intron_support.tsv``.
+
+The columns of pairs are counted before it, in the evidence table of
+``junction-evidence``, and they sum over all the introns of the row, also those with
+fewer than 10 pairs. ``spanning`` counts (pair, intron) for the pairs that span by a
+mate. Of those, ``in_junction_evidence_at_the_intron`` have a row at any junction of
+the intron, ``in_junction_evidence_most_at_one_junction`` have a row at the junction of
+the intron that has the most of them, and ``in_junction_evidence_at_every_junction``
+have a row at every junction of the intron.
 
 ``genome-evidence`` runs with ``--probe 10``. The simulated genome is random sequence
 without repeats or gene families, and the second transcripts are made by one rule.
@@ -62,8 +69,9 @@ COLUMNS = (
     "called_by_a_junction",
     "called_by_the_intron",
     "spanning",
-    "counted_at_the_intron",
-    "most_at_one_junction",
+    "in_junction_evidence_at_the_intron",
+    "in_junction_evidence_most_at_one_junction",
+    "in_junction_evidence_at_every_junction",
 )
 PROBE = 10
 SUPPORT = stage.READ_SUPPORT
@@ -130,8 +138,11 @@ def measure(mapped) -> dict[str, Counter]:
         here["called_by_a_junction"] += intron in junction_calls
         here["called_by_the_intron"] += intron in intron_calls
         here["spanning"] += len(spanning)
-        here["counted_at_the_intron"] += len(spanning & set().union(*at_junctions))
-        here["most_at_one_junction"] += max(
+        here["in_junction_evidence_at_the_intron"] += len(spanning & set().union(*at_junctions))
+        here["in_junction_evidence_at_every_junction"] += (
+            len(spanning.intersection(*at_junctions)) if at_junctions else 0
+        )
+        here["in_junction_evidence_most_at_one_junction"] += max(
             (len(spanning & names) for names in at_junctions), default=0
         )
     return found

@@ -15,6 +15,7 @@ REPO = Path(__file__).resolve().parents[1]
 FOLDER = REPO / "docs/dev/run-specs/009"
 RECORDS = FOLDER / "window_records.py"
 BY_WINDOW = FOLDER / "by_window.py"
+SAME_PANEL = FOLDER / "same_panel_result.py"
 SPEC = REPO / "docs/dev/run-specs/009-a-wider-window-around-the-junction.md"
 
 JUNCTIONS = (
@@ -167,20 +168,68 @@ def test_the_rows_that_pass_are_the_rows_of_the_package(tmp_path):
     )
     assert done.returncode == 0, done.stderr
     same = json.loads((tmp_path / "w/records.summary.json").read_text())["same_rows_as_the_package"]
-    assert {key: value["same"] for key, value in same.items()} == {
-        "25": True,
-        "50": True,
-        "100": True,
-    }
-    assert same["50"]["rows_of_the_package"] == 3
+    # the evidence table itself is checked against the window of 10
+    assert {key: value["same"] for key, value in same.items()} == dict.fromkeys(
+        ("10", "25", "50", "100"), True
+    )
+    assert (same["50"]["rows_of_the_table"], same["10"]["rows_of_the_table"]) == (3, 7)
+    assert same["10"]["table"] == str(evidence)
+
+    def checked(table: Path, name: str) -> dict:
+        done = run(
+            RECORDS,
+            "--evidence",
+            evidence,
+            "--out",
+            tmp_path / name / "records",
+            "--package",
+            f"50={table}",
+            stdin="".join(SAM),
+        )
+        assert done.returncode != 0 and "is not the same as the package's table" in done.stderr
+        summary = json.loads((tmp_path / name / "records.summary.json").read_text())
+        return summary["same_rows_as_the_package"]["50"]
+
+    # the cases of the review. A row of the package's table twice: four rows, three distinct
+    good = tmp_path / "evidence/w50/w50.junction_evidence.tsv"
+    lines = good.read_text().splitlines(keepends=True)
+    twice = tmp_path / "twice.tsv"
+    twice.write_text("".join([*lines, lines[1]]))
+    found = checked(twice, "twice")
+    assert (found["rows_of_the_table"], found["rows_twice_in_the_table"]) == (4, 1)
+    assert (found["rows_that_pass_here"], found["only_in_the_table"], found["only_here"]) == (
+        3,
+        0,
+        0,
+    )
+    # the name of a read changed
+    header = lines[0].rstrip("\n").split("\t")
+    fields = lines[1].rstrip("\n").split("\t")
+    renamed = tmp_path / "renamed.tsv"
+    changed = list(fields)
+    changed[header.index("read_name")] = "somebody_else"
+    renamed.write_text("".join([lines[0], "\t".join(changed) + "\n", *lines[2:]]))
+    found = checked(renamed, "renamed")
+    assert (found["only_in_the_table"], found["only_here"], found["rows_twice_in_the_table"]) == (
+        1,
+        1,
+        0,
+    )
+    # the inserted bases of a row are not those of the record
+    other = tmp_path / "other.tsv"
+    changed = list(fields)
+    changed[header.index("window_inserted")] = str(int(fields[header.index("window_inserted")]) + 1)
+    other.write_text("".join([lines[0], "\t".join(changed) + "\n", *lines[2:]]))
+    found = checked(other, "other")
+    assert found["rows_with_other_inserted_or_aligned_bases"] == 1 and found["only_here"] == 0
     # a table of another overhang under the wrong name is found out
     wrong = ["--package", f"50={tmp_path}/evidence/w25/w25.junction_evidence.tsv"]
     done = run(
         RECORDS, "--evidence", evidence, "--out", tmp_path / "x/records", *wrong, stdin="".join(SAM)
     )
-    assert done.returncode != 0 and "are not the rows of the package" in done.stderr
+    assert done.returncode != 0 and "is not the same as the package's table" in done.stderr
     found = json.loads((tmp_path / "x/records.summary.json").read_text())
-    assert found["same_rows_as_the_package"]["50"]["only_in_the_package"] > 0
+    assert found["same_rows_as_the_package"]["50"]["only_in_the_table"] > 0
 
 
 def test_on_simulated_reads_the_rows_are_those_of_the_package(tmp_path):
@@ -212,9 +261,9 @@ def test_on_simulated_reads_the_rows_are_those_of_the_package(tmp_path):
     assert done.returncode == 0, done.stderr
     found = json.loads((tmp_path / "w/records.summary.json").read_text())
     same = found["same_rows_as_the_package"]
-    assert all(value["same"] for value in same.values()) and len(same) == 3
-    assert same["25"]["rows_of_the_package"] > same["100"]["rows_of_the_package"] > 0
-    assert found["rows"] > same["25"]["rows_of_the_package"]
+    assert all(value["same"] for value in same.values()) and set(same) == {"10", "25", "50", "100"}
+    assert same["25"]["rows_of_the_table"] > same["100"]["rows_of_the_table"] > 0
+    assert found["rows"] == same["10"]["rows_of_the_table"] > same["25"]["rows_of_the_table"]
     # the genome stage reads the table of the rule "span alone" as an evidence table, and
     # that rule keeps at least the molecules of the package's rule for the same window
     import mappy
@@ -431,6 +480,175 @@ def test_tables_that_are_not_of_the_same_run_are_refused(tmp_path):
     assert by_window(f"cli:10={quiet}").returncode == 0
 
 
+def test_a_wider_window_can_only_take_molecules_away(tmp_path):
+    (tmp_path / "classes.tsv").write_text(CLASSES)
+    rows = [("a", "1", 2), ("b", "1", 30), ("b", "2", 12), ("c", "1", 50), ("d", "1", 11)]
+    ten = support(tmp_path / "10.tsv", rows)
+
+    def by_window(*tables: str) -> subprocess.CompletedProcess:
+        return run(
+            BY_WINDOW,
+            "--classes",
+            tmp_path / "classes.tsv",
+            "--out",
+            tmp_path / "o/w",
+            "--support",
+            *tables,
+        )
+
+    def changed(name: str, **molecules: int) -> Path:
+        return support(
+            tmp_path / f"{name}.tsv", [(t, j, molecules.get(f"{t}{j}", n)) for t, j, n in rows]
+        )
+
+    # the case of the review: a known junction that run 006 dropped, with 2 molecules at
+    # 10 and 10 at 50. It is among the 1,501, and it is called where it was not
+    done = by_window(f"cli:10={ten}", f"cli:50={changed('gain', a1=10)}")
+    assert done.returncode != 0
+    assert "a junction 1 has 10 supporting molecule(s) in cli:50 and 2 in cli:10" in done.stderr
+    # more molecules without a new call, 30 to 31
+    done = by_window(f"cli:10={ten}", f"cli:25={changed('more', b1=31)}")
+    assert done.returncode != 0 and "can only take molecules away" in done.stderr
+    # between two wider windows, and not only against the window of 10
+    done = by_window(
+        f"cli:10={ten}", f"cli:25={changed('w25', c1=20)}", f"cli:50={changed('w50', c1=25)}"
+    )
+    assert done.returncode != 0 and "in cli:50 and 20 in cli:25" in done.stderr
+    # a junction that the narrower window does not have at all
+    more = support(tmp_path / "new.tsv", [*rows, ("z", "1", 3)])
+    done = by_window(f"cli:10={ten}", f"cli:25={more}")
+    assert done.returncode != 0
+    assert "z junction 1 has 3 supporting molecule(s) in cli:25 and 0 in cli:10" in done.stderr
+    # "span alone" starts from the window of 10 of the package
+    done = by_window(f"cli:10={ten}", f"span_only:50={changed('span', d1=12)}")
+    assert done.returncode != 0 and "in span_only:50 and 11 in cli:10" in done.stderr
+    # the package's rule against "span alone" at the same window
+    done = by_window(
+        f"cli:10={ten}",
+        f"cli:50={changed('cli50', c1=40)}",
+        f"span_only:50={changed('span50', c1=35)}",
+    )
+    assert done.returncode != 0 and "can only take away from the rule 'span alone'" in done.stderr
+    # and what is in order passes
+    done = by_window(
+        f"cli:10={ten}",
+        f"cli:25={changed('ok25', c1=45)}",
+        f"cli:50={changed('ok50', c1=35, b2=4)}",
+        f"span_only:50={changed('oks50', c1=40, b2=4)}",
+    )
+    assert done.returncode == 0, done.stderr
+
+
+# ---- same_panel_result.py
+
+PANEL_ENTRIES = (
+    "entry\toutcome\tparent_detected\n1\tverified\tyes\n2\tverified\tno\n3\tambiguous\tyes\n"
+)
+PANEL_JUNCTIONS = (
+    "entry\tjunction\toutcome\tjunction_shows\tresult\tsupporting_molecules\n"
+    "1\t1.1\tverified\tretrocopy\tcalled\t40\n"
+    "1\t1.2\tverified\tretrocopy\tno_support\t0\n"
+    "2\t2.1\tverified\tretrocopy\tno_support\t0\n"
+    "2\t2.2\tverified\tintron\tcalled\t30\n"
+    "3\t3.1\tambiguous\tretrocopy\tcalled\t12\n"
+)
+
+
+def panel(folder: Path, name: str, support_sha256: str, **changes) -> str:
+    folder.mkdir(parents=True, exist_ok=True)
+    summary = {
+        "rule": "docs/dev/truth-sets/bai-panel-matching.md",
+        "rule_version": 1,
+        "mode": "support",
+        "panel_digest": "9d",
+        "tolerance": 10,
+        "inputs_sha256": {"support": support_sha256, "junction_table": "4c"},
+        "entries": 3,
+        "entries_by_outcome": {"verified": 2, "ambiguous": 1},
+        "retrocopy_junctions": {"all": 4, "called": 2},
+        "parent_detected": {"verified": {"no": 1, "yes": 1}},
+    }
+    summary.update({key: value for key, value in changes.items() if key in summary})
+    prefix = folder / name
+    Path(f"{prefix}.summary.json").write_text(json.dumps(summary))
+    Path(f"{prefix}.entries.tsv").write_text(changes.get("entries_table", PANEL_ENTRIES))
+    Path(f"{prefix}.junctions.tsv").write_text(changes.get("junctions_table", PANEL_JUNCTIONS))
+    return str(prefix)
+
+
+def test_a_result_beside_the_panel_is_the_published_one(tmp_path):
+    published = panel(tmp_path, "published", "0e")
+
+    def check(made: str, sha256: str = "8a") -> tuple[subprocess.CompletedProcess, dict]:
+        out = tmp_path / "check.json"
+        done = run(
+            SAME_PANEL,
+            "--published",
+            published,
+            "--made",
+            made,
+            "--support-sha256",
+            sha256,
+            "--out",
+            out,
+        )
+        return done, json.loads(out.read_text())
+
+    # another support table, with its own checksum, and everything else the same
+    done, found = check(panel(tmp_path, "made", "8a"))
+    assert done.returncode == 0, done.stderr
+    assert found["same"] and all(found["checks"].values())
+    assert (found["verified_entries"], found["verified_entries_with_parent_detected"]) == (2, 1)
+    assert (found["verified_junctions_that_show_the_copy"], found["of_those_called"]) == (3, 1)
+    # the checksum of the support table is not the one of its manifest
+    done, found = check(panel(tmp_path, "made", "8a"), "0e")
+    assert done.returncode != 0 and "support_sha256_is_the_one_given" in done.stderr
+    # another tolerance, another panel, and other counts
+    for name, value in (
+        ("tolerance", 3),
+        ("panel_digest", "xx"),
+        ("rule_version", 2),
+        ("retrocopy_junctions", {"all": 4, "called": 1}),
+        ("parent_detected", {"verified": {"no": 2}}),
+    ):
+        done, found = check(panel(tmp_path, "made", "8a", **{name: value}))
+        assert done.returncode != 0 and name in done.stderr and not found["same"]
+    # the same counts with another entry detected, and with other molecules at a junction
+    swapped = PANEL_ENTRIES.replace("1\tverified\tyes", "1\tverified\tno").replace(
+        "2\tverified\tno", "2\tverified\tyes"
+    )
+    done, found = check(panel(tmp_path, "made", "8a", entries_table=swapped))
+    assert done.returncode != 0 and "every_entry" in done.stderr
+    fewer = PANEL_JUNCTIONS.replace("called\t40", "called\t10")
+    done, found = check(panel(tmp_path, "made", "8a", junctions_table=fewer))
+    assert done.returncode != 0 and "every_junction" in done.stderr
+    assert found["checks"]["every_entry"] and found["of_those_called"] == 1
+
+
+def test_the_published_result_has_the_counts_that_the_specification_expects(tmp_path):
+    """The tables of run 007 against themselves: 16 of 65 entries and 41 of 146 junctions."""
+    published = REPO / "docs/dev/run-reports/007/panel/detector.run003"
+    summary = json.loads(Path(f"{published}.summary.json").read_text())
+    out = tmp_path / "check.json"
+    done = run(
+        SAME_PANEL,
+        "--published",
+        published,
+        "--made",
+        published,
+        "--support-sha256",
+        summary["inputs_sha256"]["support"],
+        "--out",
+        out,
+    )
+    assert done.returncode == 0, done.stderr
+    found = json.loads(out.read_text())
+    assert (found["verified_entries"], found["verified_entries_with_parent_detected"]) == (65, 16)
+    assert (found["verified_junctions_that_show_the_copy"], found["of_those_called"]) == (146, 41)
+    text = SPEC.read_text()
+    assert "16 of 65 verified entries" in text and "41 of 146 of their junctions" in text
+
+
 # ---- the specification
 
 
@@ -445,6 +663,7 @@ def test_the_specification_names_what_exists():
         known = (
             RECORDS.read_text()
             + BY_WINDOW.read_text()
+            + SAME_PANEL.read_text()
             + (REPO / "src/retrodetector/cli.py").read_text()
         )
         assert f'"{option}"' in known or option in ("--junctions", "--outdir"), option

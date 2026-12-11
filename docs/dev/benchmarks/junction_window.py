@@ -17,29 +17,44 @@ The reads are mapped to the transcripts once for a sample, with ``map-ont`` and 
 chain kept as the workflow does, and the evidence stage runs on those alignments with
 an overhang of 10, 25, 50, and 100. The insertion allowance stays 10.
 
-One row for a scenario, a seed or ``total``, a kind of copy, and an overhang. The kinds
-are ``exact`` (every copy of the panel, identical to its parent) and, in the scenario
-with diverged copies, the requested identity of the copy (a fifth of its changes are
-insertions and deletions). Per (read, junction), over the junctions that the copies of
-the kind retain:
+One row for a scenario, a seed or ``total``, a kind, and an overhang.
+
+**Three kinds are of copies,** and count an event and one of its junctions together:
+``exact`` (the retrocopies of the panel, identical to their parents), in the scenario
+with diverged copies the requested identity of a copy (a fifth of its changes are
+insertions and deletions), and ``control_intron_deletion``, which is no retrocopy: the
+parent gene itself has lost an intron on one haplotype. Its exons are joined, so its
+reads rightly count for the junction, and they say nothing of a copy. It is kept
+apart for that reason. Per (read, event, junction):
 
 ``spanning``
-    Reads of the copy that hold at least 10 transcript bases on each side of the
-    junction, whatever the overhang of the row.
+    Reads of the event that hold at least 10 bases of it on each side of the junction,
+    by the simulator, whatever the overhang of the row.
 ``spanning_the_window``
-    Those that hold at least the row's overhang on each side. A read that holds fewer
-    cannot be counted with that overhang, however it aligns.
+    Those that hold at least the row's overhang on each side, by the simulator. The
+    simulator counts bases of the copy, and the stage counts bases of the transcript
+    that the alignment covers. For a copy with insertions and deletions the two differ
+    by a few bases, and a read can be counted without being in this set.
 ``counted``, ``counted_of_the_window``
     Reads of ``spanning`` and of ``spanning_the_window`` that the stage counts.
 ``junctions``, ``junctions_with_10_spanning``, ``junctions_with_10_spanning_the_window``,
 ``junctions_called``
-    Junctions, those with 10 reads of each of the two kinds above, and those with 10
-    counted reads of the copy.
+    Event-junctions, those with 10 reads of each of the two kinds above, and those
+    with at least 10 counted reads **of that event**. This says what is kept of one
+    copy. It is not what the detector calls: two events of the panel share a parent,
+    and the detector adds up their reads.
 
-The last column is not of a kind of copy and is repeated on the rows of a seed:
-``not_spanning_counted`` are the (read, junction) that the stage counts for a read
-that spans no copy there, over all junctions of the sample. They are reads of the
-parent gene, which hold the intron.
+**The fourth kind is the detector's own count,** ``every_junction``: one for each
+junction of a transcript, with the reads of every origin together. ``spanning`` and
+the columns of the window are the reads that span by the simulator, of any event.
+``counted`` are all reads that the stage counts there, and ``junctions_called`` the
+junctions with 10 of them. ``counted_of_the_window`` is left at zero.
+
+The last column is repeated on the rows of a seed. ``not_spanning_counted`` are the
+(read, junction) that the stage counts and that the simulator does not have among the
+reads that span that junction by 10 bases, of any event, over all junctions of the
+sample. Where such a read comes from is not asked here. The benchmark
+``parent_reads.py`` looked at them with the genome stage.
 
 The simulated genome has no gene families, so it has no neighbor with an intron of its
 own. What a wider window removes of those is not measured here.
@@ -81,15 +96,32 @@ COLUMNS = ("scenario", "seed", "copies", "overhang", *COUNTS, "not_spanning_coun
 SUPPORT = conftest.READ_SUPPORT
 
 
+CONTROL = "control_intron_deletion"
+POOLED = "every_junction"
+
+
+def kind_of(event, diverged: dict[str, str]) -> str | None:
+    """The kind of an event with junctions: a retrocopy is ``exact`` or has its
+    requested identity, and an intron deletion at the parent is the control."""
+    if not event.retained_junctions:
+        return None
+    if event.kind == "retrocopy":
+        return diverged.get(event.label, "exact")
+    if event.kind == "intron_deletion":
+        return CONTROL
+    raise SystemExit(f"an event of the kind {event.kind!r} has junctions and no group here")
+
+
 def kinds_of(run) -> dict[str, list]:
-    """The copies of a run by kind: ``exact``, and each requested identity."""
+    """The events of a run by kind."""
     diverged = {
         diverged_label(value): f"{value:g}" for value in run.simulation.scenario.diverged_copies
     }
     kinds = defaultdict(list)
-    for label, event in run.events.items():
-        if event.retained_junctions:
-            kinds[diverged.get(label, "exact")].append(event)
+    for event in run.events.values():
+        kind = kind_of(event, diverged)
+        if kind is not None:
+            kinds[kind].append(event)
     return kinds
 
 
@@ -132,6 +164,26 @@ def one_sample(root: Path, seed: int, options: dict) -> dict[tuple[str, int], Co
                     counts["counted"] += len(spanning & here)
                     counts["counted_of_the_window"] += len(window & here)
             found[(kind, overhang)] = counts
+        # the detector's own count: a junction of a transcript, reads of every origin
+        pooled = Counter(not_spanning_counted=wrong)
+        by_junction: dict[tuple, dict[str, int]] = defaultdict(dict)
+        for (transcript, index, _origin), reads in holds.items():
+            for read, bases in reads.items():
+                where = by_junction[(transcript, index)]
+                where[read] = max(bases, where.get(read, 0))
+        for where in by_junction.keys() | counted.keys():
+            reads = by_junction.get(where, {})
+            spanning = {read for read, bases in reads.items() if bases >= 10}
+            window = {read for read, bases in reads.items() if bases >= overhang}
+            here = counted.get(where, set())
+            pooled["junctions"] += 1
+            pooled["junctions_with_10_spanning"] += len(spanning) >= SUPPORT
+            pooled["junctions_with_10_spanning_the_window"] += len(window) >= SUPPORT
+            pooled["junctions_called"] += len(here) >= SUPPORT
+            pooled["spanning"] += len(spanning)
+            pooled["spanning_the_window"] += len(window)
+            pooled["counted"] += len(here)
+        found[(POOLED, overhang)] = pooled
     return found
 
 

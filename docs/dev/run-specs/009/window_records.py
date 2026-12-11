@@ -52,9 +52,12 @@ It writes:
     With ``--draw``: the lines of ``<out>.rows.tsv`` for the readings of that table,
     which are found by read, transcript, junction, and record number.
 ``<out>.summary.json``
-    The settings, the counts of records, and for each ``--package`` table whether the
-    rows that pass here are exactly the rows of that table (by record number,
-    transcript, and junction). The script ends with an error when they are not.
+    The settings, the counts of records, and for each ``--package`` table whether it
+    is the same as what passes here. The same means: no row of the table twice, as
+    many rows as pass here, the same rows by record number, read, transcript, and
+    junction, and in every row the inserted and aligned bases of the window as they
+    are worked out here. The evidence table itself is checked in the same way against
+    the window of 10. The script ends with an error when a table is not the same.
 
 It needs the ``retrodetector`` package for its CIGAR functions, and nothing else.
 """
@@ -83,6 +86,13 @@ MEASURES = (
     "passes",
 )
 KEYS = ("record_number", "read_name", "gene_id", "transcript_id", "junction_index")
+ROW_KEY = ("record_number", "read_name", "transcript_id", "junction_index")
+# the columns of an evidence table for its own window, and the measure that each is
+WINDOW_COLUMNS = (
+    ("window_inserted", "inserted"),
+    ("window_aligned_left", "aligned_left"),
+    ("window_aligned_right", "aligned_right"),
+)
 NEEDED = (*KEYS, "flag", "junction_position", "alignment_start", "alignment_end")
 LARGE = 20  # an insertion of this many bases or more is counted in the summary
 
@@ -191,7 +201,7 @@ def main() -> int:
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     row_columns = [*KEYS, *(f"{name}_{overhang}" for overhang in overhangs for name in MEASURES)]
     counts: dict[int, Counter] = {overhang: Counter() for overhang in overhangs}
-    passing: dict[int, set] = {overhang: set() for overhang in overhangs}
+    passing: dict[int, dict[tuple, dict]] = {overhang: {} for overhang in overhangs}
     with open(f"{out}.rows.tsv", "w", newline="") as handle:
         writer = csv.writer(handle, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_NONE)
         writer.writerow(row_columns)
@@ -210,8 +220,7 @@ def main() -> int:
                 here["without_span_over_the_allowance"] += found["span"] == "no" and over
                 here["with_an_insertion_of_20_or_more"] += large
                 if found["passes"] == "yes":
-                    key = (line[at["record_number"]], line[at["transcript_id"]])
-                    passing[overhang].add((*key, line[at["junction_index"]]))
+                    passing[overhang][tuple(line[at[name]] for name in ROW_KEY)] = found
             writer.writerow(values)
     names = (
         "rows",
@@ -248,22 +257,44 @@ def main() -> int:
         "same_rows_as_the_package": {},
     }
     differing = []
-    for overhang, path in sorted(packages.items()):
+    compared = dict(packages)
+    if 10 in overhangs:
+        compared.setdefault(10, options.evidence)  # the evidence table against itself
+    for overhang, path in sorted(compared.items()):
         with open(path, newline="") as handle:
-            theirs = {
-                (row["record_number"], row["transcript_id"], row["junction_index"])
-                for row in csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE)
-            }
-        same = theirs == passing[overhang]
-        summary["same_rows_as_the_package"][str(overhang)] = {
+            reader = csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE)
+            needed = (*ROW_KEY, *(column for column, _measure in WINDOW_COLUMNS))
+            missing = [name for name in needed if name not in (reader.fieldnames or ())]
+            if missing:
+                raise SystemExit(f"{path}: no column {', '.join(missing)}")
+            theirs = list(reader)
+        ours = passing[overhang]
+        keys = [tuple(row[name] for name in ROW_KEY) for row in theirs]
+        distinct = set(keys)
+        other_values = sum(
+            1
+            for key, row in zip(keys, theirs, strict=True)
+            if key in ours
+            and any(row[column] != str(ours[key][measure]) for column, measure in WINDOW_COLUMNS)
+        )
+        found = {
             "table": str(path),
-            "rows_of_the_package": len(theirs),
-            "rows_that_pass_here": len(passing[overhang]),
-            "only_in_the_package": len(theirs - passing[overhang]),
-            "only_here": len(passing[overhang] - theirs),
-            "same": same,
+            "rows_of_the_table": len(theirs),
+            "rows_twice_in_the_table": len(keys) - len(distinct),
+            "rows_that_pass_here": len(ours),
+            "only_in_the_table": len(distinct - ours.keys()),
+            "only_here": len(ours.keys() - distinct),
+            "rows_with_other_inserted_or_aligned_bases": other_values,
         }
-        if not same:
+        found["same"] = (
+            found["rows_of_the_table"] == found["rows_that_pass_here"]
+            and not found["rows_twice_in_the_table"]
+            and not found["only_in_the_table"]
+            and not found["only_here"]
+            and not other_values
+        )
+        summary["same_rows_as_the_package"][str(overhang)] = found
+        if not found["same"]:
             differing.append(str(overhang))
     if options.draw is not None:
         with open(options.draw, newline="") as handle:
@@ -299,8 +330,8 @@ def main() -> int:
     Path(f"{out}.summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     if differing:
         raise SystemExit(
-            f"the rows that pass at an overhang of {', '.join(differing)} are not the rows of "
-            f"the package's table. See {out}.summary.json."
+            f"what passes at an overhang of {', '.join(differing)} is not the same as the "
+            f"package's table. See {out}.summary.json."
         )
     return 0
 

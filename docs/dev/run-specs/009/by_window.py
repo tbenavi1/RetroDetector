@@ -16,12 +16,22 @@ Each ``--support`` is a support table of ``retrodetector genome-evidence`` under
 of the form ``rule:overhang``. A junction that has no line in a table has no molecule
 left there: it counts as not called, with zero, and is never left out.
 
-Two things are checked, and the script ends with an error when one fails:
+Four things are checked, and the script ends with an error when one fails:
 
 - ``cli:10`` must be given, and it must say for every junction what ``still_called``
   says. The window of 10 bases is the run that is made again.
-- No table may call a junction that is not among those of ``--classes``. A wider
-  window can only take rows away.
+- No table may call a junction that is not among those of ``--classes``.
+- **A wider window can only take molecules away.** With the same allowance, the same
+  probe, and the same reads, every row of a wider window is a row of a narrower one,
+  and one supporting row is enough for a molecule. So within a rule, no junction of any
+  table may have more supporting molecules with a wider window than with a narrower
+  one, and none may be called that the narrower one does not call. The rule
+  ``span_only`` starts from ``cli:10``.
+- **The package's rule can only take away from "span alone".** For the same window,
+  no junction may have more supporting molecules under ``cli`` than under
+  ``span_only``.
+
+A junction without a line is zero in all of these.
 
 ``<out>.junctions.tsv``
     One line for each junction of ``--classes``: the two columns of runs 003 and 006
@@ -109,6 +119,43 @@ def main() -> int:
             f"{BASE} does not say what run 006 said for {len(differing)} junction(s), "
             f"first {differing[0]}. The window of 10 bases was not made again."
         )
+
+    def molecules(name: str, where: tuple[str, str]) -> int:
+        row = support[name].get(where)
+        return int(row["supporting_molecules"]) if row else 0
+
+    def is_called(name: str, where: tuple[str, str]) -> bool:
+        row = support[name].get(where)
+        return row is not None and row["meets_min_support"] == "yes"
+
+    def never_more(wider: str, narrower: str, why: str) -> None:
+        for where in support[wider]:
+            more = molecules(wider, where) > molecules(narrower, where)
+            if more or (is_called(wider, where) and not is_called(narrower, where)):
+                raise SystemExit(
+                    f"{where[0]} junction {where[1]} has {molecules(wider, where)} supporting "
+                    f"molecule(s) in {wider} and {molecules(narrower, where)} in {narrower}. "
+                    f"{why}"
+                )
+
+    by_rule: dict[str, list[int]] = defaultdict(list)
+    for name in names:
+        rule, _, overhang = name.partition(":")
+        by_rule[rule].append(int(overhang))
+    for rule, overhangs in by_rule.items():
+        # every rule starts from the window of 10 bases of the package
+        chain = [BASE] + [
+            f"{rule}:{overhang}" for overhang in sorted(overhangs) if f"{rule}:{overhang}" != BASE
+        ]
+        for narrower, wider in zip(chain, chain[1:], strict=False):
+            never_more(wider, narrower, "A wider window can only take molecules away.")
+    for overhang in by_rule.get("cli", []):
+        if f"span_only:{overhang}" in support:
+            never_more(
+                f"cli:{overhang}",
+                f"span_only:{overhang}",
+                "The package's rule can only take away from the rule 'span alone'.",
+            )
 
     groups: dict[tuple[str, str], dict] = defaultdict(
         lambda: {

@@ -935,7 +935,6 @@ def write_genome_evidence(
         # the same for an intron of a gene: (gene, contig, first base, last base)
         best_of_intron: dict[tuple, dict[tuple[str, str], int]] = defaultdict(dict)
         junctions_of_intron: dict[tuple, set[tuple[str, str]]] = defaultdict(set)
-        strands_of_intron: dict[tuple, set[str]] = defaultdict(set)
         meets_of_junction: dict[tuple[str, str], bool] = {}
         handles["rows"].write("\t".join(ROW_COLUMNS) + "\n")
         for row in evidence:
@@ -965,8 +964,6 @@ def write_genome_evidence(
                 best_of_intron[shared].get(molecule[:2], len(CATEGORIES)), rank
             )
             junctions_of_intron[shared].add(where)
-            if intron.strand:
-                strands_of_intron[shared].add(intron.strand)
             values = [row[column] for column in ROW_COLUMNS[:10]]
             values += [intron.contig, str(intron.start), str(intron.end)]
             values += [".", "."] if result.pair is None else [str(base) for base in result.pair]
@@ -1038,10 +1035,6 @@ def write_genome_evidence(
             )
             gene, contig, start, end = shared
             place = f"the intron {contig}:{start}-{end} of {gene}"
-            if len(strands_of_intron[shared]) > 1:
-                raise GenomeEvidenceError(
-                    f"{junction_table}: {place} is on both strands in the junction table"
-                )
             # What the annotation says of the intron is asked of every transcript of the
             # gene that has it, also of one with no evidence row: the result must depend
             # neither on the names of the transcripts nor on which of them has a read.
@@ -1051,6 +1044,13 @@ def write_genome_evidence(
                 set(in_the_table.get(shared, ())) | set(junctions),
                 key=lambda found: (found[0], int(found[1])),
             )
+            # the strand too, so that a transcript without a read cannot give the length
+            # of an intron that it has on the other strand
+            strands = {introns[where].strand for where in annotated} - {None}
+            if len(strands) > 1:
+                raise GenomeEvidenceError(
+                    f"{junction_table}: {place} is on both strands in the junction table"
+                )
             length_known = any(introns[where].length_given for where in annotated) or any(
                 about[where]["intron_length"] != "" for where in junctions
             )

@@ -355,6 +355,16 @@ def test_an_intron_on_both_strands_is_an_error(tmp_path):
         )
 
 
+@pytest.mark.parametrize("on_the_second", [0, 1])
+def test_the_strand_is_asked_of_a_transcript_without_a_read_too(tmp_path, on_the_second):
+    """The case of the third review of pull request 36: the transcript without a length
+    on one strand, and the one with the length on the other, for the same gene and
+    place. With no read on the second or with one, it is the same error."""
+    reads = ten_on_each("a", "b")[: 10 + on_the_second]
+    with pytest.raises(GenomeEvidenceError, match="on both strands"):
+        stage(tmp_path, reads, junctions=short_intron("a", "b", strands=("+", "-")))
+
+
 def test_transcripts_that_contradict_each_other_on_one_intron_are_an_error(tmp_path):
     """Two evidence tables cannot say yes and no of one intron. The loader of the
     junction table already refuses a length that is not that of the place, so the case

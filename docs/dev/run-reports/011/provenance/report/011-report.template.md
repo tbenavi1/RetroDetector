@@ -162,7 +162,7 @@ These two tabulations are mine, and the specification does not ask for them (sec
 What follows from the three tables: **[inferred]**
 
 - **Most rows of step C belong to few read names.** The reads that run 003 did not examine, at the 227 junctions where it stopped, have 12.4 rows for a read name at a junction, and the readings whose written row is `elsewhere` with both bases in exons of the gene have 30.6 rows `elsewhere` each. So a count of rows weighs those read names many times, and the tables of step C must not be read as shares of reads or of molecules. **[inferred]**
-- **The place that step B gives a reading does not depend on which of its rows was written,** for 98.9% of the readings: they have one row of the category, or several of one pattern. Where the rows differ, all but 23 readings differ between places inside the gene itself. **[inferred]**
+- For 98.9% of readings, every row in the selected category has the same annotation pattern. Of the 10,191 readings with several rows in that category, 2,002 (19.6%) have more than one pattern. Where the rows differ, all but 23 readings differ between places inside the gene itself. **[ran]**
 - I did not look at what those junctions or genes are, and this run cannot say why a read name has thirty rows for one junction. **[ran]**
 
 ## 11. Wall time and peak memory

@@ -1,0 +1,24 @@
+f0255b45516376c279d43e4085a55defdcf254f9
+review/draw.tsv: OK
+columns of the draw: 22 of them the columns of probe50.opposed.tsv, in order: True
+columns added: ['audit_stratum', 'majority_in_run_003']
+lines of the draw: 12 of them lines of probe50.opposed.tsv in their first 20 columns: 12
+12
+    12 review/names.txt
+   438 review/draw.transcript.sam
+   450 total
+     74 SRR10238607.1006255
+     31 SRR10238607.11000
+     25 SRR10238607.146189
+     23 SRR10238607.21964
+     70 SRR10238607.257665
+      8 SRR10238607.296973
+     27 SRR10238607.364521
+     85 SRR10238607.480279
+     45 SRR10238607.549682
+     13 SRR10238607.607054
+     21 SRR10238607.671402
+     16 SRR10238607.877671
+readings 12 reads 12 genome records 26 transcript records 438
+2026-12-10T23:09:18-07:00
+REVIEW_DONE

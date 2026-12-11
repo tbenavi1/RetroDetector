@@ -1,0 +1,24 @@
+host=g-c-1-4-32 job=41695985 threads=4 start=2026-12-10T23:08:41-07:00
++ [23:08:41] S=/scratch/rranallo-benavidez/retrodetector-work/run006/RetroDetector/docs/dev/run-specs/006
++ [23:08:41] git -C /scratch/rranallo-benavidez/retrodetector-work/run006/RetroDetector rev-parse HEAD
++ [23:08:41] tee review/commit.txt
++ [23:08:41] tee review/checkout-status.txt
++ [23:08:41] cd /scratch/rranallo-benavidez/retrodetector-work/run006/RetroDetector
++ [23:08:41] git status --porcelain
++ [23:08:42] sha256sum -c review/draw.sha256
++ [23:08:42] tee review/draw.check.txt
++ [23:08:42] python -
++ [23:08:42] /usr/bin/time -v -o review/step1.time python /scratch/rranallo-benavidez/retrodetector-work/run006/RetroDetector/docs/dev/run-specs/006/show_records.py --around 80 review/draw.tsv /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv genome/supporting.sam
++ [23:08:57] grep -c '^== ' review/draw.records.txt
++ [23:08:57] tail -n +2 review/draw.tsv
++ [23:08:57] cut -f4
++ [23:08:57] sort -u
++ [23:08:57] /usr/bin/time -v -o review/step2.time samtools view -N review/names.txt /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
++ [23:09:02] wc -l review/names.txt review/draw.transcript.sam
++ [23:09:02] sort
++ [23:09:02] uniq -c
++ [23:09:02] cut -f1 review/draw.transcript.sam
++ [23:09:02] python /scratch/rranallo-benavidez/retrodetector-work/run006/hpc/scripts/review_trace.py review/draw.tsv /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv genome/supporting.sam review/draw.transcript.sam evidence/ont_run001/ont_run001.junction_evidence.tsv /scratch/rranallo-benavidez/retrodetector-work/run006/RetroDetector/docs/dev/run-specs/006/show_records.py review/trace
++ [23:09:17] cd /scratch/rranallo-benavidez/retrodetector-work/run006/RetroDetector
++ [23:09:17] git status --porcelain
++ [23:09:18] set +x

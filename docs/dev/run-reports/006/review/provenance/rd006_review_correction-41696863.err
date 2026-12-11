@@ -1,0 +1,146 @@
+host=g-c-1-4-16 job=41696863 threads=2 start=2026-12-11T00:03:56-07:00
++ [00:03:56] S=/scratch/rranallo-benavidez/retrodetector-work/run006/RetroDetector/docs/dev/run-specs/006
++ [00:03:56] FIRST_JOB=41695985
++ [00:03:56] FIRST_COMMIT=b4e4b99ba0e53e49915d0b36a5ee0f96ab8d0571
++ [00:03:56] ATTEMPT=41696827
++ [00:03:56] mkdir review/correction review/first-version
++ [00:03:57] K=review/correction/correction.check.txt
+++ [00:03:57] git -C /scratch/rranallo-benavidez/retrodetector-work/run006/RetroDetector rev-parse HEAD
++ [00:03:57] tee review/correction/correction.check.txt
++ [00:03:57] echo 'commit of the checkout: f0255b45516376c279d43e4085a55defdcf254f9'
+++ [00:03:57] cd /scratch/rranallo-benavidez/retrodetector-work/run006/RetroDetector
+++ [00:03:57] git status --porcelain
++ [00:04:00] echo 'changes in the checkout: []'
++ [00:04:00] sha256sum -c review/draw.sha256
++ [00:04:00] cp -p review/trace.genome_records.tsv review/trace.read_bases.tsv review/trace.transcript_records.tsv review/trace.evidence_rows.tsv review/first-version/
++ [00:04:00] cp -p /scratch/rranallo-benavidez/retrodetector-work/run006/deliver/review-build/review.md review/first-version/
++ [00:04:00] git -C /scratch/rranallo-benavidez/retrodetector-work/run006/pr006-review show b4e4b99ba0e53e49915d0b36a5ee0f96ab8d0571:docs/dev/run-reports/006/files.sha256
++ [00:04:00] tee -a review/correction/correction.check.txt
++ [00:04:00] for f in draw.tsv draw.records.txt draw.transcript.sam
++ [00:04:00] committed review/draw.tsv review/draw.tsv
+++ [00:04:00] awk -v p=review/draw.tsv '$2 == p {print $1}' review/correction/files.sha256.of_the_first_commit
++ [00:04:00] local want=a80812335cc943a9833c121c1f7f8ec3620d0b711db742536764b0334ab1b0e0
+++ [00:04:00] cut -d ' ' -f 1
+++ [00:04:00] sha256sum review/draw.tsv
++ [00:04:00] local have=a80812335cc943a9833c121c1f7f8ec3620d0b711db742536764b0334ab1b0e0
++ [00:04:00] '[' -n a80812335cc943a9833c121c1f7f8ec3620d0b711db742536764b0334ab1b0e0 ']'
++ [00:04:00] '[' a80812335cc943a9833c121c1f7f8ec3620d0b711db742536764b0334ab1b0e0 = a80812335cc943a9833c121c1f7f8ec3620d0b711db742536764b0334ab1b0e0 ']'
++ [00:04:00] echo 'review/draw.tsv: the file of the first commit (review/draw.tsv)'
++ [00:04:00] for f in draw.tsv draw.records.txt draw.transcript.sam
++ [00:04:00] committed review/draw.records.txt review/draw.records.txt
+++ [00:04:00] awk -v p=review/draw.records.txt '$2 == p {print $1}' review/correction/files.sha256.of_the_first_commit
++ [00:04:00] local want=4ade6cbb120e43239cadb08f18841b36152d602cacc55f227b38b8c576b24899
+++ [00:04:00] sha256sum review/draw.records.txt
+++ [00:04:00] cut -d ' ' -f 1
++ [00:04:00] local have=4ade6cbb120e43239cadb08f18841b36152d602cacc55f227b38b8c576b24899
++ [00:04:00] '[' -n 4ade6cbb120e43239cadb08f18841b36152d602cacc55f227b38b8c576b24899 ']'
++ [00:04:00] '[' 4ade6cbb120e43239cadb08f18841b36152d602cacc55f227b38b8c576b24899 = 4ade6cbb120e43239cadb08f18841b36152d602cacc55f227b38b8c576b24899 ']'
++ [00:04:00] echo 'review/draw.records.txt: the file of the first commit (review/draw.records.txt)'
++ [00:04:00] for f in draw.tsv draw.records.txt draw.transcript.sam
++ [00:04:00] committed review/draw.transcript.sam review/draw.transcript.sam
+++ [00:04:00] awk -v p=review/draw.transcript.sam '$2 == p {print $1}' review/correction/files.sha256.of_the_first_commit
++ [00:04:00] local want=232357991ff6a062bc7828f2f9743a83d4da9dfba34e65a5a23ca0c9134a460f
+++ [00:04:00] sha256sum review/draw.transcript.sam
+++ [00:04:00] cut -d ' ' -f 1
++ [00:04:00] local have=232357991ff6a062bc7828f2f9743a83d4da9dfba34e65a5a23ca0c9134a460f
++ [00:04:00] '[' -n 232357991ff6a062bc7828f2f9743a83d4da9dfba34e65a5a23ca0c9134a460f ']'
++ [00:04:00] '[' 232357991ff6a062bc7828f2f9743a83d4da9dfba34e65a5a23ca0c9134a460f = 232357991ff6a062bc7828f2f9743a83d4da9dfba34e65a5a23ca0c9134a460f ']'
++ [00:04:00] echo 'review/draw.transcript.sam: the file of the first commit (review/draw.transcript.sam)'
++ [00:04:00] for f in trace.genome_records.tsv trace.read_bases.tsv trace.transcript_records.tsv trace.evidence_rows.tsv
++ [00:04:00] committed review/first-version/trace.genome_records.tsv review/provenance/trace.genome_records.tsv
+++ [00:04:00] awk -v p=review/provenance/trace.genome_records.tsv '$2 == p {print $1}' review/correction/files.sha256.of_the_first_commit
++ [00:04:00] local want=0815ed2a14278aa5fce9f203230b149bd96d2723413a1bd2d7d3e91df695eb01
+++ [00:04:00] sha256sum review/first-version/trace.genome_records.tsv
+++ [00:04:00] cut -d ' ' -f 1
++ [00:04:00] local have=0815ed2a14278aa5fce9f203230b149bd96d2723413a1bd2d7d3e91df695eb01
++ [00:04:00] '[' -n 0815ed2a14278aa5fce9f203230b149bd96d2723413a1bd2d7d3e91df695eb01 ']'
++ [00:04:00] '[' 0815ed2a14278aa5fce9f203230b149bd96d2723413a1bd2d7d3e91df695eb01 = 0815ed2a14278aa5fce9f203230b149bd96d2723413a1bd2d7d3e91df695eb01 ']'
++ [00:04:00] echo 'review/first-version/trace.genome_records.tsv: the file of the first commit (review/provenance/trace.genome_records.tsv)'
++ [00:04:00] for f in trace.genome_records.tsv trace.read_bases.tsv trace.transcript_records.tsv trace.evidence_rows.tsv
++ [00:04:00] committed review/first-version/trace.read_bases.tsv review/provenance/trace.read_bases.tsv
+++ [00:04:00] awk -v p=review/provenance/trace.read_bases.tsv '$2 == p {print $1}' review/correction/files.sha256.of_the_first_commit
++ [00:04:00] local want=0a225b2541bdb702e2881c08cacb1174f4b0b5b3e33a6797c56022fa3be74cc0
+++ [00:04:00] cut -d ' ' -f 1
+++ [00:04:00] sha256sum review/first-version/trace.read_bases.tsv
++ [00:04:00] local have=0a225b2541bdb702e2881c08cacb1174f4b0b5b3e33a6797c56022fa3be74cc0
++ [00:04:00] '[' -n 0a225b2541bdb702e2881c08cacb1174f4b0b5b3e33a6797c56022fa3be74cc0 ']'
++ [00:04:00] '[' 0a225b2541bdb702e2881c08cacb1174f4b0b5b3e33a6797c56022fa3be74cc0 = 0a225b2541bdb702e2881c08cacb1174f4b0b5b3e33a6797c56022fa3be74cc0 ']'
++ [00:04:00] echo 'review/first-version/trace.read_bases.tsv: the file of the first commit (review/provenance/trace.read_bases.tsv)'
++ [00:04:00] for f in trace.genome_records.tsv trace.read_bases.tsv trace.transcript_records.tsv trace.evidence_rows.tsv
++ [00:04:00] committed review/first-version/trace.transcript_records.tsv review/provenance/trace.transcript_records.tsv
+++ [00:04:00] awk -v p=review/provenance/trace.transcript_records.tsv '$2 == p {print $1}' review/correction/files.sha256.of_the_first_commit
++ [00:04:00] local want=02fbeb22b904fdfe6e684fb5bad4d9db4e94b1752a5382d7a7e30b61b0f800df
+++ [00:04:00] sha256sum review/first-version/trace.transcript_records.tsv
+++ [00:04:00] cut -d ' ' -f 1
++ [00:04:00] local have=02fbeb22b904fdfe6e684fb5bad4d9db4e94b1752a5382d7a7e30b61b0f800df
++ [00:04:00] '[' -n 02fbeb22b904fdfe6e684fb5bad4d9db4e94b1752a5382d7a7e30b61b0f800df ']'
++ [00:04:00] '[' 02fbeb22b904fdfe6e684fb5bad4d9db4e94b1752a5382d7a7e30b61b0f800df = 02fbeb22b904fdfe6e684fb5bad4d9db4e94b1752a5382d7a7e30b61b0f800df ']'
++ [00:04:00] echo 'review/first-version/trace.transcript_records.tsv: the file of the first commit (review/provenance/trace.transcript_records.tsv)'
++ [00:04:00] for f in trace.genome_records.tsv trace.read_bases.tsv trace.transcript_records.tsv trace.evidence_rows.tsv
++ [00:04:00] committed review/first-version/trace.evidence_rows.tsv review/provenance/trace.evidence_rows.tsv
+++ [00:04:00] awk -v p=review/provenance/trace.evidence_rows.tsv '$2 == p {print $1}' review/correction/files.sha256.of_the_first_commit
++ [00:04:00] local want=9df384c1a31426441d90b465ef4ba9e907ee1e81f1d78580191b918aeb9675ed
+++ [00:04:00] sha256sum review/first-version/trace.evidence_rows.tsv
+++ [00:04:00] cut -d ' ' -f 1
++ [00:04:00] local have=9df384c1a31426441d90b465ef4ba9e907ee1e81f1d78580191b918aeb9675ed
++ [00:04:00] '[' -n 9df384c1a31426441d90b465ef4ba9e907ee1e81f1d78580191b918aeb9675ed ']'
++ [00:04:00] '[' 9df384c1a31426441d90b465ef4ba9e907ee1e81f1d78580191b918aeb9675ed = 9df384c1a31426441d90b465ef4ba9e907ee1e81f1d78580191b918aeb9675ed ']'
++ [00:04:00] echo 'review/first-version/trace.evidence_rows.tsv: the file of the first commit (review/provenance/trace.evidence_rows.tsv)'
++ [00:04:00] committed review/first-version/review.md review/review.md
+++ [00:04:00] awk -v p=review/review.md '$2 == p {print $1}' review/correction/files.sha256.of_the_first_commit
++ [00:04:00] local want=8001cc1c48dbae8c345aa174b83e7f6d9db0fe50b12d67beb0dc29e3dd2c505e
+++ [00:04:00] sha256sum review/first-version/review.md
+++ [00:04:00] cut -d ' ' -f 1
++ [00:04:00] local have=8001cc1c48dbae8c345aa174b83e7f6d9db0fe50b12d67beb0dc29e3dd2c505e
++ [00:04:00] '[' -n 8001cc1c48dbae8c345aa174b83e7f6d9db0fe50b12d67beb0dc29e3dd2c505e ']'
++ [00:04:00] '[' 8001cc1c48dbae8c345aa174b83e7f6d9db0fe50b12d67beb0dc29e3dd2c505e = 8001cc1c48dbae8c345aa174b83e7f6d9db0fe50b12d67beb0dc29e3dd2c505e ']'
++ [00:04:00] echo 'review/first-version/review.md: the file of the first commit (review/review.md)'
++ [00:04:00] samtools view /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
++ [00:04:00] awk '-F\t' -v 'OFS=\t' 'NR == FNR {names[$1]; next} ($1 in names) {print FNR, $0} END {print FNR > "review/correction/records_in_the_bam.txt"}' review/names.txt -
++ [00:04:15] printf 'record_number\tread_name\tflag\treference\tposition\n'
++ [00:04:15] cut -f1-5 review/correction/draw.transcript.numbered.sam
++ [00:04:15] tee -a review/correction/correction.check.txt
+++ [00:04:15] cat review/correction/records_in_the_bam.txt
++ [00:04:15] echo 'alignment records in the full transcript BAM: 16783462'
+++ [00:04:15] wc -l
++ [00:04:15] echo 'records of the twelve reads, with their numbers: 438'
++ [00:04:15] cut -f2- review/correction/draw.transcript.numbered.sam
++ [00:04:15] cmp - review/draw.transcript.sam
++ [00:04:15] echo 'without the numbers they are the records of draw.transcript.sam, in the same order: yes'
++ [00:04:15] tee -a review/correction/correction.check.txt
++ [00:04:15] python /scratch/rranallo-benavidez/retrodetector-work/run006/hpc/scripts/review_trace.py review/draw.tsv /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv genome/supporting.sam review/draw.transcript.sam review/correction/draw.transcript.record_numbers.tsv evidence/ont_run001/ont_run001.junction_evidence.tsv /scratch/rranallo-benavidez/retrodetector-work/run006/RetroDetector/docs/dev/run-specs/006/show_records.py review/correction/trace
++ [00:04:45] for f in trace.genome_records.tsv trace.read_bases.tsv trace.evidence_rows.tsv
++ [00:04:45] tee -a review/correction/correction.check.txt
++ [00:04:45] cmp -s review/first-version/trace.genome_records.tsv review/correction/trace.genome_records.tsv
++ [00:04:46] echo 'trace.genome_records.tsv: byte for byte the table of the first version'
++ [00:04:46] for f in trace.genome_records.tsv trace.read_bases.tsv trace.evidence_rows.tsv
++ [00:04:46] cmp -s review/first-version/trace.read_bases.tsv review/correction/trace.read_bases.tsv
++ [00:04:46] echo 'trace.read_bases.tsv: byte for byte the table of the first version'
++ [00:04:46] for f in trace.genome_records.tsv trace.read_bases.tsv trace.evidence_rows.tsv
++ [00:04:46] cmp -s review/first-version/trace.evidence_rows.tsv review/correction/trace.evidence_rows.tsv
++ [00:04:46] echo 'trace.evidence_rows.tsv: byte for byte the table of the first version'
+++ [00:04:46] wc -l
+++ [00:04:46] awk '-F\t' 'NR > 1 && $NF == "yes"' review/first-version/trace.transcript_records.tsv
++ [00:04:46] echo 'records marked as the record of the line, first version: 15'
+++ [00:04:46] wc -l
+++ [00:04:46] awk '-F\t' 'NR > 1 && $NF == "yes"' review/correction/trace.transcript_records.tsv
++ [00:04:46] echo 'records marked as the record of the line, corrected: 12'
+++ [00:04:46] tail -n +2 review/correction/trace.evidence_rows.tsv
+++ [00:04:46] wc -l
++ [00:04:46] echo 'lines of trace.evidence_rows.tsv after its header: 12'
++ [00:04:46] FORMAT=JobID,JobName,State,Start,Elapsed,AllocCPUS,ReqMem,NodeList,ExitCode
+++ [00:04:46] sacct -X -n -P --format=JobID,JobName,State,Start,Elapsed,AllocCPUS,ReqMem,NodeList,ExitCode -j 41695985
++ [00:04:46] tee -a review/correction/correction.check.txt
+++ [00:04:46] sacct -X -n -P --format=JobID,JobName,State,Start,Elapsed,AllocCPUS,ReqMem,NodeList,ExitCode -j 41696863
+++ [00:04:46] sacct -X -n -P --format=JobID,JobName,State,Start,Elapsed,AllocCPUS,ReqMem,NodeList,ExitCode -j 41696827
++ [00:04:46] python /scratch/rranallo-benavidez/retrodetector-work/run006/hpc/scripts/review_md.py review review/correction review/first-version /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv '41695985|rd006_review|COMPLETED|2026-12-10T23:08:40|00:00:38|4|8G|g-c-1-4-32|0:0' '41696863|rd006_review_correction|RUNNING|2026-12-11T00:03:56|00:00:50|2|8G|g-c-1-4-16|0:0' review/correction/review.md review/correction.first-run-41696827 '41696827|rd006_review_correction|FAILED|2026-12-11T00:01:56|00:00:45|2|8G|g-c-1-4-06|1:0'
++ [00:04:48] tee -a review/correction/correction.check.txt
+++ [00:04:48] stat -c %s review/first-version/review.md
++ [00:04:48] cmp - review/first-version/review.md
++ [00:04:48] head -c 68668 review/correction/review.md
+++ [00:04:48] stat -c %s review/first-version/review.md
++ [00:04:48] echo 'review.md: its first 68668 bytes are the review.md of the first version, byte for byte'
+++ [00:04:48] cd /scratch/rranallo-benavidez/retrodetector-work/run006/RetroDetector
+++ [00:04:48] git status --porcelain
++ [00:04:49] echo 'changes in the checkout after the job: []'
++ [00:04:49] set +x

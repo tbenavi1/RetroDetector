@@ -1,0 +1,3 @@
+columns of the draw: 22 of them the columns of probe50.opposed.tsv, in order: True
+columns added: ['audit_stratum', 'majority_in_run_003']
+lines of the draw: 12 of them lines of probe50.opposed.tsv in their first 20 columns: 12

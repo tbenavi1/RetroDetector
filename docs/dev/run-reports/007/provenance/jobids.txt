@@ -1,0 +1,5 @@
+setup=41688247
+main=41688357 (steps 0 to E)
+main=41688357 was cancelled by the user before it started; main_second=41689442 (steps 0 to E, submitted with --cpus-per-task=4 --mem=16G --time=02:00:00)
+panel=41690233 (steps F, G, H; submitted after the freeze record was written)
+checksums=41690282

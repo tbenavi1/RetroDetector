@@ -1,0 +1,113 @@
+STEPS=[0 A B C D E]
+/scratch/rranallo-benavidez/retrodetector-work/run007/env/bin/minimap2
+/scratch/rranallo-benavidez/retrodetector-work/run007/tools/bin/samtools
+/scratch/rranallo-benavidez/retrodetector-work/run007/tools/bin/bwa
+/scratch/rranallo-benavidez/retrodetector-work/run007/env/bin/python
+2.31-r1302
+samtools 1.16.1
+mappy 2.31
+===== step 0 starts 2026-12-10T16:42:44-07:00 =====
+........................................................................ [ 12%]
+........................................................................ [ 24%]
+.............................................x.......................... [ 36%]
+........................................................................ [ 48%]
+........................................................................ [ 60%]
+...............x..................x..................................... [ 72%]
+........................................................................ [ 84%]
+........................................................................ [ 97%]
+.................                                                        [100%]
+590 passed, 3 xfailed in 292.91s (0:04:52)
+/scratch/rranallo-benavidez/retrodetector-work/run007/work
+590 passed, 3 xfailed in 292.91s (0:04:52)
+step 0: 296 seconds
+===== step A starts 2026-12-10T16:47:40-07:00 =====
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.ref.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.ref.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/iso1.fa same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.iso1.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.iso1.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4.fa same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/a4old.fa same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k11_w3.a4old.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/aln/k13_w5.a4old.bam same
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run003/work/replay/ont_run001/ont_run001.junction_support.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/run-reports/001/result-files/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv	11729494	154744	cc8efddcb548394855e527e2da79f14e94cc76d2b48df7178ee5b8ffbd4e90d1
+step A: 3 seconds
+===== step B starts 2026-12-10T16:47:43-07:00 =====
+k11_w3 ref same rows as run 005  
+   set aside: 892 junctions, 664 rows, unknown: 0
+   rows not set aside: {'intron_like': 161568, 'no_intron': 2390, 'other_gap': 1850}
+k11_w3 iso1 same rows as run 005  
+   set aside: 892 junctions, 655 rows, unknown: 0
+   rows not set aside: {'intron_like': 169190, 'no_intron': 4131, 'other_gap': 3191}
+k11_w3 a4 same rows as run 005  
+   set aside: 892 junctions, 656 rows, unknown: 0
+   rows not set aside: {'intron_like': 172264, 'no_intron': 4225, 'other_gap': 5504}
+k11_w3 a4old same rows as run 005  
+   set aside: 892 junctions, 657 rows, unknown: 0
+   rows not set aside: {'intron_like': 161708, 'no_intron': 3940, 'other_gap': 4095}
+k13_w5 ref same rows as run 005  
+   set aside: 892 junctions, 646 rows, unknown: 0
+   rows not set aside: {'intron_like': 160789, 'no_intron': 1860, 'other_gap': 1351}
+k13_w5 iso1 same rows as run 005  
+   set aside: 892 junctions, 636 rows, unknown: 0
+   rows not set aside: {'intron_like': 164457, 'no_intron': 3644, 'other_gap': 2305}
+k13_w5 a4 same rows as run 005  
+   set aside: 892 junctions, 640 rows, unknown: 0
+   rows not set aside: {'intron_like': 161352, 'no_intron': 3775, 'other_gap': 3858}
+k13_w5 a4old same rows as run 005  
+   set aside: 892 junctions, 640 rows, unknown: 0
+   rows not set aside: {'intron_like': 161320, 'no_intron': 3378, 'other_gap': 3672}
+step B: 255 seconds
+===== step C starts 2026-12-10T16:51:58-07:00 =====
+k11_w3: the line for 22 and 20 is the committed one
+k13_w5: the line for 22 and 20 is the committed one
+k11_w3 {'set_aside_junctions': 892, 'set_aside_unknown': 0, 'set_aside_not_right': 558, 'counted_not_right': 93} the flags that were written are the rule
+   junctions whose flag is not the rule of 22 and 20 for their two exons: 0 []
+k13_w5 {'set_aside_junctions': 892, 'set_aside_unknown': 0, 'set_aside_not_right': 576, 'counted_not_right': 81} the flags that were written are the rule
+   junctions whose flag is not the rule of 22 and 20 for their two exons: 0 []
+step C: 6 seconds
+===== step D starts 2026-12-10T16:52:04-07:00 =====
+953 places, 79 of them set aside, 1854 flanks written
+1693 places, 77 of them set aside, 3375 flanks written
+1680 places, 78 of them set aside, 3348 flanks written
+1369 places, 78 of them set aside, 2716 flanks written
+k11_w3 flank alignments: 143 seconds, 4 threads
+793 places, 79 of them set aside, 1537 flanks written
+1573 places, 77 of them set aside, 3135 flanks written
+1571 places, 78 of them set aside, 3130 flanks written
+1251 places, 78 of them set aside, 2481 flanks written
+k13_w5 flank alignments: 142 seconds, 4 threads
+step D: 466 seconds
+===== step E starts 2026-12-10T16:59:50-07:00 =====
+f0255b45516376c279d43e4085a55defdcf254f9
+92520782a03357ada52b97a3fc8234c3d3ba26ac6203c15de32654418601c128  /scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/truth-sets/bai_panel_match.py
+938bffbdfc1e3aadfbe9b59aefd202197b6bd70a7435d061c575bac126a31d89  /scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/truth-sets/bai-panel-matching.md
+9da285ca0ae37e9c032ad00f9fc47a1b8716ef71e20c281299f04ebeb692eb0c  /scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/truth-sets/bai-panel-curation/SHA256SUMS
+75b8d2d30ba0b82b285011dbe2cbb375655c00f11c26d0c9ff8b1dc0dcc4e508  rows/k11_w3.ref.junctions.tsv
+2f77a939bf063681fcd201debde8607f4d04d26054d179363476068518e96929  rows/k13_w5.ref.junctions.tsv
+0b88984e17d74b1bcc4b03bba20c47e2cac847e194e0f8b3ee40f783c0ebbdca  rows/k11_w3.ref.per_junction.tsv
+da0d4fb7ced504f29836a9473e3a779966d7479814e6c0c3400f7aacb98cc925  rows/k13_w5.ref.per_junction.tsv
+8a0bf6e0c0ce4ed945c68f258008108bc46d378c41982c6bb931edcf3b32d45e  places/k11_w3.ref.places.tsv
+efc0f49d372752e0e6ea49ceb9107bea0798b5ad25fdabd26b8894315de9b8a9  places/k13_w5.ref.places.tsv
+04fb83fb1bc4ee18932aadf491adadb3804526f30e798827b0a2955d0385a2a6  alleles/k11_w3/ref.at_iso1.alleles.tsv
+369dcc4fa42aaf944b882cec35951eafb6205960e7a6bbdd60c6a6d19c4a9985  alleles/k11_w3/ref.at_a4.alleles.tsv
+7ebd14cae1bd855eab23d2786b9c3b27b30afdfac1ae89f1f0d9f2974fa02cf5  alleles/k11_w3/ref.at_a4old.alleles.tsv
+aa16733c2303298acc5fed2fbd77faaa482f9f255e1e1e27046644f047ad77f2  alleles/k13_w5/ref.at_iso1.alleles.tsv
+266ea2f2ab87a7496b0032942666b3b2720d1fbce7b6b5fad4f7a113366cb6a0  alleles/k13_w5/ref.at_a4.alleles.tsv
+e2f84b21145166cec6a95f76d5b396ae987017fc0913c89375c50a1bd9ad98b4  alleles/k13_w5/ref.at_a4old.alleles.tsv
+cc8efddcb548394855e527e2da79f14e94cc76d2b48df7178ee5b8ffbd4e90d1  /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv
+0edcd690d6a08259f162f2102668e0e525e650b7964f72b2c80ffaf58dc5aabd  /scratch/rranallo-benavidez/retrodetector-work/run003/work/replay/ont_run001/ont_run001.junction_support.tsv
+4cd03d5ebe08e2aa2dac8d51bc597617fb5c84e74a54aef55d2e3ab42f79982a  /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv
+39682980353f7f49a5622caa950221fed5b1726c57e5bb13855362c3ad98a04b  /scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/run-reports/001/result-files/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv
+the digest of the panel's SHA256SUMS is the one that the specification names
+2026-12-10T16:59:52-07:00
+step E: 2 seconds
+2026-12-10T16:59:52-07:00
+MAIN_DONE steps: 0 A B C D E

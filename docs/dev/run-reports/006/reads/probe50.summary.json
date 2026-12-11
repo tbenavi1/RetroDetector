@@ -1,0 +1,22 @@
+{
+  "max_reads": 200,
+  "junctions": 1501,
+  "junctions_all_examined": 1274,
+  "junctions_capped": 227,
+  "readings": 179649,
+  "readings_by_kind": {
+    "all_examined": {
+      "same": 119331,
+      "opposed": 9773,
+      "other": 5145
+    },
+    "capped": {
+      "same": 43222,
+      "opposed": 1536,
+      "other": 642
+    }
+  },
+  "opposed_run_003_says_intron_present": 11309,
+  "opposed_new_stage_says_parent_with_intron": 0,
+  "for_review": 10
+}

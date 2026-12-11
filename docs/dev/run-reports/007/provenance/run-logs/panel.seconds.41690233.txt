@@ -1,0 +1,3 @@
+step F: 6 seconds
+step G: 0 seconds
+step H: 0 seconds

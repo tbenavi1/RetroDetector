@@ -1,0 +1,3 @@
+alignment	records	records_with_XA	records_with_XA_counted_directly	records_with_SA	records_with_SA_counted_directly	same	XA_places	XA_places_that_a_record_has	XA_places_added	XA_places_named_again	SA_places	SA_places_that_a_record_has	SA_places_without_a_record
+archive	80475773	0	0	66052819	66052819	yes	0	0	0	0	1177239852	1177239852	0
+new	87315431	0	0	71200271	71200271	yes	0	0	0	0	1334758502	1334758502	0

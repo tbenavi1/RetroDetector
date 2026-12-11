@@ -1,0 +1,176 @@
+host=g-c-1-4-28 job=41708237 threads=32 start=2026-12-11T11:38:08-07:00
++ [11:38:08] S=/scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/run-specs/010
++ [11:38:08] B=/scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/benchmarks
++ [11:38:08] mkdir -p index bam tags evidence genome compare benchmark
++ [11:38:08] mkdir -p logs
++ [11:38:08] STEPS='checks A B C D E F G left'
++ [11:38:08] echo 'threads 32'
++ [11:38:08] echo 'STEPS=[checks A B C D E F G left]'
++ [11:38:08] which bwa samtools retrodetector python
++ [11:38:08] samtools --version
++ [11:38:08] head -2
++ [11:38:08] retrodetector --version
++ [11:38:09] python --version
++ [11:38:09] bwa
++ [11:38:09] grep -i '^Version'
++ [11:38:09] true
++ [11:38:09] E=evidence/iso1/iso1.junction_evidence.tsv
++ [11:38:09] for step in $STEPS
++ [11:38:09] set +x
++ [11:38:09] step_checks
++ [11:38:09] tee logs/check.reads.txt
++ [11:38:09] cd /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads
++ [11:38:09] grep -E '  SRR10728584_[12]\.fastq\.gz$' /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/run-reports/001/provenance/inputs/downloads.sha256
++ [11:38:09] sha256sum -c -
++ [11:38:26] for path in $TX $J
++ [11:38:26] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.multiexon.fa '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/run-reports/005/left-on-cluster.tsv
++ [11:38:26] for path in $TX $J
++ [11:38:26] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/run-reports/005/left-on-cluster.tsv
++ [11:38:26] tee logs/check.run005_work.txt
++ [11:38:26] sha256sum -c logs/run005.expected.sha256
++ [11:38:27] printf '%s  %s\n' a305d50913c533000e35732a846e0b3f216497719cc9efc7cfde89c0dff8c19c /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.multiexon.fa cc8efddcb548394855e527e2da79f14e94cc76d2b48df7178ee5b8ffbd4e90d1 /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv
++ [11:38:27] cmp logs/run005.expected.sha256 logs/specification.expected.sha256
++ [11:38:27] echo 'the digests of TX and J in left-on-cluster.tsv of run report 005 are those of the specification'
++ [11:38:27] tee logs/check.specification.txt
++ [11:38:27] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/run-reports/004/left-on-cluster.tsv
++ [11:38:27] tee logs/check.run004_work.txt
++ [11:38:27] sha256sum -c logs/run004.expected.sha256
++ [11:38:27] cd /scratch/rranallo-benavidez/retrodetector-work/RetroDetector
++ [11:38:27] sha256sum -c -
++ [11:38:27] grep -E '  results/BAMS/ncbi_dmel/ISO1/transcriptome/short/[^ ]*\.sorted\.bam$' /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/run-reports/001/provenance/counts/merged_bams.sha256
++ [11:38:27] tee logs/check.old_tx_bam.txt
++ [11:38:52] cd /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/run-reports/001
++ [11:38:52] grep -E '  result-files/Summary/ncbi_dmel/ISO1/short/[^ ]*numspannedjunctions\.tsv$' result-files.sha256
++ [11:38:52] sha256sum -c -
++ [11:38:52] tee logs/check.legacy.txt
++ [11:38:52] all='logs/check.reads.txt logs/check.run005_work.txt logs/check.run004_work.txt logs/check.old_tx_bam.txt logs/check.legacy.txt'
+++ [11:38:52] grep -c ': OK$'
+++ [11:38:52] cat logs/check.reads.txt logs/check.run005_work.txt logs/check.run004_work.txt logs/check.old_tx_bam.txt logs/check.legacy.txt
++ [11:38:52] '[' 9 -ne 9 ']'
+++ [11:38:52] wc -l
+++ [11:38:52] cat logs/check.reads.txt logs/check.run005_work.txt logs/check.run004_work.txt logs/check.old_tx_bam.txt logs/check.legacy.txt
++ [11:38:52] '[' 9 -ne 9 ']'
++ [11:38:52] ls -l /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10728584_1.fastq.gz /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10728584_2.fastq.gz /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.multiexon.fa /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam
++ [11:38:53] set +x
++ [11:38:53] for step in $STEPS
++ [11:38:53] set +x
++ [11:38:53] step_A
++ [11:38:53] /usr/bin/time -v -o logs/A.bwa_index.transcripts.time bwa index -p index/transcripts /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.multiexon.fa
+[bwa_index] Pack FASTA... 0.45 sec
+[bwa_index] Construct BWT for the packed sequence...
+[BWTIncCreate] textLength=174215808, availableWord=24258264
+[BWTIncConstructFromPacked] 10 iterations done. 40014800 characters processed.
+[BWTIncConstructFromPacked] 20 iterations done. 73923312 characters processed.
+[BWTIncConstructFromPacked] 30 iterations done. 104057264 characters processed.
+[BWTIncConstructFromPacked] 40 iterations done. 130836352 characters processed.
+[BWTIncConstructFromPacked] 50 iterations done. 154633632 characters processed.
+[BWTIncConstructFromPacked] 60 iterations done. 174215808 characters processed.
+[bwt_gen] Finished constructing BWT in 60 iterations.
+[bwa_index] 63.86 seconds elapse.
+[bwa_index] Update BWT... 0.32 sec
+[bwa_index] Pack forward-only FASTA... 0.31 sec
+[bwa_index] Construct SA from BWT and Occ... 8.33 sec
+[main] Version: 0.7.17-r1188
+[main] CMD: bwa index -p index/transcripts /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.multiexon.fa
+[main] Real time: 74.268 sec; CPU: 73.274 sec
++ [11:40:07] /usr/bin/time -v -o logs/A.bwa_index.genome.time bwa index -p index/genome /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa
+[bwa_index] Pack FASTA... 0.73 sec
+[bwa_index] Construct BWT for the packed sequence...
+[BWTIncCreate] textLength=287452004, availableWord=32225820
+[BWTIncConstructFromPacked] 10 iterations done. 53158068 characters processed.
+[BWTIncConstructFromPacked] 20 iterations done. 98205524 characters processed.
+[BWTIncConstructFromPacked] 30 iterations done. 138239796 characters processed.
+[BWTIncConstructFromPacked] 40 iterations done. 173818340 characters processed.
+[BWTIncConstructFromPacked] 50 iterations done. 205436596 characters processed.
+[BWTIncConstructFromPacked] 60 iterations done. 233534948 characters processed.
+[BWTIncConstructFromPacked] 70 iterations done. 258504820 characters processed.
+[BWTIncConstructFromPacked] 80 iterations done. 280694052 characters processed.
+[bwt_gen] Finished constructing BWT in 84 iterations.
+[bwa_index] 60.92 seconds elapse.
+[bwa_index] Update BWT... 0.55 sec
+[bwa_index] Pack forward-only FASTA... 0.49 sec
+[bwa_index] Construct SA from BWT and Occ... 27.36 sec
+[main] Version: 0.7.17-r1188
+[main] CMD: bwa index -p index/genome /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa
+[main] Real time: 91.368 sec; CPU: 90.053 sec
++ [11:41:38] set +x
++ [11:41:38] for step in $STEPS
++ [11:41:38] set +x
++ [11:41:38] step_B
++ [11:41:38] RG='@RG\tID:SRR10728584\tSM:ISO1\tPL:ILLUMINA'
++ [11:41:38] /usr/bin/time -v -o logs/B.bwa_mem.transcripts.time bwa mem -B 3 -D 0.0 -X 10.0 -h 1000 -K 100000000 -t 32 -R '@RG\tID:SRR10728584\tSM:ISO1\tPL:ILLUMINA' index/transcripts /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10728584_1.fastq.gz /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10728584_2.fastq.gz
++ [11:41:38] /usr/bin/time -v -o logs/B.samtools_view.transcripts.time samtools view -F 4 -b -o bam/transcripts.bam -
++ [11:52:45] /usr/bin/time -v -o logs/B.bwa_mem.genome.time bwa mem -K 100000000 -t 32 -R '@RG\tID:SRR10728584\tSM:ISO1\tPL:ILLUMINA' index/genome /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10728584_1.fastq.gz /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10728584_2.fastq.gz
++ [11:52:45] /usr/bin/time -v -o logs/B.samtools_view.genome.time samtools view -F 4 -b -o bam/genome.bam -
++ [12:03:59] /usr/bin/time -v -o logs/B.flagstat.transcripts.time samtools flagstat bam/transcripts.bam
++ [12:04:42] /usr/bin/time -v -o logs/B.flagstat.genome.time samtools flagstat bam/genome.bam
++ [12:05:30] cat bam/transcripts.flagstat.txt bam/genome.flagstat.txt
++ [12:05:30] set +x
++ [12:05:30] for step in $STEPS
++ [12:05:30] set +x
++ [12:05:30] step_C
+++ [12:05:30] /usr/bin/time -v -o logs/C.count.old_xa.time samtools view -c -d XA /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam
++ [12:07:07] old_xa=0
+++ [12:07:07] /usr/bin/time -v -o logs/C.count.old_sa.time samtools view -c -d SA /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam
++ [12:08:42] old_sa=66052819
+++ [12:08:42] /usr/bin/time -v -o logs/C.count.new_xa.time samtools view -c -d XA bam/transcripts.bam
++ [12:09:48] new_xa=0
+++ [12:09:48] /usr/bin/time -v -o logs/C.count.new_sa.time samtools view -c -d SA bam/transcripts.bam
++ [12:10:52] new_sa=71200271
++ [12:10:52] tee logs/C.direct_counts.tsv
++ [12:10:52] printf 'old_xa\t%s\nold_sa\t%s\nnew_xa\t%s\nnew_sa\t%s\n' 0 66052819 0 71200271
++ [12:10:52] /usr/bin/time -v -o logs/C.collate.archive.time samtools collate -O -u /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam tags/archive.collate
++ [12:10:52] /usr/bin/time -v -o logs/C.tag_places.archive.time python /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/benchmarks/tag_places.py --made tags/archive.made.tsv --summary tags/archive.summary.json
++ [12:10:52] /usr/bin/time -v -o logs/C.samtools_view.archive.time samtools view -h -
++ [12:49:30] /usr/bin/time -v -o logs/C.samtools_view.new.time samtools view -h bam/transcripts.bam
++ [12:49:30] /usr/bin/time -v -o logs/C.tag_places.new.time python /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/benchmarks/tag_places.py --made tags/new.made.tsv --summary tags/new.summary.json
++ [13:20:34] /usr/bin/time -v -o logs/C.tag_audit.time python /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/run-specs/010/tag_audit.py --alignment archive tags/archive.summary.json 0 66052819 --alignment new tags/new.summary.json 0 71200271 --out tags/audit.tsv
++ [13:20:34] cat tags/audit.tsv
++ [13:20:34] python -c 'import json; print(json.load(open('\''tags/new.summary.json'\''))['\''XA_places_added'\''])'
++ [13:20:34] cat logs/C.new_XA_places_added.txt
++ [13:20:34] set +x
++ [13:20:34] for step in $STEPS
++ [13:20:34] set +x
++ [13:20:34] step_D
++ [13:20:34] /usr/bin/time -v -o logs/D.junction_evidence.time retrodetector junction-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv --outdir evidence --prefix iso1
++ [13:20:34] /usr/bin/time -v -o logs/D.samtools_view.time samtools view -h bam/transcripts.bam
+Read 87315431 alignment records. 99435 records from 51509 molecules cross a junction. Junctions with at least 10 supporting molecules: 495, in 179 genes.
++ [13:29:07] set +x
++ [13:29:07] for step in $STEPS
++ [13:29:07] set +x
++ [13:29:07] step_E
++ [13:29:07] tail -n +2
++ [13:29:07] cut -f3 evidence/iso1/iso1.junction_evidence.tsv
++ [13:29:07] sort -u
++ [13:29:07] /usr/bin/time -v -o logs/E.samtools_view.time samtools view -N genome/read_names.txt -o genome/supporting.sam bam/genome.bam
++ [13:30:01] /usr/bin/time -v -o logs/E.genome_evidence.time retrodetector genome-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv --evidence evidence/iso1/iso1.junction_evidence.tsv --sam genome/supporting.sam --outdir genome --prefix iso1 --probe 10
+Looked up 100269 evidence rows of 51509 molecules in 75553 genome alignment records. 7251 pairs of a molecule and a junction hold the intron at the parent gene and do not count. Junctions with at least 10 supporting molecules: 370, of 495 before. 363 of them meet it with the molecules that are shown to lack the intron there.
+Warning: 10 of 51509 molecules have no genome alignment record that could be used. Their rows are not_aligned and count as support.
++ [13:30:08] set +x
++ [13:30:08] for step in $STEPS
++ [13:30:08] set +x
++ [13:30:08] step_F
++ [13:30:08] /usr/bin/time -v -o logs/F.samtools_view.time samtools view bam/transcripts.bam
++ [13:30:08] /usr/bin/time -v -o logs/F.distances.time python /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/benchmarks/between_genes.py distances --evidence evidence/iso1/iso1.junction_evidence.tsv --out compare/distances.tsv
+99435 records of evidence/iso1/iso1.junction_evidence.tsv
++ [13:33:20] L=/scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/run-reports/001/result-files/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads
++ [13:33:20] /usr/bin/time -v -o logs/F.compare.time python /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/benchmarks/between_genes.py compare --evidence evidence/iso1/iso1.junction_evidence.tsv --rows genome/iso1/iso1.genome_evidence.tsv --introns genome/iso1/iso1.genome_intron_support.tsv --distances compare/distances.tsv --legacy all=/scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/run-reports/001/result-files/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.numspannedjunctions.tsv --legacy no_alternate=/scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/run-reports/001/result-files/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.no_alternate.numspannedjunctions.tsv --legacy no_non_overlapping=/scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/run-reports/001/result-files/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.no_non_overlapping.numspannedjunctions.tsv --out compare/between_genes
+184 introns called in 134 genes. 31 of the introns have a supporting molecule with a row at another gene.
++ [13:33:22] set +x
++ [13:33:22] for step in $STEPS
++ [13:33:22] set +x
++ [13:33:22] step_G
+++ [13:33:22] cat logs/C.new_XA_places_added.txt
++ [13:33:22] '[' 0 = 0 ']'
++ [13:33:22] tee logs/G.skipped.txt
++ [13:33:22] echo 'step G is skipped: XA_places_added of tags/new.summary.json is 0'
++ [13:33:22] return 0
++ [13:33:22] set +x
++ [13:33:22] for step in $STEPS
++ [13:33:22] set +x
++ [13:33:22] step_left
++ [13:33:22] set +x
++ [13:33:40] set +x
++ [13:33:40] cd /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector
++ [13:33:40] git status --porcelain
++ [13:33:42] set +x

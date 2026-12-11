@@ -1,0 +1,98 @@
+STEPS=[checks A B C D E F G left]
+/scratch/rranallo-benavidez/retrodetector-work/run010/tools/bin/bwa
+/scratch/rranallo-benavidez/retrodetector-work/run010/tools/bin/samtools
+/scratch/rranallo-benavidez/retrodetector-work/run010/env/bin/retrodetector
+/scratch/rranallo-benavidez/retrodetector-work/run010/env/bin/python
+samtools 1.16.1
+Using htslib 1.21
+retrodetector 0.2.0.dev0
+Python 3.12.16
+Version: 0.7.17-r1188
+===== step checks starts 2026-12-11T11:38:09-07:00 =====
+SRR10728584_1.fastq.gz: OK
+SRR10728584_2.fastq.gz: OK
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.multiexon.fa: OK
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv: OK
+the digests of TX and J in left-on-cluster.tsv of run report 005 are those of the specification
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa: OK
+results/BAMS/ncbi_dmel/ISO1/transcriptome/short/ncbi_dmel.ISO1.transcriptome.short.sorted.bam: OK
+result-files/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.no_alternate.numspannedjunctions.tsv: OK
+result-files/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.no_non_overlapping.numspannedjunctions.tsv: OK
+result-files/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.numspannedjunctions.tsv: OK
+step checks: 44 seconds
+===== step A starts 2026-12-11T11:38:53-07:00 =====
+step A: 165 seconds
+===== step B starts 2026-12-11T11:41:38-07:00 =====
+87315431 + 0 in total (QC-passed reads + QC-failed reads)
+30694240 + 0 primary
+0 + 0 secondary
+56621191 + 0 supplementary
+0 + 0 duplicates
+0 + 0 primary duplicates
+87315431 + 0 mapped (100.00% : N/A)
+30694240 + 0 primary mapped (100.00% : N/A)
+30694240 + 0 paired in sequencing
+15379578 + 0 read1
+15314662 + 0 read2
+21222334 + 0 properly paired (69.14% : N/A)
+29292716 + 0 with itself and mate mapped
+1401524 + 0 singletons (4.57% : N/A)
+7925974 + 0 with mate mapped to a different chr
+7917683 + 0 with mate mapped to a different chr (mapQ>=5)
+78941969 + 0 in total (QC-passed reads + QC-failed reads)
+78362603 + 0 primary
+0 + 0 secondary
+579366 + 0 supplementary
+0 + 0 duplicates
+0 + 0 primary duplicates
+78941969 + 0 mapped (100.00% : N/A)
+78362603 + 0 primary mapped (100.00% : N/A)
+78362603 + 0 paired in sequencing
+39219258 + 0 read1
+39143345 + 0 read2
+77629280 + 0 properly paired (99.06% : N/A)
+78278802 + 0 with itself and mate mapped
+83801 + 0 singletons (0.11% : N/A)
+329724 + 0 with mate mapped to a different chr
+113808 + 0 with mate mapped to a different chr (mapQ>=5)
+step B: 1432 seconds
+===== step C starts 2026-12-11T12:05:30-07:00 =====
+old_xa	0
+old_sa	66052819
+new_xa	0
+new_sa	71200271
+alignment	records	records_with_XA	records_with_XA_counted_directly	records_with_SA	records_with_SA_counted_directly	same	XA_places	XA_places_that_a_record_has	XA_places_added	XA_places_named_again	SA_places	SA_places_that_a_record_has	SA_places_without_a_record
+archive	80475773	0	0	66052819	66052819	yes	0	0	0	0	1177239852	1177239852	0
+new	87315431	0	0	71200271	71200271	yes	0	0	0	0	1334758502	1334758502	0
+0
+step C: 4504 seconds
+===== step D starts 2026-12-11T13:20:34-07:00 =====
+step D: 513 seconds
+===== step E starts 2026-12-11T13:29:07-07:00 =====
+step E: 61 seconds
+===== step F starts 2026-12-11T13:30:08-07:00 =====
+step F: 194 seconds
+===== step G starts 2026-12-11T13:33:22-07:00 =====
+step G is skipped: XA_places_added of tags/new.summary.json is 0
+step G: 0 seconds
+===== step left starts 2026-12-11T13:33:22-07:00 =====
+path	bytes	lines	sha256
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam	6444706932	.	977144d303c5b86daa47c6ab138b50288242d2fbdaa682adfa74aca7b4b43907
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/genome.bam	8239041040	.	a6fedf046a76b4969667d9e233497585dccd5cbdedbc98f73cdb0557c0fb9e34
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/tags/archive.made.tsv	72	1	ffe163e43d1e2be38894ff194d8726a967e8c37e763907f2d04319dba2e7ab4a
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/tags/new.made.tsv	72	1	ffe163e43d1e2be38894ff194d8726a967e8c37e763907f2d04319dba2e7ab4a
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv	15726350	100270	7d601f234a50624413426b57feb3e6a25d16df4cdaabe8d62ab67991e07bafb4
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_support.tsv	129883	2403	08d502f17869a859ef442b6bd13ecbf10c8470c8860d1a470a50a02b60573bf6
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/read_names.txt	1067806	51509	2c2f51aa0c8cb2f358a99408f9007ec4dda69b910250dffdcb8243001d6d22db
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/supporting.sam	48722748	107090	c8cbfeefd0d77040014bc8e0411b03bba367a99164394975b0afd0ab2be5518f
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv	19569032	100270	4418876260605c17432bca850d2f798b01eb5f408728b05338883e0ebabba843
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/compare/distances.tsv	3164669	99436	2916fa5cb1eed13e5113ed90b773bc941ae65db3b62497def96e45d49342f781
+407030030	index
+14683753150	bam
+5344	tags
+15865611	evidence
+69658591	genome
+3266230	compare
+step left: 18 seconds
+2026-12-11T13:33:42-07:00
+MAIN_DONE steps: checks A B C D E F G left

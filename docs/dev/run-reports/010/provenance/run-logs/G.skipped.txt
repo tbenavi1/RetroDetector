@@ -1,0 +1,1 @@
+step G is skipped: XA_places_added of tags/new.summary.json is 0

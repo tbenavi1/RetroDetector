@@ -1,0 +1,34 @@
+host=g-c-1-4-06 job=41708278 threads=1 start=2026-12-11T11:38:08-07:00
++ [11:38:08] S=/scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/run-specs/010
++ [11:38:08] B=/scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/benchmarks
++ [11:38:08] mkdir -p index bam tags evidence genome compare benchmark
++ [11:38:08] mkdir -p logs
++ [11:38:08] LENGTHS=(150 76 45)
++ [11:38:08] which bwa samtools python
++ [11:38:08] for length in ${LENGTHS[$((SLURM_ARRAY_TASK_ID - 1))]}
++ [11:38:08] /usr/bin/time -v -o logs/H.paralog_places.150.time python /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/benchmarks/paralog_places.py --seeds 11 12 13 14 15 --read-lengths 150 --out benchmark/calls_150.tsv
+read length 150, identity 0.99, seed 11
+read length 150, identity 0.99, seed 12
+read length 150, identity 0.99, seed 13
+read length 150, identity 0.99, seed 14
+read length 150, identity 0.99, seed 15
+read length 150, identity 0.95, seed 11
+read length 150, identity 0.95, seed 12
+read length 150, identity 0.95, seed 13
+read length 150, identity 0.95, seed 14
+read length 150, identity 0.95, seed 15
+read length 150, identity 0.9, seed 11
+read length 150, identity 0.9, seed 12
+read length 150, identity 0.9, seed 13
+read length 150, identity 0.9, seed 14
+read length 150, identity 0.9, seed 15
++ [11:51:21] cmp /dev/fd/63 /dev/fd/62
+++ [11:51:21] tail -n +3 /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/benchmarks/paralog_places/calls_150.tsv
+++ [11:51:21] tail -n +3 benchmark/calls_150.tsv
++ [11:51:21] tee logs/H.comparison.150.txt
++ [11:51:21] echo 'calls_150.tsv equals the committed table'
++ [11:51:21] sed -n 2p benchmark/calls_150.tsv
++ [11:51:21] sed -n 2p /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector/docs/dev/benchmarks/paralog_places/calls_150.tsv
++ [11:51:21] cd /scratch/rranallo-benavidez/retrodetector-work/run010/RetroDetector
++ [11:51:21] git status --porcelain
++ [11:51:22] set +x

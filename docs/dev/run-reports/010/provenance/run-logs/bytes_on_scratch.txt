@@ -1,0 +1,6 @@
+407030030	index
+14683753150	bam
+5344	tags
+15865611	evidence
+69658591	genome
+3266230	compare

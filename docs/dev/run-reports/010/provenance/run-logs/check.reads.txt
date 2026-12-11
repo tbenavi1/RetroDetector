@@ -1,0 +1,2 @@
+SRR10728584_1.fastq.gz: OK
+SRR10728584_2.fastq.gz: OK

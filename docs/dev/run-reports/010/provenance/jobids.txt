@@ -1,0 +1,3 @@
+setup=41708236
+main=41708237 (checks, steps A to G, and the files that stay; 32 cores)
+paralog=41708238 (step H: tasks 1 to 3 for read lengths 150, 76, and 45; one core each)

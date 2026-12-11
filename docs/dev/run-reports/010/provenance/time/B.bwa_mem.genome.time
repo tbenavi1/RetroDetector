@@ -1,0 +1,23 @@
+	Command being timed: "bwa mem -K 100000000 -t 32 -R @RG\tID:SRR10728584\tSM:ISO1\tPL:ILLUMINA index/genome /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10728584_1.fastq.gz /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10728584_2.fastq.gz"
+	User time (seconds): 13832.16
+	System time (seconds): 78.80
+	Percent of CPU this job got: 2065%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 11:13.55
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1608336
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 35839742
+	Voluntary context switches: 8522676
+	Involuntary context switches: 467465
+	Swaps: 0
+	File system inputs: 1097680
+	File system outputs: 576
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

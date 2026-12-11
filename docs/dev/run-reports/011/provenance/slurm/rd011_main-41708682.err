@@ -1,0 +1,127 @@
+host=g-c-1-4-10 job=41708682 threads=1 start=2026-12-11T12:21:47-07:00
++ [12:21:47] set -euo pipefail
++ [12:21:47] B=/scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks
++ [12:21:47] S=/scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-specs
++ [12:21:47] R3=/scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/003
++ [12:21:47] R6=/scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006
++ [12:21:47] mkdir -p opposed readings all
++ [12:21:47] mkdir -p logs
++ [12:21:47] STEPS='checks A B C left'
++ [12:21:47] echo 'threads 1'
++ [12:21:47] echo 'STEPS=[checks A B C left]'
++ [12:21:47] which python
++ [12:21:47] python --version
++ [12:21:47] for step in $STEPS
++ [12:21:47] set +x
++ [12:21:47] step_checks
++ [12:21:47] for path in $J $T
++ [12:21:47] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/005/left-on-cluster.tsv
++ [12:21:47] for path in $J $T
++ [12:21:47] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.transcripts.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/005/left-on-cluster.tsv
++ [12:21:47] tee logs/check.run005_work.txt
++ [12:21:47] sha256sum -c logs/run005.expected.sha256
++ [12:21:47] for path in $E $G $ALL
++ [12:21:47] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/left-on-cluster.tsv
++ [12:21:47] for path in $E $G $ALL
++ [12:21:47] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/left-on-cluster.tsv
++ [12:21:47] for path in $E $G $ALL
++ [12:21:47] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/ont_run001.probe50/ont_run001.probe50.genome_evidence.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/left-on-cluster.tsv
++ [12:21:47] tee logs/check.run006_work.txt
++ [12:21:47] sha256sum -c logs/run006.expected.sha256
+++ [12:21:55] grep -c ': OK$'
+++ [12:21:55] cat logs/check.run005_work.txt logs/check.run006_work.txt
++ [12:21:55] '[' 5 -ne 5 ']'
+++ [12:21:55] wc -l
+++ [12:21:55] cat logs/check.run005_work.txt logs/check.run006_work.txt
++ [12:21:55] '[' 5 -ne 5 ']'
++ [12:21:55] tee logs/check.lines_of_ALL.txt
++ [12:21:55] wc -l
+++ [12:21:55] cat logs/check.lines_of_ALL.txt
++ [12:21:55] '[' 673273 -ne 673273 ']'
++ [12:21:55] cd /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/003
++ [12:21:55] sha256sum -c files.sha256
++ [12:21:55] cd /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006
++ [12:21:55] sha256sum -c files.sha256
++ [12:21:56] for n in 003 006
+++ [12:21:56] wc -l
++ [12:21:56] listed=101
+++ [12:21:56] grep -c ': OK$' logs/check.report003.txt
++ [12:21:56] held=101
++ [12:21:56] tee -a logs/check.reports.txt
++ [12:21:56] echo 'report 003: 101 files listed, 101 hold'
++ [12:21:56] '[' 101 -ne 101 ']'
++ [12:21:56] for n in 003 006
+++ [12:21:56] wc -l
++ [12:21:56] listed=128
+++ [12:21:56] grep -c ': OK$' logs/check.report006.txt
++ [12:21:56] held=128
++ [12:21:56] tee -a logs/check.reports.txt
++ [12:21:56] echo 'report 006: 128 files listed, 128 hold'
++ [12:21:56] '[' 128 -ne 128 ']'
++ [12:21:56] ls -l /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.transcripts.tsv /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/ont_run001.probe50/ont_run001.probe50.genome_evidence.tsv
++ [12:21:56] set +x
++ [12:21:56] for step in $STEPS
++ [12:21:56] set +x
++ [12:21:56] step_A
++ [12:21:56] /usr/bin/time -v -o logs/A.reading_places.time python /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/reading_places.py --rows /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.opposed.tsv --junctions /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv --transcripts /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.transcripts.tsv --calls /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/compare/probe50.junctions.tsv --out opposed/probe50
++ [12:21:57] for end in rows.tsv introns.tsv summary.json
++ [12:21:57] same opposed/probe50.rows.tsv /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/opposed_readings/probe50.rows.tsv A
++ [12:21:57] cmp opposed/probe50.rows.tsv /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/opposed_readings/probe50.rows.tsv
++ [12:21:57] tee -a logs/A.comparison.txt
++ [12:21:57] echo 'opposed/probe50.rows.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/opposed_readings/probe50.rows.tsv, byte for byte'
++ [12:21:58] for end in rows.tsv introns.tsv summary.json
++ [12:21:58] same opposed/probe50.introns.tsv /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/opposed_readings/probe50.introns.tsv A
++ [12:21:58] cmp opposed/probe50.introns.tsv /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/opposed_readings/probe50.introns.tsv
++ [12:21:58] tee -a logs/A.comparison.txt
++ [12:21:58] echo 'opposed/probe50.introns.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/opposed_readings/probe50.introns.tsv, byte for byte'
++ [12:21:58] for end in rows.tsv introns.tsv summary.json
++ [12:21:58] same opposed/probe50.summary.json /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/opposed_readings/probe50.summary.json A
++ [12:21:58] cmp opposed/probe50.summary.json /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/opposed_readings/probe50.summary.json
++ [12:21:58] tee -a logs/A.comparison.txt
++ [12:21:58] echo 'opposed/probe50.summary.json is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/opposed_readings/probe50.summary.json, byte for byte'
++ [12:21:58] set +x
++ [12:21:58] for step in $STEPS
++ [12:21:58] set +x
++ [12:21:58] step_B
++ [12:21:58] /usr/bin/time -v -o logs/B.read_by_read.time python /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-specs/006/read_by_read.py /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/003/introns/ont_run001.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/ont_run001.probe50/ont_run001.probe50.genome_evidence.tsv readings/probe50 --all-readings
++ [12:22:16] for end in junctions.tsv cross.tsv opposed.tsv for_review.tsv summary.json
++ [12:22:16] same readings/probe50.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.junctions.tsv B
++ [12:22:16] cmp readings/probe50.junctions.tsv /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.junctions.tsv
++ [12:22:16] tee -a logs/B.comparison.txt
++ [12:22:16] echo 'readings/probe50.junctions.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.junctions.tsv, byte for byte'
++ [12:22:16] for end in junctions.tsv cross.tsv opposed.tsv for_review.tsv summary.json
++ [12:22:16] same readings/probe50.cross.tsv /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.cross.tsv B
++ [12:22:16] cmp readings/probe50.cross.tsv /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.cross.tsv
++ [12:22:16] tee -a logs/B.comparison.txt
++ [12:22:16] echo 'readings/probe50.cross.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.cross.tsv, byte for byte'
++ [12:22:16] for end in junctions.tsv cross.tsv opposed.tsv for_review.tsv summary.json
++ [12:22:16] same readings/probe50.opposed.tsv /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.opposed.tsv B
++ [12:22:16] cmp readings/probe50.opposed.tsv /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.opposed.tsv
++ [12:22:16] tee -a logs/B.comparison.txt
++ [12:22:16] echo 'readings/probe50.opposed.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.opposed.tsv, byte for byte'
++ [12:22:16] for end in junctions.tsv cross.tsv opposed.tsv for_review.tsv summary.json
++ [12:22:16] same readings/probe50.for_review.tsv /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.for_review.tsv B
++ [12:22:16] cmp readings/probe50.for_review.tsv /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.for_review.tsv
++ [12:22:16] tee -a logs/B.comparison.txt
++ [12:22:16] echo 'readings/probe50.for_review.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.for_review.tsv, byte for byte'
++ [12:22:16] for end in junctions.tsv cross.tsv opposed.tsv for_review.tsv summary.json
++ [12:22:16] same readings/probe50.summary.json /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.summary.json B
++ [12:22:16] cmp readings/probe50.summary.json /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.summary.json
++ [12:22:16] tee -a logs/B.comparison.txt
++ [12:22:16] echo 'readings/probe50.summary.json is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.summary.json, byte for byte'
++ [12:22:16] /usr/bin/time -v -o logs/B.readings_check.time python /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-specs/011/readings_check.py --readings readings/probe50.readings.tsv --opposed /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.opposed.tsv --summary /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.summary.json --out readings/check.json
++ [12:22:17] /usr/bin/time -v -o logs/B.reading_places.time python /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/reading_places.py --rows readings/probe50.readings.tsv --junctions /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv --transcripts /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.transcripts.tsv --calls /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/compare/probe50.junctions.tsv --group-by reading,examined,class_in_run_003 --out readings/places
++ [12:22:22] set +x
++ [12:22:22] for step in $STEPS
++ [12:22:22] set +x
++ [12:22:22] step_C
++ [12:22:22] /usr/bin/time -v -o logs/C.reading_places.time python /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/reading_places.py --rows /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/ont_run001.probe50/ont_run001.probe50.genome_evidence.tsv --junctions /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv --transcripts /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.transcripts.tsv --calls /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/compare/probe50.junctions.tsv --out all/probe50
++ [12:22:39] set +x
++ [12:22:39] for step in $STEPS
++ [12:22:39] set +x
++ [12:22:39] step_left
++ [12:22:39] set +x
++ [12:22:40] set +x
++ [12:22:40] cd /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector
++ [12:22:40] git status --porcelain
++ [12:22:41] set +x

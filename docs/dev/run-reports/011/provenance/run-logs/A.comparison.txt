@@ -1,0 +1,3 @@
+opposed/probe50.rows.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/opposed_readings/probe50.rows.tsv, byte for byte
+opposed/probe50.introns.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/opposed_readings/probe50.introns.tsv, byte for byte
+opposed/probe50.summary.json is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/opposed_readings/probe50.summary.json, byte for byte

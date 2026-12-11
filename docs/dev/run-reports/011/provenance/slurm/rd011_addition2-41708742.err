@@ -1,0 +1,6 @@
+host=g-c-1-4-10 job=41708742 threads=1 start=2026-12-11T12:27:18-07:00
++ [12:27:18] set -euo pipefail
++ [12:27:18] /usr/bin/time -v -o logs/addition.readings_and_their_rows.time python /scratch/rranallo-benavidez/retrodetector-work/run011/hpc/scripts/readings_and_their_rows.py all/probe50.rows.tsv readings/places.rows.tsv addition/readings_and_their_rows
++ [12:27:22] cd /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector
++ [12:27:22] git status --porcelain
++ [12:27:23] set +x

@@ -1,0 +1,16 @@
+opposed/probe50.introns.tsv	15880	121
+opposed/probe50.rows.tsv	3149018	11310
+opposed/probe50.summary.json	8680	330
+readings/check.json	529	27
+readings/places.introns.tsv	79231	628
+readings/places.rows.tsv	48581835	179650
+readings/places.summary.json	36124	921
+readings/probe50.cross.tsv	883	19
+readings/probe50.for_review.tsv	2130	11
+readings/probe50.junctions.tsv	157099	1502
+readings/probe50.opposed.tsv	2120140	11310
+readings/probe50.readings.tsv	37515356	179650
+readings/probe50.summary.json	453	22
+all/probe50.introns.tsv	171888	1414
+all/probe50.rows.tsv	159393199	673273
+all/probe50.summary.json	22161	830

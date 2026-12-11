@@ -1,0 +1,5 @@
+step checks: 9 seconds
+step A: 2 seconds
+step B: 24 seconds
+step C: 17 seconds
+step left: 1 seconds

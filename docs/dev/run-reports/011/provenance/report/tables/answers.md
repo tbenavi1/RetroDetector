@@ -1,0 +1,13 @@
+1. **Step A.** The three tables of the opposed readings, made on the cluster from the cluster's copy of the annotation, are the committed ones, byte for byte. **[ran]**
+
+2. **Step B, the comparison made again.** The five files that `read_by_read.py` also wrote for run 006 are those of run 006, byte for byte, and the four checks of `readings_check.py` hold: 179,649 readings, 162,553 the same, 11,309 opposed, and 5,787 neither. Every reading joins the annotation. **[ran]**
+
+3. **The expectation of the specification.** The readings on which both rules say "elsewhere" lie mostly on another contig or far from the gene. `all_examined`: 61,783 readings, 45,905 on another contig (74.3%) and 9,992 on the contig of the gene farther than 100,000 bases from the intron (16.2%), together 90.5%. `capped`: 26,008 readings, 21,804 on another contig (83.8%) and 2,822 on the contig of the gene farther than 100,000 bases from the intron (10.9%), together 94.7%. The opposed readings: 11,309 of 11,309 within 100,000 bases, none on another contig. **[ran]** So the guess holds for most of those readings and not for all: 7,268 of the 87,791 (8.3%) lie within 100,000 bases of the intron, as every opposed reading does. **[inferred]**
+
+4. **The other two kinds of sameness.** Of the 72,381 readings that both rules place at the gene with its intron, 72,354 have the intron between the two bases (distance 0), and the other 27 lie within 100 bases. Of the 2,381 that both place at the gene without its intron, all lie within 100 bases of it, and none is on another contig. **[ran]**
+
+5. **Step C.** Of the 673,272 rows, none falls out: the annotation has every transcript, no row has another gene there, and no intron differs from the annotation's. 3,619 rows are of junctions that the comparison does not have. Of the 1,413 introns, 615 have every junction in the comparison, 12 some, and 786 none. **[ran]**
+
+6. **Rows are not readings, and the two tables look different for that reason** (my addition, section 10). Of the 511,789 rows `elsewhere` of step C, 374,566 (73.2%) have both bases in exons of the gene itself. Of the 100,647 readings `elsewhere` of step B, 5,570 (5.5%) have a written row of that pattern, and those read names have 170,592 rows `elsewhere` for their junctions, 30.6 for a reading. 273,984 rows (40.7%) are of read names that run 003 did not examine, at the 227 junctions where it stopped at 200 reads. **[ran]**
+
+7. **The place of a reading is the place of one row, and for nearly all readings the other rows agree** (my addition). 2,002 of 179,649 readings (1.1%) have rows of their category with more than one pattern. **[ran]**

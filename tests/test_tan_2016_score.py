@@ -56,6 +56,7 @@ SETTINGS = {
     "slack": 10,
     "min_support": 10,
     "max_insertions": 10,
+    "max_insertions_from": "evidence summary",
     "count_uninformative_junctions": False,
 }
 
@@ -66,7 +67,9 @@ def write(folder: Path, tables: dict[str, list[dict]], states: dict[str, str] | 
     for line, rows in tables.items():
         path = folder / "support" / line / f"{line}.genome_intron_support.tsv"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.with_name(f"{line}.genome_evidence.summary.json").write_text(json.dumps(SETTINGS))
+        path.with_name(f"{line}.genome_evidence.summary.json").write_text(
+            json.dumps(SETTINGS | {"introns_with_support_before": len(rows)})
+        )
         with open(path, "w", newline="") as handle:
             writer = csv.DictWriter(
                 handle, INTRON_SUPPORT_COLUMNS, delimiter="\t", lineterminator="\n"
@@ -246,12 +249,21 @@ def test_a_support_table_that_is_not_whole_gives_no_score(tmp_path):
         (whole.replace("\t10\t", "\tten\t", 1), "not a whole number"),
         (whole.rstrip("\n").rsplit("\t", 3)[0] + "\n", "not as many fields"),
         (whole.replace("\tyes\t", "\tmaybe\t", 1), "junction_informative is 'maybe'"),
-        (whole + whole.splitlines()[1] + "\n", "has two rows"),
     ):
         for found in tmp_path.glob("score.*"):
             found.unlink()
         path.write_text(text)
         assert refused(score(tmp_path), tmp_path, words), (text[:40], words)
+    # the same intron twice, in a table that says it has two rows
+    path.write_text(whole + whole.splitlines()[1] + "\n")
+    beside = path.with_name("306.genome_evidence.summary.json")
+    beside.write_text(json.dumps(SETTINGS | {"introns_with_support_before": 2}))
+    assert refused(score(tmp_path), tmp_path, "has two rows")
+    # resolved molecules that are not those of the two resolved categories
+    wrong = dict(row, elsewhere="10", unclear="0", resolved_molecules="0")
+    wrong["unresolved_molecules"] = "10"
+    all_usable(tmp_path, line_306=[wrong])
+    assert refused(score(tmp_path), tmp_path, "do not add up")
     # counts that do not add up
     for name in ("molecules", "supporting_molecules", "resolved_molecules", "intron_length"):
         wrong = dict(row)
@@ -259,11 +271,42 @@ def test_a_support_table_that_is_not_whole_gives_no_score(tmp_path):
         all_usable(tmp_path, line_306=[wrong])
         done = score(tmp_path)
         assert done.returncode != 0 and ("do not add up" in done.stderr or "length" in done.stderr)
-    # a header and no row is a whole table, and its introns have zero
+    # a header and no row is a whole table when the run wrote no row: zero
     all_usable(tmp_path)
     assert score(tmp_path).returncode == 0
     (seventh,) = [found for found in read(tmp_path, "events") if found["event"] == "T07"]
     assert seventh["result_at_10"] == "zero"
+
+
+def test_a_table_that_lost_a_row_is_no_zero(tmp_path):
+    """The case of the second review: the data row of T07 removed, with the header, the
+    summary of the run, and both checksums of the freeze record as they were."""
+    events = hashlib.sha256((FOLDER / "assay_events.tsv").read_bytes()).hexdigest()
+    hashes = ("--events-sha256", events)
+    row = support_row(gene("T07"), eligible("T07")[0], 12, 12, 12)
+    other = support_row(gene("T07"), "NC_004354.4:5001-5600", 3, 3, 3)
+    all_usable(tmp_path, line_306=[row, other])
+    assert score(tmp_path, *hashes).returncode == 0
+    (seventh,) = [found for found in read(tmp_path, "events") if found["event"] == "T07"]
+    assert seventh["result_at_10"] == "found"
+    path = tmp_path / "support/306/306.genome_intron_support.tsv"
+    lines = path.read_text().splitlines(keepends=True)
+    for kept, words in (
+        (lines[:1], "has 0 row(s), and the summary of the run says that 2 were written"),
+        ([lines[0], lines[2]], "has 1 row(s), and the summary of the run says that 2"),
+        ([*lines, lines[2].replace("5001", "7001").replace("5600", "7600")], "has 3 row(s)"),
+    ):
+        for found in tmp_path.glob("score.*"):
+            found.unlink()
+        path.write_text("".join(kept))
+        assert refused(score(tmp_path, *hashes), tmp_path, words), words
+    # a summary without the count, or with one that is no count
+    path.write_text("".join(lines))
+    beside = path.with_name("306.genome_evidence.summary.json")
+    beside.write_text(json.dumps(SETTINGS))
+    assert refused(score(tmp_path), tmp_path, "not a summary of genome-evidence")
+    beside.write_text(json.dumps(SETTINGS | {"introns_with_support_before": "2"}))
+    assert refused(score(tmp_path), tmp_path, "is not a count")
 
 
 def test_the_runs_must_be_made_as_the_rule_says_and_alike(tmp_path):
@@ -273,11 +316,29 @@ def test_the_runs_must_be_made_as_the_rule_says_and_alike(tmp_path):
     assert refused(score(tmp_path), tmp_path, "714.genome_evidence.summary.json is missing")
     beside.write_text("{}")
     assert refused(score(tmp_path), tmp_path, "not a summary of genome-evidence")
-    beside.write_text(json.dumps(SETTINGS | {"probe": 50}))
-    assert refused(score(tmp_path), tmp_path, "asks for a probe of 10")
-    beside.write_text(json.dumps(SETTINGS | {"count_uninformative_junctions": True}))
-    assert refused(score(tmp_path), tmp_path, "asks for a probe of 10")
-    beside.write_text(json.dumps(SETTINGS | {"retrodetector_version": "0.3.0"}))
+    whole = SETTINGS | {"introns_with_support_before": 0}
+    for name, value in (
+        ("probe", 50),
+        ("slack", 5),
+        ("min_support", 2),
+        ("max_insertions", 5),
+        ("max_insertions_from", "default"),
+        ("count_uninformative_junctions", True),
+        ("probe", 10.0),
+        ("count_uninformative_junctions", 0),
+    ):
+        beside.write_text(json.dumps(whole | {name: value}))
+        done = score(tmp_path)
+        assert refused(done, tmp_path, "not made as the rule says"), name
+        assert f"{name} is" in done.stderr
+    # every line with an allowance of five: alike, and not the rule's
+    for line in LINES:
+        (tmp_path / f"support/{line}/{line}.genome_evidence.summary.json").write_text(
+            json.dumps(whole | {"max_insertions": 5})
+        )
+    assert refused(score(tmp_path), tmp_path, "max_insertions is 5 and not 10")
+    all_usable(tmp_path)
+    beside.write_text(json.dumps(whole | {"retrodetector_version": "0.3.0"}))
     assert refused(score(tmp_path), tmp_path, "not all run alike")
     # an eligible intron that the table calls too short to judge: another junction table
     all_usable(

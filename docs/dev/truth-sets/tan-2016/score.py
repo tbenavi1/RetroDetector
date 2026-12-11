@@ -32,14 +32,18 @@ file, when:
 - a usable line has no support table or no summary of the run, the table lacks a
   column (also a table without any row must have its header), a count is not a number,
   the counts of a row do not add up, or an intron has two rows,
-- the runs of the lines were not made alike, or not as the rule says: a probe of 10,
-  and uninformative junctions not counted,
+- a table does not have as many rows as the summary of its run says were written
+  (``introns_with_support_before``), so a table that lost a row is no zero,
+- the runs of the lines were not made alike, or not as the rule says: a probe of 10, a
+  slack of 10, a minimum of 10, the insertion allowance of 10 as read from the summary
+  of the evidence stage, and uninformative junctions not counted,
 - an eligible intron has a row that does not say ``junction_informative`` ``yes``. All
   nine are 62 to 311 bases long, so anything else means another junction table,
 - ``--events-sha256`` or ``--lines-sha256`` is given and the file has another checksum.
   The freeze record gives both, and the scored run passes them.
 
-A table with its header and no row is a valid table: every intron of that line has zero.
+A table with its header and no row is whole only when the summary of its run says
+that no row was written. Every intron of that line then has zero.
 
 It writes four files:
 
@@ -76,7 +80,16 @@ import sys
 from pathlib import Path
 
 RULE_VERSION = 0  # proposed and not frozen. The freeze record names the version scored.
-RULE_PROBE = 10  # the probe of genome-evidence that the rule names
+# how the rule says the two stages are run: junction-evidence with its defaults, and
+# genome-evidence with a probe of 10 and its other defaults
+RULE_SETTINGS = {
+    "probe": 10,
+    "slack": 10,
+    "min_support": 10,
+    "max_insertions": 10,
+    "max_insertions_from": "evidence summary",
+    "count_uninformative_junctions": False,
+}
 PRIMARY = 10
 CUTOFFS = (10, 5, 2)
 # the ten events of the rule and their lines (events.tsv, from Table S4 of the paper)
@@ -125,8 +138,10 @@ SETTINGS = (
     "slack",
     "min_support",
     "max_insertions",
+    "max_insertions_from",
     "count_uninformative_junctions",
 )
+ROWS_WRITTEN = "introns_with_support_before"  # one for each row of the table
 INTRON_COLUMNS = (
     "event",
     "line",
@@ -205,6 +220,7 @@ def support_table(path: Path) -> list[dict[str, str]]:
             or counts["supporting_molecules"] != counts["molecules"] - counts["parent_with_intron"]
             or counts["supporting_molecules"]
             != counts["resolved_molecules"] + counts["unresolved_molecules"]
+            or counts["resolved_molecules"] != counts["elsewhere"] + counts["parent_without_intron"]
         ):
             raise SystemExit(f"{where}: the counts of the row do not add up")
         if row["junction_informative"] not in ("yes", "no", "unknown"):
@@ -249,22 +265,30 @@ def checked_lines(path: Path) -> dict[str, dict[str, str]]:
     return {row["line"]: row for row in rows}
 
 
-def settings_of(path: Path) -> dict:
-    """How ``genome-evidence`` was run for a line, from the summary beside its table."""
+def settings_of(path: Path) -> tuple[dict, int]:
+    """How ``genome-evidence`` was run for a line, and how many rows it wrote for
+    introns, from the summary beside its table."""
     if not path.exists():
         raise SystemExit(f"{path} is missing: the summary of the run of genome-evidence")
     try:
         summary = json.loads(path.read_text())
         found = {name: summary[name] for name in SETTINGS}
+        written = summary[ROWS_WRITTEN]
     except (ValueError, KeyError, TypeError):
         raise SystemExit(f"{path}: not a summary of genome-evidence with its settings") from None
-    if found["probe"] != RULE_PROBE or found["count_uninformative_junctions"] is not False:
+    if not isinstance(written, int) or isinstance(written, bool) or written < 0:
+        raise SystemExit(f"{path}: {ROWS_WRITTEN} is not a count")
+    differing = [
+        f"{name} is {found[name]!r} and not {wanted!r}"
+        for name, wanted in RULE_SETTINGS.items()
+        if found[name] != wanted or type(found[name]) is not type(wanted)
+    ]
+    if differing:
         raise SystemExit(
-            f"{path}: the rule asks for a probe of {RULE_PROBE} and for uninformative "
-            f"junctions not to count, and this run had {found['probe']} and "
-            f"{found['count_uninformative_junctions']}"
+            f"{path}: this run was not made as the rule says: {', '.join(differing)}. "
+            "Nothing is scored."
         )
-    return found
+    return found, written
 
 
 def result(most: int | None, cutoff: int) -> str:
@@ -319,10 +343,17 @@ def score(
         if not path.exists():
             raise SystemExit(f"{path} is missing, and line {line} has a usable run")
         beside = support / line / f"{line}.genome_evidence.summary.json"
-        settings[line] = settings_of(beside)
+        settings[line], written = settings_of(beside)
         read[str(path)], read[str(beside)] = sha256(path), sha256(beside)
         of_line[line], of_gene[line] = {}, {}
-        for row in support_table(path):
+        rows = support_table(path)
+        if len(rows) != written:
+            # a table that lost a row, or all its rows, still has its header
+            raise SystemExit(
+                f"{path} has {len(rows)} row(s), and the summary of the run says that "
+                f"{written} were written. Nothing is scored."
+            )
+        for row in rows:
             intron = f"{row['contig']}:{row['intron_start']}-{row['intron_end']}"
             if of_line[line].setdefault((row["gene_id"], intron), row) is not row:
                 raise SystemExit(f"{path}: {intron} of {row['gene_id']} has two rows")

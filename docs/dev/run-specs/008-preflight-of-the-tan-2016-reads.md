@@ -4,7 +4,7 @@ For: the HPC implementation agent
 Written by: Claude, 10 December 2026
 Plan reference: `docs/dev/PLAN.md`, Phase 6 (fly, parent detection), and `docs/dev/truth-sets/tan-2016/`
 
-**Run this only from a commit of `dev` that contains `docs/dev/truth-sets/tan-2016/scoring-rule.md` as the review agent accepted it for a preflight.** If that pull request is still in review, wait.
+**Run this only from a commit of `dev` that contains this specification and `docs/dev/truth-sets/tan-2016/runs.tsv` as merged after review.** If either pull request is still in review, wait.
 
 ## Purpose
 
@@ -15,7 +15,7 @@ This run comes before the freeze. It fetches the twelve paired runs of the nine 
 1. Are the files those that the archive lists, by its checksums?
 2. Are the mates of each run in step, and how long are they?
 3. What is the depth of each line in paired reads?
-4. Is run SRR018591 of line 380 usable? Table S1 of the paper gives it as single reads of 148 bases, and the archive gives it as paired.
+4. Is run SRR018591 of line 380 usable? Table S1 of the paper gives it as single reads of 148 bases. The archives give it as paired, with 148 bases a spot, and NCBI's record is reported to give mates of 75 and 73 bases.
 
 ## What this run must not do
 
@@ -107,7 +107,7 @@ Put `preflight.runs.tsv` and `preflight.lines.tsv` in the report, whole, and the
 
 ### D. Run SRR018591
 
-`preflight.runs.tsv` says in its last column whether SRR018591 is used. The criterion is that of the scoring rule: two files, the same number of records, names that agree in order, and one length for every mate of both files. Report what was measured for each of the four, and the answer. Do not use any other criterion, and do not decide it by looking at reads.
+`preflight.runs.tsv` says in its last column whether SRR018591 is used. The criterion is that of the scoring rule: the archive's checksums hold (step B), there are two files with the same number of records, the names agree in order, every mate of the first file has 75 bases, and every mate of the second has 73. The two lengths are in `expected_mate_lengths` of `$T/runs.tsv`. Report what was measured for each of these, and the answer. If the mates are in step and have other lengths, the answer is no, and the lengths that were measured go to the review before the rule is frozen. Do not use any other criterion, and do not decide it by looking at reads.
 
 ### E. The depth of each line
 

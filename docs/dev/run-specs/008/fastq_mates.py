@@ -33,8 +33,11 @@ the script with an error.
 ``<out>.runs.tsv`` and ``<out>.lines.tsv``. For each run it says whether the records
 and bases are those of the archive's table, and whether the run is used. A run that
 ``runs.tsv`` marks ``yes`` is used. A run marked ``if_the_preflight_passes`` is used
-when its two files are in step and every mate of both files has one and the same
-length, which is the criterion of ``docs/dev/truth-sets/tan-2016/scoring-rule.md``.
+when its two files are in step, every mate of the first file has one length, every
+mate of the second file has one length, and those two lengths are the ones that
+``runs.tsv`` gives for the run in ``expected_mate_lengths`` (first file, then second).
+That is the criterion of ``docs/dev/truth-sets/tan-2016/scoring-rule.md``. The archive's
+checksums are compared in step B of the specification, before this script.
 The depth of a line is the bases of its used runs over 168 Mb, the genome size of
 Table S1 of Tan et al.
 """
@@ -139,12 +142,16 @@ def measure(run: str, mate_1: Path, mate_2: Path) -> dict:
     }
 
 
-def passes(found: dict) -> bool:
-    """The criterion for a run that is used only if the preflight passes."""
-    one_length = (
-        len(found["lengths_1"]) == 1 and found["lengths_1"].keys() == found["lengths_2"].keys()
-    )
-    return bool(found["in_step"] and one_length)
+def passes(found: dict, expected: str) -> bool:
+    """The criterion for a run that is used only if the preflight passes.
+
+    ``expected`` is ``first;second``, the length of the mates of each file.
+    """
+    wanted = expected.split(";")
+    if len(wanted) != 2 or not all(length.isdigit() for length in wanted):
+        raise SystemExit(f"expected_mate_lengths must be two lengths, not {expected!r}")
+    lengths = [list(found["lengths_1"]), list(found["lengths_2"])]
+    return bool(found["in_step"] and lengths == [[wanted[0]], [wanted[1]]])
 
 
 def summarize(runs: Path, mates: Path, out: str) -> int:
@@ -163,7 +170,7 @@ def summarize(runs: Path, mates: Path, out: str) -> int:
         if row["use"] == "yes":
             used = True
         elif row["use"] == "if_the_preflight_passes":
-            used = passes(found)
+            used = passes(found, row.get("expected_mate_lengths", "."))
         else:
             raise SystemExit(f"{runs}: unknown use {row['use']!r}")
         # the archive counts a pair as one read

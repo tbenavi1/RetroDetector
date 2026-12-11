@@ -96,11 +96,12 @@ def test_a_record_that_is_no_fastq_record_is_an_error(tmp_path):
     assert not (tmp_path / "x.json").exists()
 
 
-def runs_table(path: Path, rows: list[tuple[str, str, int, int, str]]) -> Path:
+def runs_table(path: Path, rows: list[tuple]) -> Path:
+    """Rows of (line, run, reads, bases, use) and, if wanted, the expected lengths."""
     with open(path, "w") as out:
-        out.write("line\trun_accession\tread_count\tbase_count\tuse\n")
+        out.write("line\trun_accession\tread_count\tbase_count\tuse\texpected_mate_lengths\n")
         for row in rows:
-            out.write("\t".join(map(str, row)) + "\n")
+            out.write("\t".join(map(str, [*row, "."][:6])) + "\n")
     return path
 
 
@@ -129,18 +130,23 @@ def summarize(folder: Path, rows) -> tuple[dict, dict]:
 def test_the_summary_and_the_run_that_is_used_only_if_it_passes(tmp_path):
     measure(tmp_path, "A", *pairs("A", 10, 75, 75))
     measure(tmp_path, "B", *pairs("B", 6, 75, 75))
-    measure(tmp_path, "C", *pairs("C", 4, 74, 74))  # passes
-    first, second = pairs("D", 4, 74, 74)
+    measure(tmp_path, "C", *pairs("C", 4, 75, 73))  # passes: 75 and 73, each end by itself
+    first, second = pairs("D", 4, 75, 73)
     measure(tmp_path, "D", first, second[:3])  # not in step
-    measure(tmp_path, "E", *pairs("E", 4, 100, 48))  # two lengths
+    measure(tmp_path, "E", *pairs("E", 4, 74, 74))  # in step, and not the expected lengths
+    measure(tmp_path, "F", *pairs("F", 4, 73, 75))  # the two ends the other way round
+    first, second = pairs("G", 4, 75, 73)
+    measure(tmp_path, "G", [*first[:3], ("G.4 x/1", 60)], second)  # one mate of another length
     runs, lines = summarize(
         tmp_path,
         [
             ("1", "A", 10, 1500, "yes"),
             ("1", "B", 6, 901, "yes"),  # the archive's table has one base more
-            ("1", "C", 4, 592, "if_the_preflight_passes"),
-            ("2", "D", 4, 592, "if_the_preflight_passes"),
-            ("2", "E", 4, 592, "if_the_preflight_passes"),
+            ("1", "C", 4, 592, "if_the_preflight_passes", "75;73"),
+            ("2", "D", 4, 592, "if_the_preflight_passes", "75;73"),
+            ("2", "E", 4, 592, "if_the_preflight_passes", "75;73"),
+            ("2", "F", 4, 592, "if_the_preflight_passes", "75;73"),
+            ("2", "G", 4, 592, "if_the_preflight_passes", "75;73"),
         ],
     )
     assert {name: row["used"] for name, row in runs.items()} == {
@@ -149,16 +155,43 @@ def test_the_summary_and_the_run_that_is_used_only_if_it_passes(tmp_path):
         "C": "yes",
         "D": "no",
         "E": "no",
+        "F": "no",
+        "G": "no",
     }
     assert runs["A"]["records_as_in_the_archive"] == "yes"
     assert runs["B"]["bases_as_in_the_archive"] == "no"
+    assert runs["C"]["bases_as_in_the_archive"] == "yes"
     assert runs["D"]["in_step"] == "no" and runs["D"]["records_as_in_the_archive"] == "no"
-    assert runs["E"]["lengths_1"] == "100:4" and runs["E"]["lengths_2"] == "48:4"
+    assert runs["E"]["lengths_1"] == "74:4" and runs["E"]["lengths_2"] == "74:4"
+    assert runs["G"]["lengths_1"] == "60:1;75:3"
     assert lines["1"]["runs_used"] == "A;B;C"
     assert (lines["1"]["pairs"], lines["1"]["bases"]) == ("20", str(1500 + 900 + 592))
-    assert lines["1"]["mate_lengths"] == "74;75"
+    assert lines["1"]["mate_lengths"] == "73;75"
     assert lines["1"]["depth_at_168_mb"] == "0.0"
     assert lines["2"]["runs_used"] == "." and lines["2"]["pairs"] == "0"
+
+
+def test_a_run_that_must_pass_needs_its_expected_lengths(tmp_path):
+    measure(tmp_path, "C", *pairs("C", 4, 75, 73))
+    done = subprocess.run(
+        [sys.executable, str(SCRIPT), "summarize"]
+        + [
+            "--runs",
+            str(runs_table(tmp_path / "r.tsv", [("1", "C", 4, 592, "if_the_preflight_passes")])),
+        ]
+        + ["--mates", str(tmp_path / "mates"), "--out", str(tmp_path / "preflight")],
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode != 0 and "expected_mate_lengths" in done.stderr
+
+
+def test_the_run_of_line_380_has_its_expected_lengths_in_the_table():
+    with open(RUNS, newline="") as handle:
+        rows = [row for row in csv.DictReader(handle, delimiter="\t") if row["use"] != "yes"]
+    assert [(row["run_accession"], row["expected_mate_lengths"]) for row in rows] == [
+        ("SRR018591", "75;73")
+    ]
 
 
 def test_a_run_without_a_measurement_ends_the_summary(tmp_path):
@@ -188,7 +221,7 @@ def test_the_specification_names_what_exists():
     assert list(runs[0])[1] == "run_accession"
     assert {"line", "read_count", "base_count", "use"} <= set(runs[0])
     assert len(runs) == 12 and "twelve" in text
-    assert "docs/dev/truth-sets/tan-2016/scoring-rule.md" in text
+    assert "docs/dev/truth-sets/tan-2016/runs.tsv" in text and "scoring rule" in text
     for option in re.findall(r"fastq_mates\.py (\w+)((?: +--[\w-]+ +\S+| *\\\n)+)", text):
         help_text = subprocess.run(
             [sys.executable, str(SCRIPT), option[0], "--help"], capture_output=True, text=True

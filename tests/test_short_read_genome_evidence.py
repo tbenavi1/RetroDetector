@@ -268,3 +268,10 @@ def test_one_pair_of_2_158_is_not_counted_at_45_bases():
         assert (
             sum(c["spanning"] for (_g, r), c in rows.items() if r == "junction_evidence") == pairs
         )
+
+
+def test_the_legacy_filter_still_calls_a_junction_when_the_reference_has_another_copy():
+    module = load()
+    for read_length in (150, 76, 45):
+        shared = total(read_length, "shared_parent", module.LEGACY[True])
+        assert (shared["junctions"], shared["junctions_called"]) == (20, 20)

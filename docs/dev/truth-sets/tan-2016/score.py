@@ -45,7 +45,13 @@ file, when:
   of the code, or ``--revision`` is given and it is another,
 - the table of a line is not the one that the summary of its run says it wrote, by its
   digest, or the evidence table of the run was not the one that the evidence stage
-  wrote, or the run was made for another sample than the line (``--sample``),
+  wrote, or either stage was run for another sample than the line or for none
+  (``--sample``),
+- a run does not say which revision of the code made it, or its two stages are of two
+  revisions,
+- the evidence of a line has reads of a read group that is not one of the runs that the
+  lines table gives for the line (``runs_used``). A run of the line without any read in
+  the evidence is no error,
 - an eligible intron has a row that does not say ``junction_informative`` ``yes``. All
   nine are 62 to 311 bases long, so anything else means another junction table,
 - ``--events-sha256`` or ``--lines-sha256`` is given and the file has another checksum.
@@ -148,7 +154,7 @@ EVENTS_NEEDED = (
     "eligibility_reason",
     "eligible_introns",
 )
-LINES_NEEDED = ("line", "depth_at_168_mb", "mate_lengths", "state")
+LINES_NEEDED = ("line", "runs_used", "depth_at_168_mb", "mate_lengths", "state")
 SETTINGS = (
     "retrodetector_version",
     "probe",
@@ -163,12 +169,14 @@ SETTINGS = (
     # one junction table for every line. --junctions-sha256 says which.
     "junction_table_sha256",
     "evidence_table_check",
-    # one revision of the code for every line. --revision says which.
+    # one revision of the code for every line and for both stages. --revision says which.
     "code_revision",
+    "evidence_code_revision",
 )
 # what a summary says of its own line, which differs from line to line: the sample that
-# the run was made for, and the digest of the table of introns that it wrote
-OF_THE_LINE = ("sample", "intron_support_table_sha256")
+# each of the two stages was run for, the digest of the table of introns that the run
+# wrote, and the reads of each read group
+OF_THE_LINE = ("sample", "evidence_sample", "intron_support_table_sha256", "reads_by_read_group")
 ROWS_WRITTEN = "introns_with_support_before"  # one for each row of the table
 INTRON_COLUMNS = (
     "event",
@@ -317,6 +325,20 @@ def settings_of(path: Path) -> tuple[dict, int, dict]:
             f"{path}: this run was not made as the rule says: {', '.join(differing)}. "
             "Nothing is scored."
         )
+    # Both stages of a line by one revision, which is known. The genome stage keeps
+    # the revision of the evidence stage beside its own, and does not replace it.
+    revision, of_evidence = found["code_revision"], found["evidence_code_revision"]
+    if not isinstance(revision, str) or not revision:
+        raise SystemExit(
+            f"{path}: the run does not say which revision of the code made it "
+            "(code_revision). A scored run names its revision. Nothing is scored."
+        )
+    if of_evidence != revision:
+        raise SystemExit(
+            f"{path}: genome-evidence was run by the revision {revision!r}, and "
+            f"junction-evidence by {of_evidence!r}. Both stages of a scored run are of one "
+            "revision. Nothing is scored."
+        )
     return found, written, of_the_line
 
 
@@ -391,12 +413,29 @@ def score(
                 f"that it wrote a table with {of_the_line['intron_support_table_sha256']}. "
                 "Nothing is scored."
             )
-        if of_the_line["sample"] != line:
-            # a table and its summary that were moved together from another line
+        for stage, name in (
+            ("genome-evidence", "sample"),
+            ("junction-evidence", "evidence_sample"),
+        ):
+            if of_the_line[name] != line:
+                # a table and its summary that were moved together from another line,
+                # or evidence that was made for no named sample
+                raise SystemExit(
+                    f"{beside}: {stage} was run for the sample {of_the_line[name]!r}, and "
+                    f"not for line {line!r}. Run both stages with --sample {line}. Nothing "
+                    "is scored."
+                )
+        # A read group is a run. One that the preflight did not use for this line is not
+        # of this line. A run of the line can be absent here: the summary counts the
+        # reads of the evidence, and a run can have none that crosses a junction.
+        groups = of_the_line["reads_by_read_group"]
+        expected = {run for run in state[line]["runs_used"].split(";") if run != "."}
+        if not isinstance(groups, dict) or set(groups) - expected:
+            unexpected = sorted(set(groups) - expected) if isinstance(groups, dict) else groups
             raise SystemExit(
-                f"{beside}: the run was made for the sample {of_the_line['sample']!r}, and "
-                f"not for line {line!r}. Run both stages with --sample {line}. Nothing is "
-                "scored."
+                f"{beside}: the evidence has reads of read group(s) {unexpected!r}, and the "
+                f"runs of line {line} are {sorted(expected)!r} in the lines table. Nothing "
+                "is scored."
             )
         for row in rows:
             intron = f"{row['contig']}:{row['intron_start']}-{row['intron_end']}"

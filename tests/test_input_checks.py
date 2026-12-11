@@ -334,6 +334,27 @@ def test_the_sample_and_the_revision_are_carried(tmp_path, monkeypatch):
     assert same.sample == "line_306"
     with pytest.raises(GenomeEvidenceError, match="given as 'line_307'.*made for 'line_306'"):
         write_genome_evidence([SQ, *genome], table, evidence, tmp_path, "other", sample="line_307")
+    # what the evidence stage said is kept beside what this stage says, and not merged
+    assert (summary.evidence_sample, summary.evidence_code_revision) == ("line_306", "abc123")
+    monkeypatch.setenv("RETRODETECTOR_REVISION", "def456")
+    later = write_genome_evidence([SQ, *genome], table, evidence, tmp_path, "later")
+    assert (later.code_revision, later.evidence_code_revision) == ("def456", "abc123")
+    # evidence that was made for no named sample, named at this stage only
+    write_junction_evidence(transcript, table, tmp_path, "unnamed")
+    unnamed = write_genome_evidence(
+        [SQ, *genome],
+        table,
+        tmp_path / "unnamed/unnamed.junction_evidence.tsv",
+        tmp_path,
+        "named_late",
+        sample="line_306",
+    )
+    assert (unnamed.sample, unnamed.evidence_sample) == ("line_306", "")
+    # and evidence without a summary says nothing of either
+    alone = tmp_path / "alone.junction_evidence.tsv"
+    alone.write_text(evidence.read_text())
+    nothing = write_genome_evidence([SQ, *genome], table, alone, tmp_path, "alone")
+    assert (nothing.evidence_sample, nothing.evidence_code_revision) == (None, None)
     # without the variable, the revision is that of the checkout that the tests run from
     monkeypatch.delenv("RETRODETECTOR_REVISION")
     from retrodetector.junction_evidence import code_revision

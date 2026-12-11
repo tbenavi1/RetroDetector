@@ -64,6 +64,7 @@ SETTINGS = {
     "junction_table_sha256": "ab" * 32,
     "evidence_table_check": "same_as_its_summary",
     "code_revision": "cd" * 20,
+    "evidence_code_revision": "cd" * 20,
 }
 
 
@@ -75,7 +76,10 @@ def summary_of(folder: Path, line: str, **changes) -> Path:
     whole = SETTINGS | {
         "introns_with_support_before": rows,
         "sample": line,
+        "evidence_sample": line,
         "intron_support_table_sha256": digest,
+        # the lines table of these tests gives every line the one run R
+        "reads_by_read_group": {"R": {"reads": 1}},
     }
     beside = path.with_name(f"{line}.genome_evidence.summary.json")
     beside.write_text(json.dumps(whole | changes))
@@ -369,8 +373,23 @@ def test_the_runs_must_be_made_as_the_rule_says_and_alike(tmp_path):
     summary_of(tmp_path, "714", retrodetector_version="0.3.0")
     assert refused(score(tmp_path), tmp_path, "not all run alike")
     # one revision of the code for all lines, and the one of the freeze record
-    summary_of(tmp_path, "714", code_revision="ef" * 20)
+    summary_of(tmp_path, "714", code_revision="ef" * 20, evidence_code_revision="ef" * 20)
     assert refused(score(tmp_path), tmp_path, "not all run alike")
+    # The review of pull request 46: the evidence stage by revision A and the genome
+    # stage by B, with B expected. And an evidence stage that does not say.
+    summary_of(tmp_path, "714", evidence_code_revision="ef" * 20)
+    done = score(tmp_path, "--revision", "cd" * 20)
+    assert refused(done, tmp_path, "Both stages of a scored run are of one revision")
+    assert "junction-evidence by 'efef" in done.stderr
+    for missing in (None, ""):
+        summary_of(tmp_path, "714", evidence_code_revision=missing)
+        assert refused(score(tmp_path), tmp_path, "Both stages of a scored run are of one")
+    # a run that does not say its revision is not scored, with or without an expected one
+    for line in LINES:
+        summary_of(tmp_path, line, code_revision="", evidence_code_revision="")
+    assert refused(score(tmp_path), tmp_path, "does not say which revision")
+    assert refused(score(tmp_path, "--revision", "cd" * 20), tmp_path, "does not say which")
+    all_usable(tmp_path)
     summary_of(tmp_path, "714")
     assert refused(score(tmp_path, "--revision", "ef" * 20), tmp_path, "and not efef")
     assert score(tmp_path, "--revision", "cd" * 20).returncode == 0
@@ -381,6 +400,18 @@ def test_the_runs_must_be_made_as_the_rule_says_and_alike(tmp_path):
     assert refused(score(tmp_path), tmp_path, "and not for line '714'")
     summary_of(tmp_path, "714", sample="")
     assert refused(score(tmp_path), tmp_path, "and not for line '714'")
+    # evidence that was made for no named sample, and named only at the genome stage
+    for missing in ("", None, "306"):
+        summary_of(tmp_path, "714", evidence_sample=missing)
+        done = score(tmp_path)
+        assert refused(done, tmp_path, "junction-evidence was run for the sample")
+    # a read group that is not a run of the line, and a run of the line with no read
+    summary_of(tmp_path, "714", reads_by_read_group={"R": {"reads": 3}, "other": {"reads": 1}})
+    assert refused(score(tmp_path), tmp_path, "read group(s) ['other']")
+    summary_of(tmp_path, "714", reads_by_read_group={})
+    assert score(tmp_path).returncode == 0
+    for found in tmp_path.glob("score.*"):
+        found.unlink()
     # a summary without what it says of its own line is one of an older version
     beside = summary_of(tmp_path, "714")
     older = json.loads(beside.read_text())
@@ -498,8 +529,10 @@ def test_it_reads_the_table_that_the_package_writes(tmp_path, monkeypatch):
     transcript, genome = [], []
     for number in range(12):
         name, on = f"r{number}", ("t1", 1) if number % 2 else ("t2", 51)
-        transcript.append(f"{name}\t0\t{on[0]}\t{on[1]}\t60\t100S200M100S\t*\t0\t0\t*\t*\n")
-        genome.append(f"{name}\t0\tother\t5001\t60\t400M\t*\t0\t0\t*\t*\n")
+        # every record with the read group of its run, which the lines table names
+        group = "\tRG:Z:R\n"
+        transcript.append(f"{name}\t0\t{on[0]}\t{on[1]}\t60\t100S200M100S\t*\t0\t0\t*\t*{group}")
+        genome.append(f"{name}\t0\tother\t5001\t60\t400M\t*\t0\t0\t*\t*{group}")
     out = tmp_path / "support"
     # the made-up lines beside it say that they were run with this revision
     monkeypatch.setenv("RETRODETECTOR_REVISION", SETTINGS["code_revision"])

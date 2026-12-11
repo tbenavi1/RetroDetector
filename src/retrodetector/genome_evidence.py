@@ -308,6 +308,13 @@ class GenomeEvidenceSummary:
     # of the code (``junction_evidence.code_revision``). Empty when not known.
     sample: str = ""
     code_revision: str = ""
+    # What the summary of the evidence stage says of the run that made the evidence:
+    # its sample and its revision, as written there. None when there is no such summary
+    # or it does not say. They are kept beside those of this stage, and not merged with
+    # them, so that evidence that was made for no named sample, or by another revision,
+    # stays visible as such.
+    evidence_sample: str | None = None
+    evidence_code_revision: str | None = None
     # SHA-256 of the three tables of this run as they were written
     rows_table_sha256: str = ""
     support_table_sha256: str = ""
@@ -924,7 +931,11 @@ def write_genome_evidence(
         summary.evidence_table_check = _same_evidence_table(
             Path(evidence_table), summary.evidence_table_sha256, len(evidence)
         )
-        made_for = _evidence_summary(Path(evidence_table))[1].get("sample") or ""
+        of_evidence = _evidence_summary(Path(evidence_table))[1]
+        for name in ("sample", "code_revision"):
+            said = of_evidence.get(name)
+            setattr(summary, f"evidence_{name}", said if isinstance(said, str) else None)
+        made_for = of_evidence.get("sample") or ""
         if sample and made_for and sample != made_for:
             raise GenomeEvidenceError(
                 f"the sample is given as {sample!r}, and the evidence of {evidence_table} "

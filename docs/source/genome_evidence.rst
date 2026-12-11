@@ -84,7 +84,16 @@ this command stops when it is given another name than the evidence was made
 for. ``code_revision`` in both summaries is the commit of the checkout that the
 package ran from, with ``+changes`` when tracked files differ from it, or the
 value of the environment variable ``RETRODETECTOR_REVISION`` when that is set.
-It is empty for an installed copy without its repository.
+It is empty for an installed copy without its repository. The variable is
+taken as it is, so whoever sets it must have checked the checkout or the build
+that it names.
+
+The summary of this command keeps what the summary of the evidence stage says
+of its own run beside its own values: ``evidence_sample`` and
+``evidence_code_revision``. They are not merged. Evidence that was made for no
+named sample, or by another revision of the code, can be used and stays
+visible as such. Both are ``null`` when there is no summary of the evidence
+stage.
 
 The question
 ------------

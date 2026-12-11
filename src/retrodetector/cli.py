@@ -290,6 +290,28 @@ def _build_parser() -> argparse.ArgumentParser:
             "of one to three bases, each counted once (default: 0, substitutions only)"
         ),
     )
+    simulate.add_argument(
+        "--paralog",
+        action="append",
+        default=[],
+        metavar="LABEL:IDENTITY",
+        help=(
+            "add a second gene to the reference with the exons of another gene at that "
+            "identity and introns of its own. LABEL is an event of the panel, whose parent "
+            "gene gets the paralog, or 'none' for a gene without an event, for example "
+            "nonref_hom_full:0.95. May be given more than once"
+        ),
+    )
+    simulate.add_argument(
+        "--paralog-intron-shift",
+        type=int,
+        default=0,
+        metavar="BASES",
+        help=(
+            "transcript bases by which every intron of a paralog lies after the place of "
+            "the intron in the gene it was made from (default: 0)"
+        ),
+    )
     return parser
 
 
@@ -381,6 +403,21 @@ def _run(args: argparse.Namespace) -> int:
             )
         return 0
     if args.command == "simulate":
+        paralogs = []
+        for item in args.paralog:
+            label, _, identity = item.rpartition(":")
+            try:
+                paralogs.append((label, float(identity)))
+            except ValueError:
+                label = ""
+            if not label:
+                print(
+                    f"retrodetector: error: --paralog {item}: give LABEL:IDENTITY, for "
+                    "example nonref_hom_full:0.95",
+                    file=sys.stderr,
+                )
+                return 2
+        paralogs = tuple(paralogs)
         scenario = Scenario(
             seed=args.seed,
             contigs=args.contigs,
@@ -393,6 +430,8 @@ def _run(args: argparse.Namespace) -> int:
             cdna_fraction=args.cdna_fraction,
             diverged_copies=tuple(args.diverged_copies),
             diverged_indels=args.diverged_indels,
+            paralogs=paralogs,
+            paralog_intron_shift=args.paralog_intron_shift,
         )
         try:
             simulation = write_simulation(scenario, args.outdir)

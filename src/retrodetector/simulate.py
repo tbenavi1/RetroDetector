@@ -85,6 +85,29 @@ class Scenario:
     # for 0.2). 0 gives substitutions only. The identity asked for then counts every
     # inserted or deleted base as a difference.
     diverged_indels: float = 0.0
+    # One paralog for each entry, (label, identity): a second gene in the reference and
+    # on both haplotypes, on a contig of its own (``chrP``), with the exons of another
+    # gene at that identity (substitutions only) and introns of the same lengths and
+    # other sequence. ``label`` is the label of an event of the panel, whose parent gene
+    # gets the paralog, or ``none`` for a gene that has no event. No gene gets two.
+    paralogs: tuple[tuple[str, float], ...] = ()
+    # Every intron of a paralog lies this many transcript bases after the place of the
+    # intron in the gene it was made from (before it, when negative).
+    paralog_intron_shift: int = 0
+
+
+@dataclass(frozen=True)
+class Paralog:
+    """A gene of the reference that was made from another gene. See ``Scenario.paralogs``."""
+
+    gene_id: str
+    transcript_id: str
+    of_gene_id: str
+    of_transcript_id: str
+    of_event: str  # the label that was asked for: an event of the panel, or "none"
+    identity_requested: float
+    identity: float  # exon bases that are equal, over all exon bases
+    intron_shift: int
 
 
 @dataclass(frozen=True)
@@ -193,6 +216,7 @@ class Simulation:
     # per haplotype and contig, in reference order: ("insert", position, bases added) and
     # ("delete", first base, last base)
     edits: dict[int, dict[str, tuple[tuple[str, int, int], ...]]] = field(default_factory=dict)
+    paralogs: tuple[Paralog, ...] = ()
 
     def spliced(self, transcript: Transcript) -> bytes:
         return transcript.spliced_sequence(self.reference[transcript.contig])
@@ -453,6 +477,106 @@ def _diverge(
     return bytes(changed), produced, (substitutions, inserted, deleted)
 
 
+PARALOG_CONTIG = "chrP"
+_PARALOG_SPACER = 3000
+_PARALOG_MIN_EXON = 30
+
+
+def _add_paralogs(
+    scenario: Scenario,
+    reference: dict[str, bytearray],
+    transcripts: list[Transcript],
+    parent_of: dict[str, int],
+    without_event: list[int],
+) -> tuple[Paralog, ...]:
+    """Add the paralogs of the scenario to the reference, on a contig of their own.
+
+    They draw from a random stream of their own and leave every other contig, and every
+    event, as they are without them.
+    """
+    if not scenario.paralogs:
+        return ()
+    rng = random.Random(f"{scenario.seed}/paralogs")
+    shift = scenario.paralog_intron_shift
+    contig = bytearray(rng.choices(b"ACGT", k=_PARALOG_SPACER))
+    used: set[int] = set()
+    paralogs = []
+    for number, (label, identity) in enumerate(scenario.paralogs, start=1):
+        if not isinstance(identity, (int, float)) or not 0.5 <= identity <= 1:
+            raise SimulationError("the identity of a paralog must be from 0.5 to 1")
+        if label == "none":
+            index = next(
+                (i for i in without_event if i not in used and len(transcripts[i].exons) >= 2),
+                None,
+            )
+            if index is None:
+                raise SimulationError("no gene without an event is left for a paralog")
+        elif label in parent_of:
+            index = parent_of[label]
+        else:
+            raise SimulationError(
+                f"a paralog was asked for the event {label!r}, which the panel does not "
+                f"have. Use one of {', '.join(sorted(parent_of))}, or 'none'."
+            )
+        if index in used:
+            raise SimulationError(f"the gene of {label!r} would get two paralogs")
+        used.add(index)
+        gene = transcripts[index]
+        source = bytes(reference[gene.contig])
+        exons = [source[start - 1 : end] for start, end in gene.exons]  # in genome order
+        changed, substitutions = _substitute(b"".join(exons), identity, rng)
+        # where the exons end in the row of exon bases, moved in the direction of the
+        # transcript
+        cuts, total = [], 0
+        for exon in exons[:-1]:
+            total += len(exon)
+            cuts.append(total + (shift if gene.strand == "+" else -shift))
+        edges = [0, *cuts, len(changed)]
+        if any(
+            after - before < _PARALOG_MIN_EXON
+            for before, after in zip(edges, edges[1:], strict=False)
+        ):
+            raise SimulationError(
+                f"paralog_intron_shift of {shift} leaves an exon of the paralog of "
+                f"{gene.gene_id} with fewer than {_PARALOG_MIN_EXON} bases"
+            )
+        first, last = (b"GT", b"AG") if gene.strand == "+" else (b"CT", b"AC")
+        placed = []
+        for piece, (before, after) in enumerate(zip(edges, edges[1:], strict=False)):
+            start = len(contig) + 1
+            contig += changed[before:after]
+            placed.append((start, len(contig)))
+            if piece < len(exons) - 1:
+                length = gene.exons[piece + 1][0] - gene.exons[piece][1] - 1
+                intron = bytearray(rng.choices(b"ACGT", k=length))
+                intron[:2], intron[-2:] = first, last
+                contig += intron
+        contig += bytes(rng.choices(b"ACGT", k=_PARALOG_SPACER))
+        transcript = Transcript(
+            transcript_id=f"txp{number:02d}",
+            gene_id=f"genep{number:02d}",
+            gene_name="",
+            contig=PARALOG_CONTIG,
+            strand=gene.strand,
+            exons=tuple(placed),
+        )
+        transcripts.append(transcript)
+        paralogs.append(
+            Paralog(
+                gene_id=transcript.gene_id,
+                transcript_id=transcript.transcript_id,
+                of_gene_id=gene.gene_id,
+                of_transcript_id=gene.transcript_id,
+                of_event=label,
+                identity_requested=float(identity),
+                identity=1 - substitutions / len(changed),
+                intron_shift=shift,
+            )
+        )
+    reference[PARALOG_CONTIG] = contig
+    return tuple(paralogs)
+
+
 def build_simulation(scenario: Scenario) -> Simulation:
     """Build the reference, the events of the panel, and the two sample haplotypes."""
     if not 0 <= scenario.diverged_indels <= 1:
@@ -640,6 +764,8 @@ def build_simulation(scenario: Scenario) -> Simulation:
             )
         )
 
+    # after the events, so that asking for paralogs leaves the events as they are
+    paralogs = _add_paralogs(scenario, reference, transcripts, parent_of, list(available))
     frozen = {name: bytes(sequence) for name, sequence in reference.items()}
     haplotypes: dict[int, dict[str, bytes]] = {1: {}, 2: {}}
     simple_edits: dict[int, dict[str, tuple]] = {1: {}, 2: {}}
@@ -693,7 +819,7 @@ def build_simulation(scenario: Scenario) -> Simulation:
         Event(**{**asdict_shallow(by_id[event_id]), "haplotype_intervals": spans})
         for event_id, spans in intervals.items()
     ]
-    return Simulation(scenario, frozen, transcripts, events, haplotypes, simple_edits)
+    return Simulation(scenario, frozen, transcripts, events, haplotypes, simple_edits, paralogs)
 
 
 def asdict_shallow(event: Event) -> dict:
@@ -1067,6 +1193,8 @@ def write_simulation(scenario: Scenario, outdir: Path) -> Simulation:
             "short_read_pairs": short_pairs,
             "events": event_rows(simulation),
         }
+        if simulation.paralogs:
+            manifest["paralogs"] = [asdict(paralog) for paralog in simulation.paralogs]
         (staging / "truth.json").write_text(json.dumps(manifest, indent=2) + "\n")
         columns = (
             "event_id",

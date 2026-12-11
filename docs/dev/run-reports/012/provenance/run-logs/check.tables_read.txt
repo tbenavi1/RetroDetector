@@ -1,0 +1,5 @@
+genome/cli.w10/cli.w10.genome_intron_support.tsv: OK
+genome/cli.w10/cli.w10.genome_support.tsv: OK
+compare/probe50.junctions.tsv: OK
+all/probe50.summary.json: OK
+genome/iso1/iso1.genome_evidence.summary.json: OK

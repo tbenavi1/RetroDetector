@@ -1,0 +1,221 @@
+host=g-c-1-4-13 job=41713765 threads=2 start=2026-12-11T15:07:13-07:00
++ [15:07:13] mkdir -p /scratch/rranallo-benavidez/retrodetector-work/run012/work
++ [15:07:13] cd /scratch/rranallo-benavidez/retrodetector-work/run012/work
++ [15:07:13] set -euo pipefail
++ [15:07:13] B=/scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/benchmarks
++ [15:07:13] REP6=/scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/006
++ [15:07:13] REP9=/scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/009
++ [15:07:13] mkdir -p long short
++ [15:07:13] mkdir -p logs
++ [15:07:13] STEPS='checks A B known_L C D known_S left'
++ [15:07:13] echo 'threads 2'
++ [15:07:13] echo 'STEPS=[checks A B known_L C D known_S left]'
++ [15:07:13] which python samtools
++ [15:07:13] python --version
++ [15:07:13] samtools --version
++ [15:07:13] head -2
++ [15:07:13] for step in $STEPS
++ [15:07:13] set +x
++ [15:07:13] step_checks
++ [15:07:13] awk -v path=results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam -v full=/scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam '$2 == path {print $1 "  " full}' /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/001/provenance/counts/merged_bams.sha256
++ [15:07:13] expect /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/006/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv
++ [15:07:13] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/006/left-on-cluster.tsv
++ [15:07:13] expect /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/009/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv
++ [15:07:13] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/009/left-on-cluster.tsv
++ [15:07:13] expect /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/011/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run011/work/all/probe50.rows.tsv
++ [15:07:13] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run011/work/all/probe50.rows.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/011/left-on-cluster.tsv
++ [15:07:13] for f in bam/transcripts.bam evidence/iso1/iso1.junction_evidence.tsv genome/iso1/iso1.genome_evidence.tsv
++ [15:07:13] expect /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/010/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam
++ [15:07:13] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/010/left-on-cluster.tsv
++ [15:07:13] for f in bam/transcripts.bam evidence/iso1/iso1.junction_evidence.tsv genome/iso1/iso1.genome_evidence.tsv
++ [15:07:13] expect /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/010/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv
++ [15:07:13] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/010/left-on-cluster.tsv
++ [15:07:13] for f in bam/transcripts.bam evidence/iso1/iso1.junction_evidence.tsv genome/iso1/iso1.genome_evidence.tsv
++ [15:07:13] expect /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/010/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv
++ [15:07:13] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/010/left-on-cluster.tsv
++ [15:07:13] for f in genome/iso1/iso1.genome_intron_support.tsv genome/iso1/iso1.genome_support.tsv
++ [15:07:13] awk -v path=genome/iso1/iso1.genome_intron_support.tsv -v full=/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_intron_support.tsv '$2 == path {print $1 "  " full}' /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/010/files.sha256
++ [15:07:13] for f in genome/iso1/iso1.genome_intron_support.tsv genome/iso1/iso1.genome_support.tsv
++ [15:07:13] awk -v path=genome/iso1/iso1.genome_support.tsv -v full=/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_support.tsv '$2 == path {print $1 "  " full}' /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/010/files.sha256
++ [15:07:13] cat logs/inputs.expected.sha256
+++ [15:07:13] wc -l
++ [15:07:13] '[' 9 -ne 9 ']'
++ [15:07:13] sha256sum -c logs/inputs.expected.sha256
++ [15:07:13] tee logs/check.inputs.txt
+++ [15:07:29] grep -c ': OK$' logs/check.inputs.txt
++ [15:07:29] '[' 9 -ne 9 ']'
+++ [15:07:29] wc -l
++ [15:07:29] '[' 9 -ne 9 ']'
++ [15:07:29] grep -c 84fcecf158153dbb962e0b316f95ffffe666a2a8fee4a0a8678c608bfeec5a9e logs/inputs.expected.sha256
++ [15:07:29] for f in $E $ROWS $PLACES
++ [15:07:29] tee logs/check.lines.tsv
+++ [15:07:29] stat -c %s /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv
+++ [15:07:30] wc -l
++ [15:07:30] printf '%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv 110496888 673273
++ [15:07:30] for f in $E $ROWS $PLACES
+++ [15:07:30] stat -c %s /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv
+++ [15:07:30] wc -l
++ [15:07:30] printf '%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv 142109840 673273
++ [15:07:30] for f in $E $ROWS $PLACES
+++ [15:07:30] stat -c %s /scratch/rranallo-benavidez/retrodetector-work/run011/work/all/probe50.rows.tsv
+++ [15:07:30] wc -l
++ [15:07:30] printf '%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run011/work/all/probe50.rows.tsv 159393199 673273
+++ [15:07:30] cut -f3 logs/check.lines.tsv
+++ [15:07:30] sort -u
++ [15:07:30] '[' 673273 '!=' 673273 ']'
+++ [15:07:30] stat -c %s /scratch/rranallo-benavidez/retrodetector-work/run011/work/all/probe50.rows.tsv
++ [15:07:30] '[' 159393199 -ne 159393199 ']'
++ [15:07:30] for n in 006 009 010 011
++ [15:07:30] cd /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/006
++ [15:07:30] sha256sum -c files.sha256
+++ [15:07:30] wc -l
++ [15:07:30] listed=128
+++ [15:07:30] grep -c ': OK$' logs/check.report006.txt
++ [15:07:30] held=128
++ [15:07:30] tee -a logs/check.reports.txt
++ [15:07:30] echo 'report 006: 128 files listed, 128 hold'
++ [15:07:30] '[' 128 -ne 128 ']'
++ [15:07:30] for n in 006 009 010 011
++ [15:07:30] cd /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/009
++ [15:07:30] sha256sum -c files.sha256
+++ [15:07:30] wc -l
++ [15:07:30] listed=121
+++ [15:07:30] grep -c ': OK$' logs/check.report009.txt
++ [15:07:30] held=121
++ [15:07:30] echo 'report 009: 121 files listed, 121 hold'
++ [15:07:30] tee -a logs/check.reports.txt
++ [15:07:30] '[' 121 -ne 121 ']'
++ [15:07:30] for n in 006 009 010 011
++ [15:07:30] cd /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/010
++ [15:07:30] sha256sum -c files.sha256
+++ [15:07:30] wc -l
++ [15:07:30] listed=113
+++ [15:07:30] grep -c ': OK$' logs/check.report010.txt
++ [15:07:30] held=113
++ [15:07:30] tee -a logs/check.reports.txt
++ [15:07:30] echo 'report 010: 113 files listed, 113 hold'
++ [15:07:30] '[' 113 -ne 113 ']'
++ [15:07:30] for n in 006 009 010 011
++ [15:07:30] cd /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/011
++ [15:07:30] sha256sum -c files.sha256
+++ [15:07:31] wc -l
++ [15:07:31] listed=75
+++ [15:07:31] grep -c ': OK$' logs/check.report011.txt
++ [15:07:31] held=75
++ [15:07:31] tee -a logs/check.reports.txt
++ [15:07:31] echo 'report 011: 75 files listed, 75 hold'
++ [15:07:31] '[' 75 -ne 75 ']'
++ [15:07:31] tee logs/check.tables_read.txt
++ [15:07:31] grep -h 'genome/cli.w10/cli.w10.genome_intron_support.tsv\|genome/cli.w10/cli.w10.genome_support.tsv' logs/check.report009.txt
++ [15:07:31] tee -a logs/check.tables_read.txt
++ [15:07:31] grep -h compare/probe50.junctions.tsv logs/check.report006.txt
++ [15:07:31] grep -h all/probe50.summary.json logs/check.report011.txt
++ [15:07:31] tee -a logs/check.tables_read.txt
++ [15:07:31] tee -a logs/check.tables_read.txt
++ [15:07:31] grep -h genome/iso1/iso1.genome_evidence.summary.json logs/check.report010.txt
+++ [15:07:31] grep -c ': OK$' logs/check.tables_read.txt
++ [15:07:31] '[' 5 -ne 5 ']'
++ [15:07:31] ls -l /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv /scratch/rranallo-benavidez/retrodetector-work/run011/work/all/probe50.rows.tsv /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_intron_support.tsv /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_support.tsv
++ [15:07:31] set +x
++ [15:07:31] for step in $STEPS
++ [15:07:31] set +x
++ [15:07:31] step_A
++ [15:07:31] code=0
++ [15:07:31] /usr/bin/time -v -o logs/A.samtools_view.time samtools view /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
++ [15:07:31] /usr/bin/time -v -o logs/A.records.time python /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py records --evidence /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv --out long/records.tsv
++ [15:08:17] said 0 logs/A.records.txt
++ [15:08:17] local code=0 file=logs/A.records.txt
++ [15:08:17] cat logs/A.records.txt
+673272 rows of /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv
++ [15:08:17] '[' 0 -ne 0 ']'
++ [15:08:17] wc -l
++ [15:08:17] tee logs/A.lines.txt
++ [15:08:18] set +x
++ [15:08:18] for step in $STEPS
++ [15:08:18] set +x
++ [15:08:18] step_B
++ [15:08:18] code=0
++ [15:08:18] /usr/bin/time -v -o logs/B.compare.time python /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py compare --records long/records.tsv --rows /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv --introns /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/009/genome/cli.w10/cli.w10.genome_intron_support.tsv --junction-support /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/009/genome/cli.w10/cli.w10.genome_support.tsv --classes /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/006/compare/probe50.junctions.tsv --class-columns majority_in_run_003 still_called --row-classes /scratch/rranallo-benavidez/retrodetector-work/run011/work/all/probe50.rows.tsv --row-class-columns pattern --out long/aligned
++ [15:08:38] said 0 logs/B.compare.txt
++ [15:08:38] local code=0 file=logs/B.compare.txt
++ [15:08:38] cat logs/B.compare.txt
+as_now: 0 of 673272 rows rejected, 0 of 62217 molecules at an intron lost, 351 of 351 introns still called
+aligned_1: 235448 of 673272 rows rejected, 3594 of 62217 molecules at an intron lost, 330 of 351 introns still called
+aligned_5: 387306 of 673272 rows rejected, 6972 of 62217 molecules at an intron lost, 317 of 351 introns still called
+aligned_10: 496404 of 673272 rows rejected, 20578 of 62217 molecules at an intron lost, 253 of 351 introns still called
+not_crossed: 265371 of 673272 rows rejected, 4404 of 62217 molecules at an intron lost, 329 of 351 introns still called
+boundary_aligned: 298074 of 673272 rows rejected, 7885 of 62217 molecules at an intron lost, 317 of 351 introns still called
+junction_held: 320600 of 673272 rows rejected, 9434 of 62217 molecules at an intron lost, 307 of 351 introns still called
+aligned_1_and_not_crossed: 276268 of 673272 rows rejected, 5102 of 62217 molecules at an intron lost, 326 of 351 introns still called
+aligned_5_and_not_crossed: 417516 of 673272 rows rejected, 7666 of 62217 molecules at an intron lost, 316 of 351 introns still called
+aligned_5_and_boundary_aligned: 430070 of 673272 rows rejected, 10073 of 62217 molecules at an intron lost, 308 of 351 introns still called
+aligned_5_and_junction_held: 452490 of 673272 rows rejected, 11584 of 62217 molecules at an intron lost, 299 of 351 introns still called
++ [15:08:38] '[' 0 -ne 0 ']'
++ [15:08:38] set +x
++ [15:08:38] for step in $STEPS
++ [15:08:38] set +x
++ [15:08:38] step_known_L
++ [15:08:38] code=0
++ [15:08:38] python /scratch/rranallo-benavidez/retrodetector-work/run012/hpc/scripts/known_beforehand.py long long/aligned /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/011/all/probe50.summary.json logs/B.known_beforehand.tsv
++ [15:08:38] cat logs/B.known_beforehand.tsv
++ [15:08:38] said 0 logs/B.known_beforehand.txt
++ [15:08:38] local code=0 file=logs/B.known_beforehand.txt
++ [15:08:38] cat logs/B.known_beforehand.txt
+21 of 21 checks hold
++ [15:08:38] '[' 0 -ne 0 ']'
++ [15:08:38] set +x
++ [15:08:39] for step in $STEPS
++ [15:08:39] set +x
++ [15:08:39] step_C
++ [15:08:39] code=0
++ [15:08:39] /usr/bin/time -v -o logs/C.records.time python /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py records --evidence /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv --out short/records.tsv
++ [15:08:39] /usr/bin/time -v -o logs/C.samtools_view.time samtools view /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam
++ [15:11:50] said 0 logs/C.records.txt
++ [15:11:50] local code=0 file=logs/C.records.txt
++ [15:11:50] cat logs/C.records.txt
+100269 rows of /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv
++ [15:11:50] '[' 0 -ne 0 ']'
++ [15:11:50] wc -l
++ [15:11:50] tee logs/C.lines.txt
++ [15:11:50] set +x
++ [15:11:50] for step in $STEPS
++ [15:11:50] set +x
++ [15:11:50] step_D
++ [15:11:50] code=0
++ [15:11:50] /usr/bin/time -v -o logs/D.compare.time python /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py compare --records short/records.tsv --rows /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv --introns /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_intron_support.tsv --junction-support /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_support.tsv --out short/aligned
++ [15:11:53] said 0 logs/D.compare.txt
++ [15:11:53] local code=0 file=logs/D.compare.txt
++ [15:11:53] cat logs/D.compare.txt
+as_now: 0 of 100269 rows rejected, 0 of 54425 molecules at an intron lost, 184 of 184 introns still called
+aligned_1: 2072 of 100269 rows rejected, 1495 of 54425 molecules at an intron lost, 183 of 184 introns still called
+aligned_5: 4225 of 100269 rows rejected, 3061 of 54425 molecules at an intron lost, 177 of 184 introns still called
+aligned_10: 11448 of 100269 rows rejected, 7143 of 54425 molecules at an intron lost, 168 of 184 introns still called
+not_crossed: 3705 of 100269 rows rejected, 2502 of 54425 molecules at an intron lost, 182 of 184 introns still called
+boundary_aligned: 5674 of 100269 rows rejected, 3443 of 54425 molecules at an intron lost, 178 of 184 introns still called
+junction_held: 7276 of 100269 rows rejected, 4298 of 54425 molecules at an intron lost, 173 of 184 introns still called
+aligned_1_and_not_crossed: 3987 of 100269 rows rejected, 2674 of 54425 molecules at an intron lost, 182 of 184 introns still called
+aligned_5_and_not_crossed: 6060 of 100269 rows rejected, 4305 of 54425 molecules at an intron lost, 176 of 184 introns still called
+aligned_5_and_boundary_aligned: 7020 of 100269 rows rejected, 4569 of 54425 molecules at an intron lost, 173 of 184 introns still called
+aligned_5_and_junction_held: 8622 of 100269 rows rejected, 5424 of 54425 molecules at an intron lost, 168 of 184 introns still called
++ [15:11:53] '[' 0 -ne 0 ']'
++ [15:11:53] set +x
++ [15:11:53] for step in $STEPS
++ [15:11:53] set +x
++ [15:11:53] step_known_S
++ [15:11:53] code=0
++ [15:11:53] python /scratch/rranallo-benavidez/retrodetector-work/run012/hpc/scripts/known_beforehand.py short short/aligned /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/run-reports/010/genome/iso1/iso1.genome_evidence.summary.json logs/D.known_beforehand.tsv
++ [15:11:53] cat logs/D.known_beforehand.tsv
++ [15:11:53] said 0 logs/D.known_beforehand.txt
++ [15:11:53] local code=0 file=logs/D.known_beforehand.txt
++ [15:11:53] cat logs/D.known_beforehand.txt
+5 of 5 checks hold
++ [15:11:53] '[' 0 -ne 0 ']'
++ [15:11:53] set +x
++ [15:11:53] for step in $STEPS
++ [15:11:53] set +x
++ [15:11:53] step_left
++ [15:11:53] set +x
++ [15:11:56] set +x
++ [15:11:57] cd /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector
++ [15:11:57] git status --porcelain
++ [15:11:59] set +x

@@ -1,0 +1,6 @@
+step 0: 296 seconds
+step A: 3 seconds
+step B: 255 seconds
+step C: 6 seconds
+step D: 466 seconds
+step E: 2 seconds

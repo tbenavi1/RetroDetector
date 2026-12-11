@@ -1,0 +1,30 @@
+STEPS=[F G H]
+1f9c15d0c8b6b35e725548363ecdcc54e1f3efa7280795283590db17de769e6c  /scratch/rranallo-benavidez/retrodetector-work/run007/hpc/report/freeze-record.md
+-rw-r--r-- 1 rranallo-benavidez domain users 9489 2026-12-10 17:01:15.565549030 -0700 /scratch/rranallo-benavidez/retrodetector-work/run007/hpc/report/freeze-record.md
+/scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/truth-sets/bai_panel_match.py: OK
+/scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/truth-sets/bai-panel-matching.md: OK
+/scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/truth-sets/bai-panel-curation/SHA256SUMS: OK
+rows/k11_w3.ref.junctions.tsv: OK
+rows/k13_w5.ref.junctions.tsv: OK
+rows/k11_w3.ref.per_junction.tsv: OK
+rows/k13_w5.ref.per_junction.tsv: OK
+places/k11_w3.ref.places.tsv: OK
+places/k13_w5.ref.places.tsv: OK
+alleles/k11_w3/ref.at_iso1.alleles.tsv: OK
+alleles/k11_w3/ref.at_a4.alleles.tsv: OK
+alleles/k11_w3/ref.at_a4old.alleles.tsv: OK
+alleles/k13_w5/ref.at_iso1.alleles.tsv: OK
+alleles/k13_w5/ref.at_a4.alleles.tsv: OK
+alleles/k13_w5/ref.at_a4old.alleles.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run003/work/replay/ont_run001/ont_run001.junction_support.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/run-reports/001/result-files/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv: OK
+===== step F starts 2026-12-10T17:01:54-07:00 =====
+step F: 6 seconds
+===== step G starts 2026-12-10T17:02:00-07:00 =====
+step G: 0 seconds
+===== step H starts 2026-12-10T17:02:01-07:00 =====
+step H: 0 seconds
+2026-12-10T17:02:01-07:00
+PANEL_DONE steps: F G H

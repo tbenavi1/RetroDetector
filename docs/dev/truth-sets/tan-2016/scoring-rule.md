@@ -1,0 +1,105 @@
+# How the retrocopies of Tan et al. 2016 are scored
+
+**Status: version 0, proposed by Claude on 10 December 2026, revised the same day after its first review. Not frozen.**
+
+Rhyker decided on 10 December 2026, after the review agent's recommendation, that these data are the held-out test for short reads:
+
+1. The nine lines are scored in one run, with the rule frozen beforehand. The pool of 250-base pairs is a separate and later question.
+2. Ten distinct molecules stays the primary cutoff. A secondary table at five and at two is fixed beforehand.
+3. The scoring rule and the list of runs are written and reviewed before anyone looks at a result.
+
+This document is that rule. The events, the runs, and the junctions are in the tables beside it (`README.md`).
+
+## The order of things
+
+1. **Now:** this rule and the tables are reviewed. They can still change.
+2. **A preflight on the cluster** downloads the runs, checks them against the archive's checksums, and measures the lengths of the mates and the depth of each line. It maps nothing to the transcripts and runs no step of RetroDetector on these reads.
+3. **The detector counts for an intron**, as this rule does, and the scoring script exists and is reviewed (see "Open before the freeze").
+4. **The freeze record** is written, with the commit of the code, the checksums of this folder, and the settings below. From then on nothing of the rule changes.
+5. **One run** on all nine lines, scored once by a fixed script.
+
+**Until the freeze record exists, nobody runs RetroDetector, or any mapping to spliced transcripts, on a read of these nine lines.** That includes a pilot on one line. A change of this rule before the freeze may rest on simulations, on the fly sample of runs 001 to 007, and on the panel of Bai et al. It may not rest on these lines.
+
+## Three things that are kept apart
+
+- **An event** is a retrocopy and the one line in which PCR confirmed it. There are ten (`events.tsv`), and all ten stay in the denominator.
+- **A candidate intron** of an event is an annotated intron between the two primers of its assay, in a transcript of the parent gene (`candidate_introns` in `assay_events.tsv`). Table S4 gives expected sizes of bands and no sequence, so a candidate is where the assay can speak, and not yet what it established.
+- **An eligible intron** is a candidate that may decide the primary result (`eligible_introns`, with `eligibility` and its reason). An event is eligible when a transcript of the parent gene gives the product that Table S4 gives for the retrocopy, within two bases, and all transcripts that do so have the same introns between the primers. Then the annotation and the table agree on what the copy holds there.
+
+By this, eight events are eligible, with nine introns. Two are not:
+
+- **T01, CG17604 in line 303.** The annotated transcript gives a product of 425 bases, and Table S4 gives 272 for the retrocopy. The parental product agrees (545). So the copy differs from the annotated transcript between the primers, and neither of its two candidate junctions is established. It is `not_assessable` in the primary result until sequence of the copy across an exact junction is found, with its source and its line written down. The published assemblies of the paper are the place to look, and nobody has yet.
+- **T10, the chimera of CG4799 and CG11924 in line 427.** Its primers lie in two genes, so the assay shows the fusion and no junction of either gene. It is `not_assessable` in the primary result. Its two genes appear in the weaker table. Evidence in one of the genes cannot establish the fusion, which would need the breakpoint.
+
+## Which reads
+
+- **Used:** the paired Illumina runs of `runs.tsv` that say `yes`, all runs of a line together.
+- **SRR018591 of line 380** is used if the preflight shows all of the following, and is left out otherwise. The files have the archive's checksums. There are two files of mates with the same number of records. The names of the records agree in order, after a `/1` or `/2` at their end is taken off. Every mate of the first file has one length and every mate of the second file has one length, and these are the lengths of `expected_mate_lengths` in `runs.tsv`, 75 and 73. Table S1 of the paper lists the run as single reads of 148 bases. The archives list it as paired, with both mates for all 10,046,350 spots and 148 bases a spot (read, from the ENA table and from NCBI's run information). The review agent reports from NCBI's run record that the first mate has 75 bases and the second 73. The decision is written into the freeze record with what was measured.
+- **Not used:** the 454 runs, the single reads of 36 bases of DPGP, the mate-pair library of line 437, and the pool of six lines. Each is another question.
+- Every run is its own read group, so that a molecule is a line, a read group, and a read name, and the two mates of a pair are one molecule.
+
+## Reference, annotation, and mapping
+
+- Release 6 with its NCBI annotation, as run 005 prepared it. The checksums of the junction table and of the spliced transcripts are in `README.md`.
+- The pairs are mapped as the workflow maps short reads: `bwa mem` to the spliced transcripts with the workflow's options, and to the genome with the defaults. The versions and the exact commands are those of the freeze record.
+- **Evidence comes from the records that the aligner writes.** A place that `bwa` gives for a read only in an `XA` tag is no evidence, for the package and for this rule. So the result depends on which places the aligner writes as records, and that policy is frozen with the mapping command. It is not changed after the run to credit other places.
+- `retrodetector junction-evidence` with its defaults (10 bases on each side of a junction, at most 10 inserted bases there).
+- `retrodetector genome-evidence` with `--probe 10`. The probe was chosen without these data: on simulated pairs of 150, 76, and 45 bases the stage left out no pair of a copy at a probe of 5, 10, 20, or 50, and at a probe of 0 it left out 32%, 28%, and 14% of them (`docs/dev/benchmarks/short_read_genome_evidence/`). Ten is twice the smallest distance that lost nothing, and a mate of 45 bases still has room for it. The simulation had no pair of an intact gene that passed the junction stage, so it does not show how well this probe removes such pairs, and these ten positives cannot show it either. That is why the count before the stage is reported beside the count after it.
+
+## The count
+
+A junction of the detector belongs to an intron of an event when it is a junction of a transcript of the event's parent gene and its intron has the same contig, first base, and last base on Release 6.
+
+**One molecule has one category at one intron.** For a line, a parent gene, an intron, a read group, and a read name, all rows of the evidence are taken together: both mates, and every transcript of the parent gene that has the intron. The category of the molecule is the first of its rows' categories in the order of the package: `elsewhere`, `parent_without_intron`, `unclear`, `not_aligned`, `parent_with_intron`. So a molecule that is `elsewhere` in one row and `parent_with_intron` in another counts, as it does in the package for one transcript. A molecule is left out only when every one of its rows at the intron is `parent_with_intron`.
+
+Three counts are reported for every candidate intron:
+
+- `before`: the molecules of `junction-evidence`.
+- `supporting`: of those, the molecules whose category is not `parent_with_intron`. **This is the count of the primary result.** It is the detector as proposed, with direct molecules only.
+- `resolved`: of those, the molecules in `elsewhere` or `parent_without_intron`. The simulation says that few short pairs are resolved, so this count is reported and decides nothing.
+
+## The result of an event
+
+At a cutoff C, an event is
+
+- `not_assessable`: it has no eligible intron, or its line has no usable run.
+- `found`: one of its eligible introns has C or more supporting molecules.
+- `below_the_cutoff`: the most that an eligible intron has is between 1 and C - 1.
+- `zero`: no eligible intron has a supporting molecule.
+
+Low depth is no reason for `not_assessable`. It is reported beside the result.
+
+**Primary result:** C = 10. The number of events that are `found`, out of ten, and out of those that are assessable, which is eight if every line has a usable run. Both denominators are reported. The result of every event is listed with the three counts of each of its candidate introns, eligible or not, and with the depth and the lengths of the mates of its line.
+
+**Secondary table, fixed here:** the same at C = 5 and at C = 2.
+
+**A weaker table, reported apart and never added to the above:** for each parent gene, the most supporting molecules at any junction of the gene, and whether that reaches 10, 5, or 2. A junction outside the assay is weak evidence for this copy, since a copy can be partial and the same gene can have copies in other places. For T10 the two genes are listed apart. The candidate introns of T01 appear here and in the listing above, and not in the primary result.
+
+## What the result can and cannot say
+
+- It is the recovery of published positives that PCR supports: so many of ten, with the result of each.
+- The labels come from candidates that were found in sequencing data of the same lines, so the ten are not a sample of all retrocopies.
+- A line and gene that are not in the list are not known to lack a copy. Nothing here gives specificity, and nothing is scored for a pair that is not listed.
+- With the paired reads that are certain, six of the nine lines have about 16x to 19x. With SRR018591, line 380 has 27.1x, and five lines are in that band. A result at the cutoff of ten measures the depth as much as the detector, which is why the counts below it are published.
+- An insertion site is not scored. The sites of Table S6 are another question, and one of its coordinates is not usable as printed (`3L:230088887`).
+
+## Open before the freeze
+
+Each of these is settled before the freeze, without these lines.
+
+1. **The detector counts for an intron.** The package counts the molecules of each transcript apart. This rule counts for the intron, across the transcripts of the parent gene. If the result is to be called the detector's own, the package has to count the same way, with the same identity of a molecule and the same order of categories, and the scoring script should use that code. The review agent asks for this before the freeze. Until it exists, a score by this rule is a benchmark's count and not the detector's call.
+2. **Transcripts that share an intron, and competing paralogs, off these lines.** The simulation has no gene with several transcripts and no close paralog. Both are to be simulated before the freeze, so that the mapping and the policy on other places of a read are chosen on data that are not these.
+3. **Pairs that span a junction by no mate.** The package does not count them. The review agent advised to report them apart: the cutoff of ten stays a cutoff of direct molecules, and such pairs add nothing to it. If the detector reports them at the freeze, this rule gets a column for them. Their absence alone need not delay a run that is said to be of direct support only. Whether the first publication needs them is Rhyker's decision.
+4. **T01.** Somebody looks for sequence of the copy across an exact junction, in the published assemblies. Until then it is not assessable.
+5. **The scoring script and the specification of the scored run** are not written yet. The preflight is run specification 008 (`docs/dev/run-specs/008-preflight-of-the-tan-2016-reads.md`), which comes in the pull request after this one.
+
+## What the first review changed (10 December 2026)
+
+`Claude outputs/RetroDetector PR31 second review and PR33 review 2026-12-10.md`.
+
+- SRR018591 is accepted with mates of 75 and 73 bases if the preflight confirms them. The first version asked for one length in both files, which would have turned down the run as the archives describe it.
+- Candidate introns and eligible introns are two things. T01 is not eligible, and eight events are.
+- One molecule has one category at an intron, by the order of the package.
+- A place that is only in an `XA` tag is no evidence, and that policy is frozen with the mapping.
+- The primary count stays the supporting molecules after `genome-evidence` at a probe of 10, on the review agent's advice, with the three counts side by side.
+- The losses at a probe of 0 are given as measured.

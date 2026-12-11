@@ -239,9 +239,20 @@ What it does not do
   (``docs/dev/benchmarks/parent_reads`` in the repository). A run on a whole
   real sample is planned.
 * **Short reads.** A read needs ``--probe`` bases on both sides of the
-  junction. A shorter read is ``not_aligned`` and counts. With paired short
-  reads the command changes little unless ``--probe`` is made smaller, and no
-  smaller value has been tested.
+  junction, so the default of 50 needs a read of 102 bases. A shorter read is
+  ``not_aligned`` and counts. What is known for paired short reads comes from
+  one simulation (``docs/dev/benchmarks/short_read_genome_evidence`` in the
+  repository), and it covers one side of the question. On simulated pairs of
+  150, 76, and 45 bases the command left out no pair of a copy at a probe of
+  5, 10, 20, or 50. At a probe of 0 it wrongly left out 32%, 28%, and 14% of
+  the pairs of copies that the reference lacks. No pair of an intact gene
+  passed ``junction-evidence`` in that simulation, so it does not show how
+  well a probe of 5 to 20 bases removes pairs of a gene. Few short pairs of a
+  copy that the reference lacks are resolved, since a mate mostly aligns to
+  one exon of the gene and is clipped at the junction: with ten resolved
+  molecules asked for, 39, 1, and 0 of 74 such junctions were called at the
+  three read lengths. Report resolved support as a count of its own. Real
+  short reads have not been tried.
 * **Secondary genome records are not used.**
 * **It reads the operations of a record and not its sequence.** A base that is
   aligned to the intron counts as a base of the intron, also when it does not

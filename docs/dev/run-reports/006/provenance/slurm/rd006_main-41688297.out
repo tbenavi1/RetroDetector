@@ -1,0 +1,68 @@
+STEPS=[checks A B C D E F G]
+/scratch/rranallo-benavidez/retrodetector-work/run006/tools/bin/samtools
+/scratch/rranallo-benavidez/retrodetector-work/run006/env/bin/retrodetector
+/scratch/rranallo-benavidez/retrodetector-work/run006/env/bin/python
+samtools 1.16.1
+Using htslib 1.21
+retrodetector 0.2.0.dev0
+Python 3.12.16
+===== step checks starts 2026-12-10T16:07:28-07:00 =====
+results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam: OK
+results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam.bai: OK
+results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam: OK
+legacy.junctions.tsv: OK
+replay/ont_run001/ont_run001.junction_evidence.tsv: OK
+introns/ont_run001.junctions.tsv: OK
+reach/ont_run001.junctions.tsv: OK
+step checks: 98 seconds
+===== step A starts 2026-12-10T16:09:06-07:00 =====
+the evidence table is that of run 003 in its first 23 columns
+columns: 27
+last four columns: ['left_exon_length', 'right_exon_length', 'read_base_before', 'read_base_after']
+rows: 673272
+rows with an empty read_base_before: 0
+rows with an empty read_base_after: 0
+rows with either empty: 0
+read groups: 1 {'': 673272}
+step A: 366 seconds
+===== step B starts 2026-12-10T16:15:12-07:00 =====
+@PG	ID:minimap2	PN:minimap2	VN:2.24-r1122	CL:minimap2 -x map-hifi -t 31 -a results/Genome/ncbi_dmel/ncbi_dmel.genome.pacbio_hifi.mmi Downloads/SRR10238607.fastq.gz
+@PG	ID:samtools	PN:samtools	PP:minimap2	VN:1.16.1	CL:samtools view -F 4 -@ 32 -b -o results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.bam results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.sam
+@PG	ID:samtools.1	PN:samtools	PP:samtools	VN:1.16.1	CL:samtools sort -@ 32 -o results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.sorted.bam results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.bam
+@PG	ID:samtools.2	PN:samtools	PP:samtools.1	VN:1.16.1	CL:samtools merge -@ 32 -o results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam results/BAMS/ncbi_dmel/A4xISO1_F1/genome/pacbio_hifi/ncbi_dmel.A4xISO1_F1.genome.pacbio_hifi.1.sorted.bam
+@PG	ID:samtools.3	PN:samtools	PP:samtools.2	VN:1.16.1	CL:samtools view -H /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/genome/long/ncbi_dmel.A4xISO1_F1.genome.long.sorted.bam
+ 673272 
+names: 60986
+records: 83467
+names with a record: 60985
+secondary (flag 256): 13824
+supplementary (flag 2048): 8658
+unmapped (flag 4): 0
+supplementary with hard clips only: 8658
+supplementary with soft clips only: 0
+supplementary with both: 0
+supplementary with neither: 0
+primary records: 60985
+primary records with a hard clip: 0
+secondary records with a hard clip: 0
+secondary records without a sequence: 13824
+step B: 119 seconds
+===== step C starts 2026-12-10T16:17:11-07:00 =====
+probe 50: junctions_meeting_min_support_before 1501, junctions_with_support_before 3196, as in run 003
+   genome_records_of_another_length: 0
+probe 25: junctions_meeting_min_support_before 1501, junctions_with_support_before 3196, as in run 003
+   genome_records_of_another_length: 0
+probe 100: junctions_meeting_min_support_before 1501, junctions_with_support_before 3196, as in run 003
+   genome_records_of_another_length: 0
+step C: 170 seconds
+===== step D starts 2026-12-10T16:20:02-07:00 =====
+step D: 1 seconds
+===== step E starts 2026-12-10T16:20:03-07:00 =====
+step E: 67 seconds
+===== step F starts 2026-12-10T16:21:10-07:00 =====
+step F: 4 seconds
+===== step G starts 2026-12-10T16:21:14-07:00 =====
+the reach table equals the committed one
+step G: 8 seconds
+2026-12-10T16:21:24-07:00
+MAIN_DONE steps: checks A B C D E F G

@@ -1,0 +1,783 @@
+# made by docs/dev/benchmarks/short_read_genome_evidence.py --seeds 11 12 13 14 15 --read-lengths 150 76 --probes 50 20 10 5 0
+# bwa Version: 0.7.17-r1188. samtools 1.16.1. Using htslib 1.16.
+read_length	seed	group	rule	junctions	junctions_with_10_spanning	junctions_called	spanning	spanning_counted	spanning_by_no_mate_counted	not_spanning_counted	called_with_fewer_than_10_spanning_pairs
+150	11	absent_no_reference_copy	junction_evidence	10	10	10	203	203	0	0	0
+150	11	absent_no_reference_copy	genome_evidence, probe 50	10	10	10	203	203	0	0	0
+150	11	absent_no_reference_copy	genome_evidence, probe 50, resolved	10	10	2	203	71	0	0	0
+150	11	absent_no_reference_copy	genome_evidence, probe 20	10	10	10	203	203	0	0	0
+150	11	absent_no_reference_copy	genome_evidence, probe 20, resolved	10	10	7	203	137	0	0	0
+150	11	absent_no_reference_copy	genome_evidence, probe 10	10	10	10	203	203	0	0	0
+150	11	absent_no_reference_copy	genome_evidence, probe 10, resolved	10	10	7	203	137	0	0	0
+150	11	absent_no_reference_copy	genome_evidence, probe 5	10	10	10	203	203	0	0	0
+150	11	absent_no_reference_copy	genome_evidence, probe 5, resolved	10	10	7	203	137	0	0	0
+150	11	absent_no_reference_copy	genome_evidence, probe 0	10	10	6	203	127	0	0	0
+150	11	absent_no_reference_copy	genome_evidence, probe 0, resolved	10	10	4	203	77	0	0	0
+150	11	absent_no_reference_copy	legacy, parent filter	10	10	0	203	0	0	0	0
+150	11	absent_no_reference_copy	legacy, no parent filter	10	10	10	203	203	58	1	0
+150	11	in_reference	junction_evidence	11	11	11	258	258	0	0	0
+150	11	in_reference	genome_evidence, probe 50	11	11	11	258	258	0	0	0
+150	11	in_reference	genome_evidence, probe 50, resolved	11	11	4	258	94	0	0	0
+150	11	in_reference	genome_evidence, probe 20	11	11	11	258	258	0	0	0
+150	11	in_reference	genome_evidence, probe 20, resolved	11	11	11	258	206	0	0	0
+150	11	in_reference	genome_evidence, probe 10	11	11	11	258	258	0	0	0
+150	11	in_reference	genome_evidence, probe 10, resolved	11	11	11	258	256	0	0	0
+150	11	in_reference	genome_evidence, probe 5	11	11	11	258	258	0	0	0
+150	11	in_reference	genome_evidence, probe 5, resolved	11	11	11	258	258	0	0	0
+150	11	in_reference	genome_evidence, probe 0	11	11	11	258	258	0	0	0
+150	11	in_reference	genome_evidence, probe 0, resolved	11	11	11	258	258	0	0	0
+150	11	in_reference	legacy, parent filter	11	11	11	258	258	64	0	0
+150	11	in_reference	legacy, no parent filter	11	11	11	258	258	64	18	0
+150	11	shared_parent	junction_evidence	1	1	1	47	47	0	0	0
+150	11	shared_parent	genome_evidence, probe 50	1	1	1	47	47	0	0	0
+150	11	shared_parent	genome_evidence, probe 50, resolved	1	1	1	47	17	0	0	0
+150	11	shared_parent	genome_evidence, probe 20	1	1	1	47	47	0	0	0
+150	11	shared_parent	genome_evidence, probe 20, resolved	1	1	1	47	42	0	0	0
+150	11	shared_parent	genome_evidence, probe 10	1	1	1	47	47	0	0	0
+150	11	shared_parent	genome_evidence, probe 10, resolved	1	1	1	47	46	0	0	0
+150	11	shared_parent	genome_evidence, probe 5	1	1	1	47	47	0	0	0
+150	11	shared_parent	genome_evidence, probe 5, resolved	1	1	1	47	47	0	0	0
+150	11	shared_parent	genome_evidence, probe 0	1	1	1	47	47	0	0	0
+150	11	shared_parent	genome_evidence, probe 0, resolved	1	1	1	47	47	0	0	0
+150	11	shared_parent	legacy, parent filter	1	1	1	47	46	9	0	0
+150	11	shared_parent	legacy, no parent filter	1	1	1	47	47	9	0	0
+150	11	intron_deletion	junction_evidence	1	1	1	13	13	0	0	0
+150	11	intron_deletion	genome_evidence, probe 50	1	1	1	13	13	0	0	0
+150	11	intron_deletion	genome_evidence, probe 50, resolved	1	1	0	13	6	0	0	0
+150	11	intron_deletion	genome_evidence, probe 20	1	1	1	13	13	0	0	0
+150	11	intron_deletion	genome_evidence, probe 20, resolved	1	1	0	13	9	0	0	0
+150	11	intron_deletion	genome_evidence, probe 10	1	1	1	13	13	0	0	0
+150	11	intron_deletion	genome_evidence, probe 10, resolved	1	1	0	13	9	0	0	0
+150	11	intron_deletion	genome_evidence, probe 5	1	1	1	13	13	0	0	0
+150	11	intron_deletion	genome_evidence, probe 5, resolved	1	1	0	13	9	0	0	0
+150	11	intron_deletion	genome_evidence, probe 0	1	1	1	13	13	0	0	0
+150	11	intron_deletion	genome_evidence, probe 0, resolved	1	1	0	13	9	0	0	0
+150	11	intron_deletion	legacy, parent filter	1	1	0	13	0	0	0	0
+150	11	intron_deletion	legacy, no parent filter	1	1	1	13	13	2	7	0
+150	11	no_copy	junction_evidence	60	0	0	0	0	0	0	0
+150	11	no_copy	genome_evidence, probe 50	60	0	0	0	0	0	0	0
+150	11	no_copy	genome_evidence, probe 50, resolved	60	0	0	0	0	0	0	0
+150	11	no_copy	genome_evidence, probe 20	60	0	0	0	0	0	0	0
+150	11	no_copy	genome_evidence, probe 20, resolved	60	0	0	0	0	0	0	0
+150	11	no_copy	genome_evidence, probe 10	60	0	0	0	0	0	0	0
+150	11	no_copy	genome_evidence, probe 10, resolved	60	0	0	0	0	0	0	0
+150	11	no_copy	genome_evidence, probe 5	60	0	0	0	0	0	0	0
+150	11	no_copy	genome_evidence, probe 5, resolved	60	0	0	0	0	0	0	0
+150	11	no_copy	genome_evidence, probe 0	60	0	0	0	0	0	0	0
+150	11	no_copy	genome_evidence, probe 0, resolved	60	0	0	0	0	0	0	0
+150	11	no_copy	legacy, parent filter	60	0	0	0	0	0	0	0
+150	11	no_copy	legacy, no parent filter	60	0	0	0	0	0	49	0
+150	12	absent_no_reference_copy	junction_evidence	15	15	15	232	232	0	0	0
+150	12	absent_no_reference_copy	genome_evidence, probe 50	15	15	15	232	232	0	0	0
+150	12	absent_no_reference_copy	genome_evidence, probe 50, resolved	15	15	1	232	70	0	0	0
+150	12	absent_no_reference_copy	genome_evidence, probe 20	15	15	15	232	232	0	0	0
+150	12	absent_no_reference_copy	genome_evidence, probe 20, resolved	15	15	8	232	158	0	0	0
+150	12	absent_no_reference_copy	genome_evidence, probe 10	15	15	15	232	232	0	0	0
+150	12	absent_no_reference_copy	genome_evidence, probe 10, resolved	15	15	8	232	158	0	0	0
+150	12	absent_no_reference_copy	genome_evidence, probe 5	15	15	15	232	232	0	0	0
+150	12	absent_no_reference_copy	genome_evidence, probe 5, resolved	15	15	8	232	158	0	0	0
+150	12	absent_no_reference_copy	genome_evidence, probe 0	15	15	7	232	127	0	0	0
+150	12	absent_no_reference_copy	genome_evidence, probe 0, resolved	15	15	3	232	69	0	0	0
+150	12	absent_no_reference_copy	legacy, parent filter	15	15	0	232	0	0	0	0
+150	12	absent_no_reference_copy	legacy, no parent filter	15	15	15	232	232	80	1	0
+150	12	in_reference	junction_evidence	9	9	9	207	207	0	0	0
+150	12	in_reference	genome_evidence, probe 50	9	9	9	207	207	0	0	0
+150	12	in_reference	genome_evidence, probe 50, resolved	9	9	2	207	78	0	0	0
+150	12	in_reference	genome_evidence, probe 20	9	9	9	207	207	0	0	0
+150	12	in_reference	genome_evidence, probe 20, resolved	9	9	9	207	171	0	0	0
+150	12	in_reference	genome_evidence, probe 10	9	9	9	207	207	0	0	0
+150	12	in_reference	genome_evidence, probe 10, resolved	9	9	9	207	202	0	0	0
+150	12	in_reference	genome_evidence, probe 5	9	9	9	207	207	0	0	0
+150	12	in_reference	genome_evidence, probe 5, resolved	9	9	9	207	207	0	0	0
+150	12	in_reference	genome_evidence, probe 0	9	9	9	207	207	0	0	0
+150	12	in_reference	genome_evidence, probe 0, resolved	9	9	9	207	207	0	0	0
+150	12	in_reference	legacy, parent filter	9	9	9	207	207	62	0	0
+150	12	in_reference	legacy, no parent filter	9	9	9	207	207	62	0	0
+150	12	shared_parent	junction_evidence	6	6	6	250	250	0	0	0
+150	12	shared_parent	genome_evidence, probe 50	6	6	6	250	250	0	0	0
+150	12	shared_parent	genome_evidence, probe 50, resolved	6	6	6	250	107	0	0	0
+150	12	shared_parent	genome_evidence, probe 20	6	6	6	250	250	0	0	0
+150	12	shared_parent	genome_evidence, probe 20, resolved	6	6	6	250	210	0	0	0
+150	12	shared_parent	genome_evidence, probe 10	6	6	6	250	250	0	0	0
+150	12	shared_parent	genome_evidence, probe 10, resolved	6	6	6	250	248	0	0	0
+150	12	shared_parent	genome_evidence, probe 5	6	6	6	250	250	0	0	0
+150	12	shared_parent	genome_evidence, probe 5, resolved	6	6	6	250	250	0	0	0
+150	12	shared_parent	genome_evidence, probe 0	6	6	6	250	250	0	0	0
+150	12	shared_parent	genome_evidence, probe 0, resolved	6	6	6	250	250	0	0	0
+150	12	shared_parent	legacy, parent filter	6	6	6	250	250	63	0	0
+150	12	shared_parent	legacy, no parent filter	6	6	6	250	250	63	1	0
+150	12	intron_deletion	junction_evidence	1	1	1	11	11	0	0	0
+150	12	intron_deletion	genome_evidence, probe 50	1	1	1	11	11	0	0	0
+150	12	intron_deletion	genome_evidence, probe 50, resolved	1	1	0	11	3	0	0	0
+150	12	intron_deletion	genome_evidence, probe 20	1	1	1	11	11	0	0	0
+150	12	intron_deletion	genome_evidence, probe 20, resolved	1	1	0	11	7	0	0	0
+150	12	intron_deletion	genome_evidence, probe 10	1	1	1	11	11	0	0	0
+150	12	intron_deletion	genome_evidence, probe 10, resolved	1	1	0	11	7	0	0	0
+150	12	intron_deletion	genome_evidence, probe 5	1	1	1	11	11	0	0	0
+150	12	intron_deletion	genome_evidence, probe 5, resolved	1	1	0	11	7	0	0	0
+150	12	intron_deletion	genome_evidence, probe 0	1	1	1	11	11	0	0	0
+150	12	intron_deletion	genome_evidence, probe 0, resolved	1	1	0	11	7	0	0	0
+150	12	intron_deletion	legacy, parent filter	1	1	0	11	0	0	0	0
+150	12	intron_deletion	legacy, no parent filter	1	1	1	11	11	3	0	0
+150	12	no_copy	junction_evidence	54	0	0	0	0	0	0	0
+150	12	no_copy	genome_evidence, probe 50	54	0	0	0	0	0	0	0
+150	12	no_copy	genome_evidence, probe 50, resolved	54	0	0	0	0	0	0	0
+150	12	no_copy	genome_evidence, probe 20	54	0	0	0	0	0	0	0
+150	12	no_copy	genome_evidence, probe 20, resolved	54	0	0	0	0	0	0	0
+150	12	no_copy	genome_evidence, probe 10	54	0	0	0	0	0	0	0
+150	12	no_copy	genome_evidence, probe 10, resolved	54	0	0	0	0	0	0	0
+150	12	no_copy	genome_evidence, probe 5	54	0	0	0	0	0	0	0
+150	12	no_copy	genome_evidence, probe 5, resolved	54	0	0	0	0	0	0	0
+150	12	no_copy	genome_evidence, probe 0	54	0	0	0	0	0	0	0
+150	12	no_copy	genome_evidence, probe 0, resolved	54	0	0	0	0	0	0	0
+150	12	no_copy	legacy, parent filter	54	0	0	0	0	0	0	0
+150	12	no_copy	legacy, no parent filter	54	0	0	0	0	0	38	0
+150	13	absent_no_reference_copy	junction_evidence	19	16	16	300	300	0	0	0
+150	13	absent_no_reference_copy	genome_evidence, probe 50	19	16	16	300	300	0	0	0
+150	13	absent_no_reference_copy	genome_evidence, probe 50, resolved	19	16	2	300	103	0	0	0
+150	13	absent_no_reference_copy	genome_evidence, probe 20	19	16	16	300	300	0	0	0
+150	13	absent_no_reference_copy	genome_evidence, probe 20, resolved	19	16	9	300	193	0	0	0
+150	13	absent_no_reference_copy	genome_evidence, probe 10	19	16	16	300	300	0	0	0
+150	13	absent_no_reference_copy	genome_evidence, probe 10, resolved	19	16	9	300	193	0	0	0
+150	13	absent_no_reference_copy	genome_evidence, probe 5	19	16	16	300	300	0	0	0
+150	13	absent_no_reference_copy	genome_evidence, probe 5, resolved	19	16	9	300	193	0	0	0
+150	13	absent_no_reference_copy	genome_evidence, probe 0	19	16	11	300	241	0	0	0
+150	13	absent_no_reference_copy	genome_evidence, probe 0, resolved	19	16	7	300	140	0	0	0
+150	13	absent_no_reference_copy	legacy, parent filter	19	16	0	300	0	0	0	0
+150	13	absent_no_reference_copy	legacy, no parent filter	19	16	18	300	300	77	22	0
+150	13	in_reference	junction_evidence	6	6	6	147	147	0	0	0
+150	13	in_reference	genome_evidence, probe 50	6	6	6	147	147	0	0	0
+150	13	in_reference	genome_evidence, probe 50, resolved	6	6	3	147	62	0	0	0
+150	13	in_reference	genome_evidence, probe 20	6	6	6	147	147	0	0	0
+150	13	in_reference	genome_evidence, probe 20, resolved	6	6	6	147	129	0	0	0
+150	13	in_reference	genome_evidence, probe 10	6	6	6	147	147	0	0	0
+150	13	in_reference	genome_evidence, probe 10, resolved	6	6	6	147	142	0	0	0
+150	13	in_reference	genome_evidence, probe 5	6	6	6	147	147	0	0	0
+150	13	in_reference	genome_evidence, probe 5, resolved	6	6	6	147	147	0	0	0
+150	13	in_reference	genome_evidence, probe 0	6	6	6	147	147	0	0	0
+150	13	in_reference	genome_evidence, probe 0, resolved	6	6	6	147	147	0	0	0
+150	13	in_reference	legacy, parent filter	6	6	6	147	147	53	3	0
+150	13	in_reference	legacy, no parent filter	6	6	6	147	147	53	22	0
+150	13	shared_parent	junction_evidence	3	3	3	120	120	0	0	0
+150	13	shared_parent	genome_evidence, probe 50	3	3	3	120	120	0	0	0
+150	13	shared_parent	genome_evidence, probe 50, resolved	3	3	3	120	38	0	0	0
+150	13	shared_parent	genome_evidence, probe 20	3	3	3	120	120	0	0	0
+150	13	shared_parent	genome_evidence, probe 20, resolved	3	3	3	120	93	0	0	0
+150	13	shared_parent	genome_evidence, probe 10	3	3	3	120	120	0	0	0
+150	13	shared_parent	genome_evidence, probe 10, resolved	3	3	3	120	119	0	0	0
+150	13	shared_parent	genome_evidence, probe 5	3	3	3	120	120	0	0	0
+150	13	shared_parent	genome_evidence, probe 5, resolved	3	3	3	120	120	0	0	0
+150	13	shared_parent	genome_evidence, probe 0	3	3	3	120	120	0	0	0
+150	13	shared_parent	genome_evidence, probe 0, resolved	3	3	3	120	120	0	0	0
+150	13	shared_parent	legacy, parent filter	3	3	3	120	119	26	0	0
+150	13	shared_parent	legacy, no parent filter	3	3	3	120	120	29	0	0
+150	13	intron_deletion	junction_evidence	1	1	1	12	12	0	0	0
+150	13	intron_deletion	genome_evidence, probe 50	1	1	1	12	12	0	0	0
+150	13	intron_deletion	genome_evidence, probe 50, resolved	1	1	0	12	7	0	0	0
+150	13	intron_deletion	genome_evidence, probe 20	1	1	1	12	12	0	0	0
+150	13	intron_deletion	genome_evidence, probe 20, resolved	1	1	0	12	8	0	0	0
+150	13	intron_deletion	genome_evidence, probe 10	1	1	1	12	12	0	0	0
+150	13	intron_deletion	genome_evidence, probe 10, resolved	1	1	0	12	8	0	0	0
+150	13	intron_deletion	genome_evidence, probe 5	1	1	1	12	12	0	0	0
+150	13	intron_deletion	genome_evidence, probe 5, resolved	1	1	0	12	8	0	0	0
+150	13	intron_deletion	genome_evidence, probe 0	1	1	0	12	2	0	0	0
+150	13	intron_deletion	genome_evidence, probe 0, resolved	1	1	0	12	0	0	0	0
+150	13	intron_deletion	legacy, parent filter	1	1	0	12	0	0	0	0
+150	13	intron_deletion	legacy, no parent filter	1	1	1	12	12	5	0	0
+150	13	no_copy	junction_evidence	65	0	0	0	0	0	0	0
+150	13	no_copy	genome_evidence, probe 50	65	0	0	0	0	0	0	0
+150	13	no_copy	genome_evidence, probe 50, resolved	65	0	0	0	0	0	0	0
+150	13	no_copy	genome_evidence, probe 20	65	0	0	0	0	0	0	0
+150	13	no_copy	genome_evidence, probe 20, resolved	65	0	0	0	0	0	0	0
+150	13	no_copy	genome_evidence, probe 10	65	0	0	0	0	0	0	0
+150	13	no_copy	genome_evidence, probe 10, resolved	65	0	0	0	0	0	0	0
+150	13	no_copy	genome_evidence, probe 5	65	0	0	0	0	0	0	0
+150	13	no_copy	genome_evidence, probe 5, resolved	65	0	0	0	0	0	0	0
+150	13	no_copy	genome_evidence, probe 0	65	0	0	0	0	0	0	0
+150	13	no_copy	genome_evidence, probe 0, resolved	65	0	0	0	0	0	0	0
+150	13	no_copy	legacy, parent filter	65	0	0	0	0	0	0	0
+150	13	no_copy	legacy, no parent filter	65	0	1	0	0	0	19	1
+150	14	absent_no_reference_copy	junction_evidence	14	14	14	268	268	0	0	0
+150	14	absent_no_reference_copy	genome_evidence, probe 50	14	14	14	268	268	0	0	0
+150	14	absent_no_reference_copy	genome_evidence, probe 50, resolved	14	14	4	268	110	0	0	0
+150	14	absent_no_reference_copy	genome_evidence, probe 20	14	14	14	268	268	0	0	0
+150	14	absent_no_reference_copy	genome_evidence, probe 20, resolved	14	14	10	268	198	0	0	0
+150	14	absent_no_reference_copy	genome_evidence, probe 10	14	14	14	268	268	0	0	0
+150	14	absent_no_reference_copy	genome_evidence, probe 10, resolved	14	14	10	268	198	0	0	0
+150	14	absent_no_reference_copy	genome_evidence, probe 5	14	14	14	268	268	0	0	0
+150	14	absent_no_reference_copy	genome_evidence, probe 5, resolved	14	14	10	268	198	0	0	0
+150	14	absent_no_reference_copy	genome_evidence, probe 0	14	14	10	268	189	0	0	0
+150	14	absent_no_reference_copy	genome_evidence, probe 0, resolved	14	14	7	268	127	0	0	0
+150	14	absent_no_reference_copy	legacy, parent filter	14	14	0	268	0	0	0	0
+150	14	absent_no_reference_copy	legacy, no parent filter	14	14	14	268	268	57	24	0
+150	14	in_reference	junction_evidence	8	8	8	203	203	0	0	0
+150	14	in_reference	genome_evidence, probe 50	8	8	8	203	203	0	0	0
+150	14	in_reference	genome_evidence, probe 50, resolved	8	8	5	203	93	0	0	0
+150	14	in_reference	genome_evidence, probe 20	8	8	8	203	203	0	0	0
+150	14	in_reference	genome_evidence, probe 20, resolved	8	8	8	203	183	0	0	0
+150	14	in_reference	genome_evidence, probe 10	8	8	8	203	203	0	0	0
+150	14	in_reference	genome_evidence, probe 10, resolved	8	8	8	203	202	0	0	0
+150	14	in_reference	genome_evidence, probe 5	8	8	8	203	203	0	0	0
+150	14	in_reference	genome_evidence, probe 5, resolved	8	8	8	203	203	0	0	0
+150	14	in_reference	genome_evidence, probe 0	8	8	8	203	203	0	0	0
+150	14	in_reference	genome_evidence, probe 0, resolved	8	8	8	203	203	0	0	0
+150	14	in_reference	legacy, parent filter	8	8	8	203	203	53	0	0
+150	14	in_reference	legacy, no parent filter	8	8	8	203	203	53	9	0
+150	14	shared_parent	junction_evidence	6	6	6	229	229	0	0	0
+150	14	shared_parent	genome_evidence, probe 50	6	6	6	229	229	0	0	0
+150	14	shared_parent	genome_evidence, probe 50, resolved	6	6	6	229	83	0	0	0
+150	14	shared_parent	genome_evidence, probe 20	6	6	6	229	229	0	0	0
+150	14	shared_parent	genome_evidence, probe 20, resolved	6	6	6	229	190	0	0	0
+150	14	shared_parent	genome_evidence, probe 10	6	6	6	229	229	0	0	0
+150	14	shared_parent	genome_evidence, probe 10, resolved	6	6	6	229	225	0	0	0
+150	14	shared_parent	genome_evidence, probe 5	6	6	6	229	229	0	0	0
+150	14	shared_parent	genome_evidence, probe 5, resolved	6	6	6	229	229	0	0	0
+150	14	shared_parent	genome_evidence, probe 0	6	6	6	229	229	0	0	0
+150	14	shared_parent	genome_evidence, probe 0, resolved	6	6	6	229	229	0	0	0
+150	14	shared_parent	legacy, parent filter	6	6	6	229	229	65	0	0
+150	14	shared_parent	legacy, no parent filter	6	6	6	229	229	65	0	0
+150	14	intron_deletion	junction_evidence	1	1	1	14	14	0	0	0
+150	14	intron_deletion	genome_evidence, probe 50	1	1	1	14	14	0	0	0
+150	14	intron_deletion	genome_evidence, probe 50, resolved	1	1	0	14	4	0	0	0
+150	14	intron_deletion	genome_evidence, probe 20	1	1	1	14	14	0	0	0
+150	14	intron_deletion	genome_evidence, probe 20, resolved	1	1	1	14	10	0	0	0
+150	14	intron_deletion	genome_evidence, probe 10	1	1	1	14	14	0	0	0
+150	14	intron_deletion	genome_evidence, probe 10, resolved	1	1	1	14	10	0	0	0
+150	14	intron_deletion	genome_evidence, probe 5	1	1	1	14	14	0	0	0
+150	14	intron_deletion	genome_evidence, probe 5, resolved	1	1	1	14	10	0	0	0
+150	14	intron_deletion	genome_evidence, probe 0	1	1	0	14	0	0	0	0
+150	14	intron_deletion	genome_evidence, probe 0, resolved	1	1	0	14	0	0	0	0
+150	14	intron_deletion	legacy, parent filter	1	1	0	14	0	0	0	0
+150	14	intron_deletion	legacy, no parent filter	1	1	1	14	14	4	0	0
+150	14	no_copy	junction_evidence	42	0	0	0	0	0	0	0
+150	14	no_copy	genome_evidence, probe 50	42	0	0	0	0	0	0	0
+150	14	no_copy	genome_evidence, probe 50, resolved	42	0	0	0	0	0	0	0
+150	14	no_copy	genome_evidence, probe 20	42	0	0	0	0	0	0	0
+150	14	no_copy	genome_evidence, probe 20, resolved	42	0	0	0	0	0	0	0
+150	14	no_copy	genome_evidence, probe 10	42	0	0	0	0	0	0	0
+150	14	no_copy	genome_evidence, probe 10, resolved	42	0	0	0	0	0	0	0
+150	14	no_copy	genome_evidence, probe 5	42	0	0	0	0	0	0	0
+150	14	no_copy	genome_evidence, probe 5, resolved	42	0	0	0	0	0	0	0
+150	14	no_copy	genome_evidence, probe 0	42	0	0	0	0	0	0	0
+150	14	no_copy	genome_evidence, probe 0, resolved	42	0	0	0	0	0	0	0
+150	14	no_copy	legacy, parent filter	42	0	0	0	0	0	0	0
+150	14	no_copy	legacy, no parent filter	42	0	0	0	0	0	55	0
+150	15	absent_no_reference_copy	junction_evidence	16	14	14	231	231	0	0	0
+150	15	absent_no_reference_copy	genome_evidence, probe 50	16	14	14	231	231	0	0	0
+150	15	absent_no_reference_copy	genome_evidence, probe 50, resolved	16	14	2	231	89	0	0	0
+150	15	absent_no_reference_copy	genome_evidence, probe 20	16	14	14	231	231	0	0	0
+150	15	absent_no_reference_copy	genome_evidence, probe 20, resolved	16	14	5	231	162	0	0	0
+150	15	absent_no_reference_copy	genome_evidence, probe 10	16	14	14	231	231	0	0	0
+150	15	absent_no_reference_copy	genome_evidence, probe 10, resolved	16	14	5	231	162	0	0	0
+150	15	absent_no_reference_copy	genome_evidence, probe 5	16	14	14	231	231	0	0	0
+150	15	absent_no_reference_copy	genome_evidence, probe 5, resolved	16	14	5	231	162	0	0	0
+150	15	absent_no_reference_copy	genome_evidence, probe 0	16	14	8	231	155	0	0	0
+150	15	absent_no_reference_copy	genome_evidence, probe 0, resolved	16	14	3	231	102	0	0	0
+150	15	absent_no_reference_copy	legacy, parent filter	16	14	0	231	0	0	0	0
+150	15	absent_no_reference_copy	legacy, no parent filter	16	14	15	231	231	61	3	0
+150	15	in_reference	junction_evidence	9	9	9	205	205	0	0	0
+150	15	in_reference	genome_evidence, probe 50	9	9	9	205	205	0	0	0
+150	15	in_reference	genome_evidence, probe 50, resolved	9	9	2	205	70	0	0	0
+150	15	in_reference	genome_evidence, probe 20	9	9	9	205	205	0	0	0
+150	15	in_reference	genome_evidence, probe 20, resolved	9	9	9	205	175	0	0	0
+150	15	in_reference	genome_evidence, probe 10	9	9	9	205	205	0	0	0
+150	15	in_reference	genome_evidence, probe 10, resolved	9	9	9	205	202	0	0	0
+150	15	in_reference	genome_evidence, probe 5	9	9	9	205	205	0	0	0
+150	15	in_reference	genome_evidence, probe 5, resolved	9	9	9	205	205	0	0	0
+150	15	in_reference	genome_evidence, probe 0	9	9	9	205	205	0	0	0
+150	15	in_reference	genome_evidence, probe 0, resolved	9	9	9	205	205	0	0	0
+150	15	in_reference	legacy, parent filter	9	9	9	205	205	59	0	0
+150	15	in_reference	legacy, no parent filter	9	9	9	205	205	59	0	0
+150	15	shared_parent	junction_evidence	4	4	4	161	161	0	0	0
+150	15	shared_parent	genome_evidence, probe 50	4	4	4	161	161	0	0	0
+150	15	shared_parent	genome_evidence, probe 50, resolved	4	4	4	161	55	0	0	0
+150	15	shared_parent	genome_evidence, probe 20	4	4	4	161	161	0	0	0
+150	15	shared_parent	genome_evidence, probe 20, resolved	4	4	4	161	132	0	0	0
+150	15	shared_parent	genome_evidence, probe 10	4	4	4	161	161	0	0	0
+150	15	shared_parent	genome_evidence, probe 10, resolved	4	4	4	161	159	0	0	0
+150	15	shared_parent	genome_evidence, probe 5	4	4	4	161	161	0	0	0
+150	15	shared_parent	genome_evidence, probe 5, resolved	4	4	4	161	161	0	0	0
+150	15	shared_parent	genome_evidence, probe 0	4	4	4	161	161	0	0	0
+150	15	shared_parent	genome_evidence, probe 0, resolved	4	4	4	161	161	0	0	0
+150	15	shared_parent	legacy, parent filter	4	4	4	161	160	56	0	0
+150	15	shared_parent	legacy, no parent filter	4	4	4	161	161	57	9	0
+150	15	intron_deletion	junction_evidence	1	1	1	22	22	0	0	0
+150	15	intron_deletion	genome_evidence, probe 50	1	1	1	22	22	0	0	0
+150	15	intron_deletion	genome_evidence, probe 50, resolved	1	1	0	22	7	0	0	0
+150	15	intron_deletion	genome_evidence, probe 20	1	1	1	22	22	0	0	0
+150	15	intron_deletion	genome_evidence, probe 20, resolved	1	1	1	22	14	0	0	0
+150	15	intron_deletion	genome_evidence, probe 10	1	1	1	22	22	0	0	0
+150	15	intron_deletion	genome_evidence, probe 10, resolved	1	1	1	22	14	0	0	0
+150	15	intron_deletion	genome_evidence, probe 5	1	1	1	22	22	0	0	0
+150	15	intron_deletion	genome_evidence, probe 5, resolved	1	1	1	22	14	0	0	0
+150	15	intron_deletion	genome_evidence, probe 0	1	1	1	22	22	0	0	0
+150	15	intron_deletion	genome_evidence, probe 0, resolved	1	1	1	22	14	0	0	0
+150	15	intron_deletion	legacy, parent filter	1	1	0	22	0	0	0	0
+150	15	intron_deletion	legacy, no parent filter	1	1	1	22	22	4	0	0
+150	15	no_copy	junction_evidence	64	0	0	0	0	0	0	0
+150	15	no_copy	genome_evidence, probe 50	64	0	0	0	0	0	0	0
+150	15	no_copy	genome_evidence, probe 50, resolved	64	0	0	0	0	0	0	0
+150	15	no_copy	genome_evidence, probe 20	64	0	0	0	0	0	0	0
+150	15	no_copy	genome_evidence, probe 20, resolved	64	0	0	0	0	0	0	0
+150	15	no_copy	genome_evidence, probe 10	64	0	0	0	0	0	0	0
+150	15	no_copy	genome_evidence, probe 10, resolved	64	0	0	0	0	0	0	0
+150	15	no_copy	genome_evidence, probe 5	64	0	0	0	0	0	0	0
+150	15	no_copy	genome_evidence, probe 5, resolved	64	0	0	0	0	0	0	0
+150	15	no_copy	genome_evidence, probe 0	64	0	0	0	0	0	0	0
+150	15	no_copy	genome_evidence, probe 0, resolved	64	0	0	0	0	0	0	0
+150	15	no_copy	legacy, parent filter	64	0	0	0	0	0	0	0
+150	15	no_copy	legacy, no parent filter	64	0	0	0	0	0	71	0
+150	total	absent_no_reference_copy	junction_evidence	74	69	69	1234	1234	0	0	0
+150	total	absent_no_reference_copy	genome_evidence, probe 50	74	69	69	1234	1234	0	0	0
+150	total	absent_no_reference_copy	genome_evidence, probe 50, resolved	74	69	11	1234	443	0	0	0
+150	total	absent_no_reference_copy	genome_evidence, probe 20	74	69	69	1234	1234	0	0	0
+150	total	absent_no_reference_copy	genome_evidence, probe 20, resolved	74	69	39	1234	848	0	0	0
+150	total	absent_no_reference_copy	genome_evidence, probe 10	74	69	69	1234	1234	0	0	0
+150	total	absent_no_reference_copy	genome_evidence, probe 10, resolved	74	69	39	1234	848	0	0	0
+150	total	absent_no_reference_copy	genome_evidence, probe 5	74	69	69	1234	1234	0	0	0
+150	total	absent_no_reference_copy	genome_evidence, probe 5, resolved	74	69	39	1234	848	0	0	0
+150	total	absent_no_reference_copy	genome_evidence, probe 0	74	69	42	1234	839	0	0	0
+150	total	absent_no_reference_copy	genome_evidence, probe 0, resolved	74	69	24	1234	515	0	0	0
+150	total	absent_no_reference_copy	legacy, parent filter	74	69	0	1234	0	0	0	0
+150	total	absent_no_reference_copy	legacy, no parent filter	74	69	72	1234	1234	333	51	0
+150	total	in_reference	junction_evidence	43	43	43	1020	1020	0	0	0
+150	total	in_reference	genome_evidence, probe 50	43	43	43	1020	1020	0	0	0
+150	total	in_reference	genome_evidence, probe 50, resolved	43	43	16	1020	397	0	0	0
+150	total	in_reference	genome_evidence, probe 20	43	43	43	1020	1020	0	0	0
+150	total	in_reference	genome_evidence, probe 20, resolved	43	43	43	1020	864	0	0	0
+150	total	in_reference	genome_evidence, probe 10	43	43	43	1020	1020	0	0	0
+150	total	in_reference	genome_evidence, probe 10, resolved	43	43	43	1020	1004	0	0	0
+150	total	in_reference	genome_evidence, probe 5	43	43	43	1020	1020	0	0	0
+150	total	in_reference	genome_evidence, probe 5, resolved	43	43	43	1020	1020	0	0	0
+150	total	in_reference	genome_evidence, probe 0	43	43	43	1020	1020	0	0	0
+150	total	in_reference	genome_evidence, probe 0, resolved	43	43	43	1020	1020	0	0	0
+150	total	in_reference	legacy, parent filter	43	43	43	1020	1020	291	3	0
+150	total	in_reference	legacy, no parent filter	43	43	43	1020	1020	291	49	0
+150	total	shared_parent	junction_evidence	20	20	20	807	807	0	0	0
+150	total	shared_parent	genome_evidence, probe 50	20	20	20	807	807	0	0	0
+150	total	shared_parent	genome_evidence, probe 50, resolved	20	20	20	807	300	0	0	0
+150	total	shared_parent	genome_evidence, probe 20	20	20	20	807	807	0	0	0
+150	total	shared_parent	genome_evidence, probe 20, resolved	20	20	20	807	667	0	0	0
+150	total	shared_parent	genome_evidence, probe 10	20	20	20	807	807	0	0	0
+150	total	shared_parent	genome_evidence, probe 10, resolved	20	20	20	807	797	0	0	0
+150	total	shared_parent	genome_evidence, probe 5	20	20	20	807	807	0	0	0
+150	total	shared_parent	genome_evidence, probe 5, resolved	20	20	20	807	807	0	0	0
+150	total	shared_parent	genome_evidence, probe 0	20	20	20	807	807	0	0	0
+150	total	shared_parent	genome_evidence, probe 0, resolved	20	20	20	807	807	0	0	0
+150	total	shared_parent	legacy, parent filter	20	20	20	807	804	219	0	0
+150	total	shared_parent	legacy, no parent filter	20	20	20	807	807	223	10	0
+150	total	intron_deletion	junction_evidence	5	5	5	72	72	0	0	0
+150	total	intron_deletion	genome_evidence, probe 50	5	5	5	72	72	0	0	0
+150	total	intron_deletion	genome_evidence, probe 50, resolved	5	5	0	72	27	0	0	0
+150	total	intron_deletion	genome_evidence, probe 20	5	5	5	72	72	0	0	0
+150	total	intron_deletion	genome_evidence, probe 20, resolved	5	5	2	72	48	0	0	0
+150	total	intron_deletion	genome_evidence, probe 10	5	5	5	72	72	0	0	0
+150	total	intron_deletion	genome_evidence, probe 10, resolved	5	5	2	72	48	0	0	0
+150	total	intron_deletion	genome_evidence, probe 5	5	5	5	72	72	0	0	0
+150	total	intron_deletion	genome_evidence, probe 5, resolved	5	5	2	72	48	0	0	0
+150	total	intron_deletion	genome_evidence, probe 0	5	5	3	72	48	0	0	0
+150	total	intron_deletion	genome_evidence, probe 0, resolved	5	5	1	72	30	0	0	0
+150	total	intron_deletion	legacy, parent filter	5	5	0	72	0	0	0	0
+150	total	intron_deletion	legacy, no parent filter	5	5	5	72	72	18	7	0
+150	total	no_copy	junction_evidence	285	0	0	0	0	0	0	0
+150	total	no_copy	genome_evidence, probe 50	285	0	0	0	0	0	0	0
+150	total	no_copy	genome_evidence, probe 50, resolved	285	0	0	0	0	0	0	0
+150	total	no_copy	genome_evidence, probe 20	285	0	0	0	0	0	0	0
+150	total	no_copy	genome_evidence, probe 20, resolved	285	0	0	0	0	0	0	0
+150	total	no_copy	genome_evidence, probe 10	285	0	0	0	0	0	0	0
+150	total	no_copy	genome_evidence, probe 10, resolved	285	0	0	0	0	0	0	0
+150	total	no_copy	genome_evidence, probe 5	285	0	0	0	0	0	0	0
+150	total	no_copy	genome_evidence, probe 5, resolved	285	0	0	0	0	0	0	0
+150	total	no_copy	genome_evidence, probe 0	285	0	0	0	0	0	0	0
+150	total	no_copy	genome_evidence, probe 0, resolved	285	0	0	0	0	0	0	0
+150	total	no_copy	legacy, parent filter	285	0	0	0	0	0	0	0
+150	total	no_copy	legacy, no parent filter	285	0	1	0	0	0	232	1
+76	11	absent_no_reference_copy	junction_evidence	10	10	10	154	154	0	0	0
+76	11	absent_no_reference_copy	genome_evidence, probe 50	10	10	10	154	154	0	0	0
+76	11	absent_no_reference_copy	genome_evidence, probe 50, resolved	10	10	0	154	0	0	0	0
+76	11	absent_no_reference_copy	genome_evidence, probe 20	10	10	10	154	154	0	0	0
+76	11	absent_no_reference_copy	genome_evidence, probe 20, resolved	10	10	0	154	47	0	0	0
+76	11	absent_no_reference_copy	genome_evidence, probe 10	10	10	10	154	154	0	0	0
+76	11	absent_no_reference_copy	genome_evidence, probe 10, resolved	10	10	0	154	47	0	0	0
+76	11	absent_no_reference_copy	genome_evidence, probe 5	10	10	10	154	154	0	0	0
+76	11	absent_no_reference_copy	genome_evidence, probe 5, resolved	10	10	0	154	47	0	0	0
+76	11	absent_no_reference_copy	genome_evidence, probe 0	10	10	6	154	103	0	0	0
+76	11	absent_no_reference_copy	genome_evidence, probe 0, resolved	10	10	0	154	29	0	0	0
+76	11	absent_no_reference_copy	legacy, parent filter	10	10	0	154	0	0	0	0
+76	11	absent_no_reference_copy	legacy, no parent filter	10	10	10	154	154	215	1	0
+76	11	in_reference	junction_evidence	11	11	11	262	262	0	0	0
+76	11	in_reference	genome_evidence, probe 50	11	11	11	262	262	0	0	0
+76	11	in_reference	genome_evidence, probe 50, resolved	11	11	0	262	0	0	0	0
+76	11	in_reference	genome_evidence, probe 20	11	11	11	262	262	0	0	0
+76	11	in_reference	genome_evidence, probe 20, resolved	11	11	9	262	151	0	0	0
+76	11	in_reference	genome_evidence, probe 10	11	11	11	262	262	0	0	0
+76	11	in_reference	genome_evidence, probe 10, resolved	11	11	11	262	253	0	0	0
+76	11	in_reference	genome_evidence, probe 5	11	11	11	262	262	0	0	0
+76	11	in_reference	genome_evidence, probe 5, resolved	11	11	11	262	262	0	0	0
+76	11	in_reference	genome_evidence, probe 0	11	11	11	262	262	0	0	0
+76	11	in_reference	genome_evidence, probe 0, resolved	11	11	11	262	262	0	0	0
+76	11	in_reference	legacy, parent filter	11	11	11	262	262	423	5	0
+76	11	in_reference	legacy, no parent filter	11	11	11	262	262	426	54	0
+76	11	shared_parent	junction_evidence	1	1	1	48	48	0	0	0
+76	11	shared_parent	genome_evidence, probe 50	1	1	1	48	48	0	0	0
+76	11	shared_parent	genome_evidence, probe 50, resolved	1	1	0	48	0	0	0	0
+76	11	shared_parent	genome_evidence, probe 20	1	1	1	48	48	0	0	0
+76	11	shared_parent	genome_evidence, probe 20, resolved	1	1	1	48	30	0	0	0
+76	11	shared_parent	genome_evidence, probe 10	1	1	1	48	48	0	0	0
+76	11	shared_parent	genome_evidence, probe 10, resolved	1	1	1	48	46	0	0	0
+76	11	shared_parent	genome_evidence, probe 5	1	1	1	48	48	0	0	0
+76	11	shared_parent	genome_evidence, probe 5, resolved	1	1	1	48	48	0	0	0
+76	11	shared_parent	genome_evidence, probe 0	1	1	1	48	48	0	0	0
+76	11	shared_parent	genome_evidence, probe 0, resolved	1	1	1	48	48	0	0	0
+76	11	shared_parent	legacy, parent filter	1	1	1	48	47	48	0	0
+76	11	shared_parent	legacy, no parent filter	1	1	1	48	48	48	0	0
+76	11	intron_deletion	junction_evidence	1	0	0	8	8	0	0	0
+76	11	intron_deletion	genome_evidence, probe 50	1	0	0	8	8	0	0	0
+76	11	intron_deletion	genome_evidence, probe 50, resolved	1	0	0	8	0	0	0	0
+76	11	intron_deletion	genome_evidence, probe 20	1	0	0	8	8	0	0	0
+76	11	intron_deletion	genome_evidence, probe 20, resolved	1	0	0	8	3	0	0	0
+76	11	intron_deletion	genome_evidence, probe 10	1	0	0	8	8	0	0	0
+76	11	intron_deletion	genome_evidence, probe 10, resolved	1	0	0	8	3	0	0	0
+76	11	intron_deletion	genome_evidence, probe 5	1	0	0	8	8	0	0	0
+76	11	intron_deletion	genome_evidence, probe 5, resolved	1	0	0	8	3	0	0	0
+76	11	intron_deletion	genome_evidence, probe 0	1	0	0	8	8	0	0	0
+76	11	intron_deletion	genome_evidence, probe 0, resolved	1	0	0	8	3	0	0	0
+76	11	intron_deletion	legacy, parent filter	1	0	0	8	0	0	0	0
+76	11	intron_deletion	legacy, no parent filter	1	0	1	8	8	5	7	0
+76	11	no_copy	junction_evidence	60	0	0	0	0	0	0	0
+76	11	no_copy	genome_evidence, probe 50	60	0	0	0	0	0	0	0
+76	11	no_copy	genome_evidence, probe 50, resolved	60	0	0	0	0	0	0	0
+76	11	no_copy	genome_evidence, probe 20	60	0	0	0	0	0	0	0
+76	11	no_copy	genome_evidence, probe 20, resolved	60	0	0	0	0	0	0	0
+76	11	no_copy	genome_evidence, probe 10	60	0	0	0	0	0	0	0
+76	11	no_copy	genome_evidence, probe 10, resolved	60	0	0	0	0	0	0	0
+76	11	no_copy	genome_evidence, probe 5	60	0	0	0	0	0	0	0
+76	11	no_copy	genome_evidence, probe 5, resolved	60	0	0	0	0	0	0	0
+76	11	no_copy	genome_evidence, probe 0	60	0	0	0	0	0	0	0
+76	11	no_copy	genome_evidence, probe 0, resolved	60	0	0	0	0	0	0	0
+76	11	no_copy	legacy, parent filter	60	0	0	0	0	0	0	0
+76	11	no_copy	legacy, no parent filter	60	0	0	0	0	0	89	0
+76	12	absent_no_reference_copy	junction_evidence	15	10	10	173	173	0	0	0
+76	12	absent_no_reference_copy	genome_evidence, probe 50	15	10	10	173	173	0	0	0
+76	12	absent_no_reference_copy	genome_evidence, probe 50, resolved	15	10	0	173	0	0	0	0
+76	12	absent_no_reference_copy	genome_evidence, probe 20	15	10	10	173	173	0	0	0
+76	12	absent_no_reference_copy	genome_evidence, probe 20, resolved	15	10	0	173	44	0	0	0
+76	12	absent_no_reference_copy	genome_evidence, probe 10	15	10	10	173	173	0	0	0
+76	12	absent_no_reference_copy	genome_evidence, probe 10, resolved	15	10	0	173	44	0	0	0
+76	12	absent_no_reference_copy	genome_evidence, probe 5	15	10	10	173	173	0	0	0
+76	12	absent_no_reference_copy	genome_evidence, probe 5, resolved	15	10	0	173	44	0	0	0
+76	12	absent_no_reference_copy	genome_evidence, probe 0	15	10	3	173	110	0	0	0
+76	12	absent_no_reference_copy	genome_evidence, probe 0, resolved	15	10	0	173	16	0	0	0
+76	12	absent_no_reference_copy	legacy, parent filter	15	10	0	173	0	0	0	0
+76	12	absent_no_reference_copy	legacy, no parent filter	15	10	15	173	173	283	6	0
+76	12	in_reference	junction_evidence	9	9	9	196	196	0	0	0
+76	12	in_reference	genome_evidence, probe 50	9	9	9	196	196	0	0	0
+76	12	in_reference	genome_evidence, probe 50, resolved	9	9	0	196	0	0	0	0
+76	12	in_reference	genome_evidence, probe 20	9	9	9	196	196	0	0	0
+76	12	in_reference	genome_evidence, probe 20, resolved	9	9	7	196	120	0	0	0
+76	12	in_reference	genome_evidence, probe 10	9	9	9	196	196	0	0	0
+76	12	in_reference	genome_evidence, probe 10, resolved	9	9	9	196	188	0	0	0
+76	12	in_reference	genome_evidence, probe 5	9	9	9	196	196	0	0	0
+76	12	in_reference	genome_evidence, probe 5, resolved	9	9	9	196	196	0	0	0
+76	12	in_reference	genome_evidence, probe 0	9	9	9	196	196	0	0	0
+76	12	in_reference	genome_evidence, probe 0, resolved	9	9	9	196	196	0	0	0
+76	12	in_reference	legacy, parent filter	9	9	9	196	196	347	0	0
+76	12	in_reference	legacy, no parent filter	9	9	9	196	196	347	0	0
+76	12	shared_parent	junction_evidence	6	6	6	171	171	0	0	0
+76	12	shared_parent	genome_evidence, probe 50	6	6	6	171	171	0	0	0
+76	12	shared_parent	genome_evidence, probe 50, resolved	6	6	0	171	0	0	0	0
+76	12	shared_parent	genome_evidence, probe 20	6	6	6	171	171	0	0	0
+76	12	shared_parent	genome_evidence, probe 20, resolved	6	6	6	171	106	0	0	0
+76	12	shared_parent	genome_evidence, probe 10	6	6	6	171	171	0	0	0
+76	12	shared_parent	genome_evidence, probe 10, resolved	6	6	6	171	164	0	0	0
+76	12	shared_parent	genome_evidence, probe 5	6	6	6	171	171	0	0	0
+76	12	shared_parent	genome_evidence, probe 5, resolved	6	6	6	171	171	0	0	0
+76	12	shared_parent	genome_evidence, probe 0	6	6	6	171	171	0	0	0
+76	12	shared_parent	genome_evidence, probe 0, resolved	6	6	6	171	171	0	0	0
+76	12	shared_parent	legacy, parent filter	6	6	6	171	171	338	0	0
+76	12	shared_parent	legacy, no parent filter	6	6	6	171	171	338	2	0
+76	12	intron_deletion	junction_evidence	1	1	1	11	11	0	0	0
+76	12	intron_deletion	genome_evidence, probe 50	1	1	1	11	11	0	0	0
+76	12	intron_deletion	genome_evidence, probe 50, resolved	1	1	0	11	0	0	0	0
+76	12	intron_deletion	genome_evidence, probe 20	1	1	1	11	11	0	0	0
+76	12	intron_deletion	genome_evidence, probe 20, resolved	1	1	0	11	3	0	0	0
+76	12	intron_deletion	genome_evidence, probe 10	1	1	1	11	11	0	0	0
+76	12	intron_deletion	genome_evidence, probe 10, resolved	1	1	0	11	3	0	0	0
+76	12	intron_deletion	genome_evidence, probe 5	1	1	1	11	11	0	0	0
+76	12	intron_deletion	genome_evidence, probe 5, resolved	1	1	0	11	3	0	0	0
+76	12	intron_deletion	genome_evidence, probe 0	1	1	1	11	11	0	0	0
+76	12	intron_deletion	genome_evidence, probe 0, resolved	1	1	0	11	3	0	0	0
+76	12	intron_deletion	legacy, parent filter	1	1	0	11	0	0	0	0
+76	12	intron_deletion	legacy, no parent filter	1	1	1	11	11	7	0	0
+76	12	no_copy	junction_evidence	54	0	0	0	0	0	0	0
+76	12	no_copy	genome_evidence, probe 50	54	0	0	0	0	0	0	0
+76	12	no_copy	genome_evidence, probe 50, resolved	54	0	0	0	0	0	0	0
+76	12	no_copy	genome_evidence, probe 20	54	0	0	0	0	0	0	0
+76	12	no_copy	genome_evidence, probe 20, resolved	54	0	0	0	0	0	0	0
+76	12	no_copy	genome_evidence, probe 10	54	0	0	0	0	0	0	0
+76	12	no_copy	genome_evidence, probe 10, resolved	54	0	0	0	0	0	0	0
+76	12	no_copy	genome_evidence, probe 5	54	0	0	0	0	0	0	0
+76	12	no_copy	genome_evidence, probe 5, resolved	54	0	0	0	0	0	0	0
+76	12	no_copy	genome_evidence, probe 0	54	0	0	0	0	0	0	0
+76	12	no_copy	genome_evidence, probe 0, resolved	54	0	0	0	0	0	0	0
+76	12	no_copy	legacy, parent filter	54	0	0	0	0	0	0	0
+76	12	no_copy	legacy, no parent filter	54	0	0	0	0	0	86	0
+76	13	absent_no_reference_copy	junction_evidence	19	15	15	268	268	0	0	0
+76	13	absent_no_reference_copy	genome_evidence, probe 50	19	15	15	268	268	0	0	0
+76	13	absent_no_reference_copy	genome_evidence, probe 50, resolved	19	15	0	268	0	0	0	0
+76	13	absent_no_reference_copy	genome_evidence, probe 20	19	15	15	268	268	0	0	0
+76	13	absent_no_reference_copy	genome_evidence, probe 20, resolved	19	15	0	268	76	0	0	0
+76	13	absent_no_reference_copy	genome_evidence, probe 10	19	15	15	268	268	0	0	0
+76	13	absent_no_reference_copy	genome_evidence, probe 10, resolved	19	15	0	268	76	0	0	0
+76	13	absent_no_reference_copy	genome_evidence, probe 5	19	15	15	268	268	0	0	0
+76	13	absent_no_reference_copy	genome_evidence, probe 5, resolved	19	15	0	268	76	0	0	0
+76	13	absent_no_reference_copy	genome_evidence, probe 0	19	15	11	268	221	0	0	0
+76	13	absent_no_reference_copy	genome_evidence, probe 0, resolved	19	15	0	268	53	0	0	0
+76	13	absent_no_reference_copy	legacy, parent filter	19	15	0	268	0	0	0	0
+76	13	absent_no_reference_copy	legacy, no parent filter	19	15	19	268	268	456	41	0
+76	13	in_reference	junction_evidence	6	6	6	124	124	0	0	0
+76	13	in_reference	genome_evidence, probe 50	6	6	6	124	124	0	0	0
+76	13	in_reference	genome_evidence, probe 50, resolved	6	6	0	124	0	0	0	0
+76	13	in_reference	genome_evidence, probe 20	6	6	6	124	124	0	0	0
+76	13	in_reference	genome_evidence, probe 20, resolved	6	6	4	124	73	0	0	0
+76	13	in_reference	genome_evidence, probe 10	6	6	6	124	124	0	0	0
+76	13	in_reference	genome_evidence, probe 10, resolved	6	6	6	124	119	0	0	0
+76	13	in_reference	genome_evidence, probe 5	6	6	6	124	124	0	0	0
+76	13	in_reference	genome_evidence, probe 5, resolved	6	6	6	124	124	0	0	0
+76	13	in_reference	genome_evidence, probe 0	6	6	6	124	124	0	0	0
+76	13	in_reference	genome_evidence, probe 0, resolved	6	6	6	124	124	0	0	0
+76	13	in_reference	legacy, parent filter	6	6	6	124	124	230	2	0
+76	13	in_reference	legacy, no parent filter	6	6	6	124	124	233	35	0
+76	13	shared_parent	junction_evidence	3	3	3	111	111	0	0	0
+76	13	shared_parent	genome_evidence, probe 50	3	3	3	111	111	0	0	0
+76	13	shared_parent	genome_evidence, probe 50, resolved	3	3	0	111	0	0	0	0
+76	13	shared_parent	genome_evidence, probe 20	3	3	3	111	111	0	0	0
+76	13	shared_parent	genome_evidence, probe 20, resolved	3	3	3	111	61	0	0	0
+76	13	shared_parent	genome_evidence, probe 10	3	3	3	111	111	0	0	0
+76	13	shared_parent	genome_evidence, probe 10, resolved	3	3	3	111	107	0	0	0
+76	13	shared_parent	genome_evidence, probe 5	3	3	3	111	111	0	0	0
+76	13	shared_parent	genome_evidence, probe 5, resolved	3	3	3	111	111	0	0	0
+76	13	shared_parent	genome_evidence, probe 0	3	3	3	111	111	0	0	0
+76	13	shared_parent	genome_evidence, probe 0, resolved	3	3	3	111	111	0	0	0
+76	13	shared_parent	legacy, parent filter	3	3	3	111	111	143	0	0
+76	13	shared_parent	legacy, no parent filter	3	3	3	111	111	145	1	0
+76	13	intron_deletion	junction_evidence	1	1	1	12	12	0	0	0
+76	13	intron_deletion	genome_evidence, probe 50	1	1	1	12	12	0	0	0
+76	13	intron_deletion	genome_evidence, probe 50, resolved	1	1	0	12	0	0	0	0
+76	13	intron_deletion	genome_evidence, probe 20	1	1	1	12	12	0	0	0
+76	13	intron_deletion	genome_evidence, probe 20, resolved	1	1	0	12	2	0	0	0
+76	13	intron_deletion	genome_evidence, probe 10	1	1	1	12	12	0	0	0
+76	13	intron_deletion	genome_evidence, probe 10, resolved	1	1	0	12	2	0	0	0
+76	13	intron_deletion	genome_evidence, probe 5	1	1	1	12	12	0	0	0
+76	13	intron_deletion	genome_evidence, probe 5, resolved	1	1	0	12	2	0	0	0
+76	13	intron_deletion	genome_evidence, probe 0	1	1	0	12	5	0	0	0
+76	13	intron_deletion	genome_evidence, probe 0, resolved	1	1	0	12	0	0	0	0
+76	13	intron_deletion	legacy, parent filter	1	1	0	12	0	0	0	0
+76	13	intron_deletion	legacy, no parent filter	1	1	1	12	12	13	0	0
+76	13	no_copy	junction_evidence	65	0	0	0	0	0	0	0
+76	13	no_copy	genome_evidence, probe 50	65	0	0	0	0	0	0	0
+76	13	no_copy	genome_evidence, probe 50, resolved	65	0	0	0	0	0	0	0
+76	13	no_copy	genome_evidence, probe 20	65	0	0	0	0	0	0	0
+76	13	no_copy	genome_evidence, probe 20, resolved	65	0	0	0	0	0	0	0
+76	13	no_copy	genome_evidence, probe 10	65	0	0	0	0	0	0	0
+76	13	no_copy	genome_evidence, probe 10, resolved	65	0	0	0	0	0	0	0
+76	13	no_copy	genome_evidence, probe 5	65	0	0	0	0	0	0	0
+76	13	no_copy	genome_evidence, probe 5, resolved	65	0	0	0	0	0	0	0
+76	13	no_copy	genome_evidence, probe 0	65	0	0	0	0	0	0	0
+76	13	no_copy	genome_evidence, probe 0, resolved	65	0	0	0	0	0	0	0
+76	13	no_copy	legacy, parent filter	65	0	0	0	0	0	0	0
+76	13	no_copy	legacy, no parent filter	65	0	1	0	0	0	36	1
+76	14	absent_no_reference_copy	junction_evidence	14	10	10	202	202	0	0	0
+76	14	absent_no_reference_copy	genome_evidence, probe 50	14	10	10	202	202	0	0	0
+76	14	absent_no_reference_copy	genome_evidence, probe 50, resolved	14	10	0	202	0	0	0	0
+76	14	absent_no_reference_copy	genome_evidence, probe 20	14	10	10	202	202	0	0	0
+76	14	absent_no_reference_copy	genome_evidence, probe 20, resolved	14	10	1	202	60	0	0	0
+76	14	absent_no_reference_copy	genome_evidence, probe 10	14	10	10	202	202	0	0	0
+76	14	absent_no_reference_copy	genome_evidence, probe 10, resolved	14	10	1	202	60	0	0	0
+76	14	absent_no_reference_copy	genome_evidence, probe 5	14	10	10	202	202	0	0	0
+76	14	absent_no_reference_copy	genome_evidence, probe 5, resolved	14	10	1	202	60	0	0	0
+76	14	absent_no_reference_copy	genome_evidence, probe 0	14	10	7	202	151	0	0	0
+76	14	absent_no_reference_copy	genome_evidence, probe 0, resolved	14	10	1	202	37	0	0	0
+76	14	absent_no_reference_copy	legacy, parent filter	14	10	0	202	0	0	0	0
+76	14	absent_no_reference_copy	legacy, no parent filter	14	10	14	202	202	302	42	0
+76	14	in_reference	junction_evidence	8	8	8	179	179	0	0	0
+76	14	in_reference	genome_evidence, probe 50	8	8	8	179	179	0	0	0
+76	14	in_reference	genome_evidence, probe 50, resolved	8	8	0	179	0	0	0	0
+76	14	in_reference	genome_evidence, probe 20	8	8	8	179	179	0	0	0
+76	14	in_reference	genome_evidence, probe 20, resolved	8	8	8	179	112	0	0	0
+76	14	in_reference	genome_evidence, probe 10	8	8	8	179	179	0	0	0
+76	14	in_reference	genome_evidence, probe 10, resolved	8	8	8	179	172	0	0	0
+76	14	in_reference	genome_evidence, probe 5	8	8	8	179	179	0	0	0
+76	14	in_reference	genome_evidence, probe 5, resolved	8	8	8	179	179	0	0	0
+76	14	in_reference	genome_evidence, probe 0	8	8	8	179	179	0	0	0
+76	14	in_reference	genome_evidence, probe 0, resolved	8	8	8	179	179	0	0	0
+76	14	in_reference	legacy, parent filter	8	8	8	179	179	297	0	0
+76	14	in_reference	legacy, no parent filter	8	8	8	179	179	297	11	0
+76	14	shared_parent	junction_evidence	6	6	6	189	189	0	0	0
+76	14	shared_parent	genome_evidence, probe 50	6	6	6	189	189	0	0	0
+76	14	shared_parent	genome_evidence, probe 50, resolved	6	6	0	189	0	0	0	0
+76	14	shared_parent	genome_evidence, probe 20	6	6	6	189	189	0	0	0
+76	14	shared_parent	genome_evidence, probe 20, resolved	6	6	6	189	113	0	0	0
+76	14	shared_parent	genome_evidence, probe 10	6	6	6	189	189	0	0	0
+76	14	shared_parent	genome_evidence, probe 10, resolved	6	6	6	189	183	0	0	0
+76	14	shared_parent	genome_evidence, probe 5	6	6	6	189	189	0	0	0
+76	14	shared_parent	genome_evidence, probe 5, resolved	6	6	6	189	189	0	0	0
+76	14	shared_parent	genome_evidence, probe 0	6	6	6	189	189	0	0	0
+76	14	shared_parent	genome_evidence, probe 0, resolved	6	6	6	189	189	0	0	0
+76	14	shared_parent	legacy, parent filter	6	6	6	189	189	389	0	0
+76	14	shared_parent	legacy, no parent filter	6	6	6	189	189	389	0	0
+76	14	intron_deletion	junction_evidence	1	1	1	11	11	0	0	0
+76	14	intron_deletion	genome_evidence, probe 50	1	1	1	11	11	0	0	0
+76	14	intron_deletion	genome_evidence, probe 50, resolved	1	1	0	11	0	0	0	0
+76	14	intron_deletion	genome_evidence, probe 20	1	1	1	11	11	0	0	0
+76	14	intron_deletion	genome_evidence, probe 20, resolved	1	1	0	11	3	0	0	0
+76	14	intron_deletion	genome_evidence, probe 10	1	1	1	11	11	0	0	0
+76	14	intron_deletion	genome_evidence, probe 10, resolved	1	1	0	11	3	0	0	0
+76	14	intron_deletion	genome_evidence, probe 5	1	1	1	11	11	0	0	0
+76	14	intron_deletion	genome_evidence, probe 5, resolved	1	1	0	11	3	0	0	0
+76	14	intron_deletion	genome_evidence, probe 0	1	1	0	11	0	0	0	0
+76	14	intron_deletion	genome_evidence, probe 0, resolved	1	1	0	11	0	0	0	0
+76	14	intron_deletion	legacy, parent filter	1	1	0	11	0	0	0	0
+76	14	intron_deletion	legacy, no parent filter	1	1	1	11	11	14	0	0
+76	14	no_copy	junction_evidence	42	0	0	0	0	0	0	0
+76	14	no_copy	genome_evidence, probe 50	42	0	0	0	0	0	0	0
+76	14	no_copy	genome_evidence, probe 50, resolved	42	0	0	0	0	0	0	0
+76	14	no_copy	genome_evidence, probe 20	42	0	0	0	0	0	0	0
+76	14	no_copy	genome_evidence, probe 20, resolved	42	0	0	0	0	0	0	0
+76	14	no_copy	genome_evidence, probe 10	42	0	0	0	0	0	0	0
+76	14	no_copy	genome_evidence, probe 10, resolved	42	0	0	0	0	0	0	0
+76	14	no_copy	genome_evidence, probe 5	42	0	0	0	0	0	0	0
+76	14	no_copy	genome_evidence, probe 5, resolved	42	0	0	0	0	0	0	0
+76	14	no_copy	genome_evidence, probe 0	42	0	0	0	0	0	0	0
+76	14	no_copy	genome_evidence, probe 0, resolved	42	0	0	0	0	0	0	0
+76	14	no_copy	legacy, parent filter	42	0	0	0	0	0	0	0
+76	14	no_copy	legacy, no parent filter	42	0	0	0	0	0	90	0
+76	15	absent_no_reference_copy	junction_evidence	16	12	12	198	198	0	0	0
+76	15	absent_no_reference_copy	genome_evidence, probe 50	16	12	12	198	198	0	0	0
+76	15	absent_no_reference_copy	genome_evidence, probe 50, resolved	16	12	0	198	0	0	0	0
+76	15	absent_no_reference_copy	genome_evidence, probe 20	16	12	12	198	198	0	0	0
+76	15	absent_no_reference_copy	genome_evidence, probe 20, resolved	16	12	0	198	65	0	0	0
+76	15	absent_no_reference_copy	genome_evidence, probe 10	16	12	12	198	198	0	0	0
+76	15	absent_no_reference_copy	genome_evidence, probe 10, resolved	16	12	0	198	65	0	0	0
+76	15	absent_no_reference_copy	genome_evidence, probe 5	16	12	12	198	198	0	0	0
+76	15	absent_no_reference_copy	genome_evidence, probe 5, resolved	16	12	0	198	65	0	0	0
+76	15	absent_no_reference_copy	genome_evidence, probe 0	16	12	5	198	132	0	0	0
+76	15	absent_no_reference_copy	genome_evidence, probe 0, resolved	16	12	0	198	30	0	0	0
+76	15	absent_no_reference_copy	legacy, parent filter	16	12	0	198	0	0	0	0
+76	15	absent_no_reference_copy	legacy, no parent filter	16	12	16	198	198	352	15	0
+76	15	in_reference	junction_evidence	9	9	9	198	198	0	0	0
+76	15	in_reference	genome_evidence, probe 50	9	9	9	198	198	0	0	0
+76	15	in_reference	genome_evidence, probe 50, resolved	9	9	0	198	0	0	0	0
+76	15	in_reference	genome_evidence, probe 20	9	9	9	198	198	0	0	0
+76	15	in_reference	genome_evidence, probe 20, resolved	9	9	9	198	126	0	0	0
+76	15	in_reference	genome_evidence, probe 10	9	9	9	198	198	0	0	0
+76	15	in_reference	genome_evidence, probe 10, resolved	9	9	9	198	190	0	0	0
+76	15	in_reference	genome_evidence, probe 5	9	9	9	198	198	0	0	0
+76	15	in_reference	genome_evidence, probe 5, resolved	9	9	9	198	198	0	0	0
+76	15	in_reference	genome_evidence, probe 0	9	9	9	198	198	0	0	0
+76	15	in_reference	genome_evidence, probe 0, resolved	9	9	9	198	198	0	0	0
+76	15	in_reference	legacy, parent filter	9	9	9	198	198	301	0	0
+76	15	in_reference	legacy, no parent filter	9	9	9	198	198	301	0	0
+76	15	shared_parent	junction_evidence	4	4	4	109	109	0	0	0
+76	15	shared_parent	genome_evidence, probe 50	4	4	4	109	109	0	0	0
+76	15	shared_parent	genome_evidence, probe 50, resolved	4	4	0	109	0	0	0	0
+76	15	shared_parent	genome_evidence, probe 20	4	4	4	109	109	0	0	0
+76	15	shared_parent	genome_evidence, probe 20, resolved	4	4	4	109	69	0	0	0
+76	15	shared_parent	genome_evidence, probe 10	4	4	4	109	109	0	0	0
+76	15	shared_parent	genome_evidence, probe 10, resolved	4	4	4	109	107	0	0	0
+76	15	shared_parent	genome_evidence, probe 5	4	4	4	109	109	0	0	0
+76	15	shared_parent	genome_evidence, probe 5, resolved	4	4	4	109	109	0	0	0
+76	15	shared_parent	genome_evidence, probe 0	4	4	4	109	109	0	0	0
+76	15	shared_parent	genome_evidence, probe 0, resolved	4	4	4	109	109	0	0	0
+76	15	shared_parent	legacy, parent filter	4	4	4	109	109	196	0	0
+76	15	shared_parent	legacy, no parent filter	4	4	4	109	109	196	19	0
+76	15	intron_deletion	junction_evidence	1	1	1	13	13	0	0	0
+76	15	intron_deletion	genome_evidence, probe 50	1	1	1	13	13	0	0	0
+76	15	intron_deletion	genome_evidence, probe 50, resolved	1	1	0	13	0	0	0	0
+76	15	intron_deletion	genome_evidence, probe 20	1	1	1	13	13	0	0	0
+76	15	intron_deletion	genome_evidence, probe 20, resolved	1	1	0	13	2	0	0	0
+76	15	intron_deletion	genome_evidence, probe 10	1	1	1	13	13	0	0	0
+76	15	intron_deletion	genome_evidence, probe 10, resolved	1	1	0	13	2	0	0	0
+76	15	intron_deletion	genome_evidence, probe 5	1	1	1	13	13	0	0	0
+76	15	intron_deletion	genome_evidence, probe 5, resolved	1	1	0	13	2	0	0	0
+76	15	intron_deletion	genome_evidence, probe 0	1	1	1	13	13	0	0	0
+76	15	intron_deletion	genome_evidence, probe 0, resolved	1	1	0	13	2	0	0	0
+76	15	intron_deletion	legacy, parent filter	1	1	0	13	0	0	0	0
+76	15	intron_deletion	legacy, no parent filter	1	1	1	13	13	18	0	0
+76	15	no_copy	junction_evidence	64	0	0	0	0	0	0	0
+76	15	no_copy	genome_evidence, probe 50	64	0	0	0	0	0	0	0
+76	15	no_copy	genome_evidence, probe 50, resolved	64	0	0	0	0	0	0	0
+76	15	no_copy	genome_evidence, probe 20	64	0	0	0	0	0	0	0
+76	15	no_copy	genome_evidence, probe 20, resolved	64	0	0	0	0	0	0	0
+76	15	no_copy	genome_evidence, probe 10	64	0	0	0	0	0	0	0
+76	15	no_copy	genome_evidence, probe 10, resolved	64	0	0	0	0	0	0	0
+76	15	no_copy	genome_evidence, probe 5	64	0	0	0	0	0	0	0
+76	15	no_copy	genome_evidence, probe 5, resolved	64	0	0	0	0	0	0	0
+76	15	no_copy	genome_evidence, probe 0	64	0	0	0	0	0	0	0
+76	15	no_copy	genome_evidence, probe 0, resolved	64	0	0	0	0	0	0	0
+76	15	no_copy	legacy, parent filter	64	0	0	0	0	0	0	0
+76	15	no_copy	legacy, no parent filter	64	0	0	0	0	0	152	0
+76	total	absent_no_reference_copy	junction_evidence	74	57	57	995	995	0	0	0
+76	total	absent_no_reference_copy	genome_evidence, probe 50	74	57	57	995	995	0	0	0
+76	total	absent_no_reference_copy	genome_evidence, probe 50, resolved	74	57	0	995	0	0	0	0
+76	total	absent_no_reference_copy	genome_evidence, probe 20	74	57	57	995	995	0	0	0
+76	total	absent_no_reference_copy	genome_evidence, probe 20, resolved	74	57	1	995	292	0	0	0
+76	total	absent_no_reference_copy	genome_evidence, probe 10	74	57	57	995	995	0	0	0
+76	total	absent_no_reference_copy	genome_evidence, probe 10, resolved	74	57	1	995	292	0	0	0
+76	total	absent_no_reference_copy	genome_evidence, probe 5	74	57	57	995	995	0	0	0
+76	total	absent_no_reference_copy	genome_evidence, probe 5, resolved	74	57	1	995	292	0	0	0
+76	total	absent_no_reference_copy	genome_evidence, probe 0	74	57	32	995	717	0	0	0
+76	total	absent_no_reference_copy	genome_evidence, probe 0, resolved	74	57	1	995	165	0	0	0
+76	total	absent_no_reference_copy	legacy, parent filter	74	57	0	995	0	0	0	0
+76	total	absent_no_reference_copy	legacy, no parent filter	74	57	74	995	995	1608	105	0
+76	total	in_reference	junction_evidence	43	43	43	959	959	0	0	0
+76	total	in_reference	genome_evidence, probe 50	43	43	43	959	959	0	0	0
+76	total	in_reference	genome_evidence, probe 50, resolved	43	43	0	959	0	0	0	0
+76	total	in_reference	genome_evidence, probe 20	43	43	43	959	959	0	0	0
+76	total	in_reference	genome_evidence, probe 20, resolved	43	43	37	959	582	0	0	0
+76	total	in_reference	genome_evidence, probe 10	43	43	43	959	959	0	0	0
+76	total	in_reference	genome_evidence, probe 10, resolved	43	43	43	959	922	0	0	0
+76	total	in_reference	genome_evidence, probe 5	43	43	43	959	959	0	0	0
+76	total	in_reference	genome_evidence, probe 5, resolved	43	43	43	959	959	0	0	0
+76	total	in_reference	genome_evidence, probe 0	43	43	43	959	959	0	0	0
+76	total	in_reference	genome_evidence, probe 0, resolved	43	43	43	959	959	0	0	0
+76	total	in_reference	legacy, parent filter	43	43	43	959	959	1598	7	0
+76	total	in_reference	legacy, no parent filter	43	43	43	959	959	1604	100	0
+76	total	shared_parent	junction_evidence	20	20	20	628	628	0	0	0
+76	total	shared_parent	genome_evidence, probe 50	20	20	20	628	628	0	0	0
+76	total	shared_parent	genome_evidence, probe 50, resolved	20	20	0	628	0	0	0	0
+76	total	shared_parent	genome_evidence, probe 20	20	20	20	628	628	0	0	0
+76	total	shared_parent	genome_evidence, probe 20, resolved	20	20	20	628	379	0	0	0
+76	total	shared_parent	genome_evidence, probe 10	20	20	20	628	628	0	0	0
+76	total	shared_parent	genome_evidence, probe 10, resolved	20	20	20	628	607	0	0	0
+76	total	shared_parent	genome_evidence, probe 5	20	20	20	628	628	0	0	0
+76	total	shared_parent	genome_evidence, probe 5, resolved	20	20	20	628	628	0	0	0
+76	total	shared_parent	genome_evidence, probe 0	20	20	20	628	628	0	0	0
+76	total	shared_parent	genome_evidence, probe 0, resolved	20	20	20	628	628	0	0	0
+76	total	shared_parent	legacy, parent filter	20	20	20	628	627	1114	0	0
+76	total	shared_parent	legacy, no parent filter	20	20	20	628	628	1116	22	0
+76	total	intron_deletion	junction_evidence	5	4	4	55	55	0	0	0
+76	total	intron_deletion	genome_evidence, probe 50	5	4	4	55	55	0	0	0
+76	total	intron_deletion	genome_evidence, probe 50, resolved	5	4	0	55	0	0	0	0
+76	total	intron_deletion	genome_evidence, probe 20	5	4	4	55	55	0	0	0
+76	total	intron_deletion	genome_evidence, probe 20, resolved	5	4	0	55	13	0	0	0
+76	total	intron_deletion	genome_evidence, probe 10	5	4	4	55	55	0	0	0
+76	total	intron_deletion	genome_evidence, probe 10, resolved	5	4	0	55	13	0	0	0
+76	total	intron_deletion	genome_evidence, probe 5	5	4	4	55	55	0	0	0
+76	total	intron_deletion	genome_evidence, probe 5, resolved	5	4	0	55	13	0	0	0
+76	total	intron_deletion	genome_evidence, probe 0	5	4	2	55	37	0	0	0
+76	total	intron_deletion	genome_evidence, probe 0, resolved	5	4	0	55	8	0	0	0
+76	total	intron_deletion	legacy, parent filter	5	4	0	55	0	0	0	0
+76	total	intron_deletion	legacy, no parent filter	5	4	5	55	55	57	7	0
+76	total	no_copy	junction_evidence	285	0	0	0	0	0	0	0
+76	total	no_copy	genome_evidence, probe 50	285	0	0	0	0	0	0	0
+76	total	no_copy	genome_evidence, probe 50, resolved	285	0	0	0	0	0	0	0
+76	total	no_copy	genome_evidence, probe 20	285	0	0	0	0	0	0	0
+76	total	no_copy	genome_evidence, probe 20, resolved	285	0	0	0	0	0	0	0
+76	total	no_copy	genome_evidence, probe 10	285	0	0	0	0	0	0	0
+76	total	no_copy	genome_evidence, probe 10, resolved	285	0	0	0	0	0	0	0
+76	total	no_copy	genome_evidence, probe 5	285	0	0	0	0	0	0	0
+76	total	no_copy	genome_evidence, probe 5, resolved	285	0	0	0	0	0	0	0
+76	total	no_copy	genome_evidence, probe 0	285	0	0	0	0	0	0	0
+76	total	no_copy	genome_evidence, probe 0, resolved	285	0	0	0	0	0	0	0
+76	total	no_copy	legacy, parent filter	285	0	0	0	0	0	0	0
+76	total	no_copy	legacy, no parent filter	285	0	1	0	0	0	453	1

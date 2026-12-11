@@ -1,0 +1,6 @@
+probe 50: junctions_meeting_min_support_before 1501, junctions_with_support_before 3196, as in run 003
+   genome_records_of_another_length: 0
+probe 25: junctions_meeting_min_support_before 1501, junctions_with_support_before 3196, as in run 003
+   genome_records_of_another_length: 0
+probe 100: junctions_meeting_min_support_before 1501, junctions_with_support_before 3196, as in run 003
+   genome_records_of_another_length: 0

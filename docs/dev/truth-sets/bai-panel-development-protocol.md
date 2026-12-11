@@ -1,6 +1,6 @@
 # Protocol for looking into the entries of the Bai et al. panel that the detector missed
 
-Version 0, proposed on 10 December 2026 and revised once after its first review (`Claude outputs/RetroDetector PR35 through PR38 review 2026-12-10.md`). Not yet approved. **It is written before anybody has looked at a single entry**, as the review agent asked in its review of run 007. Until it is approved and Rhyker agrees, nobody opens the reads, the alignments, or the rows of one entry to see why it was missed.
+Version 0, proposed on 10 December 2026 and revised after its first and its second review (`Claude outputs/RetroDetector PR35 through PR38 review 2026-12-10.md` and `… second review 2026-12-10.md`). Not yet approved. **It is written before anybody has looked at a single entry**, as the review agent asked in its review of run 007. Until it is approved and Rhyker agrees, nobody opens the reads, the alignments, or the rows of one entry to see why it was missed.
 
 ## Why
 
@@ -53,13 +53,14 @@ The 13 ambiguous and the 19 not assessable entries are not looked into. They are
 - **The junctions of transcripts that belong to a curated junction** are those of the junction table of run 003 (`legacy.junctions.tsv`) whose intron has the same contig, first base, and last base as the curated intron, whatever their gene. That is the key of the frozen matching rule for the detector, and it is not changed.
 - **Gene names.** The curation names genes `Dmel_CG…` and the legacy tables `CG…`. Both names are kept as they are written, and one table gives the crosswalk: the legacy name is the curated name without the prefix `Dmel_`. With it, the parent is found in the legacy table for all 146 junctions, and without it for none (review agent). A parent that the crosswalk does not find is listed and is not guessed. The crosswalk is used only where a step asks for the transcripts of the parent gene.
 - **A molecule** is a read group and a read name. The cutoff is 10 molecules, the detector's minimum.
-- **The junction point** of the retrogene is read from `junction_interval` with `junction_points` of `bai_panel_match.py`: the first and the last base that the junction can lie directly after.
+- **The junction point** of the retrogene is read from `junction_interval` with `junction_points` of `bai_panel_match.py`: `first` and `last`, the first and the last base that the junction can lie directly after. For a boundary the two are equal. For a range they differ, and the junction lies after one of the bases from `first` to `last`.
+- **Two aligned bases lie at the junction point** when this holds for their two places in the genome, whichever strand the alignment is on. The strand is checked first, as each step says. The two places are then put in the order of the genome, `lo` and `hi`, and three things are asked: `lo <= last`, `hi > first`, and `hi - lo - 1 <= (last - first) + 3`. Example, for a boundary after base 100 (`first` and `last` are 100): the transcript base before the junction and the one after it lie at 100 and 101 when the retrogene is on the plus strand, and at 101 and 100 when it is on the minus strand. Both are `lo` 100 and `hi` 101, and both pass. 99 and 100 do not pass (`hi > first` fails), and 100 and 106 do not (five bases between, and three are allowed).
 
 ## Part A. The frozen endpoint, made again. This is the control.
 
 **Step 1. The accounting.** One row for each of the 146 junctions with its entry, its group, the junctions of transcripts that belong to it, and what runs 003 and 007 say of it: `result` and `supporting_molecules` of `detector.run003.junctions.tsv`, and `result` of `truth.k11_w3.junctions.tsv`. The column `molecules` of the detector's table is a dot for every junction and is not used. The table of the section above is made again from these rows.
 
-**Step 2. The replay.** From the evidence table that run 003 counted (`replay/ont_run001/ont_run001.junction_evidence.tsv`, with its recorded overhang of 10 bases and insertion allowance of 10), the distinct molecules of every junction of a transcript that belongs to a curated junction are counted again, over all reads. For each such junction the count must equal `supporting_molecules` of the support table of run 003, and for each curated junction the largest of them and the call (any junction of a transcript with 10 or more) must equal what run 007 published.
+**Step 2. The replay.** From the evidence table that run 003 counted (`replay/ont_run001/ont_run001.junction_evidence.tsv`, with its recorded overhang of 10 bases and insertion allowance of 10), the distinct molecules of every junction of a transcript that belongs to a curated junction are counted again, over all reads. For each such junction the count must equal `supporting_molecules` of the support table of run 003, with a junction that has no row in that table taken as zero, as the frozen matcher takes it, and for each curated junction the largest of them and the call (any junction of a transcript with 10 or more) must equal what run 007 published.
 
 **A difference in step 2 stops the interpretation.** It is reported first, with the junction and both numbers, and nothing of Part B is concluded until it is explained. Part A is the only place where this protocol asks that something equal run 003.
 
@@ -73,15 +74,15 @@ Nothing in Part B has to equal the frozen result, and it can rightly differ. Ten
 
 - The parent's transcript of the curation (`parent_transcript_id`) is the query. The subject is the reference from 1,000 bases before the retrogene to 1,000 bases after it.
 - `blastn -task blastn -word_size 7 -dust no -soft_masking false -evalue 10`, with the version recorded. The method depends neither on the detector's aligner nor on the truth method's settings.
-- **An alignment qualifies for a junction** when all of these hold: it lies on the strand of the retrogene, the transcript base before the junction and the one after it are both inside it, the two reference bases that they are aligned to lie at the curated junction point (the base before at or before the last point, the base after behind the first point, and no more than the width of the curated range plus 3 bases between them), and it has at least 20 aligned transcript bases on each side of the junction. An alignment that lies only in the 1,000 bases beside the retrogene, or on the other strand, never qualifies.
+- **An alignment qualifies for a junction** when all of these hold: it lies on the strand of the retrogene, the transcript base before the junction and the one after it are both inside it, the two reference bases that they are aligned to lie at the junction point by the rule above, which puts them in the order of the genome first, and it has at least 20 aligned transcript bases on each side of the junction. An alignment that lies only in the 1,000 bases beside the retrogene, or on the other strand, never qualifies.
 - **Of several that qualify,** the one with the highest bit score is taken, then the lowest reference start, then the lowest transcript start.
 - **Identity** is the identical columns over all alignment columns, gaps included, in the window of up to 50 transcript bases on each side of the junction. **Coverage** is how many of those 100 transcript bases are inside the alignment. Both are reported as numbers.
 - **States:** `no_alignment_across` (with a note whether any alignment on the right strand lies inside the retrogene at all), `partial_window` when an alignment qualifies and fewer than 50 bases are available on a side, and otherwise the bin of the identity. The bins are half-open and fixed here: below 80, 80 to below 90, 90 to below 95, and 95 to 100. A `partial_window` junction is given its bin as well.
 
-**Step 5. Reads at the copy.** In the genome alignment of run 001, a record covers the junction of the retrogene when it has at least 100 aligned reference bases (`M`, `=`, `X`) on each side of the junction point.
+**Step 5. Reads at the copy.** In the genome alignment of run 001, a record covers the junction of the retrogene when it has at least 100 aligned reference bases (`M`, `=`, `X`) at or before base `first`, and at least 100 behind base `last`. For a range, both ends of the range are asked for, so a record that reaches only one of them does not cover the junction.
 
 - Clipped and inserted bases count for nothing. Deleted and skipped bases (`D`, `N`) count for nothing on either side.
-- A record with a deletion or a skip of more than 10 bases over the junction point does not cover it. Such records are counted apart (`gap_at_the_junction`), because a haplotype without the retrogene looks like that.
+- A record with one deletion or one skip of more than 10 bases that takes away base `first`, base `last + 1`, or any base between them does not cover the junction. Such records are counted apart (`gap_at_the_junction`), because a haplotype without the retrogene looks like that. A deletion or a skip that lies wholly before `first` or wholly behind `last + 1` does not disqualify, and its bases count for nothing.
 - Primary and supplementary records count alike, and secondary records do not. Mapping quality is reported and is no condition.
 - A molecule counts once. States: `none`, `1_to_9`, `10_or_more`. The names of these molecules are kept for step 6.
 
@@ -97,13 +98,16 @@ The two parents of the F1 are pooled in this first pass. Beside each junction th
 
 | State of a row | Meaning |
 |---|---|
-| `at_the_copy` | one record holds both read bases, on the retrogene's contig and on the strand that the retrogene and the row's strand on the transcript give, and the two reference bases lie at the curated junction point as in step 4 |
-| `at_another_place` | both read bases are aligned, and not so |
-| `name_only` | as `at_another_place`, and another record of the same read covers the copy by step 5 |
-| `conflicting` | several records hold the two read bases at different places, one of them at the copy |
+| `conflicting` | more than one record holds both read bases, at different places, and one of the places is the copy. This goes before `at_the_copy`: one matching place among several is not a place |
+| `at_the_copy` | one record holds both read bases, on the retrogene's contig and on the strand that the retrogene and the row's strand on the transcript give, and the two reference bases lie at the junction point by the rule above. No other record holds both at another place |
+| `two_records` | no record holds both read bases, and each is aligned in a record of its own. Where the two records lie is written down, and the row is not at the copy |
+| `at_another_place` | both read bases are aligned in one record, and not at the copy |
+| `name_only` | as `at_another_place` or `two_records`, and another record of the same read covers the copy by step 5. The read is at the copy and this row is not |
 | `not_projectable` | a read base lies in a clip or an insertion of every record, or the read has no genome record |
 
-A molecule is `at_the_copy` for a curated junction when any of its rows is, whatever the transcript.
+The states are asked in this order, and a row has the first that holds, with `name_only` going before `at_another_place` and `two_records`.
+
+A molecule is `at_the_copy` for a curated junction when one of its rows is and none of its rows for that junction is `conflicting`, whatever the transcript. A molecule with a `conflicting` row is `conflicting`.
 
 **Step 8. Pooled over the transcripts.** For each curated junction: the distinct molecules over all junctions of transcripts that belong to it, beside the largest count of a single one (the frozen number), and the same restricted to transcripts of the parent gene. A curated junction that has 10 or more pooled and fewer than 10 on every transcript is flagged.
 
@@ -111,7 +115,7 @@ A molecule is `at_the_copy` for a curated junction when any of its rows is, what
 
 ## What is reported for a junction
 
-**All the numbers, so that no loss is hidden:** the molecules at the copy (step 5), of those on a transcript of the parent, of those across the junction, of those with an evidence row (step 6), the supporters of run 003 and how many of them are `at_the_copy` (step 7), the pooled count (step 8), and what the genome stage leaves (step 9).
+**All the numbers, so that no loss is hidden:** the molecules at the copy (step 5), of those on a transcript of the parent, of those across the junction, of those with an evidence row (step 6), **of those with a row that is `at_the_copy` (steps 5 and 7 together)**, the supporters of run 003 and how many of them are `at_the_copy` (step 7), the pooled count (step 8), and what the genome stage leaves (step 9).
 
 **One descriptive state,** read from the copy's side. It is the first of these that holds:
 
@@ -123,7 +127,8 @@ A molecule is `at_the_copy` for a curated junction when any of its rows is, what
 | `reads_not_aligned_to_the_parent` | 10 or more at the copy, fewer than 10 of them on a transcript of the parent |
 | `aligned_and_not_across` | 10 or more on a transcript, fewer than 10 across the junction |
 | `across_and_not_counted` | 10 or more across, fewer than 10 with an evidence row |
-| `counted` | 10 or more molecules of the copy have an evidence row |
+| `counted_by_name_only` | 10 or more molecules of the copy have an evidence row, and fewer than 10 of them have a row that is `at_the_copy`. The reads lie at the copy and their rows come from another part of them |
+| `counted_at_the_copy` | 10 or more molecules of step 5 have an evidence row that is `at_the_copy` |
 
 **Flags, apart from the state and never part of its order:**
 
@@ -131,7 +136,7 @@ A molecule is `at_the_copy` for a curated junction when any of its rows is, what
 - `replay_differs`: step 2 found a difference. Expected for none.
 - `pooled_only`: 10 or more pooled over the transcripts and fewer than 10 on each (step 8).
 - `supporters_elsewhere`: called in run 003 with fewer than 10 supporters `at_the_copy` (step 7).
-- `counted_and_not_called`: the state is `counted` and run 003 did not call the junction.
+- `counted_and_not_called`: the state is `counted_at_the_copy` and run 003 did not call the junction.
 - `lost_at_the_genome_stage`: met the minimum before the genome stage of run 006 and not after it.
 
 **The state of an entry** is the state of its junction that got furthest, in the order of the table, with the flags of all its junctions.
@@ -159,7 +164,7 @@ For those, the records are shown with the scripts of run 006, and what is seen i
 
 ## After the approval
 
-The script and the specification for the cluster are written then, and not before. The script is tested on made-up tables first, with at least these cases: molecules divided between two transcripts of one intron, a read that covers the copy and aligns to the parent with another part of itself, a curated junction that is a range and one that is a boundary, a junction without any support, a molecule that the genome stage rightly leaves out, and a parent that the crosswalk does not find. All 15 controls and all 30 entries found by neither stay in it.
+The script and the specification for the cluster are written then, and not before. The script is tested on made-up tables first, with at least these cases: molecules divided between two transcripts of one intron, a read that covers the copy and aligns to the parent with another part of itself, a curated junction that is a range and one that is a boundary, each on both strands, a record that reaches only one end of a range, ten molecules that cover the copy and have all their rows elsewhere, a row whose two read bases lie in two records, a row with a matching place and a second place, a junction without any support, a molecule that the genome stage rightly leaves out, and a parent that the crosswalk does not find. All 15 controls and all 30 entries found by neither stay in it.
 
 ## What the first review changed
 
@@ -167,3 +172,10 @@ The script and the specification for the cluster are written then, and not befor
 - **Names and the same stretch of the read.** The crosswalk between `Dmel_CG…` and `CG…` is written down, and an evidence row belongs to the copy only when the read bases at the junction lie at the copy in the genome (step 7).
 - **The accounting** is the review agent's: 146 verified junctions, and `supporting_molecules` for the published number.
 - **The five answers:** the comparison of the sequences has its rules for strand, place, choice among several alignments, denominators, bins, and a partial window. The 100 bases at the copy stay as a description, with zero told from one to nine and with rules for gaps, clips, and supplementary records. The F1 is pooled, with the two assemblies beside it. The draw has its exact key, and rates use all junctions. The script comes after the approval, with the test cases named above.
+
+## What the second review changed
+
+- **The order of the genome.** The rule for two bases at the junction point compared the base before with the base after in the order of the transcript, which is the wrong way round for a retrogene on the minus strand: 87 of the junctions, 43 of them exact boundaries. The strand is checked first now, and the two places are then ordered as the genome has them. The rule is written once and used in steps 4 and 7, with an example on each strand.
+- **A range.** A record covers a junction that is a range only with 100 aligned bases at or before its first point and 100 behind its last, and the text says which deletions and skips disqualify.
+- **A name is not a place.** Ten molecules can lie at the copy and have all their rows from another part of the read. That is `counted_by_name_only` now, and `counted_at_the_copy` asks that the same molecule has a row at the copy. A conflicting place goes before a matching one, and two read bases in two records are a state of their own.
+- **The replay** takes a junction without a support row as zero, as the frozen matcher does.

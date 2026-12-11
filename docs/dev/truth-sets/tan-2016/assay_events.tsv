@@ -1,11 +1,11 @@
-event	line	gene_ids	transcripts_of_the_genes	transcripts_used	transcripts_not_used	primer_mismatches	assay_introns	junctions_inside_a_primer	transcript_products	retro_length_s4	genomic_products	parental_length_s4	status
-T01	303	Dmel_CG17604	3	3	.	0	NT_033777.3:15790185-15790239;NT_033777.3:15790315-15790379	.	425	272	545	545	assay_junctions
-T02	399	Dmel_CG32082	4	4	.	0	NT_037436.4:11158827-11158919;NT_037436.4:11158986-11159296	.	376	376	780	780	assay_junctions
-T03	303	Dmel_CG5119	3	3	.	0	NT_033778.4:18144898-18144966	.	71	70	140	141	assay_junctions
-T04	714	Dmel_CG33957	12	12	.	0	NT_037436.4:15069834-15069931	.	262	262	360	361	assay_junctions
-T05	380	Dmel_CG14796	3	2	one_primer:1	0	NC_004354.4:1554564-1554667	.	100	100	204	200	assay_junctions
-T06	859	Dmel_CG31605	10	10	.	0	NT_033779.5:8107174-8107237	.	191	191	255	225	assay_junctions
-T07	306	Dmel_CG2662	2	2	.	0	NC_004354.4:2698979-2699043	.	111	111	176	176	assay_junctions
-T08	437	Dmel_CG5020	15	9	no_primer:6	1	NT_033779.5:17405423-17405484	NT_033779.5:17404841-17405355	269	269	331	331	assay_junctions
-T09	335	Dmel_CG3631	3	3	.	0	NT_033777.3:14880795-14880957	.	281	281	444	443	assay_junctions
-T10	427	Dmel_CG4799;Dmel_CG11924	7	0	one_primer:7	.	.	.	.	625	.	0	primers_in_two_genes
+event	line	gene_ids	transcripts_of_the_genes	transcripts_used	transcripts_not_used	primer_mismatches	candidate_introns	junctions_inside_a_primer	transcript_products	retro_length_s4	genomic_products	genomic_products_are_conditional	parental_length_s4	status	eligibility	eligibility_reason	eligible_introns
+T01	303	Dmel_CG17604	3	3	.	0	NT_033777.3:15790185-15790239;NT_033777.3:15790315-15790379	.	425	272	545	no	545	candidate_junctions	not_eligible	no_transcript_has_the_product_of_table_s4	.
+T02	399	Dmel_CG32082	4	4	.	0	NT_037436.4:11158827-11158919;NT_037436.4:11158986-11159296	.	376	376	780	no	780	candidate_junctions	eligible	.	NT_037436.4:11158827-11158919;NT_037436.4:11158986-11159296
+T03	303	Dmel_CG5119	3	3	.	0	NT_033778.4:18144898-18144966	.	71	70	140	no	141	candidate_junctions	eligible	.	NT_033778.4:18144898-18144966
+T04	714	Dmel_CG33957	12	12	.	0	NT_037436.4:15069834-15069931	.	262	262	360	no	361	candidate_junctions	eligible	.	NT_037436.4:15069834-15069931
+T05	380	Dmel_CG14796	3	2	one_primer:1	0	NC_004354.4:1554564-1554667	.	100	100	204	no	200	candidate_junctions	eligible	.	NC_004354.4:1554564-1554667
+T06	859	Dmel_CG31605	10	10	.	0	NT_033779.5:8107174-8107237	.	191	191	255	no	225	candidate_junctions	eligible	.	NT_033779.5:8107174-8107237
+T07	306	Dmel_CG2662	2	2	.	0	NC_004354.4:2698979-2699043	.	111	111	176	no	176	candidate_junctions	eligible	.	NC_004354.4:2698979-2699043
+T08	437	Dmel_CG5020	15	9	no_primer:6	1	NT_033779.5:17405423-17405484	NT_033779.5:17404841-17405355	269	269	331	yes	331	candidate_junctions	eligible	.	NT_033779.5:17405423-17405484
+T09	335	Dmel_CG3631	3	3	.	0	NT_033777.3:14880795-14880957	.	281	281	444	no	443	candidate_junctions	eligible	.	NT_033777.3:14880795-14880957
+T10	427	Dmel_CG4799;Dmel_CG11924	7	0	one_primer:7	.	.	.	.	625	.	.	0	primers_in_two_genes	not_eligible	primers_in_two_genes	.

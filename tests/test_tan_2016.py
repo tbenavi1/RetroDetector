@@ -61,15 +61,17 @@ def annotation(folder: Path, transcripts: dict[str, tuple[str, str, list[tuple[i
     return folder / "j.tsv", folder / "t.fa"
 
 
-def events(folder: Path, rows: list[tuple[str, str, str, str]]) -> Path:
+def events(folder: Path, rows: list[tuple]) -> Path:
+    """Rows of (event, genes, primer 1, primer 2) and, if wanted, the retrocopy's length."""
     path = folder / "events.tsv"
     with open(path, "w") as out:
         out.write(
             "event\tline\tgene_in_table_s4\tgene_ids\tprimer_1\tprimer_2\t"
             "retro_length_s4\tparental_length_s4\trows_of_table_s4\n"
         )
-        for event, genes, primer_1, primer_2 in rows:
-            out.write(f"{event}\t1\tx\t{genes}\t{primer_1}\t{primer_2}\t0\t0\t.\n")
+        for event, genes, primer_1, primer_2, *retro in rows:
+            length = retro[0] if retro else 0
+            out.write(f"{event}\t1\tx\t{genes}\t{primer_1}\t{primer_2}\t{length}\t0\t.\n")
     return path
 
 
@@ -96,19 +98,51 @@ def test_the_junctions_between_two_primers(tmp_path):
             # the same gene without the middle exon: one junction, another intron
             "t2": ("g", EXONS[0] + EXONS[2], [(120, 450)]),
         },
-        [("E1", "g", PRIMER_1, turned), ("E2", "g", turned, PRIMER_1)],
+        [
+            ("E1", "g", PRIMER_1, turned, 200),
+            ("E2", "g", turned, PRIMER_1, 121),
+            ("E3", "g", PRIMER_1, turned, 160),
+        ],
     )
-    for event in ("E1", "E2"):  # the order of the two primers in the table does not matter
+    for event in ("E1", "E2", "E3"):  # the order of the two primers does not matter
         row = found[event]
-        assert row["status"] == "assay_junctions"
+        assert row["status"] == "candidate_junctions"
         assert row["transcripts_used"] == "2" and row["transcripts_not_used"] == "."
-        assert row["assay_introns"] == "c:1120-1189;c:1120-1569;c:1270-1569"
+        # the candidates of both transcripts, which cannot all be in one copy
+        assert row["candidate_introns"] == "c:1120-1189;c:1120-1569;c:1270-1569"
         # 200 bases of t1 and 120 of t2, and on the genome 570 for both
         assert row["transcript_products"] == "120;200"
         assert row["genomic_products"] == "570"
+        assert row["genomic_products_are_conditional"] == "no"
+    # the table's length of the copy says which transcript the copy is like
+    assert found["E1"]["eligibility"] == "eligible"
+    assert found["E1"]["eligible_introns"] == "c:1120-1189;c:1270-1569"
+    assert found["E2"]["eligible_introns"] == "c:1120-1569"  # 121 is within two bases of 120
+    assert found["E3"]["eligibility"] == "not_eligible"
+    assert found["E3"]["eligibility_reason"] == "no_transcript_has_the_product_of_table_s4"
+    assert found["E3"]["eligible_introns"] == "."
     rows = table(tmp_path / "assay_junctions.tsv")
     assert {row["where"] for row in rows} == {"between_the_primers"}
-    assert len(rows) == 2 * 3
+    assert len(rows) == 3 * 3
+    eligible = {(row["event"], row["transcript_id"]) for row in rows if row["eligible"] == "yes"}
+    assert eligible == {("E1", "t1"), ("E2", "t2")}
+
+
+def test_transcripts_with_the_product_of_the_table_that_disagree(tmp_path):
+    module = load()
+    turned = module.reverse_complement(PRIMER_2)
+    found = run(
+        tmp_path,
+        {
+            "t1": ("g", SPLICED, [(120, 70), (200, 300)]),
+            # the same sequence, annotated with one junction at another place
+            "t2": ("g", SPLICED, [(150, 370)]),
+        },
+        [("E1", "g", PRIMER_1, turned, 200)],
+    )["E1"]
+    assert found["eligibility"] == "not_eligible"
+    assert found["eligibility_reason"] == "transcripts_with_that_product_disagree"
+    assert found["candidate_introns"].count(";") == 2 and found["eligible_introns"] == "."
 
 
 def test_a_junction_that_a_primer_lies_across_is_no_assay_junction(tmp_path):
@@ -120,14 +154,18 @@ def test_a_junction_that_a_primer_lies_across_is_no_assay_junction(tmp_path):
     found = run(
         tmp_path,
         {"t1": ("g", SPLICED, [(120, 70), (200, 300)])},
-        [("E1", "g", on_the_genome, module.reverse_complement(PRIMER_2))],
+        [("E1", "g", on_the_genome, module.reverse_complement(PRIMER_2), 141)],
     )["E1"]
     assert found["primer_mismatches"] == "1"
     assert found["junctions_inside_a_primer"] == "c:1120-1189"
-    assert found["assay_introns"] == "c:1270-1569"
-    # the product runs from the base at the junction, and only the second intron is added
+    assert found["candidate_introns"] == "c:1270-1569"
+    assert found["eligible_introns"] == "c:1270-1569"
+    # the product runs from the base at the junction, and only the second intron is
+    # added. That number holds only if the primer lies in the genome beside the junction,
+    # which the script does not check, and the table says so.
     assert found["transcript_products"] == "141"
     assert found["genomic_products"] == "441"
+    assert found["genomic_products_are_conditional"] == "yes"
 
 
 def test_transcripts_that_are_not_used(tmp_path):
@@ -148,16 +186,27 @@ def test_transcripts_that_are_not_used(tmp_path):
             ("E1", "g", PRIMER_1, turned),
             ("E2", "h", PRIMER_1, PRIMER_2),
             ("E3", "p;q", PRIMER_1, turned),
+            # two genes of which the annotation has none, and one that it lacks
+            ("E4", "y;z", PRIMER_1, turned),
+            ("E5", "p;z", PRIMER_1, turned),
+            # two genes that both hold the same primer: not one primer in each
+            ("E6", "p;g", PRIMER_1, turned),
         ],
     )
-    assert found["E1"]["status"] == "no_assay_junction"
+    assert found["E1"]["status"] == "no_candidate_junction"
     assert found["E1"]["transcripts_not_used"] == (
         "a_primer_more_than_once:1;no_primer:1;one_primer:1"
     )
     assert found["E2"]["transcripts_not_used"] == "primers_do_not_face_each_other:1"
     assert found["E3"]["status"] == "primers_in_two_genes"
     assert found["E3"]["transcripts_not_used"] == "one_primer:2"
-    assert found["E3"]["assay_introns"] == "."
+    assert found["E3"]["candidate_introns"] == "."
+    assert found["E3"]["eligibility_reason"] == "primers_in_two_genes"
+    assert found["E4"]["status"] == "gene_not_in_the_annotation"
+    assert found["E5"]["status"] == "gene_not_in_the_annotation"
+    assert found["E6"]["status"] == "no_candidate_junction"
+    for event in ("E1", "E2", "E4", "E5", "E6"):
+        assert found[event]["eligibility"] == "not_eligible"
 
 
 @pytest.mark.parametrize(
@@ -215,15 +264,31 @@ def test_the_assay_tables_belong_to_the_events():
     for event, row in mapped.items():
         assert row["retro_length_s4"] == listed[event]["retro_length_s4"]
         assert row["parental_length_s4"] == listed[event]["parental_length_s4"]
-        wanted = set(row["assay_introns"].split(";")) - {"."}
+        wanted = set(row["candidate_introns"].split(";")) - {"."}
         assert between.get(event, set()) == wanted
-        assert (row["status"] == "assay_junctions") == bool(wanted)
+        assert (row["status"] == "candidate_junctions") == bool(wanted)
+        eligible = set(row["eligible_introns"].split(";")) - {"."}
+        assert eligible <= wanted
+        assert (row["eligibility"] == "eligible") == bool(eligible)
 
 
 def test_what_the_documents_say_of_the_events():
     """README.md and scoring-rule.md of the folder."""
     mapped = {row["event"]: row for row in table(FOLDER / "assay_events.tsv")}
-    introns = {event: row["assay_introns"].split(";") for event, row in mapped.items()}
+    introns = {event: row["candidate_introns"].split(";") for event, row in mapped.items()}
+    # eight events can be scored, with nine introns. T01 and T10 cannot.
+    eligible = {
+        event: row["eligible_introns"].split(";")
+        for event, row in mapped.items()
+        if row["eligibility"] == "eligible"
+    }
+    assert sorted(eligible) == [f"T{number:02d}" for number in range(2, 10)]
+    assert sum(map(len, eligible.values())) == 9
+    assert mapped["T01"]["eligibility_reason"] == "no_transcript_has_the_product_of_table_s4"
+    assert mapped["T10"]["eligibility_reason"] == "primers_in_two_genes"
+    assert mapped["T08"]["genomic_products_are_conditional"] == "yes"
+    conditional = {row["genomic_products_are_conditional"] for row in mapped.values()}
+    assert conditional == {"yes", "no", "."}
     assert sum(len(found) for event, found in introns.items() if event != "T10") == 11
     assert [len(introns[f"T{number:02d}"]) for number in range(1, 10)] == [
         2,
@@ -289,6 +354,11 @@ def test_the_runs():
     assert [(row["run_accession"], row["use"]) for row in later] == [
         ("SRR018591", "if_the_preflight_passes")
     ]
+    assert {
+        row["run_accession"]: row["expected_mate_lengths"]
+        for row in rows
+        if row["expected_mate_lengths"] != "."
+    } == {"SRR018591": "75;73"}
     bases: dict[str, int] = {}
     in_s1: dict[str, int] = {}
     for row in rows:
@@ -312,6 +382,10 @@ def test_the_runs():
         "859": 16.5,
     }
     assert sum(16 <= found < 19 for found in depth.values()) == 6
+    # with the run that is used only if the preflight passes
+    with_it = (bases["380"] + int(later[0]["base_count"])) / 168e6
+    assert round(with_it, 1) == 27.1
+    assert int(later[0]["read_count"]) == 10046350
 
 
 def test_the_rule_names_its_settings():

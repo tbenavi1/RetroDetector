@@ -17,13 +17,13 @@ Ten retrocopies that Tan et al. confirmed by PCR, each in one line of the DGRP, 
 
 - `events.tsv`: the ten events, copied by hand from Table S4 (rows 9 to 28): line, gene, the two primers, and the two product lengths. The gene identifiers are those of the annotation, `Dmel_` and the CG number.
 - `runs.tsv`: the paired Illumina runs of the nine lines as the archive holds them now, from the ENA run table, with the runs of Table S1 that each stands for. Made by script from the two source files (ran).
-- `assay_junctions.py`: finds the two primers of each event in the spliced transcripts of its parent gene and lists the annotated junctions between them.
+- `assay_junctions.py`: finds the two primers of each event in the spliced transcripts of its parent gene, lists the annotated junctions between them as candidates, and says which of them are eligible for scoring.
 - `assay_events.tsv` and `assay_junctions.tsv`: what that script wrote for the annotation above (ran, on copies of the two cluster files, with the checksums above).
 - `scoring-rule.md`: the rule, proposed and not yet frozen.
 
 ## The runs
 
-Twelve runs. For eight lines the bases of the current runs equal the paired Illumina rows of Table S1 to the base (ran). Line 380 has a third run, SRR018591, that Table S1 gives as single reads of 148 bases and the archive gives as paired, with 148 bases a record. It is used only if a preflight on the cluster shows that its mates are in step (`scoring-rule.md`).
+Twelve runs. For eight lines the bases of the current runs equal the paired Illumina rows of Table S1 to the base (ran). Line 380 has a third run, SRR018591, that Table S1 gives as single reads of 148 bases and the archive gives as paired, with 148 bases a record. Both archives list it as paired, with mates for all 10,046,350 spots (read, ENA table and NCBI's run information). The review agent reports from NCBI's run record that the mates have 75 and 73 bases. It is used if a preflight on the cluster confirms that (`scoring-rule.md`). With it line 380 has 27.1x, and five lines and not six have about 16x to 19x.
 
 | Line | Runs | Bases | Depth at 168 Mb | Read lengths in Table S1 |
 |---|---|---:|---:|---|
@@ -42,29 +42,29 @@ The run table that I have gives no BioSample. The review agent reports one for e
 
 ## The junctions that each assay spans
 
-A product from the retrocopy that is shorter than the product from the gene shows that the introns between the two primers are absent from the copy. So the junctions between the primers are what PCR established in that line. `assay_junctions.py` found them (ran):
+A product from the retrocopy that is shorter than the product from the gene shows that introns between the two primers are absent from the copy. Table S4 gives expected sizes of bands and no sequence. So the annotated junctions between the primers are **candidates**: where the assay can speak. A candidate is **eligible** for scoring when the annotated transcript gives the product that Table S4 gives for the retrocopy, within two bases, so that the annotation and the table agree on what the copy holds between the primers. `assay_junctions.py` found the candidates and made that decision (ran):
 
-| Event | Line | Gene | Assay introns on Release 6 | Intron lengths | Product on the transcript, and in Table S4 | Product on the genome, and in Table S4 |
-|---|---|---|---|---|---|---|
-| T01 | 303 | CG17604 | 3R (NT_033777.3) 15790185-15790239 and 15790315-15790379 | 55, 65 | 425, **272** | 545, 545 |
-| T02 | 399 | CG32082 | 3L (NT_037436.4) 11158827-11158919 and 11158986-11159296 | 93, 311 | 376, 376 | 780, 780 |
-| T03 | 303 | CG5119 | 2R (NT_033778.4) 18144898-18144966 | 69 | 71, 70 | 140, 141 |
-| T04 | 714 | CG33957 | 3L (NT_037436.4) 15069834-15069931 | 98 | 262, 262 | 360, 361 |
-| T05 | 380 | CG14796 | X (NC_004354.4) 1554564-1554667 | 104 | 100, 100 | 204, 200 |
-| T06 | 859 | CG31605 | 2L (NT_033779.5) 8107174-8107237 | 64 | 191, 191 | 255, **225** |
-| T07 | 306 | CG2662 | X (NC_004354.4) 2698979-2699043 | 65 | 111, 111 | 176, 176 |
-| T08 | 437 | CG5020 | 2L (NT_033779.5) 17405423-17405484 | 62 | 269, 269 | 331, 331 |
-| T09 | 335 | CG3631 | 3R (NT_033777.3) 14880795-14880957 | 163 | 281, 281 | 444, 443 |
-| T10 | 427 | CG4799 and CG11924 | none | | no transcript holds both primers | no parental product |
+| Event | Line | Gene | Candidate introns on Release 6 | Intron lengths | Product on the transcript, and in Table S4 | Product on the genome, and in Table S4 | Eligible |
+|---|---|---|---|---|---|---|---|
+| T01 | 303 | CG17604 | 3R (NT_033777.3) 15790185-15790239 and 15790315-15790379 | 55, 65 | 425, **272** | 545, 545 | no |
+| T02 | 399 | CG32082 | 3L (NT_037436.4) 11158827-11158919 and 11158986-11159296 | 93, 311 | 376, 376 | 780, 780 | yes |
+| T03 | 303 | CG5119 | 2R (NT_033778.4) 18144898-18144966 | 69 | 71, 70 | 140, 141 | yes |
+| T04 | 714 | CG33957 | 3L (NT_037436.4) 15069834-15069931 | 98 | 262, 262 | 360, 361 | yes |
+| T05 | 380 | CG14796 | X (NC_004354.4) 1554564-1554667 | 104 | 100, 100 | 204, 200 | yes |
+| T06 | 859 | CG31605 | 2L (NT_033779.5) 8107174-8107237 | 64 | 191, 191 | 255, **225** | yes |
+| T07 | 306 | CG2662 | X (NC_004354.4) 2698979-2699043 | 65 | 111, 111 | 176, 176 | yes |
+| T08 | 437 | CG5020 | 2L (NT_033779.5) 17405423-17405484 | 62 | 269, 269 | 331, 331 | yes |
+| T09 | 335 | CG3631 | 3R (NT_033777.3) 14880795-14880957 | 163 | 281, 281 | 444, 443 | yes |
+| T10 | 427 | CG4799 and CG11924 | none | | no transcript holds both primers | no parental product | no |
 
-Eleven introns for nine events. Every transcript of a gene that holds both primers gives the same introns and the same two lengths. The names of the chromosome arms are added by me for reading and are not in the tables.
+Eleven candidate introns for nine events, of which nine introns of eight events are eligible. Every transcript of a gene that holds both primers gives the same introns and the same two lengths. The names of the chromosome arms are added by me for reading and are not in the tables.
 
 What does not fit, written down and not resolved:
 
-- **T01, CG17604.** The product on the annotated transcript is 425 bases, and Table S4 gives 272 for the retrocopy, 153 fewer. The parental product fits exactly. So the copy differs from the annotated transcript between the primers, by a deletion or by another splice form. Whether both annotated junctions are in the copy is not known.
+- **T01, CG17604.** The product on the annotated transcript is 425 bases, and Table S4 gives 272 for the retrocopy, 153 fewer. The parental product fits exactly. So the copy differs from the annotated transcript between the primers, by a deletion or by another splice form. Whether either annotated junction is in the copy is not known, and the event is not eligible. It stays one of the ten events. The published assemblies of the paper could show the sequence of the copy, and nobody has looked yet.
 - **T06, CG31605.** The parental product is 255 by the annotation and 225 in Table S4. The retrocopy's product fits. A misprint in the table would explain it, and I have no way to tell.
-- **T05, T03, T04, and T09** differ in the parental product by 4 bases and by 1 base. T03 differs by 1 in both products.
-- **T08, CG5020.** The first primer lies in the transcripts with one base that differs, its first. That base is the last of the exon before an intron of 515 bases, so the primer was designed on the genome and starts with the last base of that intron. The junction it lies across is `inside_a_primer` and is no assay junction. With that reading both products fit exactly.
+- **T05, T03, T04, and T09** differ in the parental product by 4 bases and by 1 base. T03 differs by 1 in both products. T03 is eligible under the tolerance of two bases: its copy's product is 71 by the annotation and 70 in the table. One base could be a difference between the line and the reference, or the way a length was counted, and the review agent is asked whether that is acceptable.
+- **T08, CG5020.** The first primer lies in the transcripts with one base that differs, its first. That base is the last of the exon before an intron of 515 bases, so the primer was designed on the genome and starts with the last base of that intron. The junction it lies across is `inside_a_primer` and is no assay junction. With that reading both products fit exactly. The script does not check where a primer lies in the genome, so it marks the genomic product of this event as conditional. The review agent checked the 31 bases of Release 6 there: all 21 bases of the primer match, from the last base of that intron on.
 - **T10, the chimera.** One primer lies in the one transcript of CG4799 (from base 152) and the other in the transcripts of CG11924, so that the assay spans the fusion and no junction of either gene is shown by it. Table S2 gives truncations for the two parts. Read in the order of the gene names they do not fit the transcript of CG4799 (1,095 and 1,519 bases off a transcript of 2,577). Read in the other order they do, and the copied part of CG4799 would be bases 73 to 321, which holds its first junction (inferred, and not used).
 
-None of the eleven introns is 10 bases or shorter, and no exon beside them is short by the rule of 22 and 20, so no assay junction is set aside by the package's own rules.
+None of the eleven candidate introns is 10 bases or shorter, and no exon beside them is short by the rule of 22 and 20, so no assay junction is set aside by the package's own rules.

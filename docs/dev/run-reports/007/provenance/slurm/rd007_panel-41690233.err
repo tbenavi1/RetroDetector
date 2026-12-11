@@ -1,0 +1,43 @@
+host=g-c-1-7-30 job=41690233 threads=4 start=2026-12-10T17:01:53-07:00
++ [17:01:53] J=/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv
++ [17:01:53] SUPPORT3=/scratch/rranallo-benavidez/retrodetector-work/run003/work/replay/ont_run001/ont_run001.junction_support.tsv
++ [17:01:53] J3=/scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv
++ [17:01:53] FINAL1=/scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/run-reports/001/result-files/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv
++ [17:01:53] FREEZE=/scratch/rranallo-benavidez/retrodetector-work/run007/hpc/report/freeze-record.md
++ [17:01:53] STEPS='F G H'
++ [17:01:53] echo 'STEPS=[F G H]'
++ [17:01:53] grep -q '^MAIN_DONE steps: 0 A B C D E$' logs/main.done.41689442.txt
++ [17:01:53] '[' '!' -s /scratch/rranallo-benavidez/retrodetector-work/run007/hpc/report/freeze-record.md ']'
++ [17:01:53] tee logs/panel.freeze-record.sha256
++ [17:01:53] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run007/hpc/report/freeze-record.md
++ [17:01:53] ls -l --time-style=full-iso /scratch/rranallo-benavidez/retrodetector-work/run007/hpc/report/freeze-record.md
++ [17:01:53] tee -a logs/panel.freeze-record.sha256
+++ [17:01:53] git -C /scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector rev-parse HEAD
+++ [17:01:53] cat logs/commit.txt
++ [17:01:53] '[' f0255b45516376c279d43e4085a55defdcf254f9 = f0255b45516376c279d43e4085a55defdcf254f9 ']'
+++ [17:01:53] git -C /scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector status --porcelain --untracked-files=no
++ [17:01:53] '[' -z '' ']'
++ [17:01:53] sha256sum -c logs/rule.sha256
++ [17:01:53] sha256sum -c logs/compared.sha256
++ [17:01:54] ls 'panel/*'
++ [17:01:54] for step in $STEPS
++ [17:01:54] set +x
++ [17:01:54] step_F
++ [17:01:54] for setting in $SETTINGS
++ [17:01:54] python /scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/truth-sets/bai_panel_match.py rows rows/k11_w3.ref.junctions.tsv rows/k11_w3.ref.per_junction.tsv /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv panel/truth.k11_w3 --places places/k11_w3.ref.places.tsv --alleles iso1=alleles/k11_w3/ref.at_iso1.alleles.tsv --alleles a4=alleles/k11_w3/ref.at_a4.alleles.tsv --alleles a4old=alleles/k11_w3/ref.at_a4old.alleles.tsv
++ [17:01:57] for setting in $SETTINGS
++ [17:01:57] python /scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/truth-sets/bai_panel_match.py rows rows/k13_w5.ref.junctions.tsv rows/k13_w5.ref.per_junction.tsv /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv panel/truth.k13_w5 --places places/k13_w5.ref.places.tsv --alleles iso1=alleles/k13_w5/ref.at_iso1.alleles.tsv --alleles a4=alleles/k13_w5/ref.at_a4.alleles.tsv --alleles a4old=alleles/k13_w5/ref.at_a4old.alleles.tsv
++ [17:02:00] set +x
++ [17:02:00] for step in $STEPS
++ [17:02:00] set +x
++ [17:02:00] step_G
++ [17:02:00] python /scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/truth-sets/bai_panel_match.py support /scratch/rranallo-benavidez/retrodetector-work/run003/work/replay/ont_run001/ont_run001.junction_support.tsv /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv panel/detector.run003
++ [17:02:00] set +x
++ [17:02:01] for step in $STEPS
++ [17:02:01] set +x
++ [17:02:01] step_H
++ [17:02:01] python /scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/truth-sets/bai_panel_match.py calls /scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector/docs/dev/run-reports/001/result-files/retrogenes/ncbi_dmel/A4xISO1_F1/long/ncbi_dmel.A4xISO1_F1.junctover10.insertthresh10.totalsupport10.retrogenes.final.results.tsv panel/legacy.run001
++ [17:02:01] set +x
++ [17:02:01] cd /scratch/rranallo-benavidez/retrodetector-work/run007/RetroDetector
++ [17:02:01] git status --porcelain
++ [17:02:01] set +x

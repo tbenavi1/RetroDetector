@@ -1,0 +1,36 @@
+{
+  "flank": 30,
+  "min_aligned": 20,
+  "max_gap": 10,
+  "max_shift": 10,
+  "min_flank_identity": 0.6,
+  "short_exon": 22,
+  "short_terminal_exon": 20,
+  "annotated_assembly": true,
+  "transcripts_in_the_junction_table": 29234,
+  "alignments": 122139,
+  "alignments_covering_no_junction": 80154,
+  "junctions": 154743,
+  "junctions_set_aside": 892,
+  "junctions_set_aside_unknown": 0,
+  "junctions_uninformative": 0,
+  "junctions_with_a_place_without_the_intron": 1268,
+  "junctions_with_a_place_without_the_intron_not_set_aside": 1133,
+  "junctions_without_a_row": 321,
+  "places_left_out_for_the_identity_of_a_flank": 1531,
+  "records": 122155,
+  "rows_already_seen_in_another_alignment": 6402,
+  "unmapped_records": 16,
+  "rows": 166472,
+  "rows_by_state": {
+    "intron_like": 161915,
+    "no_intron": 2558,
+    "other_gap": 1999
+  },
+  "rows_set_aside": 664,
+  "rows_by_state_not_set_aside": {
+    "intron_like": 161568,
+    "no_intron": 2390,
+    "other_gap": 1850
+  }
+}

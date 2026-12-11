@@ -1,0 +1,47 @@
+{
+  "junction_table": "/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv",
+  "rows_table": "rows/k11_w3.a4old.junctions.tsv",
+  "annotated_junctions": 154743,
+  "rows": 170400,
+  "rows_by_state": {
+    "intron_like": 162052,
+    "no_intron": 4104,
+    "other_gap": 4244
+  },
+  "candidates": {
+    "meaning": "rows without the intron (the assembly has no annotation)",
+    "rows": 4104,
+    "rows_with_a_shifted_gap": 0,
+    "junctions": 1339,
+    "transcripts": 840,
+    "genes": 353,
+    "stretches": 1369,
+    "stretches_by_alignment_identity": {
+      "0.99_and_above": 267,
+      "0.95_and_above": 310,
+      "0.90_and_above": 139,
+      "0.85_and_above": 144,
+      "0.80_and_above": 310,
+      "0.75_and_above": 176,
+      "under_0.75": 23
+    },
+    "stretches_by_rows_in_them": {
+      "1": 763,
+      "2": 175,
+      "3": 35,
+      "4": 172,
+      "5_or_more": 224
+    },
+    "rows_by_identity_of_the_weaker_flank": {
+      "0.6": 1730,
+      "0.7": 1210,
+      "0.8": 350,
+      "0.9": 514,
+      "1.0": 300
+    },
+    "rows_in_other_states_that_are_not_at_the_annotated_gene": {
+      "intron_like": 162052,
+      "other_gap": 4244
+    }
+  }
+}

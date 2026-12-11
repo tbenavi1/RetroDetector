@@ -11,10 +11,10 @@ that is only in a tag, so that the same stages can be run with and without those
 places and the two results compared. It is a tool for that comparison. It is no part
 of the package, and what it adds is no better evidence than the tag was.
 
-**The input must have the records of a read together,** as ``samtools collate`` or a
-sort by name gives them. A place of a tag is compared with the records of the same
-read and mate, and is added only when no record has it already. The script stops when
-a read name comes back after other reads.
+**The input must have the records of a read together,** as ``bwa`` writes them and as
+``samtools collate`` or a sort by name gives them. A place of a tag is compared with
+the records of the same read group, read, and mate, and is added only when none of
+those records has it. The script stops when a read name comes back after other reads.
 
 A record that is made from a tag has:
 
@@ -24,19 +24,25 @@ A record that is made from a tag has:
   "properly paired", not the mate's place, and not the length of the fragment.
 - the reference, the position, and the CIGAR of the tag,
 - a mapping quality of 255, which says that none is available. The quality of the
-  record that carried the tag belongs to another place.
-- no sequence and no qualities (``*``), and the tags ``NM`` (from the tag) and
-  ``xa:i:1``, which marks it.
+  record that carried the tag belongs to another place. Nothing downstream may rank by
+  it.
+- no sequence and no qualities (``*``), and the tags ``NM`` (from the tag), ``RG`` (the
+  read group of the record that carried the tag, when it has one), and ``xa:i:1``,
+  which marks it. ``retrodetector`` counts a molecule by its read group and its read
+  name, so a record without the group of its read would be another molecule.
 
 ``--made`` lists the added records with the number that each has among the records
 of the output, counted from 1 as ``retrodetector junction-evidence`` counts them, so
 that a row of an evidence table can be told to come from a tag.
 
-``--summary`` counts the records read, those with an ``XA`` tag, the places in those
-tags, how many of them a record had already and how many were added, and the same for
-``SA``: ``bwa`` writes every place of an ``SA`` tag as a supplementary record as
-well, so a place of an ``SA`` tag without a record is counted and reported, and none
-is added.
+``--summary`` counts the records read, those with an ``XA`` tag, and the places in
+those tags: how many a record of the input had already, how many were added, and how
+many a tag named again after they were added (two records of a read can name the same
+place). For ``SA`` it counts the same against the records of the input alone: ``bwa``
+writes every place of an ``SA`` tag as a supplementary record as well, so a place of
+an ``SA`` tag without a record is counted and reported, and none is added. What is
+counted for ``SA`` does not depend on what was added for ``XA`` or on the order of the
+tags.
 """
 
 from __future__ import annotations
@@ -73,19 +79,26 @@ def places_of(tag: str) -> list[tuple[str, int, str, str, str]]:
     return found
 
 
+def read_group_of(columns: list[str]) -> str:
+    return next((tag[5:] for tag in columns[11:] if tag.startswith("RG:Z:")), "")
+
+
 def with_tag_places(lines, counts: Counter, made: list) -> list[str]:
     """The records of one read, with a record added for each place that only a tag has."""
-    have = set()
+    have = set()  # the places of the records of the input
     parsed = []
     for line in lines:
         columns = line.rstrip("\r\n").split("\t")
         flag = int(columns[1])
-        parsed.append((columns, flag))
+        group = read_group_of(columns)
+        parsed.append((columns, flag, group))
         if not flag & 0x4 and columns[5] != "*":
             strand = "-" if flag & 0x10 else "+"
-            have.add((flag & 0xC0, columns[2], int(columns[3]), strand, clips_as_soft(columns[5])))
+            place = (columns[2], int(columns[3]), strand, clips_as_soft(columns[5]))
+            have.add((group, flag & 0xC0, *place))
+    added = set()  # the places that a record was made for
     out = list(lines)
-    for columns, flag in parsed:
+    for columns, flag, group in parsed:
         counts["records"] += 1
         for tag in columns[11:]:
             name = tag[:5]
@@ -95,20 +108,26 @@ def with_tag_places(lines, counts: Counter, made: list) -> list[str]:
             counts[f"records_with_{kind}"] += 1
             for reference, position, strand, cigar, distance in places_of(tag[5:]):
                 counts[f"{kind}_places"] += 1
-                key = (flag & 0xC0, reference, position, strand, clips_as_soft(cigar))
+                key = (group, flag & 0xC0, reference, position, strand, clips_as_soft(cigar))
                 if key in have:
                     counts[f"{kind}_places_that_a_record_has"] += 1
                     continue
                 if kind == "SA":
                     counts["SA_places_without_a_record"] += 1
                     continue
-                have.add(key)
+                if key in added:
+                    counts["XA_places_named_again"] += 1
+                    continue
+                added.add(key)
                 counts["XA_places_added"] += 1
                 new_flag = (flag & READ_BITS) | 0x100 | (0x10 if strand == "-" else 0)
                 record = [columns[0], str(new_flag), reference, str(position), "255", cigar]
-                record += ["*", "0", "0", "*", "*", f"NM:i:{distance}", "xa:i:1"]
+                record += ["*", "0", "0", "*", "*", f"NM:i:{distance}"]
+                if group:
+                    record.append(f"RG:Z:{group}")
+                record.append("xa:i:1")
                 out.append("\t".join(record) + "\n")
-                made.append((columns[0], new_flag, reference, position, strand, cigar))
+                made.append((group, columns[0], new_flag, reference, position, strand, cigar))
     return out
 
 
@@ -123,7 +142,9 @@ def main() -> int:
     name = None
     number = 0  # records written so far
     with open(options.made, "w") as listed:
-        listed.write("record_number\tread_name\tflag\treference\tposition\tstrand\tcigar\n")
+        listed.write(
+            "record_number\tread_group\tread_name\tflag\treference\tposition\tstrand\tcigar\n"
+        )
 
         def flush() -> None:
             nonlocal number
@@ -166,6 +187,7 @@ def main() -> int:
             "XA_places",
             "XA_places_that_a_record_has",
             "XA_places_added",
+            "XA_places_named_again",
             "records_with_SA",
             "SA_places",
             "SA_places_that_a_record_has",

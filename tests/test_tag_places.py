@@ -101,6 +101,7 @@ def test_a_place_that_only_a_tag_has_becomes_a_record(tmp_path):
         "XA_places": 3,
         "XA_places_that_a_record_has": 1,
         "XA_places_added": 2,
+        "XA_places_named_again": 0,
         "records_with_SA": 2,
         "SA_places": 2,
         "SA_places_that_a_record_has": 2,
@@ -144,6 +145,104 @@ def test_the_two_mates_of_a_pair_are_told_apart(tmp_path):
     done, made, summary = run(lines, tmp_path)
     assert done.returncode == 0 and summary["XA_places_added"] == 1
     assert made[0]["flag"] == str(1 + 64 + 256)
+
+
+def evidence_of(lines: list[str], folder: Path, name: str) -> tuple[list[dict], dict]:
+    """The evidence rows and the support of each junction, by transcript."""
+    table = folder / "junctions.tsv"
+    table.write_text(JUNCTIONS)
+    write_junction_evidence(lines, table, folder / "e", name)
+    with open(folder / f"e/{name}/{name}.junction_evidence.tsv", newline="") as handle:
+        rows = list(csv.DictReader(handle, delimiter="\t"))
+    with open(folder / f"e/{name}/{name}.junction_support.tsv", newline="") as handle:
+        support = {
+            row["transcript_id"]: (int(row["supporting_molecules"]), row["meets_min_support"])
+            for row in csv.DictReader(handle, delimiter="\t")
+        }
+    return rows, support
+
+
+def test_a_record_made_from_a_tag_is_of_the_read_group_of_its_read(tmp_path):
+    """The review's case: eight molecules at a junction, and a pair of which one mate is
+    there by a record and the other by a tag. That is nine molecules, with the tag or
+    without. A made record without the read group would be a tenth, and a call."""
+    group = "RG:Z:run1"
+    lines = [*HEAD]
+    for number in range(8):
+        lines.append(record(f"m{number}", 0, "u", 251, "76M", group))
+    lines += [
+        # the first mate crosses the junction of u by its record. The second lies on t,
+        # and a tag names its place on u
+        record("pair", 65, "u", 251, "76M", group),
+        record("pair", 129, "t", 251, "76M", "XA:Z:u,+262,76M,1;", group),
+    ]
+    _rows, support = evidence_of(lines, tmp_path, "plain")
+    assert support["u"] == (9, "no")
+    done, made, summary = run(lines, tmp_path)
+    assert done.returncode == 0 and summary["XA_places_added"] == 1
+    added = [line.split("\t") for line in done.stdout.splitlines() if "xa:i:1" in line]
+    assert added[0][11:] == ["NM:i:1", group, "xa:i:1"]
+    assert made[0]["read_group"] == "run1" and made[0]["read_name"] == "pair"
+    rows, support = evidence_of(done.stdout.splitlines(True), tmp_path, "tags")
+    assert support["u"] == (9, "no")
+    assert {row["read_group"] for row in rows} == {"run1"}
+    # without the group on the made record there is a tenth molecule, and a call
+    stripped = [
+        line.replace(f"\t{group}", "") if "xa:i:1" in line else line
+        for line in done.stdout.splitlines(True)
+    ]
+    _rows, support = evidence_of(stripped, tmp_path, "stripped")
+    assert support["u"] == (10, "yes")
+
+
+def test_the_same_name_in_two_read_groups_is_two_reads(tmp_path):
+    """The review's second case: a record of another group does not stand for the place
+    that a tag names."""
+    lines = [
+        *HEAD,
+        record("a", 0, "t", 251, "76M", "XA:Z:u,+251,76M,1;", "RG:Z:run1"),
+        # the same name in another run, with a record at the place that the tag names
+        record("a", 0, "u", 251, "76M", "RG:Z:run2"),
+    ]
+    done, made, summary = run(lines, tmp_path)
+    assert done.returncode == 0, done.stderr
+    assert summary["XA_places_added"] == 1 and summary["XA_places_that_a_record_has"] == 0
+    assert (made[0]["read_group"], made[0]["reference"]) == ("run1", "u")
+    # in one group the record has the place, and nothing is added
+    one = [line.replace("run2", "run1") for line in lines]
+    done, made, summary = run(one, tmp_path / "one")
+    assert summary["XA_places_added"] == 0 and summary["XA_places_that_a_record_has"] == 1
+
+
+def test_what_is_counted_for_sa_does_not_depend_on_the_order_of_the_tags(tmp_path):
+    """The review's third case: XA and SA name the same place, which no record has."""
+    xa, sa = "XA:Z:u,+251,76M,1;", "SA:Z:u,251,+,76M,0,1;"
+    found = []
+    for number, tags in enumerate(((xa, sa), (sa, xa))):
+        lines = [*HEAD, record("a", 0, "t", 251, "76M", *tags)]
+        done, made, summary = run(lines, tmp_path / str(number))
+        assert done.returncode == 0, done.stderr
+        found.append(summary)
+        assert len(made) == 1
+    assert found[0] == found[1]
+    assert found[0]["SA_places_without_a_record"] == 1 and found[0]["XA_places_added"] == 1
+    assert found[0]["SA_places_that_a_record_has"] == 0
+
+
+def test_a_place_that_two_tags_name_is_added_once_and_counted_apart(tmp_path):
+    lines = [
+        *HEAD,
+        record("a", 0, "t", 251, "40M36S", "XA:Z:u,+251,76M,1;"),
+        record("a", 2048, "t", 500, "40H36M", "XA:Z:u,+251,76M,1;"),
+    ]
+    done, made, summary = run(lines, tmp_path)
+    assert done.returncode == 0 and len(made) == 1
+    assert (
+        summary["XA_places"],
+        summary["XA_places_added"],
+        summary["XA_places_named_again"],
+        summary["XA_places_that_a_record_has"],
+    ) == (2, 1, 1, 0)
 
 
 def test_a_place_of_an_sa_tag_without_a_record_is_counted_and_not_added(tmp_path):

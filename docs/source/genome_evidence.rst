@@ -221,13 +221,67 @@ class, ``molecules`` (all of them), the number in each category,
 ``resolved_meets_min_support``, and ``met_min_support_before``, which says
 whether the junction met the minimum when every molecule counted.
 
+``<prefix>.genome_intron_support.tsv`` has one row for each intron of a gene
+with any support, over every transcript of the gene that has the intron.
+**This row is the unit for saying that a parent gene has a copy.** The rows
+for junctions of transcripts are the detail behind it. A
+gene with twelve transcripts that share an intron has twelve rows in the
+table above and one row here. A molecule counts once for the intron, with the
+first of the categories that its rows have there, in the order ``elsewhere``,
+``parent_without_intron``, ``unclear``, ``not_aligned``,
+``parent_with_intron``, whichever mate and whichever transcript the row is
+of. So a molecule is left out only when every one of its rows at the intron
+is ``parent_with_intron``. The columns are those of the table above, with the
+place of the intron (``contig``, ``intron_start``, ``intron_end``) for the
+transcript and the junction, ``junctions`` for the junctions of transcripts
+that were added up, ``junctions_in_the_junction_table`` for how many junctions
+the junction table has for the intron in this gene, with or without a read,
+and ``a_junction_meets_min_support``, which says whether any junction meets the
+minimum in its own row of the table above.
+
+``junction_informative`` is asked of the annotation, of every transcript of
+the gene that has the intron, also of one that no read supports. The length of
+the intron is known when the junction table or the evidence gives it for any of
+them, and the intron is then informative or not by the insertion allowance
+that the evidence was made with. It is ``unknown`` only when no transcript
+gives its length. So the result depends neither on the names or the order of
+the transcripts nor on which of them has a read. The molecules are those of
+the evidence, as before.
+
+The insertion allowance is read from the summary that ``junction-evidence``
+wrote beside the evidence table. ``--max-insertions`` gives it when that file
+is elsewhere, and without either it is 10, the default of that stage. The
+summary of this stage says which it was (``max_insertions`` and
+``max_insertions_from``). Evidence rows that say otherwise than the allowance
+gives, rows that say ``yes`` and ``no`` of one intron, and an intron that the
+junction table has on both strands for one gene, in transcripts with or
+without a read, are errors.
+
+A junction can meet the minimum where its intron does not: its own row may
+not know the length of an intron that another transcript shows to be too
+short to judge. The summary counts such introns
+(``introns_not_meeting_min_support_with_a_junction_that_does``), and the row
+for the intron is the one to go by.
+
+The two tables can differ. An aligner that writes one record for a read and
+names its other places in a tag, as ``bwa mem`` does with its defaults in
+``XA``, puts each read on one transcript, and the package reads records only.
+The molecules of an intron are then divided among the transcripts, and no
+junction may reach the minimum where the intron does. The workflow's options
+for ``bwa mem`` write the other place as a supplementary record, and then the
+two tables agree (``docs/dev/benchmarks/shared_introns`` in the repository,
+on simulated pairs). The same intron under another gene is another row, and
+nothing is added up across genes.
+
 ``<prefix>.genome_evidence.summary.json`` has the settings, how many genome
 records were read and used, the rows and the molecules in each category, how
 many rows one record explains and how many two, how many rows have two records
 that cannot be taken together (these are not counted as explained), how many
 rows have explanations that disagree or too many records, and how many junctions and
 genes meet the minimum support before and after, and with the resolved
-molecules alone.
+molecules alone. It has the same counts for the introns of genes, how many
+introns more than one transcript has, and how many introns meet the minimum
+while no junction of a transcript does.
 
 What it does not do
 -------------------

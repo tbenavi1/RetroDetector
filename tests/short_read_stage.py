@@ -170,23 +170,66 @@ def spanning_pairs(simulation, pairs):
     )
 
 
-def map_reads(root: Path, seed: int, **scenario) -> SimpleNamespace:
+SECOND = ".b"  # the end of the name of a second transcript
+
+
+def add_second_transcripts(gtf: Path, out: Path) -> int:
+    """Write the annotation again with a second transcript for every gene of three or
+    more exons: the same exons without the first one in the genome. It shares every
+    intron of the gene but one. Returns the number of transcripts added.
+
+    The simulation knows nothing of the second transcripts. Reads and copies are those
+    of the first one.
+    """
+    lines = gtf.read_text().splitlines()
+    exons: dict[str, list[str]] = defaultdict(list)
+    for line in lines:
+        fields = line.split("\t")
+        if len(fields) > 8 and fields[2] == "exon":
+            exons[re.search(r'transcript_id "([^"]+)"', fields[8]).group(1)].append(line)
+    added = 0
+    for name, of_transcript in exons.items():
+        if len(of_transcript) < 3:
+            continue
+        ordered = sorted(of_transcript, key=lambda line: int(line.split("\t")[3]))
+        lines += [
+            line.replace(f'transcript_id "{name}"', f'transcript_id "{name}{SECOND}"')
+            for line in ordered[1:]
+        ]
+        added += 1
+    out.write_text("\n".join(lines) + "\n")
+    return added
+
+
+def map_reads(
+    root: Path,
+    seed: int,
+    second_transcripts: bool = False,
+    transcript_options: tuple[str, ...] = TRANSCRIPT_BWA_OPTIONS,
+    **scenario,
+) -> SimpleNamespace:
     """Simulate one sample at the default 30x and map its read pairs. The slow part.
 
-    ``scenario`` changes the simulation, as ``short_read_length=76`` does.
+    ``scenario`` changes the simulation, as ``short_read_length=76`` does. With
+    ``second_transcripts`` the annotation that the reads are mapped to has a second
+    transcript for the genes of three or more exons (``add_second_transcripts``).
+    ``transcript_options`` are the options of ``bwa mem`` for the transcripts, which are
+    the workflow's unless others are given.
     """
     # absolute, because bwa and samtools run inside the work directory
     root = Path(root).resolve()
     simulation = write_simulation(Scenario(seed=seed, long_depth=0, **scenario), root / "sim")
-    prepare_annotation(
-        root / "sim/reference.fa", root / "sim/annotation.gtf", root / "ref", legacy_tables=True
-    )
+    annotation = root / "sim/annotation.gtf"
+    if second_transcripts:
+        annotation = root / "sim/annotation.second_transcripts.gtf"
+        add_second_transcripts(root / "sim/annotation.gtf", annotation)
+    prepare_annotation(root / "sim/reference.fa", annotation, root / "ref", legacy_tables=True)
     work = root / "work"
     work.mkdir()
     reads = [root / f"sim/reads.short_R{mate}.fastq.gz" for mate in (1, 2)]
     shutil.copy(root / "ref/annotation/annotation.multiexon.fa", work / "transcripts.fa")
     shutil.copy(root / "sim/reference.fa", work / "genome.fa")
-    _map(work, "transcripts.fa", TRANSCRIPT_BWA_OPTIONS, reads, "transcripts")
+    _map(work, "transcripts.fa", transcript_options, reads, "transcripts")
     _map(work, "genome.fa", (), reads, "genome")
     legacy = root / "ref/annotation"
     _run_snakemake_script(

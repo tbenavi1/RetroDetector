@@ -227,6 +227,16 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="as for junction-evidence: let a junction with a very short intron meet the minimum",
     )
+    genome.add_argument(
+        "--max-insertions",
+        type=int,
+        default=None,
+        help=(
+            "the --max-insertions that junction-evidence was run with. It says whether an "
+            "intron of a gene is too short to be informative (default: read from the "
+            "summary beside the evidence table, and 10 when that is not there)"
+        ),
+    )
 
     simulate = commands.add_parser(
         "simulate",
@@ -409,6 +419,7 @@ def _run(args: argparse.Namespace) -> int:
                     slack=args.slack,
                     min_support=args.min_support,
                     count_uninformative=args.count_uninformative_junctions,
+                    max_insertions=args.max_insertions,
                 )
             finally:
                 if stream is not sys.stdin:

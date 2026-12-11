@@ -87,9 +87,9 @@ for run in $RUNS; do
 done 2> logs/archive.txt
 ```
 
-The command computes the MD5 of each file that the archive lists and compares it with the archive's. It writes a status for every run and ends without an error, also when the table or a file is missing. Put `logs/archive.txt` in the report, and the status of every run.
+The command computes the MD5 of each file that the archive lists and compares it with the archive's. It writes a status for every run and ends without an error, also when the table or a file is missing, a line of the table is short, or a file cannot be read. The cause is in the `note` of the status. A third file, of reads without a mate, is read once, and its records are counted from the bytes whose checksum is compared. Put `logs/archive.txt` in the report, and the status of every run.
 
-**A file whose checksum differs, or that is missing, is fetched once more, and the command is run again for that run. Once, and no more.** If the status is then still not `verified`:
+**A file whose checksum differs, that is missing, or that cannot be read is fetched once more, and the command is run again for that run. Once, and no more.** If the status is then still not `verified`:
 
 - for a run that `runs.tsv` marks `yes`, the run is a technical failure. Go on with the other runs. The report is then partial: it says so in its first lines, names the run and what was tried, and the preflight is not complete until the failure is corrected and the steps are run again for that run.
 - for SRR018591, which is marked `if_the_preflight_passes`, the answer of step E is no. It is used only with verified checksums.
@@ -103,7 +103,7 @@ for run in $RUNS; do
 done 2> logs/measure.txt
 ```
 
-The command measures a run only when its status is `verified`, and says so otherwise. It reads both files of mates record by record and writes the number of records of each, whether the names agree in order, and how many mates have each length. It aligns nothing. A file that cannot be read as FASTQ gives a measurement that holds the error, and the run is then not usable. The largest run has about 162 million pairs, so the loop can be split into one job for each run, with the same command.
+The command measures a run only when its status is `verified`, and says so otherwise. It reads both files of mates record by record and writes the number of records of each, whether the names agree in order, and how many mates have each length. It aligns nothing. A file that cannot be read as FASTQ, or whose gzip stream is damaged or cut off, gives a measurement that holds the error, and the run is then not usable. **The measurement takes the MD5 again, of the compressed bytes it reads, and compares it with the status.** If a file was changed after step B, the measurement holds that as its error: run step B and step C again for that run, in that order, and say so in the report. Do not fetch, move, or rewrite a FASTQ file between step B and step C. The largest run has about 162 million pairs, so the loop can be split into one job for each run, with the same command.
 
 ### D. The summary
 
@@ -112,7 +112,7 @@ python $S/fastq_mates.py summarize --runs $T/runs.tsv \
     --status status --mates mates --out preflight
 ```
 
-It ends with an error when a run has no status, when a verified run has no measurement, or when a status or a measurement belongs to another run or to other files. Report such an error and do not work around it.
+It ends with an error when a run has no status, when a verified run has no measurement, when a status or a measurement belongs to another run or to other files, or when a measurement is not of the bytes that the status verified. Report such an error and do not work around it.
 
 Put `preflight.runs.tsv` and `preflight.lines.tsv` in the report, whole, and the status and measurement of every run in the folder. The columns are explained at the top of the script. State for each run:
 

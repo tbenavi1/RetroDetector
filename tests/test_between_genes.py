@@ -142,6 +142,8 @@ def test_which_gene_a_molecule_fits_better_mate_by_mate_and_by_two_measures(tmp_
     a, b = read(tmp_path / "out.introns.tsv")
     assert (a["gene_id"], a["molecules"], a["supporting"], a["called"]) == ("A", "13", "12", "yes")
     assert a["only_here"] == "7"  # m1, m6, and the five
+    # m6 is at B by its other mate: shared, and not compared
+    assert (a["at_another_gene"], a["compared"]) == ("6", "5")
     by_edit = [a[f"{name}_by_edit"] for name in ("here_better", "alike", "elsewhere_better")]
     assert [*by_edit, a["mates_disagree_by_edit"]] == ["2", "1", "1", "1"]  # m2 m8, m3, m4, m5
     by_clips = [
@@ -182,6 +184,11 @@ def test_which_gene_a_molecule_fits_better_mate_by_mate_and_by_two_measures(tmp_
     assert summary["molecules_counting_for_two_or_more_genes"] == 6
     assert (summary["introns"], summary["introns_called"], summary["genes_called"]) == (2, 1, 1)
     assert summary["introns_called_with_a_molecule_at_another_gene"] == 1
+    assert summary["genes_called_with_a_molecule_at_another_gene"] == 1
+    # m2 to m6 and m8 count for A and are at B, and m7 counts for B and is at A
+    assert summary["supporting_molecules_at_another_gene"] == 7
+    assert summary["supporting_molecules_compared_within_a_mate"] == 6
+    assert summary["introns_called_with_a_molecule_compared_within_a_mate"] == 1
     assert summary["introns_called_that_meet_without_elsewhere_better_by_edit"] == 1
     assert summary["introns_called_that_meet_on_here_best_by_edit"] == 0
     assert summary["genes_called_that_keep_an_intron_on_here_best_by_edit_and_clips"] == 0
@@ -263,13 +270,14 @@ SAM = [
     "a\t0\tt\t101\t60\t76M\t*\t0\t0\t*\t*\tNM:i:2\tAS:i:66\n",
     "\n",
     "b\t0\tt\t101\t60\t76M\t*\t0\t0\t*\t*\tAS:i:76\tNM:i:0\n",
-    "c\t0\tt\t101\t60\t76M\t*\t0\t0\t*\t*\tNM:i:7\n",
+    "c\t16\tu\t205\t60\t76M\t*\t0\t0\t*\t*\tNM:i:7\n",
 ]
+RECORD = ("record_number", "read_name", "flag", "transcript_id", "alignment_start")
 
 
 def test_the_edit_distance_of_the_records_that_a_table_names(tmp_path):
-    header = ("record_number", "read_name")
-    evidence = write(tmp_path / "evidence.tsv", header, [(1, "a"), (3, "c"), (3, "c")])
+    rows = [(1, "a", 0, "t", 101), (3, "c", 16, "u", 205), (3, "c", 16, "u", 205)]
+    evidence = write(tmp_path / "evidence.tsv", RECORD, rows)
     out = tmp_path / "d/distances.tsv"
     done = run("distances", "--evidence", evidence, "--out", out, stdin="".join(SAM))
     assert done.returncode == 0, done.stderr
@@ -279,14 +287,66 @@ def test_the_edit_distance_of_the_records_that_a_table_names(tmp_path):
         {"record_number": "3", "read_name": "c", "edit_distance": "7"},
     ]
     # other alignments, or the same in another order
-    evidence = write(tmp_path / "evidence.tsv", header, [(1, "b")])
+    evidence = write(tmp_path / "evidence.tsv", RECORD, [(1, "b", 0, "t", 101)])
     done = run("distances", "--evidence", evidence, "--out", out, stdin="".join(SAM))
     assert done.returncode != 0 and "not the alignments that the table was made from" in done.stderr
     # fewer records than the table names
-    evidence = write(tmp_path / "evidence.tsv", header, [(1, "a"), (9, "z")])
+    evidence = write(
+        tmp_path / "evidence.tsv", RECORD, [(1, "a", 0, "t", 101), (9, "z", 0, "t", 1)]
+    )
     done = run("distances", "--evidence", evidence, "--out", out, stdin="".join(SAM))
     assert done.returncode != 0 and "1 of the 2 records" in done.stderr
     # a record without the tag
-    evidence = write(tmp_path / "evidence.tsv", header, [(1, "a")])
+    evidence = write(tmp_path / "evidence.tsv", RECORD, [(1, "a", 0, "t", 101)])
     done = run("distances", "--evidence", evidence, "--out", out, stdin=SAM[1].replace("NM", "XM"))
     assert done.returncode != 0 and "no NM tag" in done.stderr
+    # a table that gives two records one number
+    evidence = write(
+        tmp_path / "evidence.tsv", RECORD, [(1, "a", 0, "t", 101), (1, "a", 0, "u", 101)]
+    )
+    done = run("distances", "--evidence", evidence, "--out", out, stdin="".join(SAM))
+    assert done.returncode != 0 and "is two records" in done.stderr
+
+
+def test_two_records_of_one_read_in_another_order_are_not_taken_for_each_other(tmp_path):
+    """The review's case: the same read name at two transcripts, with edit distances of
+    0 and 4. With the two lines exchanged, the name alone would give each the other's."""
+    first = "r\t0\tt\t101\t60\t76M\t*\t0\t0\t*\t*\tNM:i:0\n"
+    second = "r\t2048\tu\t301\t60\t30H46M\t*\t0\t0\t*\t*\tNM:i:4\n"
+    evidence = write(
+        tmp_path / "evidence.tsv", RECORD, [(1, "r", 0, "t", 101), (2, "r", 2048, "u", 301)]
+    )
+    out = tmp_path / "distances.tsv"
+    done = run("distances", "--evidence", evidence, "--out", out, stdin=first + second)
+    assert done.returncode == 0, done.stderr
+    assert [row["edit_distance"] for row in read(out)] == ["0", "4"]
+    done = run("distances", "--evidence", evidence, "--out", out, stdin=second + first)
+    assert done.returncode != 0 and "not the alignments that the table was made from" in done.stderr
+    # one field of the four is enough: the same transcript at another base
+    moved = first.replace("\t101\t", "\t102\t")
+    done = run("distances", "--evidence", evidence, "--out", out, stdin=moved + second)
+    assert done.returncode != 0 and "first base" in done.stderr
+
+
+def test_a_molecule_at_another_gene_by_its_other_mate_is_shared_and_not_compared(tmp_path):
+    """The review's case: ten molecules count for A by their first mate, and one of them
+    is at B by its second mate alone."""
+    found = [(f"m{number}", 1, "A", E, 0, 0) for number in range(10)]
+    found.append(("m0", 2, "B", E, 0, 0))
+    done = compare(tables(tmp_path, found), tmp_path / "out")
+    assert done.returncode == 0, done.stderr
+    a, b = read(tmp_path / "out.introns.tsv")
+    assert (a["supporting"], a["called"], a["other_genes"]) == ("10", "yes", "B:1")
+    assert (a["at_another_gene"], a["compared"], a["only_here"]) == ("1", "0", "10")
+    assert (b["at_another_gene"], b["compared"], b["only_here"]) == ("1", "0", "1")
+    (pair,) = read(tmp_path / "out.gene_pairs.tsv")
+    assert (pair["supporting_at_both"], pair["by_different_mates"]) == ("1", "1")
+    summary = json.loads((tmp_path / "out.summary.json").read_text())
+    assert summary["supporting_molecules_at_another_gene"] == 1
+    assert summary["introns_called_with_a_molecule_at_another_gene"] == 1
+    assert summary["genes_called_with_a_molecule_at_another_gene"] == 1
+    assert summary["supporting_molecules_compared_within_a_mate"] == 0
+    assert summary["introns_called_with_a_molecule_compared_within_a_mate"] == 0
+    assert summary["genes_called_with_a_molecule_compared_within_a_mate"] == 0
+    # both rules leave the call: nothing is compared, so nothing is taken away
+    assert a["meets_on_here_best_by_edit"] == "yes"

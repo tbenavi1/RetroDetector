@@ -30,7 +30,7 @@ In all 45 samples and all arms, **both of those are zero**: every called intron 
 | 45 | 95% | 46 right, **27 wrong** | 44 of 46 right, 0 wrong | 46 right, **10 wrong** |
 | 45 | 90% | 46 right, **7 wrong** | 46 right, 0 wrong | 46 right, **1 wrong** |
 
-With the workflow's options, counting the tags as well changes nothing: bwa writes no `XA` tag with them in any of these samples, no intron and no pair of a molecule and an intron differs between the two counts, and the column is left out. The reason is in the options. `-X 10.0` is bwa's mask level: a second place of a read goes into an `XA` tag only when it overlaps a better place by more than that share of the shorter of the two, and no overlap is ten times a length. So every place is written as a record (read, in bwa's source, and ran: with bwa's defaults and `-X 10.0` alone, a sample with 4,071 tagged records had none).
+With the workflow's options, counting the tags as well changes nothing: bwa writes no `XA` tag with them in any of these samples, no intron and no pair of a molecule and an intron differs between the two counts, and the column is left out. The likely reason is in the options. `-X 10.0` is bwa's mask level: a second place of a read goes into an `XA` tag only when it overlaps a better place by more than that share of the shorter of the two, and no overlap is ten times a length (read, in bwa's source, and ran: with bwa's defaults and `-X 10.0` alone, a sample with 4,071 tagged records had none). **This holds for the samples examined.** The mask level acts on how overlapping places are handled, and bwa's other filters on what it writes still apply, so real pairs are audited and not assumed (run specification 010).
 
 - **With the workflow's options the paralog is called along with the parent.** At 99% identity every eligible intron of the parent has the intron of the same number in the paralog called too. At 90% it is still 39 of 69 with pairs of 150 bases, and 7 of 46 with pairs of 45. **Every wrong call has its partner called:** each called intron of a paralog stands beside a called intron of its gene with the same number, in every arm, with one exception (the one wrong call of bwa's defaults with records, at 45 bases and 99%).
 - **The molecules at a paralog are the parent's own.** Of the molecules that count for an intron of a paralog, all are pairs of the copy of its gene that span the junction of the same number there, by the simulator, in every row of the table above but two: 470 of 473 at 76 bases and 90%, and 259 of 262 at 45 bases and 90%.
@@ -54,13 +54,13 @@ Equal totals do not show the same introns, so the two counts of one mapping are 
 | 45 | 95% | 44, 2 | 10 | 817, 21 | 21, 269 |
 | 45 | 90% | 46, 0 | 1 | 838, 0 | 0, 36 |
 
-As the package counts, nothing is called with the records and not with the tags, and no pair of a molecule and an intron is lost. (Under one of the two rules below a tag can take a call away, since the place that it adds can be a better fit at another gene. The table has those rows.) **Counting the tags brings back right calls where bwa had given pairs of the copy to the paralog:** 3, 13, and 18 at 99% identity, and 2 at 95% with pairs of 45 bases. **It brings the wrong parent in every one of those rows and in three more:** 69, 56, and 42 calls at 99%, 13, 17, and 10 at 95%, and 1 each at 90% with pairs of 76 and of 45 bases.
+As the package counts, nothing is called with the records and not with the tags, and no pair of a molecule and an intron is lost. (Under one of the two rules below a tag can take a call away, since the place that it adds can be a better fit at another gene. The table has those rows.) **Counting the tags brings back right calls where bwa had given pairs of the copy to the paralog:** 3, 13, and 18 at 99% identity, and 2 at 95% with pairs of 45 bases. **It brings the wrong parent in every one of those four rows and in four more:** 69, 56, and 42 calls at 99%, 13, 17, and 10 at 95%, and 1 each at 90% with pairs of 76 and of 45 bases. Eight of the nine rows gain wrong calls, and four gain right ones.
 
 ## How the molecules at a paralog fit (workflow's options, records)
 
 For a molecule that counts for an intron of a paralog, after the genome stage, each mate with a row there is compared with its own rows at the other gene, by the edit distance of its records. No two mates are compared with each other, and in these samples no molecule had two mates that disagreed.
 
-| Pairs of | Identity | Molecules that count at a paralog | Fit their own gene better | Fit both alike | Fit the paralog better | No row at the gene |
+| Pairs of | Identity | Molecules that count at a paralog | Fit their own gene better | Fit both alike | Fit the paralog better | No row of the same mate at the gene |
 |---|---|---:|---:|---:|---:|---:|
 | 150 | 99% | 1,225 | 960 | 265 | 0 | 0 |
 | 150 | 95% | 1,190 | 1,186 | 4 | 0 | 0 |
@@ -100,7 +100,7 @@ By the edit distance alone two cells differ: at 45 bases and 95%, ties for both 
 
 ## What follows (proposed)
 
-1. **Tag-only places stay uncounted.** With the workflow's options there are none, by the way those options work, and run specification 010 checks that on real pairs. With bwa's defaults they bring back a few right calls and bring the wrong parent with them, more often than not.
+1. **Tag-only places stay uncounted.** With the workflow's options there were none in any sample here, and run specification 010 audits real pairs. With bwa's defaults they bring back a few right calls and bring the wrong parent with them, more often than not.
 2. **The rule for Tan et al. keeps its endpoint and says what it is:** direct support at an intron of the parent that was named beforehand, with no claim that the parent is the only gene those molecules fit. Shared support is reported beside it by `between_genes.py` and decides nothing. That is the review agent's narrower endpoint.
 3. **A rule for competing genes is needed before the tool lists parents,** and neither of the two rules here is it at 99% identity. What a list of parents should say of two genes that share their molecules is open.
 

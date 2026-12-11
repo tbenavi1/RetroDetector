@@ -18,8 +18,10 @@ Two steps.
 reads the alignments that the evidence table was made from, in the same order, and
 writes the edit distance (the ``NM`` tag) of every record that the table names. Record
 numbers count every line that is neither a header nor blank, from 1, as
-``retrodetector junction-evidence`` counts them. The step stops when a record has
-another read name than the table gives for its number, or has no ``NM`` tag.
+``retrodetector junction-evidence`` counts them. The step stops when a record is not
+the one that the table gives for its number, by read name, flag, transcript, and first
+base on the transcript, or has no ``NM`` tag. Two records of one read in another order
+are told apart by that.
 
     python between_genes.py compare --evidence tx.junction_evidence.tsv \\
         --rows g.genome_evidence.tsv --introns g.genome_intron_support.tsv \\
@@ -37,11 +39,24 @@ smallest cost among its evidence rows at any junction of the gene, by two measur
 
 A lower cost is a better fit. Two mates are never compared with each other.
 
+**The comparison is among the rows of the evidence table,** which are the records that
+cross a junction. A record of a read that crosses none is not seen. So this is
+competition among junction evidence, and it says nothing of where a read lies or of
+where it came from.
+
 **For an intron** (``.introns.tsv``, one row for each row of the intron table), of the
-molecules that count for it (``supporting``):
+molecules that count for it (``supporting``), two things are counted apart.
+
+*Shared molecules.* ``at_another_gene`` are those with a row at another gene, by either
+mate. ``other_genes`` names up to five such genes with the number of those molecules.
+
+*Competition within a mate.* ``compared`` are those of which one mate has a row at this
+intron and a row at another gene. A molecule with one mate here and the other mate at
+another gene is shared and not compared. The supporting molecules are divided:
 
 ``only_here``
-    no mate with a row at this intron has a row at another gene.
+    not compared: no mate with a row at this intron has a row at another gene. The
+    molecule can still be at another gene by its other mate.
 ``here_better``, ``alike``, ``elsewhere_better``
     every mate that has a row at this intron and at another gene fits this gene
     better, equally, or worse than the best of the other genes.
@@ -59,8 +74,10 @@ another gene better, so that a molecule that fits two genes alike counts for bot
 alone, so that such a molecule counts for neither. A molecule whose mates disagree
 counts under the first and not under the second. Both are "no" for an intron that the
 stage does not call.
-``other_genes`` names up to five other genes with the number of supporting molecules
-that have a row there.
+
+The table gives counts for an intron. It does not say for a molecule which gene wins,
+and it names at most five other genes. An intron without a row in the intron table has
+no row here, which stands for zero in every column.
 
 **For two genes** (``.gene_pairs.tsv``): the molecules with a row at both, how many of
 them count for an intron of each (``supporting_at_both``), the molecules of which no
@@ -93,6 +110,9 @@ from pathlib import Path
 CATEGORIES = ("elsewhere", "parent_without_intron", "unclear", "not_aligned", "parent_with_intron")
 NOT_COUNTED = "parent_with_intron"
 MEASURES = ("edit", "edit_and_clips")
+# the columns of an evidence table that say which record a row is of, in the order of
+# the first four fields of a SAM line
+RECORD = ("read_name", "flag", "transcript_id", "alignment_start")
 CLASSES = ("here_better", "alike", "elsewhere_better", "mates_disagree")
 PAIR_CLASSES = ("a_better", "alike", "b_better", "mates_disagree")
 OTHER_GENES_SHOWN = 5
@@ -118,11 +138,13 @@ def write_distances(lines, evidence, out_path) -> int:
     """The edit distance of every record that an evidence table names, from the lines
     of the alignments that the table was made from. Returns the number of records."""
     options = argparse.Namespace(evidence=str(evidence), out=str(out_path))
-    wanted: dict[int, str] = {}
-    for row in columns_of(options.evidence, ("record_number", "read_name")):
+    # what the table says of a record: its read, flag, transcript, and first base there
+    wanted: dict[int, tuple[str, ...]] = {}
+    for row in columns_of(options.evidence, ("record_number", *RECORD)):
         number = int(row["record_number"])
-        if wanted.setdefault(number, row["read_name"]) != row["read_name"]:
-            raise SystemExit(f"{options.evidence}: record {number} has two read names")
+        record = tuple(row[name] for name in RECORD)
+        if wanted.setdefault(number, record) != record:
+            raise SystemExit(f"{options.evidence}: record {number} is two records")
     found = 0
     number = 0
     Path(options.out).parent.mkdir(parents=True, exist_ok=True)
@@ -134,13 +156,15 @@ def write_distances(lines, evidence, out_path) -> int:
             number += 1
             # every line is read, also after the last record of the table: a program
             # that writes into a closed pipe ends with an error
-            name = wanted.get(number)
-            if name is None:
+            record = wanted.get(number)
+            if record is None:
                 continue
             fields = line.rstrip("\r\n").split("\t")
-            if fields[0] != name:
+            name = record[0]
+            if tuple(fields[:4]) != record:
                 raise SystemExit(
-                    f"record {number} is of {fields[0]}, and {options.evidence} gives {name}. "
+                    f"record {number} is {' '.join(fields[:4])}, and {options.evidence} gives "
+                    f"{' '.join(record)} (read, flag, transcript, first base). "
                     "These are not the alignments that the table was made from, in their order."
                 )
             edit = next((tag[5:] for tag in fields[11:] if tag.startswith("NM:i:")), None)
@@ -212,7 +236,8 @@ def compare(options) -> int:
     out = Path(str(options.out) + ".introns.tsv")
     out.parent.mkdir(parents=True, exist_ok=True)
     intron_columns = ["gene_id", "contig", "intron_start", "intron_end", "junction_informative"]
-    intron_columns += ["molecules", "supporting", "called", "only_here"]
+    intron_columns += ["molecules", "supporting", "called", "at_another_gene", "compared"]
+    intron_columns += ["only_here"]
     for measure in MEASURES:
         intron_columns += [f"{name}_by_{measure}" for name in CLASSES]
         intron_columns += [f"meets_without_elsewhere_better_by_{measure}"]
@@ -227,6 +252,7 @@ def compare(options) -> int:
     for read, at in cost["edit"].items():
         genes_of_molecule[read[0]].update(at)
     seen = set()
+    shared, compared, genes_shared, genes_compared = set(), set(), set(), set()
     needed = ("gene_id", "contig", "intron_start", "intron_end", "junction_informative")
     needed += ("molecules", "supporting_molecules", "meets_min_support", "met_min_support_before")
     with open(out, "w") as handle:
@@ -265,6 +291,9 @@ def compare(options) -> int:
             for molecule in supporting:
                 elsewhere = genes_of_molecule[molecule] - {gene}
                 others.update(elsewhere)
+                if elsewhere:
+                    counts["at_another_gene"] += 1
+                    shared.add(molecule)
                 said = {measure: set() for measure in MEASURES}
                 for mate in mates_at[intron][molecule]:
                     for measure in MEASURES:
@@ -275,14 +304,20 @@ def compare(options) -> int:
                 if not said[MEASURES[0]]:
                     counts["only_here"] += 1
                     continue
+                compared.add(molecule)
                 for measure in MEASURES:
                     counts[f"{together(said[measure])}_by_{measure}"] += 1
+            in_a_mate = len(supporting) - counts["only_here"]
             values = [*intron, row["junction_informative"], len(here), len(supporting)]
-            values += [yes(called), counts["only_here"]]
+            values += [yes(called), counts["at_another_gene"], in_a_mate, counts["only_here"]]
             totals["introns"] += 1
             totals["introns_called"] += called
-            contested = len(supporting) - counts["only_here"]
-            totals["introns_called_with_a_molecule_at_another_gene"] += called and contested > 0
+            if called and counts["at_another_gene"]:
+                totals["introns_called_with_a_molecule_at_another_gene"] += 1
+                genes_shared.add(gene)
+            if called and in_a_mate:
+                totals["introns_called_with_a_molecule_compared_within_a_mate"] += 1
+                genes_compared.add(gene)
             called_of[gene] += called
             if row["met_min_support_before"] == "yes":
                 before_of.add(gene)
@@ -364,11 +399,20 @@ def compare(options) -> int:
         "molecules_counting_for_two_or_more_genes": sum(len(g) > 1 for g in supports.values()),
         "introns": totals["introns"],
         "introns_called": totals["introns_called"],
+        "genes_called": len(genes_called),
+        "genes_called_before_the_genome_stage": len(before_of),
+        # shared: a supporting molecule has a row at another gene, by either mate
+        "supporting_molecules_at_another_gene": len(shared),
         "introns_called_with_a_molecule_at_another_gene": totals[
             "introns_called_with_a_molecule_at_another_gene"
         ],
-        "genes_called": len(genes_called),
-        "genes_called_before_the_genome_stage": len(before_of),
+        "genes_called_with_a_molecule_at_another_gene": len(genes_shared),
+        # compared: one mate has a row at the intron and a row at another gene
+        "supporting_molecules_compared_within_a_mate": len(compared),
+        "introns_called_with_a_molecule_compared_within_a_mate": totals[
+            "introns_called_with_a_molecule_compared_within_a_mate"
+        ],
+        "genes_called_with_a_molecule_compared_within_a_mate": len(genes_compared),
     }
     for measure in MEASURES:
         for name in ("meet_without_elsewhere_better", "meet_on_here_best"):

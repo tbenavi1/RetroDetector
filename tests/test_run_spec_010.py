@@ -17,6 +17,7 @@ from retrodetector.simulate import Scenario, write_simulation
 REPO = Path(__file__).resolve().parents[1]
 FOLDER = REPO / "docs/dev/run-specs/010"
 WITH_TAGS = FOLDER / "with_tags.py"
+TAG_AUDIT = FOLDER / "tag_audit.py"
 SPEC = REPO / "docs/dev/run-specs/010-the-short-read-stages-on-the-pairs-of-iso1.md"
 BENCHMARKS = REPO / "docs/dev/benchmarks"
 
@@ -131,6 +132,7 @@ def test_the_specification_names_what_exists():
         path.read_text()
         for path in (
             WITH_TAGS,
+            TAG_AUDIT,
             BENCHMARKS / "tag_places.py",
             BENCHMARKS / "between_genes.py",
             BENCHMARKS / "paralog_places.py",
@@ -164,8 +166,9 @@ def test_the_specification_keeps_off_the_held_out_reads_and_the_panel():
     assert "nobody opens `docs/dev/truth-sets/bai-panel-curation/`" in text
 
 
-def run_steps(tmp_path: Path, steps: str, change=lambda text: text) -> Path:
-    """Run the commands of the specification, as written, on a simulated sample."""
+def run_steps(tmp_path: Path, steps: str, change=lambda text: text, before_c: str = "") -> Path:
+    """Run the commands of the specification, as written, on a simulated sample.
+    ``before_c`` is shell text that runs between step B and step C."""
     root = tmp_path / "sample"
     paralogs = (("nonref_hom_full", 0.95), ("nonref_het_full", 0.95), ("none", 0.95))
     scenario = Scenario(seed=11, long_depth=0, short_read_length=76, paralogs=paralogs)
@@ -188,6 +191,7 @@ def run_steps(tmp_path: Path, steps: str, change=lambda text: text) -> Path:
     }
     found = blocks()
     text = "".join(f"{name}={value}\n" for name, value in settings.items())
+    found["C"] = before_c + found["C"]
     text += change("".join(found[step] for step in ("start", *steps)))
     done = subprocess.run(["bash", "-c", text], cwd=work, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-3000:]
@@ -203,11 +207,16 @@ needs_aligners = pytest.mark.skipif(
 def test_the_commands_of_the_specification_run_on_a_simulated_sample(tmp_path):
     work = run_steps(tmp_path, "ABCDEF")
     # with the workflow's options every place of a read is a record
-    counted = (work / "tags/records_with_a_tag.txt").read_text().splitlines()
-    assert counted[0].startswith("XA in the alignment of run 001: 0")
-    assert counted[1] == "XA in the new alignment: 0"
-    assert int(counted[3].rsplit(" ", 1)[1]) > 0
-    tags = json.loads((work / "tags/summary.json").read_text())
+    audit = read(work / "tags/audit.tsv")
+    assert [row["alignment"] for row in audit] == ["archive", "new"]
+    for row in audit:
+        assert row["same"] == "yes"
+        assert row["records_with_XA"] == row["records_with_XA_counted_directly"] == "0"
+        assert row["records_with_SA"] == row["records_with_SA_counted_directly"] != "0"
+        assert (row["XA_places_added"], row["SA_places_without_a_record"]) == ("0", "0")
+    # the archived alignment was grouped anew, and is the same records
+    assert audit[0]["records"] == audit[1]["records"]
+    tags = json.loads((work / "tags/new.summary.json").read_text())
     assert tags["records_with_XA"] == 0 and tags["XA_places_added"] == 0
     assert tags["SA_places"] > 0 and tags["SA_places_without_a_record"] == 0
     assert "0 + 0 secondary" in (work / "bam/transcripts.flagstat.txt").read_text()
@@ -238,9 +247,9 @@ def test_the_step_with_the_places_of_tags_runs_when_there_are_some(tmp_path):
         return text.replace("-B 3 -D 0.0 -X 10.0 -h 1000 ", "")
 
     work = run_steps(tmp_path, "ABCDEFG", defaults)
-    tags = json.loads((work / "tags/summary.json").read_text())
+    tags = json.loads((work / "tags/new.summary.json").read_text())
     assert tags["XA_places_added"] > 0
-    made = read(work / "tags/made.tsv")
+    made = read(work / "tags/new.made.tsv")
     assert len(made) == tags["XA_places_added"]
     assert {row["read_group"] for row in made} == {"SRR10728584"}
     rows = read(work / "evidence/iso1.tags/iso1.tags.junction_evidence.tsv")
@@ -252,3 +261,76 @@ def test_the_step_with_the_places_of_tags_runs_when_there_are_some(tmp_path):
     assert sum(changed.values()) == summary["introns"]
     between = json.loads((work / "compare/between_genes.tags.summary.json").read_text())
     assert between["introns_called"] == summary["introns_called_with_tags"]
+
+
+ARCHIVE = """
+import sys
+
+changed = False
+for line in sys.stdin:
+    fields = line.rstrip("\\n").split("\\t")
+    if not changed and not line.startswith("@"):
+        for index, tag in enumerate(fields):
+            if tag.startswith("SA:Z:"):
+                # the first place of the tag, moved to a base where no record lies
+                reference, _position, rest = tag[5:].split(",", 2)
+                fields[index] = f"SA:Z:{reference},1,{rest}"
+                changed = True
+                break
+    print("\\t".join(fields))
+if not changed:
+    sys.exit("no record with an SA tag")
+"""
+
+
+@needs_aligners
+def test_a_place_that_only_the_archived_alignment_lacks_a_record_for_is_reported(tmp_path):
+    """The archived alignment gets the audit of places, and not a count of records
+    alone: here one place of one of its SA tags has no record. The count of records
+    with the tag is the same as in the new alignment, and only the audit shows it."""
+    script = tmp_path / "archive.py"
+    script.write_text(ARCHIVE)
+    before_c = (
+        f"samtools view -h bam/transcripts.bam | python {script}"
+        " | samtools view -b -o archive.bam -\nOLD_TX_BAM=archive.bam\n"
+    )
+    work = run_steps(tmp_path, "ABC", before_c=before_c)
+    archive, new = read(work / "tags/audit.tsv")
+    assert (archive["alignment"], new["alignment"]) == ("archive", "new")
+    assert archive["same"] == new["same"] == "yes"
+    assert archive["records_with_SA"] == new["records_with_SA"]
+    assert (archive["SA_places_without_a_record"], new["SA_places_without_a_record"]) == ("1", "0")
+    assert (
+        int(archive["SA_places_that_a_record_has"]) == int(new["SA_places_that_a_record_has"]) - 1
+    )
+    # step G goes by the new alignment, where nothing is only in a tag
+    assert json.loads((work / "tags/new.summary.json").read_text())["XA_places_added"] == 0
+
+
+def test_the_audit_table_ends_with_an_error_when_a_direct_count_differs(tmp_path):
+    summary = {name: 0 for name in ("XA_places", "XA_places_that_a_record_has", "XA_places_added")}
+    summary |= {name: 0 for name in ("XA_places_named_again", "SA_places_without_a_record")}
+    summary |= {"records": 50, "records_with_XA": 0, "records_with_SA": 7, "SA_places": 9}
+    summary |= {"SA_places_that_a_record_has": 9}
+    path = tmp_path / "summary.json"
+    path.write_text(json.dumps(summary))
+
+    def audit(*alignments):
+        command = [sys.executable, str(TAG_AUDIT), "--out", tmp_path / "audit.tsv"]
+        for name, with_xa, with_sa in alignments:
+            command += ["--alignment", name, path, with_xa, with_sa]
+        return subprocess.run(command, capture_output=True, text=True)
+
+    done = audit(("archive", "0", "7"), ("new", "0", "7"))
+    assert done.returncode == 0, done.stderr
+    assert [row["same"] for row in read(tmp_path / "audit.tsv")] == ["yes", "yes"]
+    done = audit(("archive", "0", "8"), ("new", "0", "7"))
+    assert done.returncode != 0 and "archive: the summary" in done.stderr
+    # the table is written all the same, and says which
+    assert [row["same"] for row in read(tmp_path / "audit.tsv")] == ["no", "yes"]
+    # a failed count gives no number
+    done = audit(("archive", "", "7"))
+    assert done.returncode != 0 and "direct counts" in done.stderr
+    path.write_text(json.dumps({"records": 50}))
+    done = audit(("archive", "0", "7"))
+    assert done.returncode != 0 and "no records_with_XA" in done.stderr

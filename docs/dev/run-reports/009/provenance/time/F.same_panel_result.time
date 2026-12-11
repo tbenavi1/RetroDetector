@@ -1,0 +1,23 @@
+	Command being timed: "python /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-specs/009/same_panel_result.py --published /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/007/panel/detector.run003 --made panel/evidence.w10 --support-sha256 8afe5694b367c24fd3a98543a71bc51a9ec6ab2c0e86b87f615eb183b75075a5 --out panel/evidence.w10.check.json"
+	User time (seconds): 0.02
+	System time (seconds): 0.00
+	Percent of CPU this job got: 45%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.07
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 13824
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 2052
+	Voluntary context switches: 89
+	Involuntary context switches: 1
+	Swaps: 0
+	File system inputs: 16
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

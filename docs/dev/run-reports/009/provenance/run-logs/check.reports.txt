@@ -1,0 +1,2 @@
+report 006: 128 files listed, 128 hold, 128 files in the folder but files.sha256
+report 007: 176 files listed, 176 hold, 176 files in the folder but files.sha256

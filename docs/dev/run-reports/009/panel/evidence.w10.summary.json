@@ -1,0 +1,48 @@
+{
+  "rule": "docs/dev/truth-sets/bai-panel-matching.md",
+  "rule_version": 1,
+  "mode": "support",
+  "panel_digest": "9da285ca0ae37e9c032ad00f9fc47a1b8716ef71e20c281299f04ebeb692eb0c",
+  "tolerance": 10,
+  "inputs_sha256": {
+    "support": "8afe5694b367c24fd3a98543a71bc51a9ec6ab2c0e86b87f615eb183b75075a5",
+    "junction_table": "4cd03d5ebe08e2aa2dac8d51bc597617fb5c84e74a54aef55d2e3ab42f79982a"
+  },
+  "entries": 97,
+  "entries_by_outcome": {
+    "verified": 65,
+    "ambiguous": 13,
+    "intron_present": 0,
+    "not_assessable": 19
+  },
+  "entries_with_mixed_junction_evidence": [
+    "36"
+  ],
+  "the_table_tells_resolved_support": false,
+  "the_table_tells_support_before_the_genome_evidence": false,
+  "retrocopy_junctions": {
+    "all": 185,
+    "called": 52,
+    "support_below_the_minimum": 2,
+    "no_support": 131,
+    "intron_not_in_the_junction_table": 0
+  },
+  "parent_detected": {
+    "verified": {
+      "no": 49,
+      "yes": 16
+    },
+    "ambiguous": {
+      "no": 10,
+      "yes": 3
+    },
+    "intron_present": {},
+    "not_assessable": {
+      ".": 19
+    },
+    "verified_without_the_parents_that_no_list_holds": {
+      "no": 46,
+      "yes": 16
+    }
+  }
+}

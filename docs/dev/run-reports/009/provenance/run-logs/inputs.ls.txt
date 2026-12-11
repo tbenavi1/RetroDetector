@@ -1,0 +1,6 @@
+-rw-r--r-- 1 rranallo-benavidez domain users  645151447 Dec  6 15:14 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
+-rw-r--r-- 1 rranallo-benavidez domain users   13391317 Dec  7 10:32 /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users     220337 Dec  7 10:37 /scratch/rranallo-benavidez/retrodetector-work/run003/work/replay/ont_run001/ont_run001.junction_support.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users  110496888 Dec 10 16:15 /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users     226764 Dec 10 16:15 /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_support.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users 3147288483 Dec 10 16:17 /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam

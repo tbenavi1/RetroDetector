@@ -1,0 +1,1 @@
+genome/cli.w10/cli.w10.genome_support.tsv is /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/006/genome/ont_run001.probe50.genome_support.tsv, byte for byte

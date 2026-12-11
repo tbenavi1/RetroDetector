@@ -1,0 +1,6 @@
+host=g-c-1-4-20 job=41708067 threads=1 start=2026-12-11T11:20:30-07:00
++ [11:20:30] /usr/bin/time -v -o logs/C.window_aligned.time python /scratch/rranallo-benavidez/retrodetector-work/run009/hpc/scripts/window_aligned.py windows/records.rows.tsv /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector/docs/dev/run-reports/006/compare/probe50.junctions.tsv windows/records.aligned_bases.tsv
++ [11:20:38] cat windows/records.aligned_bases.tsv
++ [11:20:38] cd /scratch/rranallo-benavidez/retrodetector-work/run009/RetroDetector
++ [11:20:38] git status --porcelain
++ [11:20:39] set +x

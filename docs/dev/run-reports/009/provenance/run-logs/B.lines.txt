@@ -1,0 +1,9 @@
+   673273 evidence/w10/w10.junction_evidence.tsv
+   521124 evidence/w100/w100.junction_evidence.tsv
+   569359 evidence/w25/w25.junction_evidence.tsv
+   547338 evidence/w50/w50.junction_evidence.tsv
+     3197 evidence/w10/w10.junction_support.tsv
+      566 evidence/w100/w100.junction_support.tsv
+      844 evidence/w25/w25.junction_support.tsv
+      695 evidence/w50/w50.junction_support.tsv
+  2316396 total

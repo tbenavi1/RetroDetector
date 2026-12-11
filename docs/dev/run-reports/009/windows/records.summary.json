@@ -1,0 +1,56 @@
+{
+  "evidence": "evidence/w10/w10.junction_evidence.tsv",
+  "overhangs": [
+    10,
+    25,
+    50,
+    100
+  ],
+  "max_insertions": 10,
+  "alignment_records": 16783462,
+  "rows": 673272,
+  "records_with_a_row": 532079,
+  "same_rows_as_the_package": {
+    "10": {
+      "table": "evidence/w10/w10.junction_evidence.tsv",
+      "rows_of_the_table": 673272,
+      "rows_twice_in_the_table": 0,
+      "rows_that_pass_here": 673272,
+      "only_in_the_table": 0,
+      "only_here": 0,
+      "rows_with_other_inserted_or_aligned_bases": 0,
+      "same": true
+    },
+    "25": {
+      "table": "evidence/w25/w25.junction_evidence.tsv",
+      "rows_of_the_table": 569358,
+      "rows_twice_in_the_table": 0,
+      "rows_that_pass_here": 569358,
+      "only_in_the_table": 0,
+      "only_here": 0,
+      "rows_with_other_inserted_or_aligned_bases": 0,
+      "same": true
+    },
+    "50": {
+      "table": "evidence/w50/w50.junction_evidence.tsv",
+      "rows_of_the_table": 547337,
+      "rows_twice_in_the_table": 0,
+      "rows_that_pass_here": 547337,
+      "only_in_the_table": 0,
+      "only_here": 0,
+      "rows_with_other_inserted_or_aligned_bases": 0,
+      "same": true
+    },
+    "100": {
+      "table": "evidence/w100/w100.junction_evidence.tsv",
+      "rows_of_the_table": 521123,
+      "rows_twice_in_the_table": 0,
+      "rows_that_pass_here": 521123,
+      "only_in_the_table": 0,
+      "only_here": 0,
+      "rows_with_other_inserted_or_aligned_bases": 0,
+      "same": true
+    }
+  },
+  "readings_of_the_draw": 12
+}

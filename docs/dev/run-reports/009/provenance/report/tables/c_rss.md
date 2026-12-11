@@ -1,0 +1,1 @@
+**The maximum resident set size of step C** (`window_records.py`) was 4,394,916 kB, which is 4.19 GB, in 1:44.04 of wall time (`provenance/time/C.window_records.time`). The specification says to ask for 24 GB; the job had 64 GB. **[ran]**

@@ -41,6 +41,20 @@ def published(read_length: int, seed: str) -> dict[tuple[str, str], dict[str, in
     }
 
 
+@pytest.mark.parametrize(("on_the_second", "at_every"), [(0, 0), (1, 1), (10, 10)])
+def test_a_junction_without_a_row_has_no_pair(on_the_second, at_every):
+    """The case of the second review: ten spanning pairs with a row at the first of two
+    junctions of an intron, and none, one, or ten of them with a row at the second."""
+    spanning = {f"p{number}" for number in range(10)}
+    second = {f"p{number}" for number in range(on_the_second)}
+    assert load().pairs_at(spanning, [spanning, second]) == {
+        "in_junction_evidence_at_the_intron": 10,
+        "in_junction_evidence_most_at_one_junction": 10,
+        "in_junction_evidence_at_every_junction": at_every,
+    }
+    assert set(load().pairs_at(spanning, []).values()) == {0}
+
+
 @pytest.mark.parametrize("read_length", LENGTHS)
 def test_the_tables_were_made_as_their_heads_say_and_the_totals_are_sums(read_length):
     path = FOLDER / f"calls_{read_length}.tsv"
@@ -84,7 +98,7 @@ def test_the_control_is_the_other_benchmark(read_length):
     [
         # with bwa's defaults: the pairs at the junction with the most, and at every junction
         (150, 52, 917, 24, (586, 0)),
-        (76, 44, 768, 17, (490, 9)),
+        (76, 44, 768, 17, (490, 0)),
         (45, 32, 622, 10, (388, 0)),
     ],
 )

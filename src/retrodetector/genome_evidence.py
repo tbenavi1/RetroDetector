@@ -150,7 +150,7 @@ from .cigar import (
     reference_stretches,
 )
 from .errors import RetroDetectorError
-from .junction_evidence import MISSING_READ_NAME, SCHEMA_VERSION
+from .junction_evidence import MISSING_READ_NAME, SCHEMA_VERSION, junction_informative
 from .outputs import OutputSet
 
 # in the order in which a row takes one of several, and a molecule that of its records
@@ -243,6 +243,7 @@ INTRON_SUPPORT_COLUMNS = (
     "intron_length",
     "junction_informative",
     "junctions",
+    "junctions_in_the_junction_table",
     "molecules",
     *CATEGORIES,
     "supporting_molecules",
@@ -253,6 +254,7 @@ INTRON_SUPPORT_COLUMNS = (
     "met_min_support_before",
     "a_junction_meets_min_support",
 )
+DEFAULT_MAX_INSERTIONS = 10  # the default of junction-evidence
 
 
 class GenomeEvidenceError(RetroDetectorError):
@@ -271,6 +273,10 @@ class GenomeEvidenceSummary:
     slack: int = 0
     min_support: int = 0
     count_uninformative_junctions: bool = False
+    # the insertion allowance of the evidence stage, by which an intron of a gene is
+    # informative or not, and where it was read: "given", "evidence summary", or "default"
+    max_insertions: int = 0
+    max_insertions_from: str = ""
     evidence_rows: int = 0
     evidence_rows_without_read_name: int = 0
     molecules: int = 0
@@ -302,6 +308,7 @@ class GenomeEvidenceSummary:
     introns_meeting_min_support: int = 0
     introns_meeting_min_support_on_resolved_molecules: int = 0
     introns_meeting_min_support_with_no_junction_that_does: int = 0
+    introns_not_meeting_min_support_with_a_junction_that_does: int = 0
     genes_meeting_min_support_by_an_intron: int = 0
 
 
@@ -626,6 +633,8 @@ class Intron(NamedTuple):
     gene_id: str | None
     junction_position: str | None
     strand: str | None = None
+    # whether the junction table gives the length of the intron for this junction
+    length_given: bool = False
 
 
 def _load_junctions(path: Path) -> dict[tuple[str, str], Intron]:
@@ -661,6 +670,7 @@ def _load_junctions(path: Path) -> dict[tuple[str, str], Intron]:
                 row.get("gene_id"),
                 row.get("junction_position"),
                 row.get("strand") or None,
+                row.get("intron_length") not in (None, ""),
             )
             where = (row["transcript_id"], row["junction_index"])
             if introns.setdefault(where, intron) != intron:
@@ -688,6 +698,29 @@ def _same_annotation(row: dict[str, str], intron: Intron, evidence: Path, table:
         )
 
 
+def _insertion_allowance(evidence_table: Path, given: int | None) -> tuple[int, str]:
+    """The insertion allowance of the evidence stage, and where it was read."""
+    if given is not None:
+        if given < 0:
+            raise GenomeEvidenceError("max_insertions must not be negative")
+        return given, "given"
+    ending = ".junction_evidence.tsv"
+    if evidence_table.name.endswith(ending):
+        beside = evidence_table.with_name(evidence_table.name[: -len(".tsv")] + ".summary.json")
+        if beside.exists():
+            try:
+                found = json.loads(beside.read_text())["max_insertions"]
+            except (ValueError, KeyError, TypeError):
+                found = None
+            if not isinstance(found, int) or isinstance(found, bool) or found < 0:
+                raise GenomeEvidenceError(
+                    f"{beside}: no usable max_insertions. Give the insertion allowance "
+                    "that the evidence was made with."
+                )
+            return found, "evidence summary"
+    return DEFAULT_MAX_INSERTIONS, "default"
+
+
 def _load_evidence(path: Path) -> list[dict[str, str]]:
     with open(path, newline="") as handle:
         reader = csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE)
@@ -711,6 +744,7 @@ def write_genome_evidence(
     slack: int = 10,
     min_support: int = 10,
     count_uninformative: bool = False,
+    max_insertions: int | None = None,
 ) -> GenomeEvidenceSummary:
     """Write the category of every evidence row, the support per junction, and a summary.
 
@@ -722,6 +756,12 @@ def write_genome_evidence(
     Support is counted in molecules, as in the evidence stage. ``supporting_molecules``
     leaves out the molecules that are ``parent_with_intron``, and
     ``met_min_support_before`` says whether the junction met the minimum with them.
+
+    ``max_insertions`` is the insertion allowance that the evidence was made with. It
+    decides whether an intron of a gene is informative when the length of the intron is
+    known from a transcript that has no evidence row. Left out, it is read from the
+    summary that ``junction-evidence`` wrote beside the evidence table, and it is 10,
+    the default of that stage, when that summary is not there.
     """
     if probe < 0:
         raise GenomeEvidenceError("probe must not be negative")
@@ -729,7 +769,10 @@ def write_genome_evidence(
         raise GenomeEvidenceError("slack must not be negative")
     if min_support < 1:
         raise GenomeEvidenceError("min_support must be at least 1")
+    max_insertions, allowance_from = _insertion_allowance(Path(evidence_table), max_insertions)
     summary = GenomeEvidenceSummary(
+        max_insertions=max_insertions,
+        max_insertions_from=allowance_from,
         junction_table=str(junction_table),
         evidence_table=str(evidence_table),
         probe=probe,
@@ -739,6 +782,14 @@ def write_genome_evidence(
     )
     with OutputSet(outdir, prefix, _OUTPUTS) as handles:
         introns = _load_junctions(Path(junction_table))
+        # every junction of the junction table, by the intron of its gene: also those
+        # of transcripts that have no evidence row
+        in_the_table: dict[tuple, list[tuple[str, str]]] = defaultdict(list)
+        for where, intron in introns.items():
+            if intron.gene_id is not None:
+                in_the_table[(intron.gene_id, intron.contig, intron.start, intron.end)].append(
+                    where
+                )
         evidence = _load_evidence(Path(evidence_table))
         summary.evidence_rows = len(evidence)
         # what to look up, by read (read group, read name, and mate): the pairs of read
@@ -991,17 +1042,34 @@ def write_genome_evidence(
                 raise GenomeEvidenceError(
                     f"{junction_table}: {place} is on both strands in the junction table"
                 )
-            # what is known of the intron goes before what is not: a transcript whose
-            # row does not say the length of the intron does not decide for the others.
-            # The result must not depend on the names of the transcripts.
-            said = {about[where]["junction_informative"] for where in junctions}
-            known = said - {"unknown"}
+            # What the annotation says of the intron is asked of every transcript of the
+            # gene that has it, also of one with no evidence row: the result must depend
+            # neither on the names of the transcripts nor on which of them has a read.
+            # The intron is of known length when any of them gives it, and it is then
+            # informative or not by the insertion allowance of the evidence stage.
+            annotated = sorted(
+                set(in_the_table.get(shared, ())) | set(junctions),
+                key=lambda found: (found[0], int(found[1])),
+            )
+            length_known = any(introns[where].length_given for where in annotated) or any(
+                about[where]["intron_length"] != "" for where in junctions
+            )
+            informative_class = (
+                junction_informative(end - start + 1, max_insertions) if length_known else "unknown"
+            )
+            known = {about[where]["junction_informative"] for where in junctions} - {"unknown"}
             if len(known) > 1:
                 raise GenomeEvidenceError(
                     f"{evidence_table}: {place} is informative for one transcript and not "
                     "for another"
                 )
-            informative_class = known.pop() if known else "unknown"
+            if known and known != {informative_class}:
+                raise GenomeEvidenceError(
+                    f"{evidence_table}: {place} has {end - start + 1} bases and "
+                    f"junction_informative is {known.pop()!r}, which an insertion allowance "
+                    f"of {max_insertions} ({allowance_from}) does not give. Give the "
+                    "max_insertions that the evidence was made with."
+                )
             counts = Counter(CATEGORIES[index] for index in best_of_intron[shared].values())
             total = sum(counts.values())
             counted = total - counts[NOT_COUNTED]
@@ -1020,11 +1088,15 @@ def write_genome_evidence(
             summary.introns_meeting_min_support_with_no_junction_that_does += (
                 meets and not by_a_junction
             )
+            summary.introns_not_meeting_min_support_with_a_junction_that_does += (
+                by_a_junction and not meets
+            )
             if meets:
                 genes_by_an_intron.add(shared[0])
             values = [gene, contig, str(start), str(end), str(end - start + 1)]
             values += [informative_class]
             values += [";".join(f"{transcript}:{index}" for transcript, index in junctions)]
+            values += [str(len(annotated))]
             values += [str(total)] + [str(counts[name]) for name in CATEGORIES]
             values += [str(counted), str(resolved), str(counted - resolved)]
             values += [

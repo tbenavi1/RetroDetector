@@ -25,14 +25,14 @@ Introns of copies that the reference lacks, of parents with no copy in the refer
 | **Workflow's options:** called by a junction, called by the intron | 52, 52 | 44, 44 | 32, 32 |
 | Pairs with a row at any junction, at the junction with the most, at every junction | 917, 917, 917 | 768, 768, 768 | 622, 622, 622 |
 | **bwa's defaults:** called by a junction, called by the intron | 24, 52 | 17, 44 | 10, 32 |
-| Pairs with a row at any junction, at the junction with the most, at every junction | 917, 586, 0 | 768, 490, 9 | 622, 388, 0 |
+| Pairs with a row at any junction, at the junction with the most, at every junction | 917, 586, 0 | 768, 490, 0 | 622, 388, 0 |
 
 The 18 introns that only the first transcript has come out the same in all three arms: 17, 13, and 13 called.
 
 ## What the tables show
 
 - **With the workflow's options nothing is divided.** Every pair that spans has a row at both junctions of its intron, and a call for a junction and a call for the intron are the same. bwa then writes the place of a read on the other transcript as a supplementary record, and the package reads records. In one sample of pairs of 76 bases, 9,235 of 22,542 records were supplementary and none had an `XA` tag.
-- **With bwa's defaults the pairs are divided, and calls are lost.** Nearly every pair has a row at one junction only. bwa then writes one record and names the other place in an `XA` tag, which the package does not read. In the same sample 9,366 of 13,480 records had an `XA` tag and none was supplementary. Of the introns that have ten pairs, a junction of a transcript reaches the minimum for 24 of 52, 17 of 44, and 10 of 32.
+- **With bwa's defaults the pairs are divided, and calls are lost.** No pair has a row at both junctions of its intron. (An earlier version of this table had 9 such pairs at 76 bases. They came from a counter that left out a junction without any row, which the second review of pull request 36 found. A junction without a row now counts as an empty set.) bwa then writes one record and names the other place in an `XA` tag, which the package does not read. In the same sample 9,366 of 13,480 records had an `XA` tag and none was supplementary. Of the introns that have ten pairs, a junction of a transcript reaches the minimum for 24 of 52, 17 of 44, and 10 of 32.
 - **The row for the intron is the same in both.** It counts a molecule once over the transcripts of the gene, so pairs that lie on one transcript and pairs that lie on the other add up: 52, 44, and 32 in both arms.
 - **The two arms differ in four options at once** (`-B 3 -D 0.0 -X 10.0 -h 1000`). Which of them makes bwa write the other place as a record is not measured here.
 - **I had this wrong before measuring it.** I had written that the molecules of an intron may be divided because the package does not read `XA`. That is so with bwa's defaults. With the options that the workflow uses, and that the scoring rule for the data of Tan et al. names, it is not.

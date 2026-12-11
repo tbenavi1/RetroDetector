@@ -234,14 +234,33 @@ of. So a molecule is left out only when every one of its rows at the intron
 is ``parent_with_intron``. The columns are those of the table above, with the
 place of the intron (``contig``, ``intron_start``, ``intron_end``) for the
 transcript and the junction, ``junctions`` for the junctions of transcripts
-that were added up, and ``a_junction_meets_min_support``, which says whether
-any of them meets the minimum in its own row of the table above.
-``junction_informative`` is what the rows of the junctions say of the intron,
-and a row that knows the length of the intron goes before one that does not:
-an intron is ``unknown`` only when no transcript gives its length. Rows that
-say ``yes`` and ``no`` of one intron, or an intron on both strands, are an
-error. The result does not depend on the names or the order of the
-transcripts.
+that were added up, ``junctions_in_the_junction_table`` for how many junctions
+the junction table has for the intron in this gene, with or without a read,
+and ``a_junction_meets_min_support``, which says whether any junction meets the
+minimum in its own row of the table above.
+
+``junction_informative`` is asked of the annotation, of every transcript of
+the gene that has the intron, also of one that no read supports. The length of
+the intron is known when the junction table or the evidence gives it for any of
+them, and the intron is then informative or not by the insertion allowance
+that the evidence was made with. It is ``unknown`` only when no transcript
+gives its length. So the result depends neither on the names or the order of
+the transcripts nor on which of them has a read. The molecules are those of
+the evidence, as before.
+
+The insertion allowance is read from the summary that ``junction-evidence``
+wrote beside the evidence table. ``--max-insertions`` gives it when that file
+is elsewhere, and without either it is 10, the default of that stage. The
+summary of this stage says which it was (``max_insertions`` and
+``max_insertions_from``). Evidence rows that say otherwise than the allowance
+gives, rows that say ``yes`` and ``no`` of one intron, and an intron on both
+strands are errors.
+
+A junction can meet the minimum where its intron does not: its own row may
+not know the length of an intron that another transcript shows to be too
+short to judge. The summary counts such introns
+(``introns_not_meeting_min_support_with_a_junction_that_does``), and the row
+for the intron is the one to go by.
 
 The two tables can differ. An aligner that writes one record for a read and
 names its other places in a tag, as ``bwa mem`` does with its defaults in

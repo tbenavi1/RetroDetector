@@ -16,7 +16,7 @@ Two steps.
 
 reads the alignments that the evidence table was made from, in the same order, and
 writes for every row of the table what its record does at the junction (one row for a
-record and a junction):
+record and a junction, with the read group, the read name, and the mate of the record):
 
 ``aligned_left``, ``aligned_right``
     read bases aligned to the last ``--overhang`` transcript bases before the junction
@@ -105,9 +105,17 @@ combination of those values and each category: the rows, and the rows that each
 condition leaves. A row that the table does not have is counted under
 ``not_in_the_table``. This is a table of rows, and rows are not molecules.
 
+A record number says which record only within one reading of the alignments, so the
+records table carries the read group, the read name, and the mate of every record,
+and the step compares them with those of the rows of the genome stage. Two tables that
+were made from the same alignments in another order agree in every count of ``as_now``
+and would give other counts under a condition. The same holds for ``--row-classes``:
+where that table has ``read_name`` or ``category``, they must be those of the row.
+
 The step stops when the tables are not of one run: when a row of the genome stage has
-no row in the records table, or when the molecules of an intron or of a junction
-counted here under ``as_now`` are not those of the table of the stage.
+no row in the records table, or is there twice, or is of another read, or when the
+molecules of an intron or of a junction counted here under ``as_now`` are not those of
+the table of the stage.
 """
 
 from __future__ import annotations
@@ -132,7 +140,9 @@ CATEGORIES = ("elsewhere", "parent_without_intron", "unclear", "not_aligned", "p
 RECORD = ("read_name", "flag", "transcript_id", "alignment_start")
 RECORD_COLUMNS = (
     "record_number",
+    "read_group",
     "read_name",
+    "mate",
     "transcript_id",
     "junction_index",
     "overhang",
@@ -160,6 +170,9 @@ class Measured(NamedTuple):
     crossed_by: str
     gap_length: int
     inserted: int
+    # whose record it is, as the records table says: read group, read name, and mate.
+    # Empty when not known, and then not compared.
+    read: tuple[str, str, str] = ("", "", "")
 
 
 def columns_of(path: str, needed: tuple[str, ...]) -> tuple[list[str], list[dict[str, str]]]:
@@ -200,6 +213,7 @@ def write_records(lines, evidence, out_path, overhang: int = DEFAULT_OVERHANG) -
     if overhang < 1:
         raise SystemExit("--overhang must be at least 1")
     needed = ("record_number", *RECORD, "junction_index", "junction_position")
+    needed += ("read_group", "mate")
     names, rows = columns_of(str(evidence), needed)
     checked = "window_aligned_left" in names and "window_aligned_right" in names
     # what the table says of a record, and the junctions that it has a row for
@@ -245,7 +259,8 @@ def write_records(lines, evidence, out_path, overhang: int = DEFAULT_OVERHANG) -
                         f"{row['window_aligned_left']} and {row['window_aligned_right']}. "
                         "Give the --overhang that the evidence was made with."
                     )
-                values = [number, record[0], row["transcript_id"], row["junction_index"]]
+                values = [number, row["read_group"], record[0], row["mate"]]
+                values += [row["transcript_id"], row["junction_index"]]
                 values += [overhang, at.aligned_left, at.aligned_right]
                 values += [yes(at.before_aligned), yes(at.after_aligned), at.crossed_by]
                 values += [at.gap_length, at.inserted]
@@ -281,6 +296,7 @@ def load_records(path: str) -> dict[tuple[int, str, str], Measured]:
             row["crossed_by"],
             int(row["gap_length"]),
             int(row["inserted_at_junction"]),
+            (row["read_group"], row["read_name"], row["mate"]),
         )
     return measured
 
@@ -355,6 +371,7 @@ def regroup(rows: list[dict[str, str]], measured: dict, conditions: dict, source
     counting_at: dict[str, dict[tuple, set]] = {name: defaultdict(set) for name in conditions}
     kinds: Counter = Counter()
     counting_rows = 0
+    taken: set[tuple] = set()
     for row in rows:
         key = (int(row["record_number"]), row["transcript_id"], row["junction_index"])
         at = measured.get(key)
@@ -362,6 +379,22 @@ def regroup(rows: list[dict[str, str]], measured: dict, conditions: dict, source
             raise SystemExit(
                 f"{source}: record {key[0]} at junction {key[2]} of {key[1]} has no row "
                 "in the records table. The tables are not of one run."
+            )
+        if key in taken:
+            raise SystemExit(
+                f"{source}: record {key[0]} has two rows at junction {key[2]} of {key[1]}"
+            )
+        taken.add(key)
+        # A record number says which record only within one reading of the alignments.
+        # Two tables made from the same alignments in another order agree in every
+        # count and name other records, so the read is compared too.
+        here = (row["read_group"], row["read_name"], row.get("mate", at.read[2]))
+        if at.read[1] and here != at.read:
+            raise SystemExit(
+                f"{source}: record {key[0]} at junction {key[2]} of {key[1]} is of read "
+                f"group {here[0]!r}, read {here[1]!r}, mate {here[2]}, and the records "
+                f"table gives {at.read[0]!r}, {at.read[1]!r}, {at.read[2]}. The two tables "
+                "were not made from the same alignments in the same order."
             )
         if row["category"] not in CATEGORIES:
             raise SystemExit(f"{source}: a category {row['category']!r}")
@@ -404,17 +437,29 @@ def by_row_class(options, rows: list[dict[str, str]], measured: dict, conditions
     names = tuple(options.row_class_columns)
     key = ("record_number", "transcript_id", "junction_index")
     class_of: dict[tuple, tuple[str, ...]] = {}
-    for row in columns_of(options.row_classes, (*key, *names))[1]:
+    # what the table says of the row itself, where it has the column, to compare
+    same = ("read_name", "category")
+    said_of: dict[tuple, dict[str, str]] = {}
+    columns, lines = columns_of(options.row_classes, (*key, *names))
+    for row in lines:
         which = (int(row["record_number"]), row["transcript_id"], row["junction_index"])
-        said = tuple(row[name] for name in names)
-        if class_of.setdefault(which, said) != said:
+        if which in class_of:
             raise SystemExit(
                 f"{options.row_classes}: two lines for record {which[0]} at {which[1:]}"
             )
+        class_of[which] = tuple(row[name] for name in names)
+        said_of[which] = {name: row[name] for name in same if name in columns}
     absent = (NOT_IN_THE_TABLE,) * len(names)
     counts: dict[tuple, Counter] = defaultdict(Counter)
     for row in rows:
         which = (int(row["record_number"]), row["transcript_id"], row["junction_index"])
+        for name, value in said_of.get(which, {}).items():
+            if value != row[name]:
+                raise SystemExit(
+                    f"record {which[0]} at junction {which[2]} of {which[1]}: {name} is "
+                    f"{row[name]!r} in {options.rows} and {value!r} in {options.row_classes}. "
+                    "The two tables are not of the same rows."
+                )
         here = counts[(*class_of.get(which, absent), row["category"])]
         here["rows"] += 1
         at = measured[which]
@@ -550,7 +595,7 @@ def compare(options) -> int:
         raise SystemExit(f"{options.records}: more than one overhang")
     overhang = overhangs.pop() if overhangs else DEFAULT_OVERHANG
     conditions = conditions_for(tuple(options.aligned), overhang)
-    needed = ("record_number", "read_group", "read_name", "gene_id", "transcript_id")
+    needed = ("record_number", "read_group", "read_name", "mate", "gene_id", "transcript_id")
     needed += ("junction_index", "contig", "intron_start", "intron_end", "category")
     rows = columns_of(options.rows, needed)[1]
     found = regroup(rows, measured, conditions, options.rows)

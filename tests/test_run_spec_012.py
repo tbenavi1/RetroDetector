@@ -64,6 +64,9 @@ def test_the_specification_names_what_exists():
     assert text.count("673,273 lines") == 3
     # the table of run 011, whose report says what it left, and the column that the step names
     assert "run011/work/all/probe50.rows.tsv" in text
+    assert "84fcecf158153dbb962e0b316f95ffffe666a2a8fee4a0a8678c608bfeec5a9e" in text
+    assert "conditional on how the genome stage decides at a short probe today" in text
+    assert "Five things are known beforehand" in text
     places = (BENCHMARKS / "reading_places.py").read_text()
     assert '"pattern"' in places and '"record_number"' in places
     assert "374,566 rows" in text

@@ -85,18 +85,30 @@ Each sample has 48 introns beside an added exon, 24 of a longer exon, and 24 of 
 - **A count of aligned bases does not do it by itself.** A deletion of 3 bases that begins at the junction leaves 7 aligned bases, so `aligned_5` keeps the longer exon of 3 bases whole (49, 43, and 26 calls). Only `aligned_10` removes all, at the cost above.
 - **The review's `not_crossed` removes little by itself:** 33, 27, and 10 of the 258, 201, and 76 calls of the first two columns. A deletion that begins at a junction covers one of its two bases and crosses nothing.
 - **`boundary_aligned` does not do it by itself either.** When `bwa` writes the deletion of an added exon one base to the side, the junction at the other end of the exon has both of its bases aligned and one aligned base before them. 24, 17, and 3 calls beside an added exon are left.
-- **The two together leave 9, 7, and 1 of 258, 201, and 76.** `aligned_5_and_boundary_aligned` leaves 2 calls beside an added exon in all 30 samples, both with pairs of 150 bases and both of a diverged copy. In both, `bwa` writes the deletion of the exon of 30 bases so that five bases before one of its junctions stay aligned: as one deletion of 28 bases, and as one of 26 with one of 4 after it (looked at, seeds 15 and 17).
+- **The two together leave 9, 7, and 1 of 258, 201, and 76,** which is 518 of 535 removed. Over all three columns they remove 519 of 722, since the shorter exon stays. `aligned_5_and_boundary_aligned` leaves 2 calls beside an added exon in all 30 samples, both with pairs of 150 bases and both of a diverged copy. In both, `bwa` writes the deletion of the exon of 30 bases so that five bases before one of its junctions stay aligned: as one deletion of 28 bases, and as one of 26 with one of 4 after it (looked at, seeds 15 and 17).
 - **What stays under every test of the two bases is 7, 7, and 1 calls of a longer exon of 3 bases.** In the three samples that I looked at (seeds 11 to 13, pairs of 150 bases), each of the 3 introns that keep their call has a base beside the three that equals the base at their other end, so that the deletion can be written one base to the side with the same result. None of the 13 called introns without such a base keeps its call, and 2 with one do not either. The read then does have the two bases that meet at the junction, next to each other, and lacks three bases beside them. No test of a record can tell such a read from one that holds the junction, short of asking for the whole window.
 - **None of the conditions that the review asked for reaches the shorter exon,** where the read has 3 or 6 bases more at the junction, since they leave the insertion allowance alone. `junction_held` brings those calls from 93, 78, and 16 to 29, 27, and 3. What is left is again what `bwa` can write one base to the side.
 
+## The same within the annotation with other forms
+
+The cost above is counted with the annotation as simulated, and the calls that are removed with the other forms in it. Both counted within the annotation with the other forms, `as_now` and then five aligned bases with both bases of the junction (the review agent's table, 11 December 2026):
+
+| Pairs of | Right calls | At an added or a longer exon | At a shorter exon | All calls at introns that only another form has |
+|---|---:|---:|---:|---:|
+| 150 | 338, then 336 | 258, then 9 | 93, then 92 | 351, then 101 |
+| 76 | 312, then 312 | 201, then 7 | 78, then 78 | 279, then 85 |
+| 45 | 229, then 229 | 76, then 1 | 16, then 16 | 92, then 17 |
+
+**The columns are named by how the other form was made, and not by what a record shows.** The script puts an intron into its group by the annotation. That a call at a longer exon rests on a deletion at the junction is what such a form must give for a read of a copy, and I looked at records in five samples only. A group alone does not prove which operation of a record made each call.
+
 ## What mapping to several forms does before any condition
 
-With the other forms in the annotation, the molecules of copies that count under `as_now` are 7,933, 6,473, and 4,594, against 7,933, 6,537, and 4,808 with the annotation as simulated, and the right calls are 338, 312, and 229 against 338, 313, and 239. So with short mates some pairs of a copy are lost when a gene has five transcripts to map to, before any condition. I have not looked into which.
+With the other forms in the annotation, the molecules of copies that count under `as_now` are 7,933, 6,473, and 4,594, against 7,933, 6,537, and 4,808 with the annotation as simulated, and the right calls are 338, 312, and 229 against 338, 313, and 239. So with short mates some pairs of a copy are lost when a gene has up to four transcripts to map to, before any condition. I have not looked into which.
 
 ## What I take from this (proposed)
 
 1. "Direct support" as the package counts it now includes pairs that do not hold the junction, whenever the annotation has a form of the gene with a few bases more at that junction or a short exon more. That is so with mates of 45 to 150 bases, and it is support for the gene having a copy, and not for that junction.
-2. Of the conditions measured, **`aligned_5_and_boundary_aligned` removes nearly all of that at nearly no cost:** 249 of 258, 194 of 201, and 75 of 76 such calls, for 2 of 338, 0 of 313, and 0 of 239 right calls. It is my candidate for what "direct" should mean. It is one candidate on one simulator, with one aligner, and with other forms that I made up.
+2. Of the conditions measured, **`aligned_5_and_boundary_aligned` removes nearly all of that at nearly no cost:** 249 of 258, 194 of 201, and 75 of 76 calls at an added or a longer exon, for 2 of 338, 0 of 313, and 0 of 239 right calls. It is my candidate for what "direct" should mean, and the review agent nominated it too (11 December 2026), to be decided after run 012 and the controls below. It is one candidate on one simulator, with one aligner, and with other forms that I made up.
 3. Read bases inserted at the junction are a question of their own, which the review asked to leave alone here. The numbers of `junction_held` are there for when it is asked.
 4. Before anything goes into the package or into the rule for Tan et al., the same conditions are to be counted on the real pairs of ISO1 and on the long reads of run 001 (run specification 012), where a real annotation and real gene families decide how much there is to remove.
 
@@ -107,3 +119,4 @@ With the other forms in the annotation, the molecules of copies that count under
 - A deletion of an exon is counted at both of its junctions, so the calls beside an added exon come in pairs.
 - The diverged copies have few insertions or deletions at a junction: the cost of `boundary_aligned` rests on 76 molecules in all.
 - No negative control here has a read through an intact short intron, and none has a paralog. Those are in the plan, and `docs/dev/benchmarks/paralog_places/` has the second.
+- **Controls that the review asked for before a rule is frozen, and that are not here yet:** a copy that was made from another form of the gene while the first form is in the annotation too, more genuine insertions and deletions at the two bases of a junction, intact introns of the parent, a paralog nearby, and for a default of the package long reads of known origin.

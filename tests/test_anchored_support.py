@@ -266,6 +266,13 @@ def test_what_the_conditions_remove():
     assert "from 93, 78, and 16 to 29, 27, and 3" in text
     assert "33, 27, and 10 of the 258, 201, and 76" in text
     assert "leave 9, 7, and 1 of 258, 201, and 76" in text
+    assert "518 of 535 removed" in text and "519 of 722" in text
+    for line in (
+        "| 150 | 338, then 336 | 258, then 9 | 93, then 92 | 351, then 101 |",
+        "| 76 | 312, then 312 | 201, then 7 | 78, then 78 | 279, then 85 |",
+        "| 45 | 229, then 229 | 76, then 1 | 16, then 16 | 92, then 17 |",
+    ):
+        assert line in text
     assert "249 of 258, 194 of 201, and 75 of 76" in text
     assert "2 of 338, 0 of 313, and 0 of 239 right calls" in text
     # the longer exon of 3 bases under a minimum of five, and under the two tests together
@@ -291,7 +298,7 @@ def test_what_the_conditions_remove():
         made_from_ten.append(sum(int(row["introns"]) for row in others if row["spanned"] == "ten"))
     assert beside == [0, 1, 2] and "all but 1 and 2 of those calls" in text
     assert made_from_ten == [394, 382, 328] and "394, 382, and 328 of the 960" in text
-    # what mapping to five forms does before any condition
+    # what mapping to up to four forms does before any condition
     with_forms = [of_copies(length, "as_now", "with_alternates") for length in LENGTHS]
     assert with_forms == [7933, 6473, 4594] and "7,933, 6,473, and 4,594" in text
     calls = [

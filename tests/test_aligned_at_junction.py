@@ -283,6 +283,7 @@ def test_a_molecule_whose_other_row_does_not_count_is_lost():
             "record_number": str(number),
             "read_group": "",
             "read_name": name,
+            "mate": "0",
             "gene_id": "g",
             "transcript_id": "t1",
             "junction_index": "1",
@@ -568,4 +569,146 @@ def test_the_rows_by_what_another_table_says_of_each(tmp_path):
     assert done.returncode != 0 and "--row-class-columns needs --row-classes" in done.stderr
     places.write_text("\n".join([*lines, "1\tt1\t1\tin_the_gene"]) + "\n")
     done = run(*base, "--row-classes", places, "--row-class-columns", "pattern")
+    assert done.returncode != 0 and "two lines for record 1" in done.stderr
+
+
+def test_two_tables_of_another_order_of_the_alignments_are_refused(tmp_path):
+    """The review's case: eleven records at one junction, ten that hold it and one with
+    a deletion over it that the genome stage leaves out. A records table that was made
+    from the same alignments in reverse order has the same record numbers for other
+    reads. Every count of ``as_now`` is the same, and a condition would take a
+    molecule that holds the junction."""
+    reads = [a_read(f"held{n}", "200M") for n in range(10)]
+    # a read of the gene itself: the transcript record crosses the junction with a
+    # deletion, and the genome record runs through the intron
+    reads.append(
+        (
+            [record("parent", 0, "t1", 1, KINDS["crossed"][0])],
+            [record("parent", 0, "chr1", 1002, "198M")],
+        )
+    )
+    made = stages(tmp_path / "a", reads)
+    rows = read(made["rows"])
+    assert [row["category"] for row in rows].count("parent_with_intron") == 1
+    reverse = stages(tmp_path / "b", reads[::-1])
+    records = tmp_path / "reversed.tsv"
+    sam = reverse["sam"].read_text()
+    done = run("records", "--evidence", reverse["evidence"], "--out", records, stdin=sam)
+    assert done.returncode == 0, done.stderr
+    assert [row["read_name"] for row in read(records)][0] == "parent"
+    out = tmp_path / "compare/aligned"
+    done = run(
+        "compare",
+        "--records",
+        records,
+        "--rows",
+        made["rows"],
+        "--introns",
+        made["introns"],
+        "--out",
+        out,
+    )
+    assert done.returncode != 0
+    assert "were not made from the same alignments in the same order" in done.stderr
+    assert "'parent'" in done.stderr and "'held0'" in done.stderr
+    assert not Path(f"{out}.conditions.tsv").exists()
+    # both tables of the other order together are one run, and give the same counts
+    done = run(
+        "compare",
+        "--records",
+        records,
+        "--rows",
+        reverse["rows"],
+        "--introns",
+        reverse["introns"],
+        "--out",
+        out,
+    )
+    assert done.returncode == 0, done.stderr
+    conditions = {row["condition"]: row for row in read(f"{out}.conditions.tsv")}
+    assert conditions["aligned_5_and_boundary_aligned"]["introns_called_left"] == "1"
+    assert conditions["aligned_5_and_boundary_aligned"]["molecule_introns_left"] == "10"
+
+
+def test_the_records_table_says_whose_record_it_is_and_a_row_is_taken_once(tmp_path):
+    reads = [a_read("m", "200M", flag=65), a_read("m", "200M", flag=129)]
+    made = stages(tmp_path, reads)
+    records = tmp_path / "records.tsv"
+    sam = made["sam"].read_text()
+    assert (
+        run("records", "--evidence", made["evidence"], "--out", records, stdin=sam).returncode == 0
+    )
+    assert [(row["read_group"], row["read_name"], row["mate"]) for row in read(records)] == [
+        ("", "m", "1"),
+        ("", "m", "2"),
+    ]
+    out = tmp_path / "compare/aligned"
+
+    def compare(records_path, rows):
+        return run(
+            "compare",
+            "--records",
+            records_path,
+            "--rows",
+            rows,
+            "--introns",
+            made["introns"],
+            "--out",
+            out,
+        )
+
+    assert compare(records, made["rows"]).returncode == 0
+    # the other mate under the same record number
+    lines = records.read_text().splitlines(True)
+    swapped = tmp_path / "swapped.tsv"
+    swapped.write_text(lines[0] + lines[1].replace("\tm\t1\t", "\tm\t2\t") + lines[2])
+    done = compare(swapped, made["rows"])
+    assert done.returncode != 0 and "mate 1, and the records table gives" in done.stderr
+    # a row of the genome stage twice
+    rows = made["rows"].read_text().splitlines(True)
+    twice = tmp_path / "twice.tsv"
+    twice.write_text("".join([*rows, rows[-1]]))
+    done = compare(records, twice)
+    assert done.returncode != 0 and "has two rows at junction 1 of t1" in done.stderr
+
+
+def test_the_table_of_row_classes_must_be_of_the_same_rows(tmp_path):
+    reads = [a_read(f"m{n}", "200M") for n in range(3)]
+    made = stages(tmp_path, reads)
+    records = tmp_path / "records.tsv"
+    sam = made["sam"].read_text()
+    assert (
+        run("records", "--evidence", made["evidence"], "--out", records, stdin=sam).returncode == 0
+    )
+    out = tmp_path / "compare/aligned"
+    places = tmp_path / "places.tsv"
+    head = "record_number\ttranscript_id\tjunction_index\tread_name\tcategory\tpattern\n"
+
+    def compare(lines):
+        places.write_text(head + "".join(lines))
+        return run(
+            "compare",
+            "--records",
+            records,
+            "--rows",
+            made["rows"],
+            "--introns",
+            made["introns"],
+            "--out",
+            out,
+            "--row-classes",
+            places,
+            "--row-class-columns",
+            "pattern",
+        )
+
+    right = [f"{n + 1}\tt1\t1\tm{n}\telsewhere\tfar\n" for n in range(3)]
+    assert compare(right).returncode == 0
+    done = compare([right[0], right[1].replace("\tm1\t", "\tm2\t"), right[2]])
+    assert done.returncode != 0 and "read_name is 'm1'" in done.stderr
+    assert "not of the same rows" in done.stderr
+    done = compare([*right[:2], right[2].replace("elsewhere", "unclear")])
+    assert done.returncode != 0 and "category is 'elsewhere'" in done.stderr
+    # the same line twice is refused too
+    done = compare([*right, right[0]])
     assert done.returncode != 0 and "two lines for record 1" in done.stderr

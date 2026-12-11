@@ -41,7 +41,7 @@ Plan reference: `docs/dev/PLAN.md`, Section 3 (the junction check counts referen
 | `TX_BAM` | The reads of `A4xISO1_F1` aligned to the transcripts, run 001 | as in run specification 006 | `provenance/counts/merged_bams.sha256` of run report 001 |
 | `E` | The evidence table of run 006, window of 10 | `/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv` | `left-on-cluster.tsv` of run report 006. 673,273 lines |
 | `ROWS` | The rows of the genome stage that run 009 made from it, probe of 50 | `/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv` | `left-on-cluster.tsv` of run report 009. 673,273 lines |
-| `PLACES` | Where the two read bases of every row lie, run 011 | `/scratch/rranallo-benavidez/retrodetector-work/run011/work/all/probe50.rows.tsv` | `left-on-cluster.tsv` of run report 011, in the checkout if that report is merged and otherwise in the commit of its pull request, which the report of this run then names. 673,273 lines |
+| `PLACES` | Where the two read bases of every row lie, run 011 | `/scratch/rranallo-benavidez/retrodetector-work/run011/work/all/probe50.rows.tsv` | `left-on-cluster.tsv` of run report 011: SHA-256 `84fcecf158153dbb962e0b316f95ffffe666a2a8fee4a0a8678c608bfeec5a9e`, 159,393,199 bytes, 673,273 lines. That manifest is in the checkout if the report is merged, and otherwise in commit `9b10162875fb18ab66636fa4fc5939c002facfc3` of its pull request (44) |
 | `W10` | The work directory of run 010 | `/scratch/rranallo-benavidez/retrodetector-work/run010/work` | see part S |
 
 The support tables of run 009 and the table of junctions of run 006 that part L reads from `$REP9` and `$REP6` are in the checkout. Verify them against the `files.sha256` of their reports, and `TX_BAM`, `E`, `ROWS`, and `PLACES` against the manifests named above, before anything else. If a checksum differs, stop and report.
@@ -81,14 +81,15 @@ python $B/aligned_at_junction.py compare --records long/records.tsv --rows $ROWS
     --out long/aligned
 ```
 
-The step stops when the molecules of an intron or of a junction that it counts under `as_now` are not those of the two tables of run 009. **Four things are known beforehand, from the reports of runs 006 and 009. If one of them is not so, report it and stop.**
+The step stops when the molecules of an intron or of a junction that it counts under `as_now` are not those of the two tables of run 009. **Five things are known beforehand, from the reports of runs 006, 009, and 011. If one of them is not so, report it and stop.**
 
 - `long/aligned.conditions.tsv`: `rows` is 673,272 on every line. `aligned_10` leaves 176,868 rows, and `aligned_1` rejects 235,448.
 - `as_now` calls 351 introns, of 219 genes.
 - `long/aligned.by_class.tsv`, on the lines of `as_now`: the junctions are 10, 45, 734, 133, 574, 4, and 1 for the seven pairs of `majority_in_run_003` and `still_called`, with 1,695 under `not_in_the_table`. The called junctions are all of each pair with `yes`, 767 together, and none of the 734 and none of the 1,695.
 - No condition has more rows, molecules, or calls than `as_now`, on any line of any table.
+- `long/aligned.by_row_class.tsv` has no row under `not_in_the_table`, and its rows of each pattern and category are those of `rows_by_category_and_pattern` in the summary of step C of run 011.
 
-`long/aligned.by_row_class.tsv` sets the rows beside where run 011 found their two read bases (`pattern`). Run 011 was made from the rows of run 006 at the same probe, so every row should have a line there. Report the rows under `not_in_the_table`, which should be none, and whether the rows of each pattern and category are those of the summary of step C of run 011 (`rows_by_category_and_pattern`). **This table is the reason for the last option.** Run 011 found 374,566 rows that the genome stage calls `elsewhere` and whose two read bases both lie in exons of the gene itself. A record with a deletion over a junction has its two nearest read bases in two exons that the transcript does not join there, which is one way to get such a row. Whether those rows are these is what the table says. I do not know.
+`long/aligned.by_row_class.tsv` sets the rows beside where run 011 found their two read bases (`pattern`). Run 011 was made from the rows of run 006 at the same probe, and the rows of runs 006 and 009 have one checksum, so every row has a line there. The step itself stops when a line of that table is of another read or another category than the row. **This table is the reason for the last option.** Run 011 found 374,566 rows that the genome stage calls `elsewhere` and whose two read bases both lie in exons of the gene itself. A record with a deletion over a junction has its two nearest read bases in two exons that the transcript does not join there, which is one way to get such a row. Whether those rows are these is what the table says. I do not know.
 
 Put `long/aligned.conditions.tsv`, `long/aligned.by_class.tsv`, `long/aligned.by_row_class.tsv`, `long/aligned.kinds.tsv`, and `long/aligned.summary.json` in the report, whole. State from them, for each condition:
 
@@ -123,7 +124,7 @@ python $B/aligned_at_junction.py compare --records short/records.tsv \
     --out short/aligned
 ```
 
-The probe of these rows is 10, as the rule for Tan et al. has it. Check that `as_now` calls the introns and the genes that the summary of step E of run 010 gives (`introns_meeting_min_support` and `genes_meeting_min_support_by_an_intron`), and that no condition has more than `as_now` anywhere. Put `short/aligned.conditions.tsv`, `short/aligned.kinds.tsv`, and `short/aligned.summary.json` in the report, whole, and state what step B asks for, without the classes.
+The probe of these rows is 10, as the rule for Tan et al. has it. **Report this part as conditional on how the genome stage decides at a short probe today.** The dev code review of 11 December 2026 found that one intron base between the probes leaves a read out at a probe of 10. A condition on rows cannot bring back a molecule that the stage left out as a read of the parent. When that is fixed, the rows of the genome stage are made again from the same alignments and this step is repeated, before anything is frozen. Check that `as_now` calls the introns and the genes that the summary of step E of run 010 gives (`introns_meeting_min_support` and `genes_meeting_min_support_by_an_intron`), and that no condition has more than `as_now` anywhere. Put `short/aligned.conditions.tsv`, `short/aligned.kinds.tsv`, and `short/aligned.summary.json` in the report, whole, and state what step B asks for, without the classes.
 
 **I have no number to offer here either.** On simulated pairs without other forms of a gene, a minimum of 1 or 5 aligned bases and `not_crossed` took no molecule from a copy, and `boundary_aligned` took 76 of 19,278 (`docs/dev/benchmarks/anchored_support/README.md`). A real annotation has other forms of most genes, and a real genome has gene families.
 
@@ -131,6 +132,7 @@ The probe of these rows is 10, as the rule for Tan et al. has it. Check that `as
 
 - No truth. The classes of part L are what most examined reads of a junction were in run 003 and whether the genome stage of run 006 kept the call. Neither is truth.
 - Part L counts with a probe of 50 and part S with a probe of 10, as the runs that made their rows did. The two parts are two samples of two technologies and are not compared with each other.
+- Part S rests on the genome stage as it decides at a probe of 10 today, which is to change (see step D). Its numbers are for the comparison with what comes after.
 - The conditions are applied after the genome stage, to its rows. A stage that left such records out before the genome stage would give the same molecules, since the genome stage decides row by row.
 - A condition is no rule of the package. Which one, if any, becomes one is decided on the controls of known origin, and not from a table of this run.
 - `junction_held` and `aligned_5_and_junction_held` do not leave the insertion allowance as it is. They are measured beside the others and are named apart.
@@ -143,7 +145,7 @@ Open a pull request against `dev` from a branch named `hpc/012-read-bases-aligne
    - the commit, the tool versions, and the checksum checks of the inputs
    - the exact commands, the Slurm scripts, and every deviation from this specification
    - wall time and peak memory of each step
-   - the results of steps A to D, with what is asked for above, and the four checks of step B
+   - the results of steps A to D, with what is asked for above, and the five checks of step B
    - anything surprising
 2. Of part L: `long/aligned.conditions.tsv`, `long/aligned.by_class.tsv`, `long/aligned.by_row_class.tsv`, `long/aligned.kinds.tsv`, `long/aligned.summary.json`, `long/aligned.introns.tsv`, and `long/aligned.junctions.tsv`.
 3. Of part S: `short/aligned.conditions.tsv`, `short/aligned.kinds.tsv`, `short/aligned.summary.json`, and `short/aligned.introns.tsv` and `short/aligned.junctions.tsv`, each if it is under 5 MB. Otherwise its size, line count, and checksum.

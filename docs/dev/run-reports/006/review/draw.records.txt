@@ -1,0 +1,123 @@
+== lcl|NC_004354.4_mrna_NM_001272615.2_3765 junction 6, read SRR10238607.549682: intron NC_004354.4:14252876-14252935, read bases 8281 and 8180
+  record 8681: flag 16, NC_004354.4:14229953-14261547, reverse strand, 73 operations
+    330M	reference 14252545-14252874	read 8669-8998
+    1D	reference 14252875-14252875	read -
+    2381M	reference 14252876-14255256	read 6288-8668
+== lcl|NC_004354.4_mrna_NM_134479.2_5389 junction 7, read SRR10238607.671402: intron NC_004354.4:19594538-19594640, read bases 19849 and 19748
+  record 13282: flag 0, NC_004354.4:19568360-19595882, forward strand, 169 operations
+    16M	reference 19588030-19588045	read 19658-19673
+    1D	reference 19588046-19588046	read -
+    687M	reference 19588047-19588733	read 19674-20360
+    889M	reference 19594420-19595308	read 26042-26930
+== lcl|NT_033777.3_mrna_NM_142557.3_31230 junction 2, read SRR10238607.607054: intron NT_033777.3:19601068-19601126, read bases 18363 and 18464
+  record 72274: flag 0, NT_033777.3:19595603-19615283, forward strand, 27 operations
+    1240M	reference 19600654-19601893	read 5047-6286
+    2424M	reference 19612860-19615283	read 17236-19659
+== lcl|NT_033777.3_mrna_NM_144474.1_29280 junction 3, read SRR10238607.364521: intron NT_033777.3:12446315-12446375, read bases 26221 and 26120
+  record 68552: flag 16, NT_033777.3:12436186-12463250, reverse strand, 211 operations
+    335M	reference 12436791-12437125	read 26120-26454
+    1I	reference -	read 26119-26119
+    81M	reference 12437126-12437206	read 26038-26118
+    225M	reference 12446182-12446406	read 16837-17061
+    477M	reference 12446407-12446883	read 16359-16835
+== lcl|NT_033778.4_mrna_NM_080089.3_14224 junction 6, read SRR10238607.146189: intron NT_033778.4:9241451-9241504, read bases 2784 and 2885
+  record 37671: flag 0, NT_033778.4:9240903-9258446, forward strand, 128 operations
+    1005M	reference 9240903-9241907	read 1-1005
+    821M	reference 9243014-9243834	read 2109-2929
+    1D	reference 9243835-9243835	read -
+    17M	reference 9243836-9243852	read 2930-2946
+    1D	reference 9243853-9243853	read -
+    295M	reference 9243854-9244148	read 2947-3241
+== lcl|NT_033778.4_mrna_NM_057769.4_13924 junction 5, read SRR10238607.21964: intron NT_033778.4:8446547-8446606, read bases 3988 and 4089
+  record 36974: flag 0, NT_033778.4:8445147-8471957, forward strand, 75 operations
+    637M	reference 8446097-8446733	read 950-1586
+    3630M	reference 8448688-8452317	read 3536-7165
+== lcl|NT_033779.5_mrna_NM_001258947.3_7473 junction 15, read SRR10238607.877671: intron NT_033779.5:4540357-4540441, read bases 3229 and 3330
+  record 20253: flag 16, NT_033779.5:4514542-4543852, reverse strand, 136 operations
+    213M	reference 4540131-4540343	read 3535-3747
+    1D	reference 4540344-4540344	read -
+    255M	reference 4540345-4540599	read 3280-3534
+    6D	reference 4540600-4540605	read -
+    20M	reference 4540606-4540625	read 3260-3279
+    1I	reference -	read 3259-3259
+    892M	reference 4540626-4541517	read 2367-3258
+== lcl|NT_033779.5_mrna_NM_135293.3_8570 junction 5, read SRR10238607.11000: intron NT_033779.5:7720975-7721115, read bases 12798 and 12901
+  record 22168: flag 16, NT_033779.5:7715761-7737445, reverse strand, 187 operations
+    468M	reference 7720811-7721278	read 16140-16607
+    368M	reference 7724311-7724678	read 12745-13112
+    1D	reference 7724679-7724679	read -
+    1162M	reference 7724680-7725841	read 11583-12744
+== lcl|NT_037436.4_mrna_NM_001275117.1_25442 junction 1, read SRR10238607.1006255: intron NT_037436.4:19472555-19472609, read bases 19534 and 19433
+  record 56594: flag 2048, supplementary, NT_037436.4:19467463-19472896, forward strand, 126 operations
+    273M	reference 19472224-19472496	read 4747-5019
+    12M	reference 19472497-19472508	read 5021-5032
+    1D	reference 19472509-19472509	read -
+    17M	reference 19472510-19472526	read 5033-5049
+    76M	reference 19472527-19472602	read 5051-5126
+    1D	reference 19472603-19472603	read -
+    47M	reference 19472604-19472650	read 5127-5173
+    1D	reference 19472651-19472651	read -
+    52M	reference 19472652-19472703	read 5174-5225
+    16411H	reference -	read 5422-21832
+  record 56693: flag 2064, supplementary, NT_037436.4:19472899-19475131, reverse strand, 65 operations
+    14179H	reference -	read 7654-21832
+  record 56719: flag 0, NT_037436.4:19475167-19489984, forward strand, 233 operations
+    285M	reference 19486806-19487090	read 19129-19413
+    1D	reference 19487091-19487091	read -
+    130M	reference 19487092-19487221	read 19414-19543
+    434D	reference 19487222-19487655	read -
+    304M	reference 19487656-19487959	read 19544-19847
+== lcl|NT_037436.4_mrna_NM_140612.2_24643 junction 1, read SRR10238607.296973: intron NT_037436.4:16306659-16306720, read bases 6403 and 6504
+  record 55000: flag 16, NT_037436.4:16289448-16312236, reverse strand, 45 operations
+    914M	reference 16304799-16305712	read 6520-7433
+    1D	reference 16305713-16305713	read -
+    649M	reference 16305714-16306362	read 5871-6519
+    627M	reference 16306485-16307111	read 5126-5752
+== lcl|NT_033778.4_mrna_NM_001170411.1_12844 junction 2, read SRR10238607.480279: intron NT_033778.4:1516662-1521331, read bases 16464 and 16363
+  record 31691: flag 2048, supplementary, NT_033778.4:1511741-1516662, forward strand, 29 operations
+    19411H	reference -	read 1-19411
+    288M	reference 1516375-1516662	read 24030-24317
+  record 31692: flag 2048, supplementary, NT_033778.4:1511741-1516662, forward strand, 33 operations
+    498M	reference 1516165-1516662	read 15917-16414
+    11891H	reference -	read 16415-28305
+  record 32081: flag 0, NT_033778.4:1512599-1525417, forward strand, 44 operations
+    1992M	reference 1515757-1517748	read 3156-5147
+    911M	reference 1520989-1521899	read 8384-9294
+    15509S	reference -	read 12797-28305
+  record 32364: flag 2048, supplementary, NT_033778.4:1521333-1525417, forward strand, 41 operations
+    16409H	reference -	read 1-16409
+    184M	reference 1521333-1521516	read 16410-16593
+  record 32365: flag 2048, supplementary, NT_033778.4:1521333-1522255, forward strand, 21 operations
+    24312H	reference -	read 1-24312
+    177M	reference 1521333-1521509	read 24313-24489
+  record 32494: flag 2048, supplementary, NT_033778.4:1521820-1522675, forward strand, 27 operations
+    24799H	reference -	read 1-24799
+  record 32512: flag 256, secondary, NT_033778.4:1522028-1525417, forward strand, 37 operations
+    17102S	reference -	read 1-17102
+  record 32540: flag 2048, supplementary, NT_033778.4:1522283-1525231, forward strand, 36 operations
+    25252H	reference -	read 1-25252
+== lcl|NT_033778.4_mrna_NM_001015168.4_12842 junction 1, read SRR10238607.257665: intron NT_033778.4:1516662-1521331, read bases 20563 and 20462
+  record 31544: flag 0, NT_033778.4:1508518-1525417, forward strand, 260 operations
+    142M	reference 1516564-1516705	read 8050-8191
+    195M	reference 1516706-1516900	read 8193-8387
+    49M	reference 1521214-1521262	read 12711-12759
+    245M	reference 1521263-1521507	read 12761-13005
+    4673S	reference -	read 16900-21572
+  record 31639: flag 2048, supplementary, NT_033778.4:1511741-1513754, forward strand, 33 operations
+    3758H	reference -	read 17815-21572
+  record 32139: flag 2048, supplementary, NT_033778.4:1513739-1514600, forward strand, 13 operations
+    2911H	reference -	read 18662-21572
+  record 32185: flag 2048, supplementary, NT_033778.4:1514820-1515161, forward strand, 7 operations
+    2554H	reference -	read 19019-21572
+  record 32205: flag 2048, supplementary, NT_033778.4:1514998-1516656, forward strand, 21 operations
+    484M	reference 1516173-1516656	read 20029-20512
+    1060H	reference -	read 20513-21572
+  record 32354: flag 2048, supplementary, NT_033778.4:1521333-1522255, forward strand, 25 operations
+    20512H	reference -	read 1-20512
+    21M	reference 1521333-1521353	read 20513-20533
+    1I	reference -	read 20534-20534
+    5M	reference 1521354-1521358	read 20535-20539
+    1D	reference 1521359-1521359	read -
+    71M	reference 1521360-1521430	read 20540-20610
+    1D	reference 1521431-1521431	read -
+    339M	reference 1521432-1521770	read 20611-20949

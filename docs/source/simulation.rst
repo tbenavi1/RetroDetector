@@ -69,6 +69,22 @@ difference, and the event table gives the numbers of substituted, inserted,
 and deleted bases. The share is a setting to vary. It is not an estimate for
 any organism.
 
+``--paralog LABEL:IDENTITY`` adds a second gene to the reference and to both
+haplotypes, on a contig of its own (``chrP``): the exons of another gene with
+that share of their bases unchanged, and introns of the same lengths and of
+other sequence. ``LABEL`` names an event of the panel, whose parent gene gets
+the paralog, or ``none`` for a gene that has no event. So
+``--paralog nonref_hom_full:0.95`` gives the parent of a copy that the
+reference lacks a close relative with its introns, and ``--paralog none:0.95``
+gives two related genes of which neither has a copy. The paralog is annotated
+as a gene (``genep01``) with one transcript (``txp01``), and the manifest lists
+which gene it was made from and the identity that came out. The option may be
+given more than once, and no gene gets two paralogs.
+``--paralog-intron-shift 14`` puts every intron of a paralog 14 transcript
+bases after the place of the intron in the gene it was made from, as related
+genes often have it. The other contigs and the events stay exactly as they
+are without the option.
+
 **Reads.** Long reads and read pairs sampled from both haplotypes, with
 substitutions, insertions, and deletions at a chosen rate. A molecule that
 runs past a contig end is cut there, so that contig ends are covered almost

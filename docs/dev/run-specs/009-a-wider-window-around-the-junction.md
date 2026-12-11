@@ -180,7 +180,7 @@ python $S/same_panel_result.py --published $REP7/panel/detector.run003 --made pa
     --out panel/evidence.w10.check.json
 ```
 
-The second script compares the rule, its version, the mode, the tolerance, the digest of the panel, the checksum of the junction table, every count of the summary, every entry, and every junction with what run 007 published. The checksum of the support table is the one thing that differs, and it is checked against the file that step A compared with run 006's. If anything else differs, the script ends with an error. Report `panel/evidence.w10.check.json` and stop.
+The second script compares every field of the summary with what run 007 published, and the table of entries and the table of junctions byte for byte. The checksum of the support table is the one thing that differs, and it is checked against the file that step A compared with run 006's. If anything else differs, in a field or a column of any name, the script ends with an error. Report `panel/evidence.w10.check.json` and stop.
 
 Put the summary and the check in the report. The check counts the verified entries and their junctions by grouping the tables. **Expected: 16 of 65 verified entries with the parent detected, and 41 of 146 of their junctions called.** The 52 called junctions of the published summary include 11 of ambiguous entries.
 

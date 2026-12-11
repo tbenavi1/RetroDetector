@@ -15,9 +15,13 @@ It checks, and ends with an error when one fails:
   checksum of the junction table are those of the published summary,
 - the checksum of the support table that was scored is ``--support-sha256``, which is
   taken from the manifest that lists that table,
-- every count of the two summaries is the same,
-- every entry has the same ``parent_detected``, and every junction the same ``result``
-  and the same number of supporting molecules.
+- every other field of the two summaries is the same, whatever its name,
+- the two tables of entries are the same file, and the two tables of junctions are,
+  byte for byte. The scoring reads no column of a support table that the two tables
+  do not share, so nothing in its tables may differ.
+
+The checks are named in ``--out``. The rule and the counts that the report quotes are
+checked by name as well as with the whole, so that a message says what differs.
 
 It also counts the verified entries and their junctions that show the copy by grouping
 the tables, and writes them to ``--out`` with the result of each check. For the
@@ -79,6 +83,15 @@ def main() -> int:
         table(Path(f"{prefix}.junctions.tsv"), junction_columns)
         for prefix in (options.published, options.made)
     ]
+    rest = [json.loads(json.dumps(summary)) for summary in (published, made)]
+    for summary in rest:
+        summary.get("inputs_sha256", {}).pop("support", None)
+    checks["every_other_field_of_the_summary"] = rest[0] == rest[1]
+    for name in ("entries", "junctions"):
+        checks[f"the_{name}_table_whole"] = (
+            Path(f"{options.published}.{name}.tsv").read_bytes()
+            == Path(f"{options.made}.{name}.tsv").read_bytes()
+        )
     checks["every_entry"] = [[row[name] for name in entry_columns] for row in entries[0]] == [
         [row[name] for name in entry_columns] for row in entries[1]
     ]

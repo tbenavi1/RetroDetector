@@ -567,6 +567,7 @@ def panel(folder: Path, name: str, support_sha256: str, **changes) -> str:
         "entries_by_outcome": {"verified": 2, "ambiguous": 1},
         "retrocopy_junctions": {"all": 4, "called": 2},
         "parent_detected": {"verified": {"no": 1, "yes": 1}},
+        "entries_with_mixed_junction_evidence": ["3"],
     }
     summary.update({key: value for key, value in changes.items() if key in summary})
     prefix = folder / name
@@ -619,6 +620,21 @@ def test_a_result_beside_the_panel_is_the_published_one(tmp_path):
     )
     done, found = check(panel(tmp_path, "made", "8a", entries_table=swapped))
     assert done.returncode != 0 and "every_entry" in done.stderr
+    # a field of the summary that no check names, and a column that none reads
+    done, found = check(panel(tmp_path, "made", "8a", entries_with_mixed_junction_evidence=[]))
+    assert done.returncode != 0 and "every_other_field_of_the_summary" in done.stderr
+    assert found["checks"]["every_entry"] and found["checks"]["the_entries_table_whole"]
+    other = PANEL_ENTRIES.replace("1\tverified\tyes\n", "1\tverified\tyes\tno\n", 1)
+    other = other.replace("parent_detected\n", "parent_detected\tmixed\n", 1)
+    with_column = PANEL_ENTRIES.replace("1\tverified\tyes\n", "1\tverified\tyes\tyes\n", 1)
+    with_column = with_column.replace("parent_detected\n", "parent_detected\tmixed\n", 1)
+    published_with_column = panel(tmp_path / "c", "published", "0e", entries_table=with_column)
+    out = tmp_path / "c.json"
+    arguments = ("--support-sha256", "8a", "--out", out)
+    made = panel(tmp_path / "c", "made", "8a", entries_table=other)
+    done = run(SAME_PANEL, "--published", published_with_column, "--made", made, *arguments)
+    assert done.returncode != 0 and "the_entries_table_whole" in done.stderr
+    assert json.loads(out.read_text())["checks"]["every_entry"]
     fewer = PANEL_JUNCTIONS.replace("called\t40", "called\t10")
     done, found = check(panel(tmp_path, "made", "8a", junctions_table=fewer))
     assert done.returncode != 0 and "every_junction" in done.stderr

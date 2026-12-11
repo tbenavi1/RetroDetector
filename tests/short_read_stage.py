@@ -201,11 +201,111 @@ def add_second_transcripts(gtf: Path, out: Path) -> int:
     return added
 
 
+# other forms of a gene, each one change away from the transcript that the simulator
+# made: the bases by which an exon is longer or shorter at a junction, and the lengths
+# of an exon that is added inside an intron. A gene takes one of each by its number.
+ALTERNATE_SHIFTS = (3, 6)
+ALTERNATE_EXONS = (6, 12, 20, 30)
+ALTERNATE_KINDS = ("longer_exon", "shorter_exon", "extra_exon")
+# an added exon leaves this much of the intron on each side of it, which is more than
+# the insertion allowance, so that the two new introns are informative
+_ALTERNATE_FLANK = 15
+
+
+def add_alternates(gtf: Path, out: Path) -> list[dict]:
+    """Write the annotation again with up to three more transcripts for every gene.
+
+    Each differs from the gene's transcript at one place, by genome position:
+
+    ``<name>.longer``
+        the second exon begins 3 or 6 bases earlier, in the first intron. A read of a
+        copy of the gene lacks those bases, which a record on this transcript shows as
+        a deletion that begins at the junction.
+    ``<name>.shorter``
+        the second exon begins 3 or 6 bases later. A read of a copy has those bases,
+        which a record on this transcript shows as read bases inserted at the junction.
+    ``<name>.extra``
+        an exon of 6, 12, 20, or 30 bases is added in the middle of the last intron.
+        A read of a copy lacks it, which a record on this transcript shows as a
+        deletion over the whole exon, from one of its junctions to the other. Left out
+        when the intron is too short to leave 15 bases on each side.
+
+    The simulation knows nothing of them. Reads and copies are those of the first
+    transcript, so **no copy holds a junction that only one of these has.** Returns one
+    entry for each new intron: the gene, the transcript, the kind, the size, the intron
+    (contig, first base, last base), and the intron of the first transcript that it
+    was made from.
+    """
+    lines = gtf.read_text().splitlines()
+    exons: dict[str, list[list[str]]] = defaultdict(list)
+    for line in lines:
+        fields = line.split("\t")
+        if len(fields) > 8 and fields[2] == "exon":
+            exons[re.search(r'transcript_id "([^"]+)"', fields[8]).group(1)].append(fields)
+    made = []
+
+    def write(name: str, suffix: str, rows: list[list[str]]) -> str:
+        new = f"{name}.{suffix}"
+        for fields in rows:
+            attributes = fields[8].replace(f'transcript_id "{name}"', f'transcript_id "{new}"')
+            lines.append("\t".join([*fields[:8], attributes]))
+        return new
+
+    def moved(fields: list[str], start: int, end: int) -> list[str]:
+        return [*fields[:3], str(start), str(end), *fields[5:]]
+
+    for number, (name, of_transcript) in enumerate(exons.items()):
+        ordered = sorted(of_transcript, key=lambda fields: int(fields[3]))
+        if len(ordered) < 2:
+            continue
+        gene = re.search(r'gene_id "([^"]+)"', ordered[0][8]).group(1)
+        contig = ordered[0][0]
+        spans = [(int(fields[3]), int(fields[4])) for fields in ordered]
+        first = (contig, spans[0][1] + 1, spans[1][0] - 1)
+        shift = ALTERNATE_SHIFTS[number % len(ALTERNATE_SHIFTS)]
+        for kind, by in (("longer_exon", -shift), ("shorter_exon", shift)):
+            rows = [*ordered]
+            rows[1] = moved(ordered[1], spans[1][0] + by, spans[1][1])
+            new = write(name, kind.split("_")[0], rows)
+            made.append(
+                {
+                    "gene_id": gene,
+                    "transcript_id": new,
+                    "kind": kind,
+                    "size": shift,
+                    "intron": (contig, first[1], spans[1][0] + by - 1),
+                    "made_from": first,
+                }
+            )
+        length = ALTERNATE_EXONS[number % len(ALTERNATE_EXONS)]
+        last = (contig, spans[-2][1] + 1, spans[-1][0] - 1)
+        room = last[2] - last[1] + 1 - length
+        if room < 2 * _ALTERNATE_FLANK:
+            continue
+        start = last[1] + room // 2
+        rows = [*ordered[:-1], moved(ordered[-1], start, start + length - 1), ordered[-1]]
+        new = write(name, "extra", rows)
+        for intron in ((contig, last[1], start - 1), (contig, start + length, last[2])):
+            made.append(
+                {
+                    "gene_id": gene,
+                    "transcript_id": new,
+                    "kind": "extra_exon",
+                    "size": length,
+                    "intron": intron,
+                    "made_from": last,
+                }
+            )
+    out.write_text("\n".join(lines) + "\n")
+    return made
+
+
 def map_reads(
     root: Path,
     seed: int,
     second_transcripts: bool = False,
     transcript_options: tuple[str, ...] = TRANSCRIPT_BWA_OPTIONS,
+    alternates: bool = False,
     **scenario,
 ) -> SimpleNamespace:
     """Simulate one sample at the default 30x and map its read pairs. The slow part.
@@ -214,8 +314,12 @@ def map_reads(
     ``second_transcripts`` the annotation that the reads are mapped to has a second
     transcript for the genes of three or more exons (``add_second_transcripts``).
     ``transcript_options`` are the options of ``bwa mem`` for the transcripts, which are
-    the workflow's unless others are given.
+    the workflow's unless others are given. With ``alternates`` the annotation has the
+    other forms of ``add_alternates``, and what was added is in ``alternates`` of the
+    result.
     """
+    if alternates and second_transcripts:
+        raise ValueError("second_transcripts and alternates are two annotations")
     # absolute, because bwa and samtools run inside the work directory
     root = Path(root).resolve()
     simulation = write_simulation(Scenario(seed=seed, long_depth=0, **scenario), root / "sim")
@@ -223,6 +327,10 @@ def map_reads(
     if second_transcripts:
         annotation = root / "sim/annotation.second_transcripts.gtf"
         add_second_transcripts(root / "sim/annotation.gtf", annotation)
+    added: list[dict] = []
+    if alternates:
+        annotation = root / "sim/annotation.alternates.gtf"
+        added = add_alternates(root / "sim/annotation.gtf", annotation)
     prepare_annotation(root / "sim/reference.fa", annotation, root / "ref", legacy_tables=True)
     work = root / "work"
     work.mkdir()
@@ -255,6 +363,7 @@ def map_reads(
         pairs=pairs,
         mate_spanning=by_mate,
         spanning=by_fragment,
+        alternates=added,
     )
 
 

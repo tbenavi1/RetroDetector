@@ -1,0 +1,571 @@
+"""``aligned_at_junction.py``: what the support of an intron would be if a record had to
+align read bases at the junction."""
+
+import csv
+import importlib.util
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from retrodetector.genome_evidence import write_genome_evidence
+from retrodetector.junction_evidence import write_junction_evidence
+
+SCRIPT = Path(__file__).resolve().parents[1] / "docs/dev/benchmarks/aligned_at_junction.py"
+CONDITIONS = (
+    "as_now",
+    "aligned_1",
+    "aligned_5",
+    "aligned_10",
+    "not_crossed",
+    "boundary_aligned",
+    "junction_held",
+    "aligned_1_and_not_crossed",
+    "aligned_5_and_not_crossed",
+    "aligned_5_and_boundary_aligned",
+    "aligned_5_and_junction_held",
+)
+# gene g has one intron, which t1 has after base 100 and t2, which starts 50 bases
+# earlier, after base 150. Gene k has one intron, after base 60 of t3.
+JUNCTIONS = (
+    "gene_id\ttranscript_id\tjunction_index\tjunction_position\tcontig\tstrand\t"
+    "intron_start\tintron_end\tintron_length\tleft_exon_length\tright_exon_length\n"
+    "g\tt1\t1\t100\tchr1\t+\t1101\t1600\t500\t100\t100\n"
+    "g\tt2\t1\t40\tchr1\t+\t501\t900\t400\t40\t110\n"
+    "g\tt2\t2\t150\tchr1\t+\t1101\t1600\t500\t110\t100\n"
+    "k\tt3\t1\t60\tchr3\t+\t2001\t2400\t400\t60\t60\n"
+)
+G = ("g", "chr1", "1101", "1600")
+K = ("k", "chr3", "2001", "2400")
+# what a record on t1 from its first base does at the junction after base 100, by CIGAR:
+# aligned bases on each side, the two bases, what crosses, the longest gap, inserted
+KINDS = {
+    "held": ("200M", (10, 10, "yes", "yes", "", 0, 0)),
+    # the review's record: nine aligned bases on each side and neither of the two bases
+    "crossed": ("99M2D99M", (9, 9, "no", "no", "D", 2, 0)),
+    "skipped": ("99M2N99M", (9, 9, "no", "no", "N", 2, 0)),
+    # both flanks deleted
+    "flanks": ("80M40D80M", (0, 0, "no", "no", "D", 40, 0)),
+    # a deletion that begins at the junction and takes half of the flank after it
+    "begins": ("100M5D95M", (10, 5, "yes", "no", "", 5, 0)),
+    # a deletion that ends one base before the junction: the two bases are aligned,
+    # with one aligned base before them
+    "ends_before": ("90M9D101M", (1, 10, "yes", "yes", "", 0, 0)),
+    # read bases inserted between the two bases
+    "inserted": ("100M4I96M", (10, 10, "yes", "yes", "", 0, 4)),
+    # a deletion beside the junction that reaches neither base
+    "beside": ("95M2D103M", (8, 10, "yes", "yes", "", 0, 0)),
+}
+# the conditions that each kind passes, beside as_now
+PASSES = {
+    "held": set(CONDITIONS),
+    "crossed": {"aligned_1", "aligned_5"},
+    "skipped": {"aligned_1", "aligned_5"},
+    "flanks": set(),
+    "begins": {"aligned_1", "aligned_5", "not_crossed"},
+    "ends_before": {"aligned_1", "not_crossed", "boundary_aligned", "junction_held"},
+    "inserted": set(CONDITIONS) - {"junction_held", "aligned_5_and_junction_held"},
+    "beside": set(CONDITIONS) - {"aligned_10"},
+}
+PASSES["begins"] |= {"aligned_1_and_not_crossed", "aligned_5_and_not_crossed"}
+PASSES["ends_before"] |= {"aligned_1_and_not_crossed"}
+
+
+def load():
+    spec = importlib.util.spec_from_file_location(SCRIPT.stem, SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def run(*arguments, stdin: str = "") -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *map(str, arguments)],
+        input=stdin,
+        capture_output=True,
+        text=True,
+    )
+
+
+def read(path) -> list[dict[str, str]]:
+    with open(path, newline="") as handle:
+        return list(csv.DictReader(handle, delimiter="\t"))
+
+
+def record(name: str, flag: int, reference: str, position: int, cigar: str) -> str:
+    return f"{name}\t{flag}\t{reference}\t{position}\t60\t{cigar}\t*\t0\t0\t*\t*\n"
+
+
+def bases(cigar: str) -> int:
+    """The read bases of a CIGAR without clips."""
+    count, number = 0, ""
+    for character in cigar:
+        if character.isdigit():
+            number += character
+            continue
+        count += int(number) if character in "MI=X" else 0
+        number = ""
+    return count
+
+
+def a_read(name: str, cigar: str, transcript: str = "t1", position: int = 1, flag: int = 0):
+    """A read with one record on a transcript and one record elsewhere in the genome."""
+    return (
+        [record(name, flag, transcript, position, cigar)],
+        [record(name, flag, "chr2", 5001, f"{bases(cigar)}M")],
+    )
+
+
+def stages(folder: Path, reads, **options) -> dict[str, Path]:
+    """Both stages of the package on made-up reads, and the lines of the transcript
+    alignments. ``reads`` are pairs of transcript lines and genome lines."""
+    folder.mkdir(parents=True, exist_ok=True)
+    table = folder / "junctions.tsv"
+    table.write_text(JUNCTIONS)
+    transcript = [line for on_transcript, _genome in reads for line in on_transcript]
+    genome = [line for _transcript, on_genome in reads for line in on_genome]
+    write_junction_evidence(transcript, table, folder, "tx")
+    evidence = folder / "tx/tx.junction_evidence.tsv"
+    write_genome_evidence(genome, table, evidence, folder, "g", probe=10, **options)
+    sam = folder / "transcripts.sam"
+    sam.write_text("@SQ\tSN:t1\tLN:200\n" + "".join(transcript))
+    return {
+        "sam": sam,
+        "evidence": evidence,
+        "rows": folder / "g/g.genome_evidence.tsv",
+        "introns": folder / "g/g.genome_intron_support.tsv",
+        "junction_support": folder / "g/g.genome_support.tsv",
+    }
+
+
+def both_steps(folder: Path, reads, *more, **options):
+    made = stages(folder, reads, **options)
+    records = folder / "records.tsv"
+    done = run(
+        "records", "--evidence", made["evidence"], "--out", records, stdin=made["sam"].read_text()
+    )
+    assert done.returncode == 0, done.stderr
+    out = folder / "compare/aligned"
+    done = run(
+        "compare",
+        "--records",
+        records,
+        "--rows",
+        made["rows"],
+        "--introns",
+        made["introns"],
+        "--out",
+        out,
+        *more,
+    )
+    assert done.returncode == 0, done.stderr
+    introns = {
+        (row["gene_id"], row["contig"], row["intron_start"], row["intron_end"]): row
+        for row in read(f"{out}.introns.tsv")
+    }
+    conditions = {row["condition"]: row for row in read(f"{out}.conditions.tsv")}
+    return made, read(records), introns, conditions, out
+
+
+def test_the_conditions_and_their_names():
+    module = load()
+    assert tuple(module.conditions_for((1, 5, 10), 10)) == CONDITIONS
+    # a count that is the whole window implies the two tests of the two bases
+    assert "aligned_25_and_not_crossed" not in module.conditions_for((5, 25), 25)
+    assert "aligned_5_and_not_crossed" in module.conditions_for((5, 25), 25)
+    for wrong in ((0,), (11,)):
+        with pytest.raises(SystemExit, match="--aligned must be from 1 to the overhang"):
+            module.conditions_for(wrong, 10)
+
+
+def test_records_says_what_each_record_does_at_its_junction(tmp_path):
+    reads = [a_read(name, cigar) for name, (cigar, _expected) in KINDS.items()]
+    _made, records, _introns, _conditions, _out = both_steps(tmp_path, reads)
+    assert [row["read_name"] for row in records] == list(KINDS)
+    for row in records:
+        expected = KINDS[row["read_name"]][1]
+        found = (
+            int(row["aligned_left"]),
+            int(row["aligned_right"]),
+            row["before_aligned"],
+            row["after_aligned"],
+            row["crossed_by"],
+            int(row["gap_length"]),
+            int(row["inserted_at_junction"]),
+        )
+        assert found == expected, row["read_name"]
+        assert (row["transcript_id"], row["junction_index"], row["overhang"]) == ("t1", "1", "10")
+
+
+@pytest.mark.parametrize("kind", list(KINDS))
+def test_each_condition_on_ten_molecules_of_one_kind(tmp_path, kind):
+    cigar = KINDS[kind][0]
+    reads = [a_read(f"m{number}", cigar) for number in range(10)]
+    _made, _records, introns, conditions, _out = both_steps(tmp_path, reads)
+    # as the package counts: ten molecules, and a call, whatever the record does there
+    row = introns[G]
+    assert (row["molecules"], row["supporting"], row["called"]) == ("10", "10", "yes")
+    for name in CONDITIONS[1:]:
+        passes = name in PASSES[kind]
+        assert row[f"supporting_{name}"] == ("10" if passes else "0"), name
+        assert row[f"called_{name}"] == ("yes" if passes else "no"), name
+        line = conditions[name]
+        assert int(line["rows_rejected"]) == (0 if passes else 10)
+        assert int(line["molecule_introns_lost"]) == (0 if passes else 10)
+        assert int(line["introns_called_lost"]) == (0 if passes else 1)
+        assert int(line["genes_called_left"]) == (1 if passes else 0)
+    assert conditions["as_now"]["rows_rejected"] == "0"
+    assert conditions["as_now"]["introns_called_left"] == "1"
+
+
+def test_the_review_agents_ten_molecules(tmp_path):
+    """Ten molecules whose record has a deletion of twenty bases over the junction and
+    no aligned base in the window, and of which the genome says nothing: the package
+    calls the intron with ten supporting molecules and none resolved."""
+    reads = [([record(f"m{n}", 0, "t3", 1, "50M20D50M")], []) for n in range(10)]
+    # one other read with a genome record, since a genome file of no read is an error
+    reads.append(a_read("other", "200M"))
+    made, records, introns, conditions, _out = both_steps(tmp_path, reads)
+    (stage_row,) = [row for row in read(made["introns"]) if row["gene_id"] == "k"]
+    assert (stage_row["supporting_molecules"], stage_row["resolved_molecules"]) == ("10", "0")
+    assert stage_row["meets_min_support"] == "yes"
+    of_k = [row for row in records if row["transcript_id"] == "t3"]
+    assert {(row["aligned_left"], row["aligned_right"], row["crossed_by"]) for row in of_k} == {
+        ("0", "0", "D")
+    }
+    row = introns[K]
+    assert (row["supporting"], row["called"]) == ("10", "yes")
+    for name in CONDITIONS[1:]:
+        assert (row[f"supporting_{name}"], row[f"called_{name}"]) == ("0", "no"), name
+    assert conditions["aligned_1"]["introns_called_lost"] == "1"
+    assert conditions["aligned_1"]["introns_with_a_molecule_lost"] == "1"
+
+
+def test_a_molecule_counts_by_another_record_of_it(tmp_path):
+    """The conditions are applied to rows, and the molecules are counted again: a
+    molecule with one record that fails and one that passes still counts, whether
+    the other record is of its other mate or on another transcript of the gene."""
+    reads = []
+    for number in range(4):  # the first mate crosses the junction, the second holds it
+        name = f"mates{number}"
+        reads.append(a_read(name, KINDS["crossed"][0], flag=65))
+        reads.append(a_read(name, "200M", flag=129))
+    for number in range(3):  # the same read on t1, crossed, and on t2, held
+        name = f"transcripts{number}"
+        first, genome = a_read(name, KINDS["crossed"][0])
+        reads.append((first + [record(name, 256, "t2", 51, "198M")], genome))
+    for number in range(5):  # nothing else
+        reads.append(a_read(f"alone{number}", KINDS["crossed"][0]))
+    _made, _records, introns, conditions, _out = both_steps(tmp_path, reads)
+    row = introns[G]
+    assert (row["molecules"], row["supporting"], row["called"]) == ("12", "12", "yes")
+    assert (row["supporting_not_crossed"], row["called_not_crossed"]) == ("7", "no")
+    assert row["supporting_aligned_5"] == "12"
+    line = conditions["not_crossed"]
+    # twelve rows are rejected, and five molecules lose the last row that qualifies
+    assert (line["rows"], line["rows_rejected"]) == ("19", "12")
+    assert (line["molecule_introns"], line["molecule_introns_lost"]) == ("12", "5")
+    assert (line["introns_called"], line["introns_called_lost"]) == ("1", "1")
+
+
+def test_a_molecule_whose_other_row_does_not_count_is_lost():
+    """Of two rows of a molecule, the one that passes is ``parent_with_intron``: the
+    molecule counts now, by the other row, and not under the condition."""
+    module = load()
+    conditions = module.conditions_for((1, 5, 10), 10)
+    held = module.Measured(10, 10, 10, True, True, "", 0, 0)
+    crossed = module.Measured(10, 9, 9, False, False, "D", 2, 0)
+
+    def row(number, name, category):
+        return {
+            "record_number": str(number),
+            "read_group": "",
+            "read_name": name,
+            "gene_id": "g",
+            "transcript_id": "t1",
+            "junction_index": "1",
+            "contig": "chr1",
+            "intron_start": "1101",
+            "intron_end": "1600",
+            "category": category,
+        }
+
+    rows = [row(1, "m", "elsewhere"), row(2, "m", "parent_with_intron")]
+    rows += [row(3, "n", "parent_with_intron"), row(4, "o", "unclear")]
+    measured = {
+        (1, "t1", "1"): crossed,
+        (2, "t1", "1"): held,
+        (3, "t1", "1"): held,
+        (4, "t1", "1"): held,
+    }
+    found = module.regroup(rows, measured, conditions)
+    assert found.molecules[G] == {("", "m"), ("", "n"), ("", "o")}
+    assert found.counting["as_now"][G] == {("", "m"), ("", "o")}
+    assert found.counting["not_crossed"][G] == {("", "o")}
+    assert (found.rows, found.counting_rows) == (4, 2)
+    assert (found.rows_left["not_crossed"], found.counting_rows_left["not_crossed"]) == (3, 1)
+    # no condition adds a molecule
+    for name in conditions:
+        assert found.counting[name][G] <= found.counting["as_now"][G]
+    with pytest.raises(SystemExit, match="has no row in the records table"):
+        module.regroup(rows, {key: held for key in list(measured)[:3]}, conditions)
+    with pytest.raises(SystemExit, match="a category 'other'"):
+        module.regroup([row(1, "m", "other")], measured, conditions)
+
+
+def test_the_tables_of_the_comparison(tmp_path):
+    reads = [a_read(f"{kind}{n}", KINDS[kind][0]) for kind in KINDS for n in range(2)]
+    _made, _records, introns, conditions, out = both_steps(tmp_path, reads)
+    assert list(conditions) == list(CONDITIONS)
+    row = introns[G]
+    assert (row["molecules"], row["supporting"], row["called"]) == ("16", "16", "yes")
+    for name in CONDITIONS[1:]:
+        expected = 2 * sum(name in passes for passes in PASSES.values())
+        assert int(row[f"supporting_{name}"]) == expected, name
+        assert row[f"called_{name}"] == ("yes" if expected >= 10 else "no")
+        line = conditions[name]
+        assert int(line["rows_left"]) + int(line["rows_rejected"]) == int(line["rows"]) == 16
+        assert int(line["counting_rows_left"]) == expected
+        assert int(line["molecule_introns_left"]) == expected
+        assert int(line["molecule_introns"]) == 16
+    kinds = read(f"{out}.kinds.tsv")
+    assert sum(int(row["rows"]) for row in kinds) == 16
+    assert {row["category"] for row in kinds} == {"elsewhere"}
+    by = {
+        (row["smaller_flank"], row["boundary"], row["crossed_by"], row["inserted_at_junction"]): (
+            int(row["rows"])
+        )
+        for row in kinds
+    }
+    assert by == {
+        ("0", "neither", "D", "0"): 2,
+        ("1", "both", "", "0"): 2,
+        ("5", "one", "", "0"): 2,
+        ("8", "both", "", "0"): 2,
+        ("9", "neither", "D", "0"): 2,
+        ("9", "neither", "N", "0"): 2,
+        ("10", "both", "", "0"): 2,
+        ("10", "both", "", "4"): 2,
+    }
+    summary = json.loads(Path(f"{out}.summary.json").read_text())
+    assert summary["overhang"] == 10 and summary["aligned"] == [1, 5, 10]
+    assert summary["rows_by_boundary"] == {"both": 8, "one": 2, "neither": 6}
+    assert summary["rows_crossed_by"] == {"D": 4, "N": 2}
+    assert summary["rows_with_read_bases_inserted_at_the_junction"] == 2
+    assert summary["rows_with_no_aligned_base_on_a_side"] == 2
+    assert [line["condition"] for line in summary["conditions"]] == list(CONDITIONS)
+
+
+def test_other_counts_of_aligned_bases_can_be_asked(tmp_path):
+    reads = [a_read(f"m{number}", KINDS["begins"][0]) for number in range(10)]
+    _made, _records, introns, conditions, _out = both_steps(tmp_path, reads, "--aligned", 5, 6)
+    assert "aligned_6_and_junction_held" in conditions and "aligned_1" not in conditions
+    row = introns[G]
+    assert (row["supporting_aligned_5"], row["supporting_aligned_6"]) == ("10", "0")
+
+
+def test_records_stops_when_the_alignments_are_not_those_of_the_table(tmp_path):
+    reads = [a_read(name, cigar) for name, (cigar, _expected) in KINDS.items()]
+    made = stages(tmp_path, reads)
+    lines = made["sam"].read_text().splitlines(True)
+    out = tmp_path / "records.tsv"
+    swapped = [lines[0], lines[2], lines[1], *lines[3:]]
+    done = run("records", "--evidence", made["evidence"], "--out", out, stdin="".join(swapped))
+    assert done.returncode != 0
+    assert "These are not the alignments that the table was made from" in done.stderr
+    done = run("records", "--evidence", made["evidence"], "--out", out, stdin="".join(lines[:4]))
+    assert done.returncode != 0
+    assert "5 of the 8 records" in done.stderr
+    # another window gives other counts than the table has
+    done = run(
+        "records",
+        "--evidence",
+        made["evidence"],
+        "--overhang",
+        25,
+        "--out",
+        out,
+        stdin="".join(lines),
+    )
+    assert done.returncode != 0
+    assert "Give the --overhang that the evidence was made with" in done.stderr
+
+
+def test_records_reads_every_line_of_a_pipe(tmp_path):
+    """Records after the last one of the table are read too, so that the program that
+    writes them does not end with an error under ``pipefail``."""
+    reads = [a_read("m", "200M")]
+    made = stages(tmp_path, reads)
+    more = "".join(record(f"later{n}", 0, "t1", 1, "5M") for n in range(40000))
+    made["sam"].write_text(made["sam"].read_text() + more)
+    out = tmp_path / "records.tsv"
+    command = (
+        f"set -euo pipefail; cat '{made['sam']}' | '{sys.executable}' '{SCRIPT}' records "
+        f"--evidence '{made['evidence']}' --out '{out}'"
+    )
+    done = subprocess.run(["bash", "-c", command], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert len(read(out)) == 1
+
+
+def test_compare_stops_when_the_tables_are_not_of_one_run(tmp_path):
+    reads = [a_read(f"m{number}", "200M") for number in range(10)]
+    made, records, _introns, _conditions, out = both_steps(tmp_path, reads)
+    table = tmp_path / "records.tsv"
+    lines = table.read_text().splitlines(True)
+
+    def compare(records_path=table, introns=made["introns"], *more):
+        return run(
+            "compare",
+            "--records",
+            records_path,
+            "--rows",
+            made["rows"],
+            "--introns",
+            introns,
+            "--out",
+            out,
+            *more,
+        )
+
+    fewer = tmp_path / "fewer.tsv"
+    fewer.write_text("".join(lines[:-1]))
+    done = compare(fewer)
+    assert done.returncode != 0 and "has no row in the records table" in done.stderr
+    twice = tmp_path / "twice.tsv"
+    twice.write_text("".join([*lines, lines[-1]]))
+    done = compare(twice)
+    assert done.returncode != 0 and "is there twice for one junction" in done.stderr
+    other = tmp_path / "other.tsv"
+    other.write_text(made["introns"].read_text().replace("\t10\t", "\t9\t", 1))
+    done = compare(table, other)
+    assert done.returncode != 0 and "The tables are not of one run" in done.stderr
+    done = compare(table, made["introns"], "--min-support", 5, "--aligned", 5)
+    assert done.returncode == 0, done.stderr
+    done = compare(table, made["introns"], "--min-support", 11)
+    assert done.returncode != 0 and "Give the --min-support of the run" in done.stderr
+    empty = tmp_path / "empty.tsv"
+    empty.write_text(made["introns"].read_text().splitlines(True)[0])
+    done = compare(table, empty)
+    assert done.returncode != 0 and "have no row in" in done.stderr
+
+
+def test_the_junctions_and_what_another_table_says_of_them(tmp_path):
+    """Six molecules hold the junction of t1 and six cross it, and six others hold the
+    same intron on t2. Without the records that cross, the junction of t1 loses its
+    call and the intron of the gene keeps it."""
+    reads = [a_read(f"held{n}", "200M") for n in range(6)]
+    reads += [a_read(f"crossed{n}", KINDS["crossed"][0]) for n in range(6)]
+    reads += [a_read(f"other{n}", "200M", transcript="t2", position=51) for n in range(6)]
+    classes = tmp_path / "classes.tsv"
+    classes.write_text(
+        "gene_id\ttranscript_id\tjunction_index\tmajority\tkept\n"
+        "g\tt1\t1\tintron_present\tyes\n"
+        "g\tt2\t1\tmapped_elsewhere\tno\n"
+    )
+    made = stages(tmp_path, reads)
+    records = tmp_path / "records.tsv"
+    sam = made["sam"].read_text()
+    assert (
+        run("records", "--evidence", made["evidence"], "--out", records, stdin=sam).returncode == 0
+    )
+    out = tmp_path / "compare/aligned"
+    base = ["compare", "--records", records, "--rows", made["rows"]]
+    base += ["--introns", made["introns"], "--out", out]
+    with_junctions = [*base, "--junction-support", made["junction_support"]]
+    done = run(*with_junctions, "--classes", classes, "--class-columns", "majority", "kept")
+    assert done.returncode == 0, done.stderr
+    (intron,) = read(f"{out}.introns.tsv")
+    assert (intron["supporting"], intron["called"]) == ("18", "yes")
+    assert (intron["supporting_not_crossed"], intron["called_not_crossed"]) == ("12", "yes")
+    junctions = {
+        (row["transcript_id"], row["junction_index"]): row for row in read(f"{out}.junctions.tsv")
+    }
+    assert set(junctions) == {("t1", "1"), ("t2", "2")}
+    first, second = junctions[("t1", "1")], junctions[("t2", "2")]
+    assert (first["molecules"], first["supporting"], first["called"]) == ("12", "12", "yes")
+    assert (first["supporting_not_crossed"], first["called_not_crossed"]) == ("6", "no")
+    assert (first["supporting_aligned_5"], first["called_aligned_5"]) == ("12", "yes")
+    assert (second["supporting"], second["called"], second["supporting_not_crossed"]) == (
+        "6",
+        "no",
+        "6",
+    )
+    by_class = {
+        (row["majority"], row["kept"], row["condition"]): row for row in read(f"{out}.by_class.tsv")
+    }
+    assert len(by_class) == 3 * len(CONDITIONS)
+
+    def counts(majority, kept, condition):
+        row = by_class[(majority, kept, condition)]
+        names = ("junctions", "junctions_with_rows", "genes", "called", "genes_called", "molecules")
+        return tuple(int(row[name]) for name in names)
+
+    assert counts("intron_present", "yes", "as_now") == (1, 1, 1, 1, 1, 12)
+    assert counts("intron_present", "yes", "not_crossed") == (1, 1, 1, 0, 0, 6)
+    # a junction of the table without a row here is counted, with zero
+    assert counts("mapped_elsewhere", "no", "as_now") == (1, 0, 1, 0, 0, 0)
+    # and a junction with rows that the table does not have is not left out
+    assert counts("not_in_the_table", "not_in_the_table", "as_now") == (1, 1, 1, 0, 0, 6)
+    summary = json.loads(Path(f"{out}.summary.json").read_text())
+    assert summary["class_columns"] == ["majority", "kept"]
+
+    done = run(*base, "--classes", classes, "--class-columns", "majority")
+    assert done.returncode != 0 and "need --junction-support" in done.stderr
+    done = run(*with_junctions, "--classes", classes)
+    assert done.returncode != 0 and "--classes needs --class-columns" in done.stderr
+    done = run(*with_junctions, "--class-columns", "majority")
+    assert done.returncode != 0 and "--class-columns needs --classes" in done.stderr
+    done = run(*with_junctions, "--classes", classes, "--class-columns", "nothing")
+    assert done.returncode != 0 and "no column nothing" in done.stderr
+    other = tmp_path / "other_support.tsv"
+    lines = made["junction_support"].read_text().splitlines(True)
+    other.write_text("".join(lines[:-1]))
+    done = run(*base, "--junction-support", other)
+    assert done.returncode != 0 and "junctions of" in done.stderr
+    other.write_text("".join([*lines, lines[-1]]))
+    done = run(*base, "--junction-support", other)
+    assert done.returncode != 0 and "twice" in done.stderr
+
+
+def test_the_rows_by_what_another_table_says_of_each(tmp_path):
+    reads = [a_read(f"held{n}", "200M") for n in range(3)]
+    reads += [a_read(f"flanks{n}", KINDS["flanks"][0]) for n in range(4)]
+    made = stages(tmp_path, reads)
+    records = tmp_path / "records.tsv"
+    sam = made["sam"].read_text()
+    assert (
+        run("records", "--evidence", made["evidence"], "--out", records, stdin=sam).returncode == 0
+    )
+    places = tmp_path / "places.tsv"
+    lines = ["record_number\ttranscript_id\tjunction_index\tpattern"]
+    lines += [
+        f"{number}\tt1\t1\t{'far' if number <= 3 else 'in_the_gene'}" for number in range(1, 7)
+    ]
+    places.write_text("\n".join(lines) + "\n")
+    out = tmp_path / "compare/aligned"
+    base = ["compare", "--records", records, "--rows", made["rows"]]
+    base += ["--introns", made["introns"], "--out", out]
+    done = run(*base, "--row-classes", places, "--row-class-columns", "pattern")
+    assert done.returncode == 0, done.stderr
+    found = {row["pattern"]: row for row in read(f"{out}.by_row_class.tsv")}
+    assert set(found) == {"far", "in_the_gene", "not_in_the_table"}
+    assert {row["category"] for row in found.values()} == {"elsewhere"}
+    assert (found["far"]["rows"], found["far"]["left_boundary_aligned"]) == ("3", "3")
+    assert (found["in_the_gene"]["rows"], found["in_the_gene"]["left_aligned_1"]) == ("3", "0")
+    # the seventh row has no line in the table, and is counted
+    assert (found["not_in_the_table"]["rows"], found["not_in_the_table"]["left_not_crossed"]) == (
+        "1",
+        "0",
+    )
+    assert list(found["far"])[:3] == ["pattern", "category", "rows"]
+    assert [name[5:] for name in list(found["far"])[3:]] == list(CONDITIONS[1:])
+    done = run(*base, "--row-classes", places)
+    assert done.returncode != 0 and "--row-classes needs --row-class-columns" in done.stderr
+    done = run(*base, "--row-class-columns", "pattern")
+    assert done.returncode != 0 and "--row-class-columns needs --row-classes" in done.stderr
+    places.write_text("\n".join([*lines, "1\tt1\t1\tin_the_gene"]) + "\n")
+    done = run(*base, "--row-classes", places, "--row-class-columns", "pattern")
+    assert done.returncode != 0 and "two lines for record 1" in done.stderr

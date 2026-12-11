@@ -172,19 +172,19 @@ def total(read_length: int, group: str, rule: str) -> dict[str, int]:
 
 
 @pytest.mark.parametrize(
-    ("read_length", "callable_by_a_mate", "spanning", "at_probe_0", "resolved", "legacy"),
+    ("read_length", "callable_by_a_mate", "spanning", "resolved", "legacy"),
     [
         # read length, junctions of absent copies with 10 pairs that span by a mate, those
-        # pairs, (junctions, pairs) kept at a probe of 0, (junctions, pairs) resolved at
-        # probes of 50 and of 5, and (junctions called, pairs with the junction between
-        # the mates) of the legacy stage without its filter
-        (150, 69, 1234, (42, 839), ((11, 443), (39, 848)), (72, 333)),
-        (76, 57, 995, (32, 717), ((0, 0), (1, 292)), (74, 1608)),
-        (45, 45, 834, (37, 720), ((0, 0), (0, 0)), (74, 3227)),
+        # pairs, (junctions, pairs) resolved at probes of 50 and of 5, and (junctions
+        # called, pairs with the junction between the mates) of the legacy stage without
+        # its filter
+        (150, 69, 1234, ((11, 443), (39, 848)), (72, 333)),
+        (76, 57, 995, ((0, 0), (1, 292)), (74, 1608)),
+        (45, 45, 834, ((0, 0), (0, 0)), (74, 3227)),
     ],
 )
 def test_the_numbers_that_the_documents_quote(
-    read_length, callable_by_a_mate, spanning, at_probe_0, resolved, legacy
+    read_length, callable_by_a_mate, spanning, resolved, legacy
 ):
     """README.md of the benchmark, genome_evidence.rst, simulation.rst, and PLAN.md."""
     absent = "absent_no_reference_copy"
@@ -198,12 +198,13 @@ def test_the_numbers_that_the_documents_quote(
     assert of("junction_evidence")["junctions"] == 74
     assert of("junction_evidence")["junctions_with_10_spanning"] == callable_by_a_mate
     assert of("junction_evidence")["spanning"] == spanning
-    # the package without a parent filter: every pair that spans, at every probe but 0
-    for rule in ("junction_evidence", *(f"genome_evidence, probe {n}" for n in (50, 20, 10, 5))):
+    # the package without a parent filter: every pair that spans, at every probe. Until
+    # 11 December 2026 a probe of 0 left out 32%, 28%, and 14% of them, since two read
+    # bases right at the junction passed for a held intron. A probe of 0 now shows
+    # nothing of the intron, so it leaves out no pair, of a copy or of a gene.
+    for rule in ("junction_evidence", *(f"genome_evidence, probe {n}" for n in (50, 20, 10, 5, 0))):
         assert called_and_counted(rule) == (callable_by_a_mate, spanning)
-    assert called_and_counted("genome_evidence, probe 0") == at_probe_0
-    lost = round(100 * (spanning - at_probe_0[1]) / spanning)
-    assert lost == {150: 32, 76: 28, 45: 14}[read_length]
+    assert of("genome_evidence, probe 0, resolved")["spanning_counted"] <= spanning
     # probes of 5, 10, and 20 resolve the same junctions of copies that the reference lacks
     for probe in (10, 20):
         junctions_resolved = of(f"genome_evidence, probe {probe}, resolved")["junctions_called"]

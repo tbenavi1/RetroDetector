@@ -193,10 +193,14 @@ slack".
    * - ``parent_with_intron``
      - The read holds the intron where the junction is. If it does, one of
        the two read bases lies ``--probe`` bases into the intron, or beyond
-       its other end. So that many bases of the intron must be aligned between
-       the two, or all of a shorter intron, less the allowance, and no more of
-       the intron than the allowance may be skipped there. For two records,
-       the read must also run straight on from one to the other.
+       its other end. So the read can show that many bases of the intron
+       between the two, or all of a shorter intron. All of them but a fifth
+       must be aligned there: 8 of 10 at ``--probe 10``, and 40 of 50 at the
+       default. No more of the intron than the allowance may be skipped
+       there. One record must align the read from one of the two bases to the
+       other, all but ``--slack``. For two records, the read must also run
+       straight on from one to the other. With ``--probe 0`` no read is in
+       this category.
      - A read of the gene itself. Its support for the junction comes from the
        alignment.
 
@@ -365,8 +369,8 @@ What it does not do
   one simulation (``docs/dev/benchmarks/short_read_genome_evidence`` in the
   repository), and it covers one side of the question. On simulated pairs of
   150, 76, and 45 bases the command left out no pair of a copy at a probe of
-  5, 10, 20, or 50. At a probe of 0 it wrongly left out 32%, 28%, and 14% of
-  the pairs of copies that the reference lacks. No pair of an intact gene
+  5, 10, 20, or 50. A probe of 0 shows nothing of the intron, so with it the
+  command leaves out no read at all, of a copy or of a gene. No pair of an intact gene
   passed ``junction-evidence`` in that simulation, so it does not show how
   well a probe of 5 to 20 bases removes pairs of a gene. Few short pairs of a
   copy that the reference lacks are resolved, since a mate mostly aligns to

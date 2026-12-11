@@ -79,12 +79,15 @@ both align them. Categories of an evidence row, and of a molecule for a junction
     unmapped, or it has no record.
 ``parent_with_intron``
     The read holds the intron where the junction is. If it does, one of the two read
-    bases lies ``probe`` bases into the intron, or beyond its other end. So that many
-    bases of the intron must be aligned between the two, or all of a shorter intron,
-    less the allowance, and no more of the intron than the allowance may be skipped
-    there. That is a read of the gene itself, and its support for the junction comes
-    from the alignment. For two records, the read must also run straight on from one to
-    the other.
+    bases lies ``probe`` bases into the intron, or beyond its other end. So the read
+    can show that many bases of the intron between the two, or all of a shorter intron.
+    All of them but a fifth must be aligned there (8 of 10 at a probe of 10, and 40 of
+    50 at 50, with no more than the slack missing), and no more of the intron than the
+    allowance may be skipped there. A probe of 0 shows nothing of the intron, and no
+    row is in this category at that distance. That is a read of the gene itself, and
+    its support for the junction comes from the alignment. One record must align the
+    read from one of the two bases to the other, all but the slack. For two records,
+    the read must also run straight on from one to the other.
 
 The parent categories go by what the operations of the record cover, and not by the
 distance between the two ends alone. A record that deletes 60 bases of an exon and
@@ -455,16 +458,43 @@ def allowance(intron: int, slack: int) -> int:
     return min(slack, intron // 5)
 
 
-def _holds(aligned: int, skipped: int, intron: int, reach: int, slack: int) -> bool:
-    """Whether the read holds the intron between the two read bases.
+def intron_bases_needed(intron: int, reach: int, slack: int) -> int | None:
+    """How many bases of an intron a read must have aligned between its two read bases
+    to be shown to hold the intron. None when nothing can show it.
 
     One of the two read bases lies ``reach`` bases into the intron, if the read holds
-    it, or beyond its other end. So about ``reach`` bases of the intron must be aligned,
-    or all of a shorter intron. A single base of the intron at the far end of the
-    stretch, with the junction itself in an insertion, does not show that.
+    it, or beyond its other end. So the read can show ``r`` bases of the intron: the
+    reach, or all of a shorter intron. It must show all of them but the slack, and the
+    slack is no more than a fifth of ``r``: 8 of 10 at a reach of 10, and 40 of 50 at a
+    reach of 50.
+
+    The slack is measured against what the read can show, and not against the whole
+    intron. Measured against the intron, a slack of 10 took all of a reach of 10, and
+    one aligned base of the intron was enough to leave a read out.
+
+    At a reach of zero the two read bases are the two at the junction, and a read that
+    holds the intron and one that does not can both have them next to each other. So a
+    reach of zero shows nothing, and the answer is None.
     """
-    allowed = allowance(intron, slack)
-    return aligned >= max(1, min(intron, reach) - allowed) and skipped <= allowed
+    shown = min(intron, reach)
+    if shown <= 0:
+        return None
+    return shown - min(slack, shown // 5)
+
+
+def _holds(aligned: int, skipped: int, intron: int, reach: int, slack: int) -> bool:
+    """Whether the read holds the intron between the two read bases: it has the bases
+    of ``intron_bases_needed`` aligned and skips no more of the intron than the
+    allowance. At a reach of 5 or more, a single base of the intron at the far end of
+    the stretch, with the junction itself in an insertion, does not show that.
+
+    Below a reach of 5 a fifth is no base, and every base of the reach is asked for.
+    That is one base at a reach of 1, which the stage tries when a read base right at
+    the junction is not aligned and ``probe`` is 0. Whether so short a reach should
+    show anything is open (``docs/dev/benchmarks/short_probe/``).
+    """
+    needed = intron_bases_needed(intron, reach, slack)
+    return needed is not None and aligned >= needed and skipped <= allowance(intron, slack)
 
 
 def _beside_the_intron(extra: int, slack: int) -> str:
@@ -489,7 +519,9 @@ def one_record(
     A read is shown to lack the intron, here or elsewhere, only when the record aligns
     the read from one of the two bases to the other, all but the slack. A record that
     has the junction of the read in an insertion says nothing about it, whatever the
-    distance between its two ends.
+    distance between its two ends. The same is asked before a read is said to hold the
+    intron: a record with most of the read between the two bases inserted shows the
+    intron under neither of them.
     """
     low, high = sorted((found.before, found.after))
     extra = high - low - abs(pair[1] - pair[0])
@@ -505,7 +537,7 @@ def one_record(
     lacks = skipped >= intron - allowed and abs(extra - intron) <= allowed
     if around and lacks and whole:
         return "parent_without_intron", extra
-    if _holds(aligned, skipped, intron, reach, slack):
+    if whole and _holds(aligned, skipped, intron, reach, slack):
         return "parent_with_intron", extra
     return "unclear", extra
 

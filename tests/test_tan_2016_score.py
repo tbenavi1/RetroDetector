@@ -5,11 +5,13 @@ them: the events are the real ones, and every count is invented.
 """
 
 import csv
+import hashlib
 import json
 import subprocess
 import sys
 from pathlib import Path
 
+from retrodetector import __version__
 from retrodetector.genome_evidence import INTRON_SUPPORT_COLUMNS, write_genome_evidence
 from retrodetector.junction_evidence import write_junction_evidence
 
@@ -23,7 +25,9 @@ with open(FOLDER / "assay_events.tsv", newline="") as _handle:
 LINES = sorted({row["line"] for row in EVENTS.values()})
 
 
-def support_row(gene: str, intron: str, molecules: int, supporting: int, resolved: int = 0):
+def support_row(
+    gene: str, intron: str, molecules: int, supporting: int, resolved: int = 0, informative="yes"
+):
     contig, place = intron.split(":")
     start, end = place.split("-")
     row = dict.fromkeys(INTRON_SUPPORT_COLUMNS, "0")
@@ -33,9 +37,11 @@ def support_row(gene: str, intron: str, molecules: int, supporting: int, resolve
         intron_start=start,
         intron_end=end,
         intron_length=str(int(end) - int(start) + 1),
-        junction_informative="yes",
+        junction_informative=informative,
         junctions="t:1",
         molecules=str(molecules),
+        elsewhere=str(resolved),
+        unclear=str(supporting - resolved),
         parent_with_intron=str(molecules - supporting),
         supporting_molecules=str(supporting),
         resolved_molecules=str(resolved),
@@ -44,11 +50,23 @@ def support_row(gene: str, intron: str, molecules: int, supporting: int, resolve
     return row
 
 
+SETTINGS = {
+    "retrodetector_version": __version__,
+    "probe": 10,
+    "slack": 10,
+    "min_support": 10,
+    "max_insertions": 10,
+    "count_uninformative_junctions": False,
+}
+
+
 def write(folder: Path, tables: dict[str, list[dict]], states: dict[str, str] | None = None):
-    """The tables of each line, and the lines table of the preflight."""
+    """The tables of each line with the summary of its run, and the lines table of the
+    preflight."""
     for line, rows in tables.items():
         path = folder / "support" / line / f"{line}.genome_intron_support.tsv"
         path.parent.mkdir(parents=True, exist_ok=True)
+        path.with_name(f"{line}.genome_evidence.summary.json").write_text(json.dumps(SETTINGS))
         with open(path, "w", newline="") as handle:
             writer = csv.DictWriter(
                 handle, INTRON_SUPPORT_COLUMNS, delimiter="\t", lineterminator="\n"
@@ -64,14 +82,19 @@ def write(folder: Path, tables: dict[str, list[dict]], states: dict[str, str] | 
             out.write(f"{line}\tR\t.\t1\t1\t17.5\t45;75\t{state}\n")
 
 
-def score(folder: Path) -> subprocess.CompletedProcess:
+def score(folder: Path, *more: str, events: Path | None = None) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, str(SCRIPT), "--events", str(FOLDER / "assay_events.tsv")]
+        [sys.executable, str(SCRIPT), "--events", str(events or FOLDER / "assay_events.tsv")]
         + ["--lines", str(folder / "lines.tsv"), "--support", str(folder / "support")]
-        + ["--out", str(folder / "score")],
+        + ["--out", str(folder / "score"), *more],
         capture_output=True,
         text=True,
     )
+
+
+def refused(done: subprocess.CompletedProcess, folder: Path, words: str) -> bool:
+    """Ended with an error that says ``words``, and wrote no result."""
+    return done.returncode != 0 and words in done.stderr and not list(folder.glob("score.*"))
 
 
 def read(folder: Path, name: str) -> list[dict[str, str]]:
@@ -107,10 +130,14 @@ def test_the_results_of_the_ten_events(tmp_path):
         # T04: ten molecules, of which nine hold the intron
         "714": [support_row(gene("T04"), eligible("T04")[0], 10, 1)],
         "380": [],  # T05: nothing at its intron
-        # T06: its intron under another gene, and thirty at another intron of its gene
+        # T06: its intron under another gene, and thirty at another intron of its gene.
+        # Fifty more at an intron of eight bases, which cannot be judged, and one intron
+        # whose molecules all hold it
         "859": [
             support_row("Dmel_other", eligible("T06")[0], 40, 40),
             support_row(gene("T06"), other_intron, 30, 30),
+            support_row(gene("T06"), "NT_033779.5:2001-2008", 50, 50, informative="no"),
+            support_row(gene("T06"), "NT_033779.5:3001-3900", 20, 0),
         ],
         "437": [support_row(gene("T08"), eligible("T08")[0], 10, 10)],
         "335": [support_row(gene("T09"), eligible("T09")[0], 2, 2)],
@@ -154,7 +181,12 @@ def test_the_results_of_the_ten_events(tmp_path):
     assert len(genes) == 11
     sixth = genes[("T06", gene("T06"))]
     assert (sixth["most_supporting_at_an_intron"], sixth["reaches_10"]) == ("30", "yes")
-    assert sixth["that_intron"] == other_intron
+    assert (sixth["that_intron"], sixth["that_intron_informative"]) == (other_intron, "yes")
+    # the intron that cannot be judged decides nothing and is counted apart, and an
+    # intron without a supporting molecule is no intron with support
+    assert sixth["introns_with_support"] == "1"
+    assert sixth["uninformative_introns_with_support"] == "1"
+    assert sixth["most_supporting_at_an_uninformative_intron"] == "50"
     assert genes[("T10", "Dmel_CG11924")]["reaches_10"] == "yes"
     assert genes[("T10", "Dmel_CG4799")]["most_supporting_at_an_intron"] == "0"
     assert genes[("T07", gene("T07"))]["reaches_10"] == "."
@@ -168,7 +200,8 @@ def test_the_results_of_the_ten_events(tmp_path):
         "zero": 2,
         "not_assessable": 3,
     }
-    assert len(summary["sha256_of_what_was_read"]) == 2 + 8
+    assert len(summary["sha256_of_what_was_read"]) == 2 + 2 * 8
+    assert summary["genome_evidence_was_run_with"] == SETTINGS
     assert "2 of 10 events found at 10 molecules, 7 assessable" in done.stderr
 
 
@@ -180,19 +213,140 @@ def test_with_every_line_usable_eight_events_are_assessable(tmp_path):
     assert summary["results_at_the_primary_cutoff"]["zero"] == 8
 
 
-def test_what_ends_the_scoring(tmp_path):
-    write(tmp_path, {line: [] for line in LINES}, {"380": "a_planned_run_failed"})
-    done = score(tmp_path)
-    assert done.returncode != 0 and "The preflight is not complete" in done.stderr
-    assert not (tmp_path / "score.events.tsv").exists()
-    write(tmp_path, {line: [] for line in LINES})
+def test_a_gene_with_nothing_but_an_intron_that_cannot_be_judged(tmp_path):
+    """The case of the review: twelve molecules at an intron of eight bases outside the
+    assay. The package does not call it, and the weaker table does not either."""
+    row = support_row(gene("T09"), "NT_033777.3:5001-5008", 12, 12, informative="no")
+    write(tmp_path, {line: [row] if line == "335" else [] for line in LINES})
+    assert score(tmp_path).returncode == 0
+    (ninth,) = [found for found in read(tmp_path, "genes") if found["event"] == "T09"]
+    assert (ninth["introns_with_support"], ninth["most_supporting_at_an_intron"]) == ("0", "0")
+    assert (ninth["reaches_10"], ninth["reaches_2"], ninth["that_intron"]) == ("no", "no", ".")
+    assert ninth["most_supporting_at_an_uninformative_intron"] == "12"
+
+
+def all_usable(folder: Path, **changed) -> None:
+    write(folder, {line: changed.get(f"line_{line}", []) for line in LINES})
+
+
+def test_a_support_table_that_is_not_whole_gives_no_score(tmp_path):
+    """The case of the review: T07 is found at ten, and its table is then replaced by an
+    empty file or by another header. Neither may turn it into a zero."""
+    row = support_row(gene("T07"), eligible("T07")[0], 10, 10)
+    all_usable(tmp_path, line_306=[row])
+    assert score(tmp_path).returncode == 0
+    (seventh,) = [found for found in read(tmp_path, "events") if found["event"] == "T07"]
+    assert seventh["result_at_10"] == "found"
+    path = tmp_path / "support/306/306.genome_intron_support.tsv"
+    whole = path.read_text()
+    for text, words in (
+        ("", "no column gene_id"),
+        ("gene\tplace\n", "no column gene_id"),
+        (whole.replace("supporting_molecules", "supporting"), "no column supporting_molecules"),
+        (whole.replace("\t10\t", "\tten\t", 1), "not a whole number"),
+        (whole.rstrip("\n").rsplit("\t", 3)[0] + "\n", "not as many fields"),
+        (whole.replace("\tyes\t", "\tmaybe\t", 1), "junction_informative is 'maybe'"),
+        (whole + whole.splitlines()[1] + "\n", "has two rows"),
+    ):
+        for found in tmp_path.glob("score.*"):
+            found.unlink()
+        path.write_text(text)
+        assert refused(score(tmp_path), tmp_path, words), (text[:40], words)
+    # counts that do not add up
+    for name in ("molecules", "supporting_molecules", "resolved_molecules", "intron_length"):
+        wrong = dict(row)
+        wrong[name] = str(int(row[name]) + 1)
+        all_usable(tmp_path, line_306=[wrong])
+        done = score(tmp_path)
+        assert done.returncode != 0 and ("do not add up" in done.stderr or "length" in done.stderr)
+    # a header and no row is a whole table, and its introns have zero
+    all_usable(tmp_path)
+    assert score(tmp_path).returncode == 0
+    (seventh,) = [found for found in read(tmp_path, "events") if found["event"] == "T07"]
+    assert seventh["result_at_10"] == "zero"
+
+
+def test_the_runs_must_be_made_as_the_rule_says_and_alike(tmp_path):
+    all_usable(tmp_path)
+    beside = tmp_path / "support/714/714.genome_evidence.summary.json"
+    beside.unlink()
+    assert refused(score(tmp_path), tmp_path, "714.genome_evidence.summary.json is missing")
+    beside.write_text("{}")
+    assert refused(score(tmp_path), tmp_path, "not a summary of genome-evidence")
+    beside.write_text(json.dumps(SETTINGS | {"probe": 50}))
+    assert refused(score(tmp_path), tmp_path, "asks for a probe of 10")
+    beside.write_text(json.dumps(SETTINGS | {"count_uninformative_junctions": True}))
+    assert refused(score(tmp_path), tmp_path, "asks for a probe of 10")
+    beside.write_text(json.dumps(SETTINGS | {"retrodetector_version": "0.3.0"}))
+    assert refused(score(tmp_path), tmp_path, "not all run alike")
+    # an eligible intron that the table calls too short to judge: another junction table
+    all_usable(
+        tmp_path,
+        line_437=[support_row(gene("T08"), eligible("T08")[0], 12, 12, informative="no")],
+    )
+    assert refused(score(tmp_path), tmp_path, "is not the one of the rule")
+    all_usable(tmp_path, line_437=[support_row(gene("T08"), eligible("T08")[0], 0, 0)])
+    assert score(tmp_path).returncode == 0
+
+
+def test_the_ten_events_and_the_nine_lines_are_asked_for(tmp_path):
+    all_usable(tmp_path)
+    whole = (FOLDER / "assay_events.tsv").read_text()
+    lines = whole.splitlines()
+    header = lines[0].split("\t")
+    events = tmp_path / "events.tsv"
+
+    def changed(event: str, **values) -> str:
+        out = [lines[0]]
+        for line in lines[1:]:
+            fields = line.split("\t")
+            if fields[0] == event:
+                for name, value in values.items():
+                    fields[header.index(name)] = value
+            out.append("\t".join(fields))
+        return "\n".join(out) + "\n"
+
+    cases = (
+        ("\n".join(lines[:-1]) + "\n", "not the ten events"),  # the last event removed
+        (whole + lines[-1] + "\n", "not the ten events"),  # an event twice
+        (changed("T05", line="399"), "not the ten events"),  # an event in another line
+        (changed("T05", eligible_introns="NC_004354.4:1-90"), "not among its candidates"),
+        (changed("T05", eligibility="not_eligible"), "contradicts itself"),
+        (changed("T05", gene_ids="Dmel_CG14796;Dmel_CG1"), "more than one gene"),
+        (lines[0].replace("eligible_introns", "x") + "\n", "no column eligible_introns"),
+    )
+    for text, words in cases:
+        events.write_text(text)
+        assert refused(score(tmp_path, events=events), tmp_path, words), words
+    # the lines: one missing, one twice with a failed row before a good one, one too many
+    table = tmp_path / "lines.tsv"
+    good = table.read_text().splitlines()
+    failed = good[1].replace("\tok", "\ta_planned_run_failed")
+    for rows, words in (
+        (good[:-1], "not the nine lines"),
+        ([good[0], failed, *good[1:]], "not the nine lines"),
+        ([*good, good[1].replace(good[1].split("\t")[0], "999", 1)], "not the nine lines"),
+        ([good[0], failed, *good[2:]], "The preflight is not complete"),
+        ([good[0].replace("state", "status"), *good[1:]], "no column state"),
+    ):
+        table.write_text("\n".join(rows) + "\n")
+        assert refused(score(tmp_path), tmp_path, words), words
+    table.write_text("\n".join(good) + "\n")
+    # a usable line without its table
     (tmp_path / "support/714/714.genome_intron_support.tsv").unlink()
-    done = score(tmp_path)
-    assert done.returncode != 0 and "714.genome_intron_support.tsv is missing" in done.stderr
-    row = support_row(gene("T09"), eligible("T09")[0], 2, 2)
-    write(tmp_path, {line: [row, row] if line == "335" else [] for line in LINES})
-    done = score(tmp_path)
-    assert done.returncode != 0 and "has two rows" in done.stderr
+    assert refused(score(tmp_path), tmp_path, "714.genome_intron_support.tsv is missing")
+
+
+def test_the_checksums_of_the_freeze_record(tmp_path):
+    all_usable(tmp_path)
+    events = hashlib.sha256((FOLDER / "assay_events.tsv").read_bytes()).hexdigest()
+    lines = hashlib.sha256((tmp_path / "lines.tsv").read_bytes()).hexdigest()
+    done = score(tmp_path, "--events-sha256", events.upper(), "--lines-sha256", lines)
+    assert done.returncode == 0, done.stderr
+    for found in tmp_path.glob("score.*"):
+        found.unlink()
+    assert refused(score(tmp_path, "--events-sha256", "0" * 64), tmp_path, "and not 000")
+    assert refused(score(tmp_path, "--lines-sha256", events), tmp_path, "lines.tsv has the SHA-256")
 
 
 def test_it_reads_the_table_that_the_package_writes(tmp_path):

@@ -15,7 +15,7 @@ This document is that rule. The events, the runs, and the junctions are in the t
 1. **Now:** this rule and the tables are reviewed. They can still change.
 2. **A preflight on the cluster** downloads the runs, checks them against the archive's checksums, and measures the lengths of the mates and the depth of each line. It maps nothing to the transcripts and runs no step of RetroDetector on these reads.
 3. **The detector counts for an intron**, as this rule does, and the scoring script exists and is reviewed (see "Open before the freeze").
-4. **The freeze record** is written, with the commit of the code, the checksums of this folder, and the settings below. From then on nothing of the rule changes.
+4. **The freeze record** is written, with the commit of the code, the checksums of this folder, and the settings below. From then on nothing of the rule changes. The scoring script is given the checksums of `assay_events.tsv` and of the lines table of the preflight from that record (`--events-sha256` and `--lines-sha256`) and scores nothing when a file has another.
 5. **One run** on all nine lines, scored once by a fixed script.
 
 **Until the freeze record exists, nobody runs RetroDetector, or any mapping to spliced transcripts, on a read of these nine lines.** That includes a pilot on one line. A change of this rule before the freeze may rest on simulations, on the fly sample of runs 001 to 007, and on the panel of Bai et al. It may not rest on these lines.
@@ -73,7 +73,7 @@ Low depth is no reason for `not_assessable`. It is reported beside the result.
 
 **Secondary table, fixed here:** the same at C = 5 and at C = 2.
 
-**A weaker table, reported apart and never added to the above:** for each parent gene, the most supporting molecules at any junction of the gene, and whether that reaches 10, 5, or 2. A junction outside the assay is weak evidence for this copy, since a copy can be partial and the same gene can have copies in other places. For T10 the two genes are listed apart. The candidate introns of T01 appear here and in the listing above, and not in the primary result.
+**A weaker table, reported apart and never added to the above:** for each parent gene, the most supporting molecules at an intron of the gene that the package can call, which is one that is not too short to judge (`junction_informative` is not `no`), and whether that reaches 10, 5, or 2. An intron that is too short to judge decides nothing there and is counted in columns of its own. A junction outside the assay is weak evidence for this copy, since a copy can be partial and the same gene can have copies in other places. For T10 the two genes are listed apart. The candidate introns of T01 appear here and in the listing above, and not in the primary result.
 
 ## What the result can and cannot say
 
@@ -92,7 +92,7 @@ Each of these is settled before the freeze, without these lines.
 3. **Pairs that span a junction by no mate.** The package does not count them. The review agent advised to report them apart: the cutoff of ten stays a cutoff of direct molecules, and such pairs add nothing to it. If the detector reports them at the freeze, this rule gets a column for them. Their absence alone need not delay a run that is said to be of direct support only. Whether the first publication needs them is Rhyker's decision.
 4. **T01.** Somebody looks for sequence of the copy across an exact junction, in the published assemblies. Until then it is not assessable.
 5. **Places that are only in a tag.** The review agent measured on the archived short-read run of ISO1 that the legacy workflow's calls depend strongly on the places it rebuilt from tags: 99 genes pass with them and 56 without. That shows how much the policy matters and not which policy is right. Before the freeze, a check on the cluster compares records only, records with `XA`, and the overlap with `SA` and supplementary records, on ISO1 and on controls of known origin, and counts correct recoveries, calls for the wrong parent, and crossings of ten molecules. Its specification is not written yet.
-6. **The specification of the scored run** is not written yet. The scoring script is `score.py`, in review, and it has run on made-up tables only. The preflight is run specification 008 (`docs/dev/run-specs/008-preflight-of-the-tan-2016-reads.md`).
+6. **The specification of the scored run** is not written yet. The scoring script is `score.py`, in review, and it has run on made-up tables only. It scores nothing unless every input is whole: the ten events and the nine lines each once, every usable line with a support table that has its columns and whose counts add up, and every run of `genome-evidence` made alike with a probe of 10. An eligible intron that a table calls too short to judge ends the scoring, since all nine are 62 to 311 bases long. The preflight is run specification 008 (`docs/dev/run-specs/008-preflight-of-the-tan-2016-reads.md`).
 
 ## What the first review changed (10 December 2026)
 

@@ -392,6 +392,19 @@ def test_rows_that_the_annotation_does_not_have_are_counted_and_kept(tmp_path):
     assert summary["rows_not_in_the_annotation"] == 2
     assert summary["rows_with_another_gene_in_the_annotation"] == 1
     assert summary["rows_whose_intron_differs_from_the_annotation"] == 1
+    # the three rows without a place are counted in their group, apart from the two
+    # with one. The junction of two of them is in the comparison, and one is not
+    patterns = {item["pattern"]: item for item in summary["rows_by_category_and_pattern"]}
+    assert patterns["other_exon+other_nonexon"]["rows"] == 2
+    assert patterns["not_in_the_annotation"]["rows"] == 3
+    assert patterns["not_in_the_annotation"]["by_group"] == {
+        "intron_present/yes": 1,
+        "not_in_the_comparison/not_in_the_comparison": 2,
+    }
+    assert sum(item["rows"] for item in patterns.values()) == summary["rows"]
+    # they are in no intron, and no column of the intron table is named for them
+    (intron,) = read(tmp_path / "out.introns.tsv")
+    assert intron["rows"] == "2" and "not_in_the_annotation" not in intron
     done = run(tmp_path / "short", ["P\tx"], "gene_id\ttranscript_id")
     assert done.returncode != 0 and "no column junction_index" in done.stderr
 

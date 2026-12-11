@@ -90,7 +90,9 @@ python $B/reading_places.py --rows readings/probe50.readings.tsv \
 
 The first command is step E of run 006 with one option more, which writes every reading and changes no other file. So its five other files must be those of run 006, byte for byte, and `readings_check.py` asks that the table of readings has a read once for a junction, 179,649 readings, the published counts by kind, and the published opposed readings in their order. If a comparison or the check ends with an error, stop and report it.
 
-`readings/probe50.readings.tsv` and `readings/places.rows.tsv` stay on the cluster. Put `readings/check.json` and `readings/places.summary.json` in the report, whole. A group there is the kind of the reading (`same`, `opposed`, `other`), whether every read of its junction was examined (`all_examined`, `capped`), the class of the read in run 003, and what the junction is. State, **for `all_examined` and `capped` apart**:
+`readings/probe50.readings.tsv` and `readings/places.rows.tsv` stay on the cluster. Put `readings/check.json` and `readings/places.summary.json` in the report, whole. A group there is the kind of the reading (`same`, `opposed`, `other`), whether every read of its junction was examined (`all_examined`, `capped`), the class of the read in run 003, and what the junction is. A reading that does not join the annotation has no place and is counted in its group under the pattern `not_in_the_annotation`. State, **for `all_examined` and `capped` apart**:
+
+- if any reading does not join the annotation: for each group, the readings with a place and those without, so that every share is of a stated number
 
 - for the readings that are the same by both rules, by class: where they lie, by pattern and by distance, and how many are on another contig. The three kinds of sameness are the read at the gene with its intron, at the gene without it, and elsewhere.
 - the same for the opposed readings, which for both groups together must be what step A gave
@@ -111,6 +113,7 @@ python $B/reading_places.py --rows $ALL \
 
 - the rows, and the rows that the annotation does not have, that have another gene there, and whose intron differs from the annotation's. **I expect** all three to be zero or few: the transcripts of run 001 are of the same annotation release under other names. If more than one row in a hundred falls out, say so at the top of the report.
 - the rows in the group `not_in_the_comparison`, by category
+- the rows under the pattern `not_in_the_annotation`, by group, beside the rows of the group that have a place
 - the rows by category, pattern, and group, as the summary has them, without a reading of your own
 - the introns by how many of their junctions are in the comparison: every one, some, and none
 - of the introns with every junction in the comparison, the table of the summary: by what their junctions are, whether one is still called, and the one pattern that more than half of their read names have, with `no_majority` and `several` as they come out. An intron with a junction outside the comparison is in none of those groups.

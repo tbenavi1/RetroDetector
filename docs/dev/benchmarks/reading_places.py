@@ -24,7 +24,9 @@ of its reads were in run 003 and whether it is still called.
 (``lcl|NC_004354.4_mrna_NM_001272615.2_3765``), and their genes lack the ``Dmel_`` of
 the annotation. A row is joined to the annotation by the accession in its transcript's
 name and by the number of the junction. A row whose transcript the annotation lacks,
-or whose gene is another there, is counted and kept with ``.`` in the new columns.
+or whose gene is another there, is counted and kept with ``.`` in the new columns. In
+the counts of rows by pattern it is under ``not_in_the_annotation``, in its group, so
+that every group has its rows with and without the join.
 When the rows have ``contig``, ``intron_start``, and ``intron_end`` of their own, a row
 whose intron differs from the annotation's is counted too, and keeps the annotation's.
 
@@ -113,6 +115,7 @@ DISTANCES += ((10_000, "up_to_10000"), (100_000, "up_to_100000"))
 LENGTHS = ((150, "up_to_150"), (1_000, "up_to_1000"))
 OTHER_GENES_SHOWN = 5
 NOT_LABELED = "not_in_the_comparison"
+NOT_JOINED = "not_in_the_annotation"
 
 
 def table(path: str, needed: tuple[str, ...]):
@@ -297,11 +300,26 @@ def main() -> int:
             name = match.group(1) if match else row["transcript_id"]
             found = annotation.junction.get((name, row["junction_index"]))
             gene = options.gene_prefix + row["gene_id"]
+            # the group of the row, whether or not the annotation has its junction
+            where = (row["transcript_id"], row["junction_index"])
+            group = [row[name] for name in group_by]
+            if options.calls:
+                call = calls.get(where)
+                group += (
+                    [call["majority_in_run_003"], call["still_called"]]
+                    if call
+                    else [NOT_LABELED, NOT_LABELED]
+                )
+            group = tuple(group)
             if found is not None and found[0] not in (gene, row["gene_id"]):
                 counts["rows_with_another_gene_in_the_annotation"] += 1
                 found = None
             elif found is None:
                 counts["rows_not_in_the_annotation"] += 1
+            if found is None:
+                # a row that is not joined has no place. It stays in the counts of its
+                # group, so that a group's rows add up with and without the join
+                by_pattern[(row["category"], NOT_JOINED)][group] += 1
             if found is not None:
                 parent, contig, start, end = found
                 if own_intron and (row["contig"], row["intron_start"], row["intron_end"]) != (
@@ -379,16 +397,6 @@ def main() -> int:
                             (name for limit, name in LENGTHS if length <= limit), "longer"
                         )
                 pattern = values["pattern"]
-                where = (row["transcript_id"], row["junction_index"])
-                group = [row[name] for name in group_by]
-                if options.calls:
-                    call = calls.get(where)
-                    group += (
-                        [call["majority_in_run_003"], call["still_called"]]
-                        if call
-                        else [NOT_LABELED, NOT_LABELED]
-                    )
-                group = tuple(group)
                 by_pattern[(row["category"], pattern)][group] += 1
                 for name, size in sizes.items():
                     by_size[name][(row["category"], size)][group] += 1
@@ -411,7 +419,7 @@ def main() -> int:
             out.write("\t".join(line) + "\n")
     source.close()
 
-    patterns = sorted({pattern for _category, pattern in by_pattern})
+    patterns = sorted({pattern for _category, pattern in by_pattern} - {NOT_JOINED})
     most: Counter = Counter()
     labels: Counter = Counter()
     labeled: Counter = Counter()

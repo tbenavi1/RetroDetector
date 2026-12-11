@@ -712,3 +712,64 @@ def test_the_table_of_row_classes_must_be_of_the_same_rows(tmp_path):
     # the same line twice is refused too
     done = compare([*right, right[0]])
     assert done.returncode != 0 and "two lines for record 1" in done.stderr
+
+
+def test_two_reads_of_two_groups_under_one_name_are_told_apart(tmp_path):
+    """The case of the second review: nine reads that hold the junction of t3, and two
+    records with one name, flag, transcript, and first base, of read groups A and B.
+    Both have nine and ten aligned bases in the two flanks, and only the first has both
+    bases of the junction. The genome leaves out the read of B. With the two lines
+    exchanged in the alignments, the counts of ``as_now`` are the same, and the
+    condition would take the molecule of A."""
+    reads = [a_read(f"held{n}", "120M", transcript="t3") for n in range(9)]
+
+    def of_group(group: str, cigar: str, genome: tuple[str, int]):
+        tag = f"\tRG:Z:{group}\n"
+        return (
+            [record("same", 0, "t3", 1, cigar).rstrip("\n") + tag],
+            [record("same", 0, genome[0], genome[1], "120M").rstrip("\n") + tag],
+        )
+
+    # the junction is after base 60: 57M1D63M has bases 60 and 61, and 59M1D61M lacks 60
+    reads.append(of_group("A", "57M1D63M", ("chr2", 5001)))
+    reads.append(of_group("B", "59M1D61M", ("chr3", 1941)))
+    made = stages(tmp_path, reads)
+    rows = read(made["rows"])
+    assert {(row["read_group"], row["category"]) for row in rows if row["read_name"] == "same"} == {
+        ("A", "elsewhere"),
+        ("B", "parent_with_intron"),
+    }
+    records = tmp_path / "records.tsv"
+    lines = made["sam"].read_text().splitlines(True)
+    done = run("records", "--evidence", made["evidence"], "--out", records, stdin="".join(lines))
+    assert done.returncode == 0, done.stderr
+    of_same = {row["read_group"]: row for row in read(records) if row["read_name"] == "same"}
+    assert (of_same["A"]["before_aligned"], of_same["B"]["before_aligned"]) == ("yes", "no")
+    assert {(row["aligned_left"], row["aligned_right"]) for row in of_same.values()} == {
+        ("9", "10")
+    }
+    out = tmp_path / "compare/aligned"
+    done = run(
+        "compare",
+        "--records",
+        records,
+        "--rows",
+        made["rows"],
+        "--introns",
+        made["introns"],
+        "--out",
+        out,
+    )
+    assert done.returncode == 0, done.stderr
+    conditions = {row["condition"]: row for row in read(f"{out}.conditions.tsv")}
+    assert conditions["aligned_5_and_boundary_aligned"]["molecule_introns_left"] == "10"
+    # the two lines of the two groups exchanged: the same four fields, and other groups
+    assert "RG:Z:A" in lines[-2] and "RG:Z:B" in lines[-1]
+    exchanged = "".join([*lines[:-2], lines[-1], lines[-2]])
+    done = run("records", "--evidence", made["evidence"], "--out", records, stdin=exchanged)
+    assert done.returncode != 0
+    assert "is of read group 'B', and" in done.stderr and "gives 'A'" in done.stderr
+    # a record without the tag is of no group, as in the evidence stage
+    without = "".join([*lines[:-2], lines[-2].replace("\tRG:Z:A", ""), lines[-1]])
+    done = run("records", "--evidence", made["evidence"], "--out", records, stdin=without)
+    assert done.returncode != 0 and "is of read group '', and" in done.stderr

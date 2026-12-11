@@ -35,8 +35,8 @@ record and a junction, with the read group, the read name, and the mate of the r
 
 Record numbers count every line that is neither a header nor blank, from 1, as
 ``retrodetector junction-evidence`` counts them. The step stops when a record is not
-the one that the table gives for its number, by read name, flag, transcript, and first
-base on the transcript.
+the one that the table gives for its number, by read name, flag, transcript, first
+base on the transcript, and read group (the ``RG`` tag of the record, or none).
 
     python aligned_at_junction.py compare --records records.tsv \\
         --rows g.genome_evidence.tsv --introns g.genome_intron_support.tsv \\
@@ -243,6 +243,17 @@ def write_records(lines, evidence, out_path, overhang: int = DEFAULT_OVERHANG) -
                 raise SystemExit(
                     f"record {number} is {' '.join(fields[:4])}, and {evidence} gives "
                     f"{' '.join(record)} (read, flag, transcript, first base). "
+                    "These are not the alignments that the table was made from, in their order."
+                )
+            # The read group is read from the record itself, as the evidence stage reads
+            # it: the RG tag, or nothing. Two reads of two groups can share a name, a
+            # flag, a transcript, and a first base, and copying the group from the
+            # table would then agree with any record.
+            group = next((tag[5:] for tag in fields[11:] if tag.startswith("RG:Z:")), "")
+            if any(row["read_group"] != group for row in junctions[number]):
+                raise SystemExit(
+                    f"record {number}, of read {record[0]!r}, is of read group {group!r}, and "
+                    f"{evidence} gives {junctions[number][0]['read_group']!r}. "
                     "These are not the alignments that the table was made from, in their order."
                 )
             found += 1

@@ -741,6 +741,7 @@ def test_a_probe_base_that_is_not_aligned_is_tried_further_out(tmp_path):
 def test_records_that_are_not_used(tmp_path):
     genome = [
         "@SQ\tSN:chr1\tLN:99999\n",
+        "@SQ\tSN:chr2\tLN:99999\n",
         # a secondary record that would say otherwise
         record("copy", 256, "chr1", 1051, "400M"),
         record("copy", 0, "chr2", 5001, "400M"),
@@ -1165,14 +1166,31 @@ def test_the_junction_table_must_be_that_of_the_evidence(tmp_path):
     # the same line twice is the same junction
     (tmp_path / "twice.tsv").write_text(JUNCTIONS + line)
     genome = [record("r", 0, "chr1", 991, "50M60D150M")]
-    write_genome_evidence(genome, tmp_path / "twice.tsv", evidence, tmp_path / "out", "twice")
+    with pytest.raises(GenomeEvidenceError, match="is not the junction table that the evidence"):
+        write_genome_evidence(genome, tmp_path / "twice.tsv", evidence, tmp_path / "out", "no")
+    taken = write_genome_evidence(
+        genome,
+        tmp_path / "twice.tsv",
+        evidence,
+        tmp_path / "out",
+        "twice",
+        unverified_junction_table=True,
+    )
+    assert taken.junction_table_check == "not_verified_another_table"
     # a table that says only where the introns lie is taken as it is
     columns = (1, 2, 4, 6, 7)
     bare = "\n".join(
         "\t".join(text.split("\t")[i] for i in columns) for text in JUNCTIONS.splitlines()
     )
     (tmp_path / "bare.tsv").write_text(bare + "\n")
-    write_genome_evidence(genome, tmp_path / "bare.tsv", evidence, tmp_path / "out", "bare")
+    write_genome_evidence(
+        genome,
+        tmp_path / "bare.tsv",
+        evidence,
+        tmp_path / "out",
+        "bare",
+        unverified_junction_table=True,
+    )
     assert row["category"] == "parent_with_intron"
 
 

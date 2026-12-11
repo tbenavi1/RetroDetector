@@ -16,7 +16,10 @@ counts, and are not called. See ``junction_informative``.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
+import os
+import subprocess
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import asdict, dataclass, field, fields
@@ -143,6 +146,50 @@ class TranscriptJunctions:
         return None, None
 
 
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+REVISION_VARIABLE = "RETRODETECTOR_REVISION"
+
+
+def code_revision() -> str:
+    """The revision of the code that is running, for the summaries.
+
+    The value of ``RETRODETECTOR_REVISION`` when that is set, as a manifest of a run
+    can set it. Otherwise the commit of the checkout that the package is run from, with
+    ``+changes`` when tracked files differ from it. Empty when neither is known, as for
+    an installed copy without its repository.
+    """
+    given = os.environ.get(REVISION_VARIABLE, "").strip()
+    if given:
+        return given
+    here = Path(__file__).resolve().parent
+
+    def git(*arguments: str) -> str | None:
+        try:
+            done = subprocess.run(
+                ["git", "-C", str(here), *arguments], capture_output=True, text=True, timeout=10
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return done.stdout.strip() if done.returncode == 0 else None
+
+    top = git("rev-parse", "--show-toplevel")
+    # only when the package itself is tracked there, and not a copy inside another repository
+    if not top or git("ls-files", "--error-unmatch", Path(__file__).name) is None:
+        return ""
+    commit = git("rev-parse", "HEAD")
+    if not commit:
+        return ""
+    changed = git("status", "--porcelain", "--untracked-files=no")
+    return commit + ("+changes" if changed else "")
+
+
 def junction_informative(intron_length: int | None, max_insertions: int) -> str:
     """Whether support for a junction can show that its intron is missing.
 
@@ -167,6 +214,16 @@ class EvidenceSummary:
     retrodetector_version: str = __version__
     schema_version: int = SCHEMA_VERSION
     junction_table: str = ""
+    # SHA-256 of the junction table, so that a later stage can tell that it is given
+    # the same table and not another with the same junctions at other places
+    junction_table_sha256: str = ""
+    # What a later stage needs to tell that it is given the tables of this run: the
+    # SHA-256 of the two tables as they were written, the sample that the caller named,
+    # and the revision of the code (see ``code_revision``). Empty when not known.
+    evidence_table_sha256: str = ""
+    support_table_sha256: str = ""
+    sample: str = ""
+    code_revision: str = ""
     junction_overhang: int = 0
     max_insertions: int = 0
     min_support: int = 0
@@ -463,6 +520,7 @@ def write_junction_evidence(
     max_insertions: int = 10,
     min_support: int = 10,
     count_uninformative: bool = False,
+    sample: str = "",
 ) -> EvidenceSummary:
     """Write the evidence table, the per-junction support table, and a summary.
 
@@ -489,11 +547,14 @@ def write_junction_evidence(
         max_insertions=max_insertions,
         min_support=min_support,
         count_uninformative_junctions=count_uninformative,
+        sample=sample,
+        code_revision=code_revision(),
     )
     support: dict[tuple[str, int], set[tuple[str, str]]] = defaultdict(set)
     molecules: set[tuple[str, str]] = set()
     with OutputSet(outdir, prefix, _OUTPUTS) as handles:
         junctions = load_junctions(Path(junction_table))
+        summary.junction_table_sha256 = file_sha256(Path(junction_table))
         for transcript in junctions.values():
             known = transcript.intron_lengths or (None,) * len(transcript.junctions)
             classes = [junction_informative(length, max_insertions) for length in known]
@@ -539,6 +600,12 @@ def write_junction_evidence(
         summary.junctions_with_support = len(support)
         summary.transcripts_meeting_min_support = len(passing_transcripts)
         summary.genes_meeting_min_support = len(passing_genes)
+        # the two tables as they are written, so that a table that is cut short or
+        # exchanged afterwards is not the one that this summary describes
+        for key in ("evidence", "support"):
+            handles[key].flush()
+        summary.evidence_table_sha256 = file_sha256(Path(handles["evidence"].name))
+        summary.support_table_sha256 = file_sha256(Path(handles["support"].name))
         json.dump(asdict(summary), handles["summary"], indent=2)
         handles["summary"].write("\n")
     return summary

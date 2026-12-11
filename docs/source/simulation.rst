@@ -95,8 +95,10 @@ reads, one read length for pairs). For long molecules of exactly 3,000 bases,
 against 3,000 for a base in the middle. The read model is simple and is meant
 for testing logic. Realistic error profiles need an external read simulator.
 
-Not simulated yet: insertions flanked by repeats, paralogs, chimeric copies,
-and genes with several isoforms.
+Not simulated yet: insertions flanked by repeats, chimeric copies, and genes
+with several isoforms. A paralog is simulated with ``--paralog`` (above), as a
+second gene on a contig of its own. A family of several related genes, or a
+paralog next to its gene, is not.
 
 Files
 -----

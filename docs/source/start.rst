@@ -1,6 +1,22 @@
 Quick start
 ===========
 
+**There are two things in this repository, and they do not yet give the same
+result.**
+
+* **The legacy Snakemake workflow** (``workflow/``), which this page runs. It
+  maps the reads and calls its own scripts. It does not call the package, and
+  it has the known defects that the development plan lists, among them that
+  reads of the parent gene can count as support for a junction.
+* **The package commands** (``retrodetector prepare-annotation``,
+  ``junction-evidence``, and ``genome-evidence``; see :doc:`annotation`,
+  :doc:`evidence`, and :doc:`genome_evidence`). They are run by hand on the
+  alignments that the workflow, or you, made. ``genome-evidence`` leaves out
+  the reads of the parent gene. The workflow does not run it.
+
+A table of the workflow and a table of the package are therefore two different
+counts of the same reads.
+
 Clone the repository into your cluster project and work from its root.
 Some rules call scripts relative to this directory. See :doc:`installation`
 for software dependencies.

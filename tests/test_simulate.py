@@ -660,6 +660,111 @@ def test_diverged_copies_that_would_share_a_name_are_an_error():
     assert {event.label for event in close.events} >= {"ref_diverged_85", "ref_diverged_85.01"}
 
 
+def test_paralogs_are_added_and_leave_everything_else_alone(simulation):
+    """A second gene with the exons of another at an identity, on a contig of its own."""
+    asked = (("nonref_hom_full", 0.95), ("none", 0.9))
+    with_paralogs = build_simulation(replace(SMALL, paralogs=asked))
+    assert with_paralogs.events == simulation.events
+    assert set(with_paralogs.reference) == {*simulation.reference, "chrP"}
+    for name, sequence in simulation.reference.items():
+        assert with_paralogs.reference[name] == sequence
+        assert with_paralogs.haplotypes[1][name] == simulation.haplotypes[1][name]
+    # the paralogs are on both haplotypes, as the reference has them
+    assert with_paralogs.haplotypes[1]["chrP"] == with_paralogs.reference["chrP"]
+    assert with_paralogs.haplotypes[2]["chrP"] == with_paralogs.reference["chrP"]
+    assert with_paralogs.transcripts[: len(simulation.transcripts)] == simulation.transcripts
+    transcripts = {t.transcript_id: t for t in with_paralogs.transcripts}
+    with_event = {event.transcript_id for event in simulation.events}
+    events = {event.label: event for event in simulation.events}
+    assert [paralog.of_event for paralog in with_paralogs.paralogs] == ["nonref_hom_full", "none"]
+    for (label, identity), paralog in zip(asked, with_paralogs.paralogs, strict=True):
+        gene, made = transcripts[paralog.of_transcript_id], transcripts[paralog.transcript_id]
+        assert (made.contig, made.strand, made.gene_id) == ("chrP", gene.strand, paralog.gene_id)
+        if label == "none":
+            assert gene.transcript_id not in with_event
+        else:
+            assert gene.transcript_id == events[label].transcript_id
+        # the same exons and introns by length, and the exons at the identity asked for
+        assert [end - start for start, end in made.exons] == [
+            end - start for start, end in gene.exons
+        ]
+        assert [j.intron_length for j in made.junctions] == [
+            j.intron_length for j in gene.junctions
+        ]
+        ours, theirs = with_paralogs.spliced(made), with_paralogs.spliced(gene)
+        same = sum(a == b for a, b in zip(ours, theirs, strict=True)) / len(ours)
+        assert same == pytest.approx(paralog.identity) and abs(same - identity) < 0.04
+        assert paralog.identity_requested == identity and paralog.intron_shift == 0
+        # introns of its own, with the splice sites of a gene on that strand
+        reference = with_paralogs.reference["chrP"]
+        for (_, exon_end), (next_start, _) in zip(made.exons, made.exons[1:], strict=False):
+            intron = reference[exon_end : next_start - 1]
+            assert (intron[:2], intron[-2:]) == (
+                (b"GT", b"AG") if made.strand == "+" else (b"CT", b"AC")
+            )
+    assert simulation.paralogs == ()
+
+
+@pytest.mark.parametrize("shift", [14, -9])
+def test_the_introns_of_a_paralog_can_lie_a_few_bases_on(shift):
+    plain = build_simulation(replace(SMALL, paralogs=(("nonref_hom_full", 0.97),)))
+    moved = build_simulation(
+        replace(SMALL, paralogs=(("nonref_hom_full", 0.97),), paralog_intron_shift=shift)
+    )
+    one, other = plain.transcripts[-1], moved.transcripts[-1]
+    # the same exon bases in the same order, cut at other places
+    assert plain.spliced(one) == moved.spliced(other)
+    assert [j.position for j in other.junctions] == [j.position + shift for j in one.junctions]
+    assert [j.intron_length for j in other.junctions] == [j.intron_length for j in one.junctions]
+    assert moved.paralogs[0].intron_shift == shift
+
+
+def test_paralogs_that_cannot_be_built_are_errors():
+    def build(**changes):
+        return build_simulation(replace(SMALL, **changes))
+
+    with pytest.raises(SimulationError, match="which the panel does not have"):
+        build(paralogs=(("nobody", 0.9),))
+    with pytest.raises(SimulationError, match="would get two paralogs"):
+        build(paralogs=(("nonref_hom_full", 0.9), ("nonref_hom_full", 0.8)))
+    # the two copies of one parent are two labels and one gene
+    with pytest.raises(SimulationError, match="would get two paralogs"):
+        build(paralogs=(("two_copies_ref", 0.9), ("two_copies_nonref", 0.9)))
+    for identity in (0.2, 1.5, float("nan")):
+        with pytest.raises(SimulationError, match="from 0.5 to 1"):
+            build(paralogs=(("none", identity),))
+    with pytest.raises(SimulationError, match="no gene without an event is left"):
+        build(paralogs=(("none", 0.9),) * 30)
+    with pytest.raises(SimulationError, match="fewer than 30 bases"):
+        build(paralogs=(("nonref_hom_full", 0.9),), paralog_intron_shift=500)
+
+
+def test_paralogs_on_the_command_line(tmp_path, capsys):
+    arguments = ["simulate", "-o", str(tmp_path / "sim"), "--long-depth", "0", "--short-depth", "0"]
+    more = [
+        "--paralog",
+        "nonref_hom_full:0.95",
+        "--paralog",
+        "none:0.9",
+        "--paralog-intron-shift",
+        "12",
+    ]
+    assert main([*arguments, *more]) == 0
+    capsys.readouterr()
+    manifest = json.loads((tmp_path / "sim/truth.json").read_text())
+    assert manifest["scenario"]["paralogs"] == [["nonref_hom_full", 0.95], ["none", 0.9]]
+    assert manifest["scenario"]["paralog_intron_shift"] == 12
+    assert [paralog["gene_id"] for paralog in manifest["paralogs"]] == ["genep01", "genep02"]
+    assert manifest["genes"] == 26
+    gtf = (tmp_path / "sim/annotation.gtf").read_text()
+    assert 'gene_id "genep01"' in gtf and "chrP\t" in gtf
+    assert main([*arguments[:2], str(tmp_path / "bad"), *arguments[3:], "--paralog", "0.9"]) == 2
+    assert "give LABEL:IDENTITY" in capsys.readouterr().err
+    # without the option the manifest has no such list
+    assert main([*arguments[:2], str(tmp_path / "plain"), *arguments[3:]]) == 0
+    assert "paralogs" not in json.loads((tmp_path / "plain/truth.json").read_text())
+
+
 def test_diverged_copies_on_the_command_line(tmp_path, capsys):
     arguments = ["simulate", "-o", str(tmp_path / "sim"), "--long-depth", "0", "--short-depth", "0"]
     assert main([*arguments, "--diverged-copies", "0.9", "0.8"]) == 0

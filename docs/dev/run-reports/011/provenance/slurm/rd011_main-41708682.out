@@ -1,0 +1,51 @@
+STEPS=[checks A B C left]
+/scratch/rranallo-benavidez/retrodetector-work/run011/env/bin/python
+Python 3.12.16
+===== step checks starts 2026-12-11T12:21:47-07:00 =====
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.transcripts.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam: OK
+/scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/ont_run001.probe50/ont_run001.probe50.genome_evidence.tsv: OK
+673273
+report 003: 101 files listed, 101 hold
+report 006: 128 files listed, 128 hold
+step checks: 9 seconds
+===== step A starts 2026-12-11T12:21:56-07:00 =====
+opposed/probe50.rows.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/opposed_readings/probe50.rows.tsv, byte for byte
+opposed/probe50.introns.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/opposed_readings/probe50.introns.tsv, byte for byte
+opposed/probe50.summary.json is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/benchmarks/opposed_readings/probe50.summary.json, byte for byte
+step A: 2 seconds
+===== step B starts 2026-12-11T12:21:58-07:00 =====
+readings/probe50.junctions.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.junctions.tsv, byte for byte
+readings/probe50.cross.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.cross.tsv, byte for byte
+readings/probe50.opposed.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.opposed.tsv, byte for byte
+readings/probe50.for_review.tsv is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.for_review.tsv, byte for byte
+readings/probe50.summary.json is /scratch/rranallo-benavidez/retrodetector-work/run011/RetroDetector/docs/dev/run-reports/006/reads/probe50.summary.json, byte for byte
+step B: 24 seconds
+===== step C starts 2026-12-11T12:22:22-07:00 =====
+step C: 17 seconds
+===== step left starts 2026-12-11T12:22:39-07:00 =====
+path	bytes	lines	sha256
+/scratch/rranallo-benavidez/retrodetector-work/run011/work/readings/probe50.readings.tsv	37515356	179650	7ef766c8199d0e6e261540475a8d37685c67b738c7118e191dc257f272946410
+/scratch/rranallo-benavidez/retrodetector-work/run011/work/readings/places.rows.tsv	48581835	179650	cb3d4bfcadd4e746f94d82043833505ff1955cecac2e1dd93a082d70b738ad6f
+/scratch/rranallo-benavidez/retrodetector-work/run011/work/all/probe50.rows.tsv	159393199	673273	84fcecf158153dbb962e0b316f95ffffe666a2a8fee4a0a8678c608bfeec5a9e
+opposed/probe50.introns.tsv	15880	121
+opposed/probe50.rows.tsv	3149018	11310
+opposed/probe50.summary.json	8680	330
+readings/check.json	529	27
+readings/places.introns.tsv	79231	628
+readings/places.rows.tsv	48581835	179650
+readings/places.summary.json	36124	921
+readings/probe50.cross.tsv	883	19
+readings/probe50.for_review.tsv	2130	11
+readings/probe50.junctions.tsv	157099	1502
+readings/probe50.opposed.tsv	2120140	11310
+readings/probe50.readings.tsv	37515356	179650
+readings/probe50.summary.json	453	22
+all/probe50.introns.tsv	171888	1414
+all/probe50.rows.tsv	159393199	673273
+all/probe50.summary.json	22161	830
+step left: 1 seconds
+2026-12-11T12:22:41-07:00
+MAIN_DONE steps: checks A B C left

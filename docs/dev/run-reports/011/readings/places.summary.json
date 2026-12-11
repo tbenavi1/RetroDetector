@@ -1,0 +1,921 @@
+{
+  "inputs_sha256": {
+    "rows": "7ef766c8199d0e6e261540475a8d37685c67b738c7118e191dc257f272946410",
+    "junctions": "cc8efddcb548394855e527e2da79f14e94cc76d2b48df7178ee5b8ffbd4e90d1",
+    "transcripts": "d0e0308cb33fa28cef3c883c6659362462799c7e07c6ed8efbf848254d44f6dc",
+    "calls": "ea364b6b6e61fc91c2fa4371f2982d0633cbb6db87760da66c5bc202a04a19ac"
+  },
+  "rows": 179649,
+  "rows_not_in_the_annotation": 0,
+  "rows_with_another_gene_in_the_annotation": 0,
+  "rows_whose_intron_differs_from_the_annotation": null,
+  "read_names": 53748,
+  "introns": 627,
+  "genes": 462,
+  "introns_by_the_pattern_of_most_read_names": {
+    "between_genes+between_genes": 6,
+    "no_majority": 1,
+    "no_place": 6,
+    "other_contig": 160,
+    "other_exon+other_exon": 62,
+    "other_exon+other_nonexon": 65,
+    "other_nonexon+other_nonexon": 1,
+    "parent_exon+other_exon": 5,
+    "parent_exon+parent_exon": 67,
+    "parent_exon+parent_nonexon": 250,
+    "parent_nonexon+other_nonexon": 1,
+    "parent_nonexon+parent_nonexon": 2,
+    "several": 1
+  },
+  "introns_by_junctions_in_the_comparison": {
+    "every_junction": 627,
+    "some_junctions": 0,
+    "no_junction": 0
+  },
+  "introns_with_every_junction_in_the_comparison": [
+    {
+      "majorities_in_run_003": "conflicting",
+      "a_junction_still_called": "yes",
+      "most_read_names": "no_majority",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "conflicting",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_exon+other_exon",
+      "introns": 3
+    },
+    {
+      "majorities_in_run_003": "conflicting",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_exon+parent_exon",
+      "introns": 2
+    },
+    {
+      "majorities_in_run_003": "intron_deleted",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_exon+parent_exon",
+      "introns": 21
+    },
+    {
+      "majorities_in_run_003": "intron_deleted",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_exon+parent_nonexon",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "no",
+      "most_read_names": "parent_exon+other_exon",
+      "introns": 5
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "no",
+      "most_read_names": "parent_exon+parent_exon",
+      "introns": 26
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "no",
+      "most_read_names": "parent_exon+parent_nonexon",
+      "introns": 243
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "no",
+      "most_read_names": "parent_nonexon+other_nonexon",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "no",
+      "most_read_names": "parent_nonexon+parent_nonexon",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "between_genes+between_genes",
+      "introns": 2
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "no_place",
+      "introns": 4
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_exon+other_exon",
+      "introns": 16
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_exon+other_nonexon",
+      "introns": 40
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_exon+parent_exon",
+      "introns": 7
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_exon+parent_nonexon",
+      "introns": 6
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_nonexon+parent_nonexon",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "intron_present",
+      "a_junction_still_called": "yes",
+      "most_read_names": "several",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "intron_present,mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "no_place",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "intron_present,mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_exon+other_nonexon",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "between_genes+between_genes",
+      "introns": 4
+    },
+    {
+      "majorities_in_run_003": "mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "no_place",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_contig",
+      "introns": 160
+    },
+    {
+      "majorities_in_run_003": "mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_exon+other_exon",
+      "introns": 43
+    },
+    {
+      "majorities_in_run_003": "mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_exon+other_nonexon",
+      "introns": 23
+    },
+    {
+      "majorities_in_run_003": "mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_nonexon+other_nonexon",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "mapped_elsewhere",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_exon+parent_exon",
+      "introns": 8
+    },
+    {
+      "majorities_in_run_003": "none",
+      "a_junction_still_called": "yes",
+      "most_read_names": "other_exon+other_nonexon",
+      "introns": 1
+    },
+    {
+      "majorities_in_run_003": "none",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_exon+parent_exon",
+      "introns": 2
+    },
+    {
+      "majorities_in_run_003": "unclear",
+      "a_junction_still_called": "yes",
+      "most_read_names": "parent_exon+parent_exon",
+      "introns": 1
+    }
+  ],
+  "groups_are": [
+    "reading",
+    "examined",
+    "class_in_run_003",
+    "majority_in_run_003",
+    "still_called"
+  ],
+  "rows_by_category_and_distance_from_the_intron": [
+    {
+      "category": "elsewhere",
+      "distance": "farther",
+      "rows": 12814,
+      "by_group": {
+        "same/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 9992,
+        "same/capped/mapped_elsewhere/mapped_elsewhere/yes": 2822
+      }
+    },
+    {
+      "category": "elsewhere",
+      "distance": "up_to_100",
+      "rows": 180,
+      "by_group": {
+        "opposed/all_examined/intron_present/conflicting/yes": 4,
+        "opposed/all_examined/intron_present/intron_deleted/yes": 22,
+        "opposed/all_examined/intron_present/intron_present/yes": 1,
+        "opposed/all_examined/intron_present/none/yes": 17,
+        "opposed/capped/intron_present/mapped_elsewhere/yes": 33,
+        "other/all_examined/conflicting/conflicting/yes": 83,
+        "other/all_examined/intron_deleted/intron_deleted/yes": 1,
+        "other/all_examined/intron_deleted/none/yes": 5,
+        "other/capped/conflicting/mapped_elsewhere/yes": 12,
+        "other/capped/intron_deleted/mapped_elsewhere/yes": 2
+      }
+    },
+    {
+      "category": "elsewhere",
+      "distance": "up_to_1000",
+      "rows": 1410,
+      "by_group": {
+        "opposed/all_examined/intron_present/conflicting/yes": 1,
+        "opposed/all_examined/intron_present/intron_deleted/yes": 115,
+        "opposed/all_examined/intron_present/intron_present/yes": 954,
+        "opposed/all_examined/intron_present/none/yes": 31,
+        "opposed/capped/intron_present/mapped_elsewhere/yes": 84,
+        "other/all_examined/conflicting/conflicting/yes": 2,
+        "other/all_examined/conflicting/intron_deleted/yes": 7,
+        "other/all_examined/conflicting/intron_present/yes": 5,
+        "other/all_examined/conflicting/none/yes": 35,
+        "other/all_examined/intron_deleted/intron_deleted/yes": 119,
+        "other/all_examined/intron_deleted/intron_present/yes": 7,
+        "other/all_examined/intron_deleted/none/yes": 7,
+        "other/capped/conflicting/mapped_elsewhere/yes": 16,
+        "other/capped/intron_deleted/mapped_elsewhere/yes": 8,
+        "same/all_examined/mapped_elsewhere/conflicting/yes": 3,
+        "same/all_examined/mapped_elsewhere/intron_deleted/yes": 3,
+        "same/all_examined/mapped_elsewhere/intron_present/yes": 7,
+        "same/all_examined/mapped_elsewhere/none/yes": 4,
+        "same/capped/mapped_elsewhere/mapped_elsewhere/yes": 2
+      }
+    },
+    {
+      "category": "elsewhere",
+      "distance": "up_to_10000",
+      "rows": 11713,
+      "by_group": {
+        "opposed/all_examined/intron_present/intron_deleted/yes": 360,
+        "opposed/all_examined/intron_present/intron_present/yes": 6253,
+        "opposed/all_examined/intron_present/mapped_elsewhere/yes": 93,
+        "opposed/all_examined/intron_present/none/yes": 48,
+        "opposed/capped/intron_present/intron_present/yes": 572,
+        "opposed/capped/intron_present/mapped_elsewhere/yes": 463,
+        "other/all_examined/conflicting/conflicting/yes": 32,
+        "other/all_examined/conflicting/intron_deleted/yes": 12,
+        "other/all_examined/conflicting/intron_present/yes": 3,
+        "other/all_examined/conflicting/none/yes": 92,
+        "other/all_examined/intron_deleted/intron_deleted/yes": 811,
+        "other/all_examined/intron_deleted/intron_present/yes": 25,
+        "other/all_examined/intron_deleted/none/yes": 34,
+        "other/all_examined/unclear/intron_present/yes": 14,
+        "other/capped/conflicting/intron_present/yes": 1,
+        "other/capped/conflicting/mapped_elsewhere/yes": 97,
+        "other/capped/intron_deleted/mapped_elsewhere/yes": 72,
+        "same/all_examined/mapped_elsewhere/conflicting/yes": 3,
+        "same/all_examined/mapped_elsewhere/intron_deleted/yes": 48,
+        "same/all_examined/mapped_elsewhere/intron_present/yes": 1794,
+        "same/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 525,
+        "same/all_examined/mapped_elsewhere/none/yes": 52,
+        "same/capped/mapped_elsewhere/intron_present/yes": 154,
+        "same/capped/mapped_elsewhere/mapped_elsewhere/yes": 155
+      }
+    },
+    {
+      "category": "elsewhere",
+      "distance": "up_to_100000",
+      "rows": 6821,
+      "by_group": {
+        "opposed/all_examined/intron_present/conflicting/yes": 23,
+        "opposed/all_examined/intron_present/intron_present/yes": 1100,
+        "opposed/all_examined/intron_present/mapped_elsewhere/yes": 611,
+        "opposed/all_examined/intron_present/none/yes": 140,
+        "opposed/capped/intron_present/intron_present/yes": 180,
+        "opposed/capped/intron_present/mapped_elsewhere/yes": 132,
+        "other/all_examined/conflicting/conflicting/yes": 54,
+        "other/all_examined/conflicting/mapped_elsewhere/yes": 45,
+        "other/all_examined/unclear/mapped_elsewhere/yes": 2,
+        "other/all_examined/unclear/none/yes": 2,
+        "other/capped/conflicting/mapped_elsewhere/yes": 4,
+        "other/capped/intron_deleted/mapped_elsewhere/yes": 10,
+        "same/all_examined/mapped_elsewhere/conflicting/yes": 24,
+        "same/all_examined/mapped_elsewhere/intron_present/yes": 674,
+        "same/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 2611,
+        "same/all_examined/mapped_elsewhere/none/yes": 138,
+        "same/capped/mapped_elsewhere/intron_present/yes": 176,
+        "same/capped/mapped_elsewhere/mapped_elsewhere/yes": 895
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "distance": "in_the_intron",
+      "rows": 72716,
+      "by_group": {
+        "other/all_examined/conflicting/intron_present/no": 361,
+        "other/capped/conflicting/intron_present/yes": 1,
+        "same/all_examined/intron_present/conflicting/yes": 67,
+        "same/all_examined/intron_present/intron_deleted/yes": 15,
+        "same/all_examined/intron_present/intron_present/no": 54574,
+        "same/all_examined/intron_present/intron_present/yes": 1240,
+        "same/all_examined/intron_present/mapped_elsewhere/yes": 1,
+        "same/capped/intron_present/intron_present/no": 15776,
+        "same/capped/intron_present/intron_present/yes": 681
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "distance": "up_to_100",
+      "rows": 27,
+      "by_group": {
+        "same/all_examined/intron_present/conflicting/yes": 3,
+        "same/all_examined/intron_present/intron_present/no": 24
+      }
+    },
+    {
+      "category": "parent_without_intron",
+      "distance": "up_to_100",
+      "rows": 2671,
+      "by_group": {
+        "opposed/capped/intron_present/intron_deleted/yes": 72,
+        "other/all_examined/mapped_elsewhere/intron_deleted/yes": 11,
+        "other/all_examined/unclear/intron_deleted/yes": 136,
+        "other/capped/conflicting/intron_deleted/yes": 44,
+        "other/capped/mapped_elsewhere/intron_deleted/yes": 1,
+        "other/capped/unclear/intron_deleted/yes": 26,
+        "same/all_examined/intron_deleted/intron_deleted/yes": 1624,
+        "same/capped/intron_deleted/intron_deleted/yes": 757
+      }
+    },
+    {
+      "category": "unclear",
+      "distance": "in_the_intron",
+      "rows": 574,
+      "by_group": {
+        "other/all_examined/conflicting/conflicting/yes": 1,
+        "other/all_examined/intron_present/conflicting/yes": 5,
+        "other/all_examined/intron_present/intron_deleted/yes": 6,
+        "other/all_examined/intron_present/intron_present/no": 15,
+        "other/all_examined/intron_present/intron_present/yes": 547
+      }
+    },
+    {
+      "category": "unclear",
+      "distance": "up_to_100",
+      "rows": 587,
+      "by_group": {
+        "other/all_examined/conflicting/conflicting/yes": 132,
+        "other/all_examined/intron_deleted/intron_deleted/yes": 336,
+        "other/all_examined/intron_present/intron_present/yes": 6,
+        "other/all_examined/mapped_elsewhere/intron_deleted/yes": 27,
+        "other/all_examined/unclear/conflicting/yes": 1,
+        "other/all_examined/unclear/intron_deleted/yes": 5,
+        "other/all_examined/unclear/unclear/yes": 79,
+        "other/capped/unclear/intron_deleted/yes": 1
+      }
+    },
+    {
+      "category": "unclear",
+      "distance": "up_to_1000",
+      "rows": 20,
+      "by_group": {
+        "other/all_examined/intron_deleted/intron_present/yes": 4,
+        "other/all_examined/intron_present/intron_present/yes": 16
+      }
+    },
+    {
+      "category": "unclear",
+      "distance": "up_to_10000",
+      "rows": 108,
+      "by_group": {
+        "other/all_examined/conflicting/conflicting/yes": 21,
+        "other/all_examined/intron_present/conflicting/yes": 6,
+        "other/all_examined/intron_present/intron_present/yes": 19,
+        "other/all_examined/mapped_elsewhere/conflicting/yes": 18,
+        "other/all_examined/mapped_elsewhere/intron_present/yes": 41,
+        "other/all_examined/mapped_elsewhere/none/yes": 3
+      }
+    },
+    {
+      "category": "unclear",
+      "distance": "up_to_100000",
+      "rows": 307,
+      "by_group": {
+        "other/all_examined/conflicting/conflicting/yes": 25,
+        "other/all_examined/conflicting/mapped_elsewhere/yes": 30,
+        "other/all_examined/intron_present/conflicting/yes": 1,
+        "other/all_examined/intron_present/intron_present/yes": 1,
+        "other/all_examined/intron_present/mapped_elsewhere/yes": 60,
+        "other/all_examined/mapped_elsewhere/conflicting/yes": 15,
+        "other/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 150,
+        "other/capped/intron_present/intron_present/yes": 7,
+        "other/capped/mapped_elsewhere/mapped_elsewhere/yes": 18
+      }
+    }
+  ],
+  "rows_with_an_exon_and_an_intron_of_one_other_gene_by_category_and_intron_length": [
+    {
+      "category": "elsewhere",
+      "intron_length": "longer",
+      "rows": 302,
+      "by_group": {
+        "opposed/all_examined/intron_present/conflicting/yes": 1,
+        "opposed/all_examined/intron_present/intron_present/yes": 94,
+        "opposed/all_examined/intron_present/mapped_elsewhere/yes": 56,
+        "same/all_examined/mapped_elsewhere/intron_present/yes": 74,
+        "same/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 77
+      }
+    },
+    {
+      "category": "elsewhere",
+      "intron_length": "up_to_1000",
+      "rows": 694,
+      "by_group": {
+        "opposed/all_examined/intron_present/conflicting/yes": 3,
+        "opposed/all_examined/intron_present/intron_deleted/yes": 20,
+        "opposed/all_examined/intron_present/intron_present/yes": 400,
+        "opposed/all_examined/intron_present/mapped_elsewhere/yes": 1,
+        "other/all_examined/conflicting/conflicting/yes": 83,
+        "other/all_examined/conflicting/intron_deleted/yes": 7,
+        "other/all_examined/intron_deleted/intron_deleted/yes": 77,
+        "same/all_examined/mapped_elsewhere/intron_present/yes": 100,
+        "same/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 3
+      }
+    },
+    {
+      "category": "elsewhere",
+      "intron_length": "up_to_150",
+      "rows": 8116,
+      "by_group": {
+        "opposed/all_examined/intron_present/conflicting/yes": 8,
+        "opposed/all_examined/intron_present/intron_present/yes": 3637,
+        "opposed/all_examined/intron_present/mapped_elsewhere/yes": 232,
+        "opposed/all_examined/intron_present/none/yes": 140,
+        "opposed/capped/intron_present/intron_present/yes": 106,
+        "opposed/capped/intron_present/mapped_elsewhere/yes": 122,
+        "other/all_examined/conflicting/conflicting/yes": 40,
+        "other/all_examined/conflicting/mapped_elsewhere/yes": 15,
+        "other/all_examined/unclear/intron_present/yes": 3,
+        "other/all_examined/unclear/none/yes": 2,
+        "same/all_examined/mapped_elsewhere/conflicting/yes": 24,
+        "same/all_examined/mapped_elsewhere/intron_present/yes": 1022,
+        "same/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 1775,
+        "same/all_examined/mapped_elsewhere/none/yes": 138,
+        "same/capped/mapped_elsewhere/intron_present/yes": 94,
+        "same/capped/mapped_elsewhere/mapped_elsewhere/yes": 758
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "intron_length": "longer",
+      "rows": 3862,
+      "by_group": {
+        "same/all_examined/intron_present/intron_present/no": 3862
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "intron_length": "up_to_1000",
+      "rows": 1641,
+      "by_group": {
+        "same/all_examined/intron_present/conflicting/yes": 67,
+        "same/all_examined/intron_present/intron_deleted/yes": 11,
+        "same/all_examined/intron_present/intron_present/no": 1563
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "intron_length": "up_to_150",
+      "rows": 242,
+      "by_group": {
+        "same/all_examined/intron_present/intron_present/no": 242
+      }
+    },
+    {
+      "category": "unclear",
+      "intron_length": "up_to_1000",
+      "rows": 12,
+      "by_group": {
+        "other/all_examined/conflicting/conflicting/yes": 1,
+        "other/all_examined/intron_present/conflicting/yes": 5,
+        "other/all_examined/intron_present/intron_deleted/yes": 6
+      }
+    }
+  ],
+  "rows_with_exons_of_one_other_gene_by_category_and_its_introns_between": [
+    {
+      "category": "elsewhere",
+      "introns_between": "none",
+      "rows": 16135,
+      "by_group": {
+        "opposed/all_examined/intron_present/conflicting/yes": 20,
+        "opposed/all_examined/intron_present/intron_deleted/yes": 23,
+        "opposed/all_examined/intron_present/intron_present/yes": 2137,
+        "opposed/all_examined/intron_present/mapped_elsewhere/yes": 406,
+        "opposed/capped/intron_present/intron_present/yes": 296,
+        "opposed/capped/intron_present/mapped_elsewhere/yes": 89,
+        "other/all_examined/conflicting/conflicting/yes": 131,
+        "other/all_examined/conflicting/intron_deleted/yes": 7,
+        "other/all_examined/conflicting/mapped_elsewhere/yes": 30,
+        "other/all_examined/intron_deleted/intron_deleted/yes": 79,
+        "other/all_examined/unclear/intron_present/yes": 3,
+        "other/all_examined/unclear/mapped_elsewhere/yes": 2,
+        "same/all_examined/mapped_elsewhere/conflicting/yes": 6,
+        "same/all_examined/mapped_elsewhere/intron_deleted/yes": 3,
+        "same/all_examined/mapped_elsewhere/intron_present/yes": 861,
+        "same/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 9695,
+        "same/capped/mapped_elsewhere/intron_present/yes": 104,
+        "same/capped/mapped_elsewhere/mapped_elsewhere/yes": 2243
+      }
+    },
+    {
+      "category": "elsewhere",
+      "introns_between": "one_or_more",
+      "rows": 250,
+      "by_group": {
+        "opposed/all_examined/intron_present/intron_present/yes": 160,
+        "same/all_examined/mapped_elsewhere/intron_present/yes": 85,
+        "same/capped/mapped_elsewhere/mapped_elsewhere/yes": 5
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "introns_between": "none",
+      "rows": 1135,
+      "by_group": {
+        "same/all_examined/intron_present/conflicting/yes": 67,
+        "same/all_examined/intron_present/intron_deleted/yes": 11,
+        "same/all_examined/intron_present/intron_present/no": 857,
+        "same/capped/intron_present/intron_present/no": 200
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "introns_between": "one_or_more",
+      "rows": 678,
+      "by_group": {
+        "same/all_examined/intron_present/intron_present/no": 678
+      }
+    },
+    {
+      "category": "parent_without_intron",
+      "introns_between": "one_or_more",
+      "rows": 64,
+      "by_group": {
+        "same/all_examined/intron_deleted/intron_deleted/yes": 64
+      }
+    },
+    {
+      "category": "unclear",
+      "introns_between": "none",
+      "rows": 12,
+      "by_group": {
+        "other/all_examined/conflicting/conflicting/yes": 1,
+        "other/all_examined/intron_present/conflicting/yes": 5,
+        "other/all_examined/intron_present/intron_deleted/yes": 6
+      }
+    },
+    {
+      "category": "unclear",
+      "introns_between": "one_or_more",
+      "rows": 336,
+      "by_group": {
+        "other/all_examined/conflicting/conflicting/yes": 46,
+        "other/all_examined/conflicting/mapped_elsewhere/yes": 30,
+        "other/all_examined/intron_present/conflicting/yes": 7,
+        "other/all_examined/intron_present/intron_present/yes": 8,
+        "other/all_examined/intron_present/mapped_elsewhere/yes": 60,
+        "other/all_examined/mapped_elsewhere/conflicting/yes": 33,
+        "other/all_examined/mapped_elsewhere/intron_present/yes": 2,
+        "other/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 150
+      }
+    }
+  ],
+  "rows_by_category_and_pattern": [
+    {
+      "category": "elsewhere",
+      "pattern": "between_genes+between_genes",
+      "rows": 992,
+      "by_group": {
+        "opposed/all_examined/intron_present/intron_present/yes": 215,
+        "opposed/all_examined/intron_present/mapped_elsewhere/yes": 9,
+        "other/all_examined/unclear/intron_present/yes": 3,
+        "same/all_examined/mapped_elsewhere/intron_present/yes": 92,
+        "same/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 673
+      }
+    },
+    {
+      "category": "elsewhere",
+      "pattern": "other_contig",
+      "rows": 67709,
+      "by_group": {
+        "same/all_examined/mapped_elsewhere/intron_present/yes": 3,
+        "same/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 45902,
+        "same/capped/mapped_elsewhere/mapped_elsewhere/yes": 21804
+      }
+    },
+    {
+      "category": "elsewhere",
+      "pattern": "other_exon+other_exon",
+      "rows": 16180,
+      "by_group": {
+        "opposed/all_examined/intron_present/conflicting/yes": 15,
+        "opposed/all_examined/intron_present/intron_present/yes": 2297,
+        "opposed/all_examined/intron_present/mapped_elsewhere/yes": 406,
+        "opposed/capped/intron_present/intron_present/yes": 296,
+        "opposed/capped/intron_present/mapped_elsewhere/yes": 89,
+        "other/all_examined/conflicting/conflicting/yes": 46,
+        "other/all_examined/conflicting/mapped_elsewhere/yes": 30,
+        "other/all_examined/unclear/intron_present/yes": 3,
+        "other/all_examined/unclear/mapped_elsewhere/yes": 2,
+        "same/all_examined/mapped_elsewhere/conflicting/yes": 3,
+        "same/all_examined/mapped_elsewhere/intron_present/yes": 946,
+        "same/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 9695,
+        "same/capped/mapped_elsewhere/intron_present/yes": 104,
+        "same/capped/mapped_elsewhere/mapped_elsewhere/yes": 2248
+      }
+    },
+    {
+      "category": "elsewhere",
+      "pattern": "other_exon+other_nonexon",
+      "rows": 8753,
+      "by_group": {
+        "opposed/all_examined/intron_present/conflicting/yes": 8,
+        "opposed/all_examined/intron_present/intron_present/yes": 4037,
+        "opposed/all_examined/intron_present/mapped_elsewhere/yes": 289,
+        "opposed/all_examined/intron_present/none/yes": 140,
+        "opposed/capped/intron_present/intron_present/yes": 106,
+        "opposed/capped/intron_present/mapped_elsewhere/yes": 122,
+        "other/all_examined/conflicting/conflicting/yes": 40,
+        "other/all_examined/conflicting/mapped_elsewhere/yes": 15,
+        "other/all_examined/unclear/intron_present/yes": 3,
+        "other/all_examined/unclear/none/yes": 2,
+        "same/all_examined/mapped_elsewhere/conflicting/yes": 24,
+        "same/all_examined/mapped_elsewhere/intron_present/yes": 1122,
+        "same/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 1855,
+        "same/all_examined/mapped_elsewhere/none/yes": 138,
+        "same/capped/mapped_elsewhere/intron_present/yes": 94,
+        "same/capped/mapped_elsewhere/mapped_elsewhere/yes": 758
+      }
+    },
+    {
+      "category": "elsewhere",
+      "pattern": "other_nonexon+other_nonexon",
+      "rows": 914,
+      "by_group": {
+        "same/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 905,
+        "same/capped/mapped_elsewhere/mapped_elsewhere/yes": 9
+      }
+    },
+    {
+      "category": "elsewhere",
+      "pattern": "parent_exon+parent_exon",
+      "rows": 5570,
+      "by_group": {
+        "opposed/all_examined/intron_present/conflicting/yes": 5,
+        "opposed/all_examined/intron_present/intron_deleted/yes": 497,
+        "opposed/all_examined/intron_present/intron_present/yes": 1661,
+        "opposed/all_examined/intron_present/none/yes": 95,
+        "opposed/capped/intron_present/intron_present/yes": 164,
+        "opposed/capped/intron_present/mapped_elsewhere/yes": 497,
+        "other/all_examined/conflicting/conflicting/yes": 85,
+        "other/all_examined/conflicting/intron_deleted/yes": 19,
+        "other/all_examined/conflicting/intron_present/yes": 8,
+        "other/all_examined/conflicting/none/yes": 126,
+        "other/all_examined/intron_deleted/intron_deleted/yes": 926,
+        "other/all_examined/intron_deleted/intron_present/yes": 32,
+        "other/all_examined/intron_deleted/none/yes": 45,
+        "other/all_examined/unclear/intron_present/yes": 5,
+        "other/capped/conflicting/mapped_elsewhere/yes": 129,
+        "other/capped/intron_deleted/mapped_elsewhere/yes": 92,
+        "same/all_examined/mapped_elsewhere/conflicting/yes": 3,
+        "same/all_examined/mapped_elsewhere/intron_deleted/yes": 51,
+        "same/all_examined/mapped_elsewhere/intron_present/yes": 289,
+        "same/all_examined/mapped_elsewhere/none/yes": 54,
+        "same/capped/mapped_elsewhere/intron_present/yes": 7,
+        "same/capped/mapped_elsewhere/mapped_elsewhere/yes": 780
+      }
+    },
+    {
+      "category": "elsewhere",
+      "pattern": "parent_exon+parent_nonexon",
+      "rows": 366,
+      "by_group": {
+        "opposed/all_examined/intron_present/intron_present/yes": 98,
+        "opposed/all_examined/intron_present/none/yes": 1,
+        "opposed/capped/intron_present/intron_present/yes": 121,
+        "opposed/capped/intron_present/mapped_elsewhere/yes": 4,
+        "other/all_examined/conflicting/none/yes": 1,
+        "other/all_examined/intron_deleted/intron_deleted/yes": 5,
+        "other/all_examined/intron_deleted/none/yes": 1,
+        "same/all_examined/mapped_elsewhere/intron_present/yes": 26,
+        "same/all_examined/mapped_elsewhere/none/yes": 2,
+        "same/capped/mapped_elsewhere/intron_present/yes": 79,
+        "same/capped/mapped_elsewhere/mapped_elsewhere/yes": 28
+      }
+    },
+    {
+      "category": "elsewhere",
+      "pattern": "parent_nonexon+parent_nonexon",
+      "rows": 163,
+      "by_group": {
+        "opposed/capped/intron_present/intron_present/yes": 65,
+        "other/capped/conflicting/intron_present/yes": 1,
+        "same/capped/mapped_elsewhere/intron_present/yes": 46,
+        "same/capped/mapped_elsewhere/mapped_elsewhere/yes": 51
+      }
+    },
+    {
+      "category": "not_aligned",
+      "pattern": "no_place",
+      "rows": 1870,
+      "by_group": {
+        "other/all_examined/intron_present/conflicting/yes": 1,
+        "other/all_examined/intron_present/intron_deleted/yes": 118,
+        "other/all_examined/intron_present/intron_present/no": 124,
+        "other/all_examined/intron_present/intron_present/yes": 585,
+        "other/all_examined/intron_present/mapped_elsewhere/yes": 236,
+        "other/all_examined/mapped_elsewhere/conflicting/yes": 1,
+        "other/all_examined/mapped_elsewhere/intron_deleted/yes": 16,
+        "other/all_examined/mapped_elsewhere/intron_present/no": 7,
+        "other/all_examined/mapped_elsewhere/intron_present/yes": 98,
+        "other/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 262,
+        "other/all_examined/mapped_elsewhere/none/yes": 4,
+        "other/all_examined/no_genome_alignment/mapped_elsewhere/yes": 2,
+        "other/all_examined/unclear/conflicting/yes": 1,
+        "other/all_examined/unclear/intron_deleted/yes": 23,
+        "other/all_examined/unclear/intron_present/no": 36,
+        "other/all_examined/unclear/mapped_elsewhere/yes": 34,
+        "other/capped/intron_present/intron_deleted/yes": 24,
+        "other/capped/intron_present/intron_present/no": 19,
+        "other/capped/intron_present/intron_present/yes": 27,
+        "other/capped/mapped_elsewhere/intron_deleted/yes": 8,
+        "other/capped/mapped_elsewhere/intron_present/yes": 1,
+        "other/capped/mapped_elsewhere/mapped_elsewhere/yes": 171,
+        "other/capped/unclear/intron_deleted/yes": 67,
+        "other/capped/unclear/intron_present/no": 5
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "pattern": "parent_exon+other_exon",
+      "rows": 1218,
+      "by_group": {
+        "same/all_examined/intron_present/intron_present/no": 1218
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "pattern": "parent_exon+parent_exon",
+      "rows": 4362,
+      "by_group": {
+        "same/all_examined/intron_present/conflicting/yes": 70,
+        "same/all_examined/intron_present/intron_deleted/yes": 15,
+        "same/all_examined/intron_present/intron_present/no": 3276,
+        "same/capped/intron_present/intron_present/no": 599,
+        "same/capped/intron_present/intron_present/yes": 402
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "pattern": "parent_exon+parent_nonexon",
+      "rows": 66934,
+      "by_group": {
+        "other/all_examined/conflicting/intron_present/no": 361,
+        "same/all_examined/intron_present/intron_present/no": 49877,
+        "same/all_examined/intron_present/intron_present/yes": 1240,
+        "same/all_examined/intron_present/mapped_elsewhere/yes": 1,
+        "same/capped/intron_present/intron_present/no": 15177,
+        "same/capped/intron_present/intron_present/yes": 278
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "pattern": "parent_nonexon+other_nonexon",
+      "rows": 159,
+      "by_group": {
+        "same/all_examined/intron_present/intron_present/no": 159
+      }
+    },
+    {
+      "category": "parent_with_intron",
+      "pattern": "parent_nonexon+parent_nonexon",
+      "rows": 70,
+      "by_group": {
+        "other/capped/conflicting/intron_present/yes": 1,
+        "same/all_examined/intron_present/intron_present/no": 68,
+        "same/capped/intron_present/intron_present/yes": 1
+      }
+    },
+    {
+      "category": "parent_without_intron",
+      "pattern": "parent_exon+parent_exon",
+      "rows": 2473,
+      "by_group": {
+        "opposed/capped/intron_present/intron_deleted/yes": 72,
+        "other/all_examined/mapped_elsewhere/intron_deleted/yes": 11,
+        "other/all_examined/unclear/intron_deleted/yes": 128,
+        "other/capped/conflicting/intron_deleted/yes": 44,
+        "other/capped/mapped_elsewhere/intron_deleted/yes": 1,
+        "other/capped/unclear/intron_deleted/yes": 26,
+        "same/all_examined/intron_deleted/intron_deleted/yes": 1434,
+        "same/capped/intron_deleted/intron_deleted/yes": 757
+      }
+    },
+    {
+      "category": "parent_without_intron",
+      "pattern": "parent_exon+parent_nonexon",
+      "rows": 198,
+      "by_group": {
+        "other/all_examined/unclear/intron_deleted/yes": 8,
+        "same/all_examined/intron_deleted/intron_deleted/yes": 190
+      }
+    },
+    {
+      "category": "unclear",
+      "pattern": "other_contig",
+      "rows": 122,
+      "by_group": {
+        "other/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 122
+      }
+    },
+    {
+      "category": "unclear",
+      "pattern": "other_exon+other_exon",
+      "rows": 336,
+      "by_group": {
+        "other/all_examined/conflicting/conflicting/yes": 46,
+        "other/all_examined/conflicting/mapped_elsewhere/yes": 30,
+        "other/all_examined/intron_present/conflicting/yes": 7,
+        "other/all_examined/intron_present/intron_present/yes": 8,
+        "other/all_examined/intron_present/mapped_elsewhere/yes": 60,
+        "other/all_examined/mapped_elsewhere/conflicting/yes": 33,
+        "other/all_examined/mapped_elsewhere/intron_present/yes": 2,
+        "other/all_examined/mapped_elsewhere/mapped_elsewhere/yes": 150
+      }
+    },
+    {
+      "category": "unclear",
+      "pattern": "parent_exon+parent_exon",
+      "rows": 689,
+      "by_group": {
+        "other/all_examined/conflicting/conflicting/yes": 133,
+        "other/all_examined/intron_deleted/intron_deleted/yes": 336,
+        "other/all_examined/intron_deleted/intron_present/yes": 4,
+        "other/all_examined/intron_present/conflicting/yes": 5,
+        "other/all_examined/intron_present/intron_deleted/yes": 6,
+        "other/all_examined/intron_present/intron_present/yes": 34,
+        "other/all_examined/mapped_elsewhere/intron_deleted/yes": 27,
+        "other/all_examined/mapped_elsewhere/intron_present/yes": 39,
+        "other/all_examined/mapped_elsewhere/none/yes": 3,
+        "other/all_examined/unclear/conflicting/yes": 1,
+        "other/all_examined/unclear/intron_deleted/yes": 5,
+        "other/all_examined/unclear/unclear/yes": 79,
+        "other/capped/mapped_elsewhere/mapped_elsewhere/yes": 16,
+        "other/capped/unclear/intron_deleted/yes": 1
+      }
+    },
+    {
+      "category": "unclear",
+      "pattern": "parent_exon+parent_nonexon",
+      "rows": 561,
+      "by_group": {
+        "other/all_examined/intron_present/intron_present/no": 15,
+        "other/all_examined/intron_present/intron_present/yes": 546
+      }
+    },
+    {
+      "category": "unclear",
+      "pattern": "parent_nonexon+parent_nonexon",
+      "rows": 10,
+      "by_group": {
+        "other/all_examined/intron_present/intron_present/yes": 1,
+        "other/capped/intron_present/intron_present/yes": 7,
+        "other/capped/mapped_elsewhere/mapped_elsewhere/yes": 2
+      }
+    }
+  ]
+}

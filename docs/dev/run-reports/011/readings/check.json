@@ -1,0 +1,27 @@
+{
+  "readings": 179649,
+  "readings_by_kind": {
+    "all_examined": {
+      "same": 119331,
+      "opposed": 9773,
+      "other": 5145
+    },
+    "capped": {
+      "same": 43222,
+      "opposed": 1536,
+      "other": 642
+    }
+  },
+  "by_kind_of_both_groups": {
+    "same": 162553,
+    "opposed": 11309,
+    "other": 5787
+  },
+  "checks": {
+    "a_read_once_for_a_junction": true,
+    "the_number_of_readings": true,
+    "the_readings_by_kind": true,
+    "the_opposed_readings_are_the_published_ones": true
+  },
+  "same": true
+}

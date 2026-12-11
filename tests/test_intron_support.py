@@ -387,7 +387,13 @@ def test_transcripts_that_contradict_each_other_on_one_intron_are_an_error(tmp_p
         if fields[lines[0].split("\t").index("transcript_id")] == "a":
             fields[column] = "yes"
         changed.append("\t".join(fields))
+    # under a name of its own: beside its summary, a changed table is refused as such
+    with_summary = evidence
+    evidence = tmp_path / "changed.junction_evidence.tsv"
     evidence.write_text("\n".join(changed) + "\n")
     genome = [line for _transcript, on_genome in reads for line in on_genome]
+    with_summary.write_text("\n".join(changed) + "\n")
+    with pytest.raises(GenomeEvidenceError, match="is not the table that .* describes"):
+        write_genome_evidence(genome, table, with_summary, tmp_path / "out", "g")
     with pytest.raises(GenomeEvidenceError, match="informative for one transcript and not"):
         write_genome_evidence(genome, table, evidence, tmp_path / "out", "g")

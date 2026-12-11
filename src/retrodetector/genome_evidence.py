@@ -153,6 +153,7 @@ from .errors import RetroDetectorError
 from .junction_evidence import (
     MISSING_READ_NAME,
     SCHEMA_VERSION,
+    code_revision,
     file_sha256,
     junction_informative,
 )
@@ -292,11 +293,25 @@ class GenomeEvidenceSummary:
     # table by its digest. "not_verified": there is no such summary, or it has no digest.
     # "not_verified_another_table": it names another, and that was allowed.
     junction_table_check: str = ""
-    # "contigs_and_lengths_in_the_header": every intron with evidence lies on a
-    # sequence of the header of the genome alignments, within its length.
+    # "same_as_its_summary": the evidence table has the digest and the number of rows
+    # that the summary of the evidence stage gives for the table it wrote.
+    # "not_verified": there is no such summary, or it has no digest.
+    evidence_table_check: str = ""
+    # "contigs_and_lengths_in_the_header": every sequence of the header has one name
+    # and a length, every intron with evidence lies on one of them within its length,
+    # and so does every genome record that was used.
+    # "not_verified_incomplete_header": a sequence of the header has no usable length.
     # "not_verified_no_header": the alignments were given without @SQ lines.
     reference_check: str = ""
     genome_header_sequences: int = 0
+    # the sample that the caller named, here or for the evidence stage, and the revision
+    # of the code (``junction_evidence.code_revision``). Empty when not known.
+    sample: str = ""
+    code_revision: str = ""
+    # SHA-256 of the three tables of this run as they were written
+    rows_table_sha256: str = ""
+    support_table_sha256: str = ""
+    intron_support_table_sha256: str = ""
     # for each read group of the evidence, its reads (a mate is a read): all of them,
     # those with an aligned genome record that was used, those with unmapped records
     # only, and those without any record in the genome alignments
@@ -738,6 +753,31 @@ def _evidence_summary(evidence_table: Path) -> tuple[Path | None, dict]:
     return beside, found if isinstance(found, dict) else {}
 
 
+def _same_evidence_table(evidence_table: Path, digest: str, rows: int) -> str:
+    """Whether the evidence table is the one that its summary describes, by the digest
+    and the number of rows that ``junction-evidence`` wrote into the summary.
+
+    A table that lost its last rows, or was exchanged for the table of another run
+    under the same name, has every column that this stage asks for. Only the digest
+    tells. A table that was derived on purpose belongs under another name, where no
+    summary is beside it, and is then taken as not verified.
+    """
+    beside, found = _evidence_summary(evidence_table)
+    made = found.get("evidence_table_sha256")
+    if not made:
+        return "not_verified"
+    if made != digest or found.get("evidence_rows") != rows:
+        raise GenomeEvidenceError(
+            f"{evidence_table} is not the table that {beside} describes: it has {rows} "
+            f"rows and the SHA-256 {digest}, and the summary gives "
+            f"{found.get('evidence_rows')} rows and {made}. The table was changed after "
+            "it was written, or the summary is of another run. A table that was derived "
+            "from that one on purpose is taken under a name of its own, without the "
+            "summary beside it."
+        )
+    return "same_as_its_summary"
+
+
 def _same_junction_table(
     evidence_table: Path, junction_table: Path, digest: str, another_allowed: bool
 ) -> tuple[str, int | None]:
@@ -821,6 +861,7 @@ def write_genome_evidence(
     count_uninformative: bool = False,
     max_insertions: int | None = None,
     unverified_junction_table: bool = False,
+    sample: str | None = None,
 ) -> GenomeEvidenceSummary:
     """Write the category of every evidence row, the support per junction, and a summary.
 
@@ -845,6 +886,9 @@ def write_genome_evidence(
     The header of the genome alignments must have the sequence of every intron with
     evidence, at least as long as the intron reaches. Alignments without a header are
     taken, and the summary says that the reference was not verified.
+
+    ``sample`` names the sample of the run. Left out, it is the one that the evidence
+    stage was given. Two different names are an error.
     """
     if probe < 0:
         raise GenomeEvidenceError("probe must not be negative")
@@ -877,6 +921,17 @@ def write_genome_evidence(
                 )
         evidence = _load_evidence(Path(evidence_table))
         summary.evidence_rows = len(evidence)
+        summary.evidence_table_check = _same_evidence_table(
+            Path(evidence_table), summary.evidence_table_sha256, len(evidence)
+        )
+        made_for = _evidence_summary(Path(evidence_table))[1].get("sample") or ""
+        if sample and made_for and sample != made_for:
+            raise GenomeEvidenceError(
+                f"the sample is given as {sample!r}, and the evidence of {evidence_table} "
+                f"was made for {made_for!r}"
+            )
+        summary.sample = sample or (made_for if isinstance(made_for, str) else "")
+        summary.code_revision = code_revision()
         # what to look up, by read (read group, read name, and mate): the pairs of read
         # bases of each of its rows, with the junction they are asked for
         wanted: dict[tuple[str, str, int], set[tuple[tuple[int, int], tuple[str, str]]]]
@@ -935,8 +990,13 @@ def write_genome_evidence(
                         for tag in line.rstrip("\r\n").split("\t")[1:]
                         if ":" in tag
                     )
-                    length = tags.get("LN", "")
-                    header[tags.get("SN", "")] = int(length) if length.isdecimal() else None
+                    name, length = tags.get("SN", ""), tags.get("LN", "")
+                    if name in header:
+                        raise GenomeEvidenceError(
+                            f"the header of the genome alignments names the sequence {name!r} twice"
+                        )
+                    # a length that is missing, not a number, or zero is not a length
+                    header[name] = int(length) if length.isdecimal() and int(length) else None
                 continue
             columns = line.rstrip("\r\n").split("\t")
             summary.genome_records += 1
@@ -980,6 +1040,25 @@ def write_genome_evidence(
             seen.add(molecule)
             reverse = bool(flag & 0x10)
             last = position + reference_length(operations) - 1
+            if header:
+                # a record that is used must lie on a sequence of the header, within it.
+                # A record on another name than the header has is of another reference,
+                # and its read would lie "elsewhere" whatever it is.
+                if columns[2] not in header:
+                    raise GenomeEvidenceError(
+                        f"genome alignment record {number}, of read {columns[0]!r}, lies on "
+                        f"{columns[2]!r}, and the header of the genome alignments has no such "
+                        f"sequence (it has {len(header)}, for example {next(iter(header))!r}). "
+                        "The records and the header must be of one reference."
+                    )
+                length = header[columns[2]]
+                if length is not None and (position < 1 or last > length):
+                    raise GenomeEvidenceError(
+                        f"genome alignment record {number}, of read {columns[0]!r}, covers "
+                        f"bases {position} to {last} of {columns[2]}, which has {length} "
+                        "bases in the header. The records and the header must be of one "
+                        "reference."
+                    )
 
             def index(base: int, whole: int = whole, reverse: bool = reverse) -> int:
                 # a position in the read as sequenced, as an index into the record
@@ -1095,7 +1174,10 @@ def write_genome_evidence(
                         "header of the genome alignments. The genome alignments must be to "
                         "the reference that the junction table describes."
                     )
-            summary.reference_check = "contigs_and_lengths_in_the_header"
+            if None in header.values():
+                summary.reference_check = "not_verified_incomplete_header"
+            else:
+                summary.reference_check = "contigs_and_lengths_in_the_header"
         else:
             summary.reference_check = "not_verified_no_header"
         # the category of every row, and of every molecule for every junction
@@ -1276,6 +1358,11 @@ def write_genome_evidence(
             ]
             handles["introns"].write("\t".join(values) + "\n")
         summary.genes_meeting_min_support_by_an_intron = len(genes_by_an_intron)
+        for key in ("rows", "support", "introns"):
+            handles[key].flush()
+        summary.rows_table_sha256 = file_sha256(Path(handles["rows"].name))
+        summary.support_table_sha256 = file_sha256(Path(handles["support"].name))
+        summary.intron_support_table_sha256 = file_sha256(Path(handles["introns"].name))
         json.dump(asdict(summary), handles["summary"], indent=2)
         handles["summary"].write("\n")
     return summary

@@ -43,13 +43,25 @@ checks what it can, and its summary says what it could not check.
   then has ``junction_table_check`` ``not_verified_another_table``. Without the
   summary of the evidence stage beside the evidence table, nothing can be
   compared, and it is ``not_verified``. Otherwise it is ``same_as_the_evidence``.
+* **The evidence table.** ``junction-evidence`` also writes the SHA-256 and the
+  number of rows of the evidence table that it wrote. This command stops when
+  the table beside that summary has another digest or another number of rows:
+  a table that was cut short, changed, or exchanged for the table of another
+  run. ``evidence_table_check`` is then ``same_as_its_summary``. A table that
+  was derived on purpose goes under a name of its own, with no summary beside
+  it, and is ``not_verified``.
 * **The reference.** Give the genome alignments with their header
   (``samtools view -h``). The command then stops when an intron with evidence
   lies on a sequence that the header does not have, or ends beyond the length
-  that the header gives, and ``reference_check`` is
-  ``contigs_and_lengths_in_the_header``. Alignments without ``@SQ`` lines are
-  taken, for a file that was cut down to the records of some reads, and
-  ``reference_check`` is then ``not_verified_no_header``.
+  that the header gives. It also stops when a genome record that it uses lies
+  on a sequence that the header does not have, or beyond its length, and when
+  the header names a sequence twice. ``reference_check`` is then
+  ``contigs_and_lengths_in_the_header``. A header in which a sequence has no
+  usable length gives ``not_verified_incomplete_header``. Alignments without
+  ``@SQ`` lines are taken, for a file that was cut down to the records of some
+  reads, and ``reference_check`` is then ``not_verified_no_header``. A header
+  says which sequences a reference has and how long they are. It does not say
+  that two references with the same names are the same assembly.
 * **The reads.** A read is a read group, a read name, and a mate, and it has one
   length, counted with its clipped bases. The command stops when the evidence
   table has two lengths for one read: these are two reads under one name, and
@@ -61,8 +73,18 @@ checks what it can, and its summary says what it could not check.
   those without any record.
 
 The summary also has the digests of the two tables
-(``junction_table_sha256`` and ``evidence_table_sha256``) and the window of the
-evidence stage (``junction_overhang``, from its summary).
+(``junction_table_sha256`` and ``evidence_table_sha256``), the window of the
+evidence stage (``junction_overhang``, from its summary), and the digests of
+the three tables that this run wrote (``rows_table_sha256``,
+``support_table_sha256``, and ``intron_support_table_sha256``), so that a later
+step can tell that it reads the tables of this run.
+
+``--sample`` names the sample, for both commands. The summaries carry it, and
+this command stops when it is given another name than the evidence was made
+for. ``code_revision`` in both summaries is the commit of the checkout that the
+package ran from, with ``+changes`` when tracked files differ from it, or the
+value of the environment variable ``RETRODETECTOR_REVISION`` when that is set.
+It is empty for an installed copy without its repository.
 
 The question
 ------------

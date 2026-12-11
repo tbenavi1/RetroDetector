@@ -118,6 +118,11 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
     )
     evidence.add_argument(
+        "--sample",
+        default="",
+        help="the name of the sample, for the summary, which genome-evidence carries on",
+    )
+    evidence.add_argument(
         "--junction-overhang",
         type=int,
         default=10,
@@ -226,6 +231,14 @@ def _build_parser() -> argparse.ArgumentParser:
         "--count-uninformative-junctions",
         action="store_true",
         help="as for junction-evidence: let a junction with a very short intron meet the minimum",
+    )
+    genome.add_argument(
+        "--sample",
+        default=None,
+        help=(
+            "the name of the sample, for the summary. Left out, it is the one that "
+            "junction-evidence was given. Two different names are an error"
+        ),
     )
     genome.add_argument(
         "--unverified-junction-table",
@@ -469,6 +482,7 @@ def _run(args: argparse.Namespace) -> int:
                     count_uninformative=args.count_uninformative_junctions,
                     max_insertions=args.max_insertions,
                     unverified_junction_table=args.unverified_junction_table,
+                    sample=args.sample,
                 )
             finally:
                 if stream is not sys.stdin:
@@ -509,6 +523,7 @@ def _run(args: argparse.Namespace) -> int:
                     max_insertions=args.max_insertions,
                     min_support=args.min_support,
                     count_uninformative=args.count_uninformative_junctions,
+                    sample=args.sample,
                 )
             finally:
                 if stream is not sys.stdin:

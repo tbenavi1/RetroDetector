@@ -41,7 +41,11 @@ file, when:
   genome alignments whose header has the sequences of the introns. A summary of a
   version of the package that does not write these is refused,
 - the lines were not all run with one junction table, or ``--junctions-sha256`` is
-  given and that table has another checksum,
+  given and that table has another checksum, or they were not all run with one revision
+  of the code, or ``--revision`` is given and it is another,
+- the table of a line is not the one that the summary of its run says it wrote, by its
+  digest, or the evidence table of the run was not the one that the evidence stage
+  wrote, or the run was made for another sample than the line (``--sample``),
 - an eligible intron has a row that does not say ``junction_informative`` ``yes``. All
   nine are 62 to 311 bases long, so anything else means another junction table,
 - ``--events-sha256`` or ``--lines-sha256`` is given and the file has another checksum.
@@ -100,6 +104,8 @@ RULE_SETTINGS = {
     # with, and the genome alignments have the sequences of its introns in their header
     "junction_table_check": "same_as_the_evidence",
     "reference_check": "contigs_and_lengths_in_the_header",
+    # the evidence table is the one that the evidence stage wrote, by its digest
+    "evidence_table_check": "same_as_its_summary",
 }
 PRIMARY = 10
 CUTOFFS = (10, 5, 2)
@@ -156,7 +162,13 @@ SETTINGS = (
     "reference_check",
     # one junction table for every line. --junctions-sha256 says which.
     "junction_table_sha256",
+    "evidence_table_check",
+    # one revision of the code for every line. --revision says which.
+    "code_revision",
 )
+# what a summary says of its own line, which differs from line to line: the sample that
+# the run was made for, and the digest of the table of introns that it wrote
+OF_THE_LINE = ("sample", "intron_support_table_sha256")
 ROWS_WRITTEN = "introns_with_support_before"  # one for each row of the table
 INTRON_COLUMNS = (
     "event",
@@ -281,15 +293,16 @@ def checked_lines(path: Path) -> dict[str, dict[str, str]]:
     return {row["line"]: row for row in rows}
 
 
-def settings_of(path: Path) -> tuple[dict, int]:
-    """How ``genome-evidence`` was run for a line, and how many rows it wrote for
-    introns, from the summary beside its table."""
+def settings_of(path: Path) -> tuple[dict, int, dict]:
+    """How ``genome-evidence`` was run for a line, how many rows it wrote for introns,
+    and what it says of its own line, from the summary beside its table."""
     if not path.exists():
         raise SystemExit(f"{path} is missing: the summary of the run of genome-evidence")
     try:
         summary = json.loads(path.read_text())
         found = {name: summary[name] for name in SETTINGS}
         written = summary[ROWS_WRITTEN]
+        of_the_line = {name: summary[name] for name in OF_THE_LINE}
     except (ValueError, KeyError, TypeError):
         raise SystemExit(f"{path}: not a summary of genome-evidence with its settings") from None
     if not isinstance(written, int) or isinstance(written, bool) or written < 0:
@@ -304,7 +317,7 @@ def settings_of(path: Path) -> tuple[dict, int]:
             f"{path}: this run was not made as the rule says: {', '.join(differing)}. "
             "Nothing is scored."
         )
-    return found, written
+    return found, written, of_the_line
 
 
 def result(most: int | None, cutoff: int) -> str:
@@ -342,6 +355,7 @@ def score(
     events_sha256: str | None = None,
     lines_sha256: str | None = None,
     junctions_sha256: str | None = None,
+    revision: str | None = None,
 ) -> dict:
     read = {str(events): sha256(events), str(lines): sha256(lines)}
     for path, wanted in ((events, events_sha256), (lines, lines_sha256)):
@@ -360,7 +374,7 @@ def score(
         if not path.exists():
             raise SystemExit(f"{path} is missing, and line {line} has a usable run")
         beside = support / line / f"{line}.genome_evidence.summary.json"
-        settings[line], written = settings_of(beside)
+        settings[line], written, of_the_line = settings_of(beside)
         read[str(path)], read[str(beside)] = sha256(path), sha256(beside)
         of_line[line], of_gene[line] = {}, {}
         rows = support_table(path)
@@ -369,6 +383,20 @@ def score(
             raise SystemExit(
                 f"{path} has {len(rows)} row(s), and the summary of the run says that "
                 f"{written} were written. Nothing is scored."
+            )
+        if of_the_line["intron_support_table_sha256"] != read[str(path)]:
+            # as many rows, and another table: one of another run, or one that was changed
+            raise SystemExit(
+                f"{path} has the SHA-256 {read[str(path)]}, and the summary of the run says "
+                f"that it wrote a table with {of_the_line['intron_support_table_sha256']}. "
+                "Nothing is scored."
+            )
+        if of_the_line["sample"] != line:
+            # a table and its summary that were moved together from another line
+            raise SystemExit(
+                f"{beside}: the run was made for the sample {of_the_line['sample']!r}, and "
+                f"not for line {line!r}. Run both stages with --sample {line}. Nothing is "
+                "scored."
             )
         for row in rows:
             intron = f"{row['contig']}:{row['intron_start']}-{row['intron_end']}"
@@ -385,6 +413,12 @@ def score(
         raise SystemExit(
             f"{support}: the junction table of the runs has the SHA-256 "
             f"{' and '.join(sorted(tables))}, and not {junctions_sha256}. Nothing is scored."
+        )
+    revisions = {str(found["code_revision"]) for found in settings.values()}
+    if revision is not None and revisions - {revision}:
+        raise SystemExit(
+            f"{support}: the runs were made with the code revision "
+            f"{' and '.join(sorted(revisions))}, and not {revision}. Nothing is scored."
         )
     intron_rows, event_rows, gene_rows = [], [], []
     for event in all_events:
@@ -490,6 +524,11 @@ def main() -> int:
         help="the checksum of the junction table in the freeze record, which the summary "
         "of every run of genome-evidence must name",
     )
+    parser.add_argument(
+        "--revision",
+        help="the revision of the code in the freeze record, which the summary of every "
+        "run of genome-evidence must name (code_revision)",
+    )
     options = parser.parse_args()
     summary = score(
         options.events,
@@ -499,6 +538,7 @@ def main() -> int:
         options.events_sha256,
         options.lines_sha256,
         options.junctions_sha256,
+        options.revision,
     )
     found, events = summary["found"][str(PRIMARY)], summary["events"]
     print(

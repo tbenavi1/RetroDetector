@@ -62,7 +62,24 @@ SETTINGS = {
     "junction_table_check": "same_as_the_evidence",
     "reference_check": "contigs_and_lengths_in_the_header",
     "junction_table_sha256": "ab" * 32,
+    "evidence_table_check": "same_as_its_summary",
+    "code_revision": "cd" * 20,
 }
+
+
+def summary_of(folder: Path, line: str, **changes) -> Path:
+    """Write the summary of the run of a line again, for the table as it is now."""
+    path = folder / "support" / line / f"{line}.genome_intron_support.tsv"
+    rows = max(len(path.read_text().splitlines()) - 1, 0) if path.exists() else 0
+    digest = hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else ""
+    whole = SETTINGS | {
+        "introns_with_support_before": rows,
+        "sample": line,
+        "intron_support_table_sha256": digest,
+    }
+    beside = path.with_name(f"{line}.genome_evidence.summary.json")
+    beside.write_text(json.dumps(whole | changes))
+    return beside
 
 
 def write(folder: Path, tables: dict[str, list[dict]], states: dict[str, str] | None = None):
@@ -71,15 +88,13 @@ def write(folder: Path, tables: dict[str, list[dict]], states: dict[str, str] | 
     for line, rows in tables.items():
         path = folder / "support" / line / f"{line}.genome_intron_support.tsv"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.with_name(f"{line}.genome_evidence.summary.json").write_text(
-            json.dumps(SETTINGS | {"introns_with_support_before": len(rows)})
-        )
         with open(path, "w", newline="") as handle:
             writer = csv.DictWriter(
                 handle, INTRON_SUPPORT_COLUMNS, delimiter="\t", lineterminator="\n"
             )
             writer.writeheader()
             writer.writerows(rows)
+        summary_of(folder, line)
     with open(folder / "lines.tsv", "w") as out:
         out.write(
             "line\truns_used\truns_not_used\tpairs\tbases\tdepth_at_168_mb\tmate_lengths\tstate\n"
@@ -260,8 +275,7 @@ def test_a_support_table_that_is_not_whole_gives_no_score(tmp_path):
         assert refused(score(tmp_path), tmp_path, words), (text[:40], words)
     # the same intron twice, in a table that says it has two rows
     path.write_text(whole + whole.splitlines()[1] + "\n")
-    beside = path.with_name("306.genome_evidence.summary.json")
-    beside.write_text(json.dumps(SETTINGS | {"introns_with_support_before": 2}))
+    summary_of(tmp_path, "306")
     assert refused(score(tmp_path), tmp_path, "has two rows")
     # resolved molecules that are not those of the two resolved categories
     wrong = dict(row, elsewhere="10", unclear="0", resolved_molecules="0")
@@ -306,10 +320,12 @@ def test_a_table_that_lost_a_row_is_no_zero(tmp_path):
         assert refused(score(tmp_path, *hashes), tmp_path, words), words
     # a summary without the count, or with one that is no count
     path.write_text("".join(lines))
-    beside = path.with_name("306.genome_evidence.summary.json")
-    beside.write_text(json.dumps(SETTINGS))
+    beside = summary_of(tmp_path, "306")
+    without = json.loads(beside.read_text())
+    del without["introns_with_support_before"]
+    beside.write_text(json.dumps(without))
     assert refused(score(tmp_path), tmp_path, "not a summary of genome-evidence")
-    beside.write_text(json.dumps(SETTINGS | {"introns_with_support_before": "2"}))
+    summary_of(tmp_path, "306", introns_with_support_before="2")
     assert refused(score(tmp_path), tmp_path, "is not a count")
 
 
@@ -320,7 +336,6 @@ def test_the_runs_must_be_made_as_the_rule_says_and_alike(tmp_path):
     assert refused(score(tmp_path), tmp_path, "714.genome_evidence.summary.json is missing")
     beside.write_text("{}")
     assert refused(score(tmp_path), tmp_path, "not a summary of genome-evidence")
-    whole = SETTINGS | {"introns_with_support_before": 0}
     for name, value in (
         ("probe", 50),
         ("slack", 5),
@@ -337,20 +352,41 @@ def test_the_runs_must_be_made_as_the_rule_says_and_alike(tmp_path):
         ("junction_table_check", "not_verified"),
         ("junction_table_check", "not_verified_another_table"),
         ("reference_check", "not_verified_no_header"),
+        # those of the review of pull request 46: a header without lengths, and an
+        # evidence table that could not be set against the summary of its stage
+        ("reference_check", "not_verified_incomplete_header"),
+        ("evidence_table_check", "not_verified"),
     ):
-        beside.write_text(json.dumps(whole | {name: value}))
+        summary_of(tmp_path, "714", **{name: value})
         done = score(tmp_path)
         assert refused(done, tmp_path, "not made as the rule says"), name
         assert f"{name} is" in done.stderr
     # every line with an allowance of five: alike, and not the rule's
     for line in LINES:
-        (tmp_path / f"support/{line}/{line}.genome_evidence.summary.json").write_text(
-            json.dumps(whole | {"max_insertions": 5})
-        )
+        summary_of(tmp_path, line, max_insertions=5)
     assert refused(score(tmp_path), tmp_path, "max_insertions is 5 and not 10")
     all_usable(tmp_path)
-    beside.write_text(json.dumps(whole | {"retrodetector_version": "0.3.0"}))
+    summary_of(tmp_path, "714", retrodetector_version="0.3.0")
     assert refused(score(tmp_path), tmp_path, "not all run alike")
+    # one revision of the code for all lines, and the one of the freeze record
+    summary_of(tmp_path, "714", code_revision="ef" * 20)
+    assert refused(score(tmp_path), tmp_path, "not all run alike")
+    summary_of(tmp_path, "714")
+    assert refused(score(tmp_path, "--revision", "ef" * 20), tmp_path, "and not efef")
+    assert score(tmp_path, "--revision", "cd" * 20).returncode == 0
+    for found in tmp_path.glob("score.*"):
+        found.unlink()
+    # a summary that is of another line: the table and its summary moved together
+    summary_of(tmp_path, "714", sample="306")
+    assert refused(score(tmp_path), tmp_path, "and not for line '714'")
+    summary_of(tmp_path, "714", sample="")
+    assert refused(score(tmp_path), tmp_path, "and not for line '714'")
+    # a summary without what it says of its own line is one of an older version
+    beside = summary_of(tmp_path, "714")
+    older = json.loads(beside.read_text())
+    del older["intron_support_table_sha256"]
+    beside.write_text(json.dumps(older))
+    assert refused(score(tmp_path), tmp_path, "not a summary of genome-evidence")
     # an eligible intron that the table calls too short to judge: another junction table
     all_usable(
         tmp_path,
@@ -421,7 +457,29 @@ def test_the_checksums_of_the_freeze_record(tmp_path):
     assert refused(score(tmp_path, "--lines-sha256", events), tmp_path, "lines.tsv has the SHA-256")
 
 
-def test_it_reads_the_table_that_the_package_writes(tmp_path):
+def test_a_table_of_as_many_rows_that_is_not_the_one_of_its_summary(tmp_path):
+    """The review of pull request 46: a valid table of one row from another run, in
+    which the reads lie over the parent, under the summary of the run that found ten."""
+    intron = eligible("T07")[0]
+    found = support_row(gene("T07"), intron, 12, 12)
+    all_usable(tmp_path, line_306=[found])
+    assert score(tmp_path).returncode == 0
+    for made in tmp_path.glob("score.*"):
+        made.unlink()
+    path = tmp_path / "support/306/306.genome_intron_support.tsv"
+    beside = path.with_name("306.genome_evidence.summary.json")
+    stale = beside.read_text()
+    all_usable(tmp_path, line_306=[support_row(gene("T07"), intron, 12, 0)])
+    beside.write_text(stale)
+    done = score(tmp_path)
+    assert refused(done, tmp_path, "says that it wrote a table with")
+    assert "306.genome_intron_support.tsv has the SHA-256" in done.stderr
+    # a table without any row is a table, when its summary says so
+    all_usable(tmp_path, line_306=[])
+    assert score(tmp_path).returncode == 0
+
+
+def test_it_reads_the_table_that_the_package_writes(tmp_path, monkeypatch):
     """Twelve made-up reads of a copy of the parent of T07, through both stages with the
     line as the prefix, and then the script."""
     intron = eligible("T07")[0]
@@ -443,7 +501,9 @@ def test_it_reads_the_table_that_the_package_writes(tmp_path):
         transcript.append(f"{name}\t0\t{on[0]}\t{on[1]}\t60\t100S200M100S\t*\t0\t0\t*\t*\n")
         genome.append(f"{name}\t0\tother\t5001\t60\t400M\t*\t0\t0\t*\t*\n")
     out = tmp_path / "support"
-    write_junction_evidence(transcript, junctions, out, "tx")
+    # the made-up lines beside it say that they were run with this revision
+    monkeypatch.setenv("RETRODETECTOR_REVISION", SETTINGS["code_revision"])
+    write_junction_evidence(transcript, junctions, out, "tx", sample="306")
     # with the header of the genome, which a scored run must have
     header = [f"@SQ\tSN:{contig}\tLN:{int(end) + 1000}\n", "@SQ\tSN:other\tLN:100000\n"]
     write_genome_evidence(

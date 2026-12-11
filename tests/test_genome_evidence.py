@@ -741,6 +741,7 @@ def test_a_probe_base_that_is_not_aligned_is_tried_further_out(tmp_path):
 def test_records_that_are_not_used(tmp_path):
     genome = [
         "@SQ\tSN:chr1\tLN:99999\n",
+        "@SQ\tSN:chr2\tLN:99999\n",
         # a secondary record that would say otherwise
         record("copy", 256, "chr1", 1051, "400M"),
         record("copy", 0, "chr2", 5001, "400M"),

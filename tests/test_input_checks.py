@@ -71,11 +71,17 @@ def test_a_reference_with_other_names_is_an_error(tmp_path):
 
 def test_a_reference_that_is_too_short_for_the_intron_is_an_error(tmp_path):
     transcript, genome = of_the_gene()
+    # the records lie within the 150 bases, and the intron does not
+    within = [line.replace("\tchr1\t41\t", "\tchr1\t1\t") for line in genome]
     with pytest.raises(GenomeEvidenceError, match="ends at base 200 of chr1, which has 150"):
-        stages(tmp_path, transcript, ["@SQ\tSN:chr1\tLN:150\n", *genome])
-    # a header that does not give a length says nothing of it
-    summary, _table, _evidence = stages(tmp_path / "b", transcript, ["@SQ\tSN:chr1\n", *genome])
-    assert summary.reference_check == "contigs_and_lengths_in_the_header"
+        stages(tmp_path, transcript, ["@SQ\tSN:chr1\tLN:150\n", *within])
+    # A header that does not give a usable length cannot say whether the intron fits,
+    # and is no verified reference.
+    for number, length in enumerate(("", "\tLN:x", "\tLN:0")):
+        summary, _table, _evidence = stages(
+            tmp_path / f"b{number}", transcript, [f"@SQ\tSN:chr1{length}\n", *genome]
+        )
+        assert summary.reference_check == "not_verified_incomplete_header", length
 
 
 def test_alignments_without_a_header_are_taken_and_said_to_be_unverified(tmp_path):
@@ -207,3 +213,130 @@ def test_the_command_takes_a_derived_table_only_when_told(tmp_path):
     assert done.returncode == 0, done.stderr
     written = json.loads((tmp_path / "cli/cli.genome_evidence.summary.json").read_text())
     assert written["junction_table_check"] == "not_verified_another_table"
+
+
+def test_a_record_must_lie_on_a_sequence_of_the_header(tmp_path):
+    """The header has chr1, and the records are on 1: the introns are in the header, so
+    the header alone passed, and every read of the gene was "elsewhere"."""
+    transcript, genome = of_the_gene(contig="1")
+    with pytest.raises(GenomeEvidenceError, match="lies on '1', and the header") as error:
+        stages(tmp_path, transcript, ["@SQ\tSN:chr1\tLN:5000\n", *genome])
+    assert "read 'r0'" in str(error.value)
+    assert not (tmp_path / "g").exists()
+    # a record that runs past the end of its sequence
+    transcript, genome = of_the_gene()
+    with pytest.raises(GenomeEvidenceError, match="covers bases 41 to 160 of chr1, which has 155"):
+        stages(tmp_path / "b", transcript, ["@SQ\tSN:chr1\tLN:155\n", *genome[:1]])
+
+
+def test_a_sequence_twice_in_the_header_is_an_error(tmp_path):
+    transcript, genome = of_the_gene()
+    with pytest.raises(GenomeEvidenceError, match="names the sequence 'chr1' twice"):
+        stages(tmp_path, transcript, [SQ, SQ, *genome])
+
+
+def test_a_read_on_another_chromosome_of_the_header_is_elsewhere(tmp_path):
+    """A copy on another chromosome is a hit that must stay: the checks of the header
+    take nothing from a read that lies on a sequence that the header has."""
+    names = [f"r{number}" for number in range(10)]
+    transcript = [record(name, 0, "t", 1, "120M") for name in names]
+    genome = [record(name, 0, "chr2", 801, "120M") for name in names]
+    header = [SQ, "@SQ\tSN:chr2\tLN:2000\n"]
+    summary, _table, _evidence = stages(tmp_path, transcript, [*header, *genome])
+    assert summary.reference_check == "contigs_and_lengths_in_the_header"
+    assert summary.molecule_junctions_by_category["elsewhere"] == 10
+    assert summary.junctions_meeting_min_support == 1
+
+
+def summaries(tmp_path):
+    of_evidence = json.loads((tmp_path / "tx/tx.junction_evidence.summary.json").read_text())
+    of_genome = json.loads((tmp_path / "g/g.genome_evidence.summary.json").read_text())
+    return of_evidence, of_genome
+
+
+def test_each_stage_writes_the_digest_of_what_it_wrote(tmp_path):
+    transcript, genome = of_the_gene()
+    summary, _table, evidence = stages(tmp_path, transcript, [SQ, *genome])
+    of_evidence, of_genome = summaries(tmp_path)
+
+    def digest(path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    assert of_evidence["evidence_table_sha256"] == digest(evidence)
+    assert of_evidence["support_table_sha256"] == digest(tmp_path / "tx/tx.junction_support.tsv")
+    assert of_evidence["evidence_rows"] == 10
+    assert summary.evidence_table_check == "same_as_its_summary"
+    for key, name in (
+        ("rows_table_sha256", "genome_evidence"),
+        ("support_table_sha256", "genome_support"),
+        ("intron_support_table_sha256", "genome_intron_support"),
+    ):
+        assert of_genome[key] == digest(tmp_path / f"g/g.{name}.tsv"), key
+
+
+def test_an_evidence_table_that_is_not_the_one_of_its_summary_is_an_error(tmp_path):
+    """The cases of the review of pull request 46: a table cut short, a table of the
+    same size with one name changed, and the table of another run under the summary of
+    this one."""
+    transcript, genome = of_the_gene()
+    _summary, table, evidence = stages(tmp_path, transcript, [SQ, *genome])
+    whole = evidence.read_text()
+    lines = whole.splitlines(True)
+
+    def again(text: str, prefix: str):
+        evidence.write_text(text)
+        return write_genome_evidence([SQ, *genome], table, evidence, tmp_path, prefix)
+
+    with pytest.raises(GenomeEvidenceError, match="it has 9 rows") as error:
+        again("".join(lines[:-1]), "short")
+    assert "the summary gives 10 rows" in str(error.value)
+    # the tenth read under the name of the ninth: as many rows, and nine molecules
+    assert "\tr9\t" in lines[-1]
+    with pytest.raises(GenomeEvidenceError, match="is not the table that .* describes"):
+        again("".join([*lines[:-1], lines[-1].replace("\tr9\t", "\tr8\t")]), "renamed")
+    # the evidence of a run with a window of 25, under the summary of the window of 10
+    other, _table, wider = stages(tmp_path / "wider", transcript, [SQ, *genome], overhang=25)
+    assert other.junction_overhang == 25
+    with pytest.raises(GenomeEvidenceError, match="is not the table that .* describes"):
+        again(wider.read_text(), "exchanged")
+    for prefix in ("short", "renamed", "exchanged"):
+        assert not (tmp_path / prefix).exists()
+    # the table as it was written is taken again
+    assert again(whole, "whole").evidence_table_check == "same_as_its_summary"
+    # a table under a name of its own, with no summary beside it, is not verified
+    derived = tmp_path / "derived.junction_evidence.tsv"
+    derived.write_text("".join(lines[:-1]))
+    taken = write_genome_evidence([SQ, *genome], table, derived, tmp_path, "derived")
+    assert taken.evidence_table_check == "not_verified"
+    assert taken.junction_table_check == "not_verified"
+    # a table without any row is a table: its summary says so, and it is verified
+    nothing, _table, _evidence = stages(
+        tmp_path / "empty", [record("r", 0, "t", 1, "30M")], [SQ, record("r", 0, "chr1", 41, "30M")]
+    )
+    assert (nothing.evidence_rows, nothing.evidence_table_check) == (0, "same_as_its_summary")
+
+
+def test_the_sample_and_the_revision_are_carried(tmp_path, monkeypatch):
+    monkeypatch.setenv("RETRODETECTOR_REVISION", "abc123")
+    transcript, genome = of_the_gene()
+    table = tmp_path / "junctions.tsv"
+    table.write_text(JUNCTIONS)
+    write_junction_evidence(transcript, table, tmp_path, "tx", sample="line_306")
+    evidence = tmp_path / "tx/tx.junction_evidence.tsv"
+    summary = write_genome_evidence([SQ, *genome], table, evidence, tmp_path, "g")
+    of_evidence, of_genome = summaries(tmp_path)
+    assert (of_evidence["sample"], of_evidence["code_revision"]) == ("line_306", "abc123")
+    assert (summary.sample, summary.code_revision) == ("line_306", "abc123")
+    assert (of_genome["sample"], of_genome["code_revision"]) == ("line_306", "abc123")
+    same = write_genome_evidence(
+        [SQ, *genome], table, evidence, tmp_path, "same", sample="line_306"
+    )
+    assert same.sample == "line_306"
+    with pytest.raises(GenomeEvidenceError, match="given as 'line_307'.*made for 'line_306'"):
+        write_genome_evidence([SQ, *genome], table, evidence, tmp_path, "other", sample="line_307")
+    # without the variable, the revision is that of the checkout that the tests run from
+    monkeypatch.delenv("RETRODETECTOR_REVISION")
+    from retrodetector.junction_evidence import code_revision
+
+    found = code_revision()
+    assert found == "" or len(found.removesuffix("+changes")) == 40

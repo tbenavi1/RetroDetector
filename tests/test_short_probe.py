@@ -5,9 +5,13 @@ With a probe of 10 and a slack of 10, which is what the rule for Tan et al. prop
 the number of intron bases that a record must hold between the two probe bases falls
 to one for an intron of 50 bases or more, and for one record the check of what the
 record covers no longer has a part in leaving a read out. The two cases below that
-are marked as expected failures are what must change. What they should become
-(``unclear``, by the documentation of the stage) and what the change costs on reads
-of known origin is to be measured before a cutoff is chosen.
+are marked as expected failures are what must change. Both should become ``unclear``
+(review agent, 11 December 2026). What the change costs on reads of known origin is to
+be measured before a cutoff is chosen. The candidate to measure, from the same review:
+with the reach r as the smaller of the intron length and the distance between the
+probes that were found, at least r - min(slack, r // 5) aligned intron bases for a
+reach above zero (8 at a reach of 10, and 40 at a reach of 50), and a rule of its own
+for zero.
 """
 
 import csv
@@ -55,7 +59,8 @@ def test_eleven_intron_bases_between_the_probes_leave_the_read_out(tmp_path):
 def test_one_intron_base_between_the_probes_does_not_leave_the_read_out(tmp_path):
     found = category(tmp_path, "76M", 31)
     assert found["aligned"] == "1"
-    assert found["category"] != "parent_with_intron"
+    # the review agent, 11 December 2026: both cases should be unclear
+    assert found["category"] == "unclear"
 
 
 @pytest.mark.xfail(strict=True, reason="one intron base between the probes leaves a read out")

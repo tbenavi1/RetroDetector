@@ -1,0 +1,4 @@
+step need_L: 0 seconds
+step A: 4 seconds
+step I: 107 seconds
+step left_L: 1 seconds

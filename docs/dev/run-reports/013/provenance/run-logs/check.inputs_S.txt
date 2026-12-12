@@ -1,0 +1,11 @@
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/genome.bam: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_support.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/supporting.sam: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/compare/distances.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/read_names.txt: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.summary.json: OK
+/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-reports/010/evidence/iso1/iso1.junction_evidence.summary.json: OK

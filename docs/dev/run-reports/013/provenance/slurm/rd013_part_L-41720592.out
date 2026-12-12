@@ -1,0 +1,39 @@
+STEPS=[need_L A I left_L]
+/scratch/rranallo-benavidez/retrodetector-work/run013/env/bin/python
+/scratch/rranallo-benavidez/retrodetector-work/run013/tools/bin/samtools
+/usr/bin/git
+Python 3.12.16
+samtools 1.16.1
+Using htslib 1.21
+===== step need_L starts 2026-12-11T19:50:42-07:00 =====
+step need_L: 0 seconds
+===== step A starts 2026-12-11T19:50:42-07:00 =====
+after: 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e
+before: c260bc5bf72b7ce9630b32dddfce1e7551d23cd8
+after: 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e
+step A passed
+step A: 4 seconds
+===== step I starts 2026-12-11T19:50:46-07:00 =====
++ [19:52:24] cmp long/before/before.genome_evidence.tsv /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv
++ [19:52:24] echo 'the rows before the change equal those of run 009'
+the rows before the change equal those of run 009
+surprise: no
+step I: 107 seconds
+===== step left_L starts 2026-12-11T19:52:33-07:00 =====
+path	bytes	lines	sha256
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/long/after/after.genome_evidence.summary.json	3126	79	0aaa28afc9c4162965fb26e461274dc387c8637f5d8df5a02e976356f61c7b7f
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/long/after/after.genome_evidence.tsv	142109840	673273	1411a6b6f5599948fa864ed52dc792cad58ce14cc1149275836a0f43e3a4abb0
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/long/after/after.genome_intron_support.tsv	249691	1414	ccca42cec00c0932627c685b45b4ea5cd58b4b7a422f37d0755a872e12092605
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/long/after/after.genome_support.tsv	297589	3197	b6e733785f4a3b105709d27118a6b00145754bcbf930403964c7c92cbed6d58a
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/long/before/before.genome_evidence.summary.json	3126	79	1bfd1fb77124ed6bc32ef818ed8aa758ae8e373570970b746fc92b1b133400e3
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/long/before/before.genome_evidence.tsv	142109840	673273	1411a6b6f5599948fa864ed52dc792cad58ce14cc1149275836a0f43e3a4abb0
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/long/before/before.genome_intron_support.tsv	249691	1414	ccca42cec00c0932627c685b45b4ea5cd58b4b7a422f37d0755a872e12092605
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/long/before/before.genome_support.tsv	297589	3197	b6e733785f4a3b105709d27118a6b00145754bcbf930403964c7c92cbed6d58a
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/long/rule.categories.tsv	208	6	344c363bc71b661399b8efad6ac90fcb4529006716c82386a7abfa6f6ff362be
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/long/rule.changed_rows.tsv	335	1	98a7f3fb9551457024f5af49f260022497d96024be6bdb2dffdccae621cda06d
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/long/rule.columns.tsv	395	27	41f42c54cbcfdd6feafed30ff39073c0fd4e72296e3075be2265125a46237b1a
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/long/rule.introns.tsv	244	1	5c241e9c78b6bece1994ae2a90192621908144e6615ba75b9ccf66c4f8722391
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/long/rule.summary.json	718	30	019f7830d488c6001b3e87318e92f6af3a5f78d9c923d2c6e67540772e285e84
+step left_L: 1 seconds
+2026-12-11T19:52:41-07:00
+MAIN_DONE steps: need_L A I left_L

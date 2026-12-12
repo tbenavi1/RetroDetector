@@ -1,0 +1,1 @@
+the three checks passed, with one sample and the commit after at both stages

@@ -1,0 +1,2 @@
+step checks_L: 10 seconds
+step checks_S: 34 seconds

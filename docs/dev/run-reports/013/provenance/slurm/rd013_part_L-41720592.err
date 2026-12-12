@@ -1,0 +1,118 @@
+RETRODETECTOR_REVISION in the environment of the job: not set
+host=g-c-1-6-21 job=41720592 threads=2 start=2026-12-11T19:50:41-07:00
++ [19:50:41] mkdir -p /scratch/rranallo-benavidez/retrodetector-work/run013/work
++ [19:50:41] cd /scratch/rranallo-benavidez/retrodetector-work/run013/work
++ [19:50:41] set -euo pipefail
++ [19:50:41] S=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-specs/013
++ [19:50:41] B=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/benchmarks
++ [19:50:41] BEFORE='env -u RETRODETECTOR_REVISION PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before/src python -m retrodetector'
++ [19:50:41] AFTER='env -u RETRODETECTOR_REVISION PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src python -m retrodetector'
++ [19:50:41] REVISION_BEFORE=c260bc5bf72b7ce9630b32dddfce1e7551d23cd8
+++ [19:50:41] git -C /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector rev-parse HEAD
++ [19:50:41] REVISION_AFTER=1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e
++ [19:50:41] mkdir -p control evidence genome compare short long
++ [19:50:41] mkdir -p logs
++ [19:50:41] STEPS='need_L A I left_L'
++ [19:50:41] JOB=41720592
++ [19:50:41] echo 'threads 2'
++ [19:50:41] echo 'STEPS=[need_L A I left_L]'
++ [19:50:41] which python samtools git
++ [19:50:41] /usr/bin/which --tty-only --read-alias --read-functions --show-tilde --show-dot python samtools git
++ [19:50:41] alias
++ [19:50:41] eval declare -f
+++ [19:50:41] declare -f
++ [19:50:41] python --version
++ [19:50:41] samtools --version
++ [19:50:41] head -2
++ [19:50:42] for step in $STEPS
++ [19:50:42] set +x
++ [19:50:42] step_need_L
+++ [19:50:42] cat logs/part_L.inputs.txt
++ [19:50:42] '[' ok '!=' ok ']'
++ [19:50:42] set +x
++ [19:50:42] for step in $STEPS
++ [19:50:42] set +x
++ [19:50:42] step_A
+++ [19:50:42] git -C /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before rev-parse HEAD
++ [19:50:42] must_be 'the checkout before' c260bc5bf72b7ce9630b32dddfce1e7551d23cd8 c260bc5bf72b7ce9630b32dddfce1e7551d23cd8
++ [19:50:42] '[' c260bc5bf72b7ce9630b32dddfce1e7551d23cd8 '!=' c260bc5bf72b7ce9630b32dddfce1e7551d23cd8 ']'
++ [19:50:42] echo 'after: 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e'
++ [19:50:42] for checkout in $CB $C
+++ [19:50:42] git -C /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before status --porcelain --untracked-files=no
++ [19:50:43] '[' -n '' ']'
++ [19:50:43] for checkout in $CB $C
+++ [19:50:43] git -C /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector status --porcelain --untracked-files=no
++ [19:50:45] '[' -n '' ']'
+++ [19:50:45] /usr/bin/time -v -o logs/A.before.41720592.time env -u RETRODETECTOR_REVISION PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before/src python -c 'import os, retrodetector.genome_evidence as g; print(os.path.realpath(g.__file__), hasattr(g, '\''LEAST_REACH'\''))'
+++ [19:50:46] cd /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before
+++ [19:50:46] pwd -P
++ [19:50:46] must_be 'the code before' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before/src/retrodetector/genome_evidence.py False' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before/src/retrodetector/genome_evidence.py False'
++ [19:50:46] '[' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before/src/retrodetector/genome_evidence.py False' '!=' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before/src/retrodetector/genome_evidence.py False' ']'
+++ [19:50:46] /usr/bin/time -v -o logs/A.after.41720592.time env -u RETRODETECTOR_REVISION PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src python -c 'import os, retrodetector.genome_evidence as g; print(os.path.realpath(g.__file__), hasattr(g, '\''LEAST_REACH'\''))'
+++ [19:50:46] cd /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector
+++ [19:50:46] pwd -P
++ [19:50:46] must_be 'the code after' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src/retrodetector/genome_evidence.py True' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src/retrodetector/genome_evidence.py True'
++ [19:50:46] '[' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src/retrodetector/genome_evidence.py True' '!=' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src/retrodetector/genome_evidence.py True' ']'
++ [19:50:46] tee logs/A.41720592.txt
+++ [19:50:46] git -C /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before rev-parse HEAD
++ [19:50:46] echo 'before: c260bc5bf72b7ce9630b32dddfce1e7551d23cd8'
++ [19:50:46] echo 'after: 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e'
++ [19:50:46] echo 'step A passed'
++ [19:50:46] set +x
++ [19:50:46] for step in $STEPS
++ [19:50:46] set +x
++ [19:50:46] step_I
++ [19:50:46] EL=/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv
++ [19:50:46] for rule in before after
++ [19:50:46] '[' before = before ']'
++ [19:50:46] run='env -u RETRODETECTOR_REVISION PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before/src python -m retrodetector'
++ [19:50:46] code=0
++ [19:50:46] /usr/bin/time -v -o logs/I.genome_evidence.before.time env -u RETRODETECTOR_REVISION PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before/src python -m retrodetector genome-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv --evidence /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv --sam /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam --outdir long --prefix before --probe 50
++ [19:51:38] said 0 logs/I.genome_evidence.before.txt
++ [19:51:38] local code=0 file=logs/I.genome_evidence.before.txt
++ [19:51:38] cat logs/I.genome_evidence.before.txt
+Looked up 673272 evidence rows of 60986 molecules in 69643 genome alignment records. 77621 pairs of a molecule and a junction hold the intron at the parent gene and do not count. Junctions with at least 10 supporting molecules: 767, of 1501 before. 739 of them meet it with the molecules that are shown to lack the intron there.
+Warning: 1 of 60986 molecules have no genome alignment record that could be used. Their rows are not_aligned and count as support.
++ [19:51:38] '[' 0 -ne 0 ']'
++ [19:51:38] for rule in before after
++ [19:51:38] '[' after = before ']'
++ [19:51:38] run='env -u RETRODETECTOR_REVISION PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src python -m retrodetector'
++ [19:51:38] code=0
++ [19:51:38] /usr/bin/time -v -o logs/I.genome_evidence.after.time env -u RETRODETECTOR_REVISION PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src python -m retrodetector genome-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv --evidence /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv --sam /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam --outdir long --prefix after --probe 50
++ [19:52:24] said 0 logs/I.genome_evidence.after.txt
++ [19:52:24] local code=0 file=logs/I.genome_evidence.after.txt
++ [19:52:24] cat logs/I.genome_evidence.after.txt
+Looked up 673272 evidence rows of 60986 molecules in 69643 genome alignment records. 77621 pairs of a molecule and a junction hold the intron at the parent gene and do not count. Junctions with at least 10 supporting molecules: 767, of 1501 before. 739 of them meet it with the molecules that are shown to lack the intron there.
+Warning: 1 of 60986 molecules have no genome alignment record that could be used. Their rows are not_aligned and count as support.
++ [19:52:24] '[' 0 -ne 0 ']'
+++ [19:52:24] revision_of long/before/before.genome_evidence.summary.json code_revision
+++ [19:52:24] python -c 'import json, sys; print(json.load(open(sys.argv[1])).get(sys.argv[2]) or "none")' long/before/before.genome_evidence.summary.json code_revision
++ [19:52:24] must_be 'the long reads before' c260bc5bf72b7ce9630b32dddfce1e7551d23cd8 c260bc5bf72b7ce9630b32dddfce1e7551d23cd8
++ [19:52:24] '[' c260bc5bf72b7ce9630b32dddfce1e7551d23cd8 '!=' c260bc5bf72b7ce9630b32dddfce1e7551d23cd8 ']'
+++ [19:52:24] revision_of long/after/after.genome_evidence.summary.json code_revision
+++ [19:52:24] python -c 'import json, sys; print(json.load(open(sys.argv[1])).get(sys.argv[2]) or "none")' long/after/after.genome_evidence.summary.json code_revision
++ [19:52:24] must_be 'the long reads after' 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e
++ [19:52:24] '[' 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e '!=' 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e ']'
++ [19:52:24] tee logs/I.cmp.txt
++ [19:52:24] code=0
++ [19:52:24] /usr/bin/time -v -o logs/I.before_and_after.time python /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-specs/013/before_and_after.py --before-rows long/before/before.genome_evidence.tsv --after-rows long/after/after.genome_evidence.tsv --before-introns long/before/before.genome_intron_support.tsv --after-introns long/after/after.genome_intron_support.tsv --out long/rule
++ [19:52:33] said 0 logs/I.before_and_after.txt
++ [19:52:33] local code=0 file=logs/I.before_and_after.txt
++ [19:52:33] cat logs/I.before_and_after.txt
+673272 rows, 0 with another category. Introns called: 351 before and 351 after, 0 gained and 0 lost.
++ [19:52:33] '[' 0 -ne 0 ']'
++ [19:52:33] python /scratch/rranallo-benavidez/retrodetector-work/run013/hpc/scripts/surprise.py long/rule
++ [19:52:33] cat logs/I.surprise.err
++ [19:52:33] cat logs/I.surprise.txt
++ [19:52:33] head -n 21 long/rule.changed_rows.tsv
++ [19:52:33] set +x
++ [19:52:33] for step in $STEPS
++ [19:52:33] set +x
++ [19:52:33] step_left_L
++ [19:52:33] set +x
++ [19:52:34] set +x
++ [19:52:35] cd /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector
++ [19:52:35] git status --porcelain
++ [19:52:38] cd /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before
++ [19:52:38] git status --porcelain
++ [19:52:41] set +x

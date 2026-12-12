@@ -1,0 +1,79 @@
++ conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run013/env --override-channels -c conda-forge python=3.12
++ local cmd=create
++ case "$cmd" in
++ __conda_exe create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run013/env --override-channels -c conda-forge python=3.12
++ '[' -n '' ']'
++ /tgen_labs/barthel/software/miniforge3_new/bin/conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run013/env --override-channels -c conda-forge python=3.12
++ conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run013/tools --override-channels -c conda-forge -c bioconda samtools=1.16.1
++ local cmd=create
++ case "$cmd" in
++ __conda_exe create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run013/tools --override-channels -c conda-forge -c bioconda samtools=1.16.1
++ '[' -n '' ']'
++ /tgen_labs/barthel/software/miniforge3_new/bin/conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run013/tools --override-channels -c conda-forge -c bioconda samtools=1.16.1
++ git -C /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector worktree add /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before c260bc5bf72b7ce9630b32dddfce1e7551d23cd8
+Preparing worktree (detached HEAD c260bc5)
+Updating files:   2% (42/2010)Updating files:   3% (61/2010)Updating files:   4% (81/2010)Updating files:   4% (98/2010)Updating files:   5% (101/2010)Updating files:   6% (121/2010)Updating files:   7% (141/2010)Updating files:   8% (161/2010)Updating files:   9% (181/2010)Updating files:  10% (201/2010)Updating files:  11% (222/2010)Updating files:  11% (223/2010)Updating files:  12% (242/2010)Updating files:  13% (262/2010)Updating files:  14% (282/2010)Updating files:  15% (302/2010)Updating files:  16% (322/2010)Updating files:  16% (329/2010)Updating files:  17% (342/2010)Updating files:  18% (362/2010)Updating files:  19% (382/2010)Updating files:  19% (385/2010)Updating files:  20% (402/2010)Updating files:  21% (423/2010)Updating files:  21% (438/2010)Updating files:  22% (443/2010)Updating files:  23% (463/2010)Updating files:  24% (483/2010)Updating files:  25% (503/2010)Updating files:  25% (510/2010)Updating files:  26% (523/2010)Updating files:  27% (543/2010)Updating files:  27% (556/2010)Updating files:  27% (558/2010)Updating files:  27% (560/2010)Updating files:  28% (563/2010)Updating files:  29% (583/2010)Updating files:  29% (589/2010)Updating files:  30% (603/2010)Updating files:  31% (624/2010)Updating files:  31% (642/2010)Updating files:  32% (644/2010)Updating files:  32% (650/2010)Updating files:  32% (652/2010)Updating files:  32% (654/2010)Updating files:  32% (657/2010)Updating files:  32% (660/2010)Updating files:  32% (662/2010)Updating files:  33% (664/2010)Updating files:  33% (665/2010)Updating files:  33% (668/2010)Updating files:  33% (670/2010)Updating files:  33% (673/2010)Updating files:  34% (684/2010)Updating files:  34% (702/2010)Updating files:  35% (704/2010)Updating files:  36% (724/2010)Updating files:  37% (744/2010)Updating files:  37% (756/2010)Updating files:  38% (764/2010)Updating files:  39% (784/2010)Updating files:  40% (804/2010)Updating files:  40% (807/2010)Updating files:  41% (825/2010)Updating files:  42% (845/2010)Updating files:  42% (858/2010)Updating files:  43% (865/2010)Updating files:  44% (885/2010)Updating files:  45% (905/2010)Updating files:  45% (917/2010)Updating files:  46% (925/2010)Updating files:  47% (945/2010)Updating files:  48% (965/2010)Updating files:  48% (973/2010)Updating files:  49% (985/2010)Updating files:  49% (995/2010)Updating files:  50% (1005/2010)Updating files:  51% (1026/2010)Updating files:  51% (1035/2010)Updating files:  52% (1046/2010)Updating files:  53% (1066/2010)Updating files:  54% (1086/2010)Updating files:  55% (1106/2010)Updating files:  56% (1126/2010)Updating files:  57% (1146/2010)Updating files:  57% (1159/2010)Updating files:  58% (1166/2010)Updating files:  59% (1186/2010)Updating files:  60% (1206/2010)Updating files:  61% (1227/2010)Updating files:  62% (1247/2010)Updating files:  62% (1255/2010)Updating files:  63% (1267/2010)Updating files:  64% (1287/2010)Updating files:  65% (1307/2010)Updating files:  65% (1320/2010)Updating files:  66% (1327/2010)Updating files:  67% (1347/2010)Updating files:  68% (1367/2010)Updating files:  69% (1387/2010)Updating files:  70% (1407/2010)Updating files:  70% (1424/2010)Updating files:  71% (1428/2010)Updating files:  72% (1448/2010)Updating files:  73% (1468/2010)Updating files:  74% (1488/2010)Updating files:  75% (1508/2010)Updating files:  76% (1528/2010)Updating files:  77% (1548/2010)Updating files:  77% (1565/2010)Updating files:  78% (1568/2010)Updating files:  79% (1588/2010)Updating files:  80% (1608/2010)Updating files:  81% (1629/2010)Updating files:  82% (1649/2010)Updating files:  82% (1661/2010)Updating files:  83% (1669/2010)Updating files:  84% (1689/2010)Updating files:  85% (1709/2010)Updating files:  86% (1729/2010)Updating files:  86% (1737/2010)Updating files:  87% (1749/2010)Updating files:  88% (1769/2010)Updating files:  89% (1789/2010)Updating files:  90% (1809/2010)Updating files:  91% (1830/2010)Updating files:  91% (1841/2010)Updating files:  92% (1850/2010)Updating files:  93% (1870/2010)Updating files:  94% (1890/2010)Updating files:  95% (1910/2010)Updating files:  96% (1930/2010)Updating files:  97% (1950/2010)Updating files:  98% (1970/2010)Updating files:  98% (1982/2010)Updating files:  99% (1990/2010)Updating files: 100% (2010/2010)Updating files: 100% (2010/2010), done.
++ conda activate /scratch/rranallo-benavidez/retrodetector-work/run013/env
++ local cmd=activate
++ case "$cmd" in
++ __conda_activate activate /scratch/rranallo-benavidez/retrodetector-work/run013/env
++ '[' -n '' ']'
++ local ask_conda
+++ PS1=
+++ __conda_exe shell.posix activate /scratch/rranallo-benavidez/retrodetector-work/run013/env
+++ '[' -n '' ']'
+++ /tgen_labs/barthel/software/miniforge3_new/bin/conda shell.posix activate /scratch/rranallo-benavidez/retrodetector-work/run013/env
++ ask_conda='export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(/scratch/rranallo-benavidez/retrodetector-work/run013/env) '\''
+export PATH='\''/scratch/rranallo-benavidez/retrodetector-work/run013/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin'\''
+export CONDA_PREFIX='\''/scratch/rranallo-benavidez/retrodetector-work/run013/env'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''/scratch/rranallo-benavidez/retrodetector-work/run013/env'\''
+export CONDA_PROMPT_MODIFIER='\''(/scratch/rranallo-benavidez/retrodetector-work/run013/env) '\''
+export CONDA_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/conda'\''
+export _CONDA_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/python'\''
+export _CONDA_ROOT='\''/tgen_labs/barthel/software/miniforge3_new'\'''
++ eval 'export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(/scratch/rranallo-benavidez/retrodetector-work/run013/env) '\''
+export PATH='\''/scratch/rranallo-benavidez/retrodetector-work/run013/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin'\''
+export CONDA_PREFIX='\''/scratch/rranallo-benavidez/retrodetector-work/run013/env'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''/scratch/rranallo-benavidez/retrodetector-work/run013/env'\''
+export CONDA_PROMPT_MODIFIER='\''(/scratch/rranallo-benavidez/retrodetector-work/run013/env) '\''
+export CONDA_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/conda'\''
+export _CONDA_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/python'\''
+export _CONDA_ROOT='\''/tgen_labs/barthel/software/miniforge3_new'\'''
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ PS1='(/scratch/rranallo-benavidez/retrodetector-work/run013/env) '
+++ export PATH=/scratch/rranallo-benavidez/retrodetector-work/run013/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
+++ PATH=/scratch/rranallo-benavidez/retrodetector-work/run013/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
+++ export CONDA_PREFIX=/scratch/rranallo-benavidez/retrodetector-work/run013/env
+++ CONDA_PREFIX=/scratch/rranallo-benavidez/retrodetector-work/run013/env
+++ export CONDA_SHLVL=1
+++ CONDA_SHLVL=1
+++ export CONDA_DEFAULT_ENV=/scratch/rranallo-benavidez/retrodetector-work/run013/env
+++ CONDA_DEFAULT_ENV=/scratch/rranallo-benavidez/retrodetector-work/run013/env
+++ export 'CONDA_PROMPT_MODIFIER=(/scratch/rranallo-benavidez/retrodetector-work/run013/env) '
+++ CONDA_PROMPT_MODIFIER='(/scratch/rranallo-benavidez/retrodetector-work/run013/env) '
+++ export CONDA_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/conda
+++ CONDA_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/conda
+++ export _CONDA_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/conda
+++ _CONDA_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/conda
+++ export CONDA_PYTHON_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/python
+++ CONDA_PYTHON_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/python
+++ export _CONDA_ROOT=/tgen_labs/barthel/software/miniforge3_new
+++ _CONDA_ROOT=/tgen_labs/barthel/software/miniforge3_new
++ __conda_hashr
++ '[' -n '' ']'
++ '[' -n '' ']'
++ hash -r
++ export PATH=/scratch/rranallo-benavidez/retrodetector-work/run013/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/scratch/rranallo-benavidez/retrodetector-work/run013/tools/bin
++ PATH=/scratch/rranallo-benavidez/retrodetector-work/run013/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/scratch/rranallo-benavidez/retrodetector-work/run013/tools/bin
++ set +x

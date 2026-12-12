@@ -1,0 +1,4 @@
+the same: control/iso1/iso1.genome_evidence.tsv and the rows of run 010 on scratch
+the same: control/iso1/iso1.genome_support.tsv and the table of run report 010
+the same: control/iso1/iso1.genome_intron_support.tsv and the table of run report 010
+the summary of the control names c260bc5bf72b7ce9630b32dddfce1e7551d23cd8

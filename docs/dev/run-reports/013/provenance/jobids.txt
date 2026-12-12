@@ -1,0 +1,4 @@
+setup=41720589
+checks=41720590 (the checksum checks of the inputs of both parts)
+part_S=41720591 (steps A to H)
+part_L=41720592 (steps A and I)

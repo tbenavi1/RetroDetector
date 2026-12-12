@@ -1,0 +1,2 @@
+the same: genome/read_names.txt and the names of run 010
+the same: the records of genome/supporting.sam and those of run 010

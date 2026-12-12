@@ -13,7 +13,11 @@ jobs:
       matrix:
         python-version: ["3.10", "3.13"]
     steps:
+      # Full history: some tests run the code of an earlier commit beside the code of
+      # this one (tests/conftest.needs_commit), and a clone of depth one skips them.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
@@ -50,4 +54,5 @@ jobs:
       - name: Test
         env:
           RETRODETECTOR_REQUIRE_ALIGNERS: "1"
+          RETRODETECTOR_REQUIRE_BASELINE: "1"
         run: python -m pytest -q -rs

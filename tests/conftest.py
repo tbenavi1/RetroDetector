@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import os
 import runpy
+import subprocess
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -27,6 +28,22 @@ MAX_INSERTIONS = short_read_stage.MAX_INSERTIONS
 READ_SUPPORT = short_read_stage.READ_SUPPORT
 # set in CI, so that a missing aligner fails the run instead of skipping the tests
 REQUIRE_ALIGNERS = "RETRODETECTOR_REQUIRE_ALIGNERS"
+REQUIRE_BASELINE = "RETRODETECTOR_REQUIRE_BASELINE"
+
+
+def needs_commit(commit: str) -> None:
+    """Skip a test that runs the code of an earlier commit when this clone does not hold
+    that commit, as a clone without history does not. With ``REQUIRE_BASELINE`` set, as
+    in continuous integration, fail: the test is then meant to run."""
+    here = Path(__file__).resolve().parents[1]
+    found = subprocess.run(
+        ["git", "cat-file", "-e", f"{commit}^{{commit}}"], cwd=here, capture_output=True
+    )
+    if found.returncode:
+        message = f"this clone does not hold commit {commit}"
+        if os.environ.get(REQUIRE_BASELINE):
+            pytest.fail(f"{REQUIRE_BASELINE} is set, and {message}")
+        pytest.skip(message)
 
 
 def junction_support(sam_lines: list[str], junction_table: Path, workdir: Path) -> dict:

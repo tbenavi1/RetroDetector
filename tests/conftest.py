@@ -86,6 +86,7 @@ def simulate_long(
     long_depth: float = 30.0,
     diverged_copies: tuple[float, ...] = (),
     diverged_indels: float = 0.0,
+    long_error_rate: float = Scenario.long_error_rate,
 ) -> SimpleNamespace:
     """Simulate a sample with long reads in ``root``, and work out which reads span what."""
     scenario = Scenario(
@@ -95,6 +96,7 @@ def simulate_long(
         cdna_fraction=cdna_fraction,
         diverged_copies=diverged_copies,
         diverged_indels=diverged_indels,
+        long_error_rate=long_error_rate,
     )
     simulation = write_simulation(scenario, root / "sim")
     prepare_annotation(

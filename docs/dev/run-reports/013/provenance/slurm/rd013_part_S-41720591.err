@@ -1,0 +1,251 @@
+RETRODETECTOR_REVISION in the environment of the job: not set
+host=g-c-1-4-19 job=41720591 threads=2 start=2026-12-11T19:50:40-07:00
++ [19:50:40] mkdir -p /scratch/rranallo-benavidez/retrodetector-work/run013/work
++ [19:50:40] cd /scratch/rranallo-benavidez/retrodetector-work/run013/work
++ [19:50:40] set -euo pipefail
++ [19:50:40] S=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-specs/013
++ [19:50:40] B=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/benchmarks
++ [19:50:40] BEFORE='env -u RETRODETECTOR_REVISION PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before/src python -m retrodetector'
++ [19:50:40] AFTER='env -u RETRODETECTOR_REVISION PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src python -m retrodetector'
++ [19:50:40] REVISION_BEFORE=c260bc5bf72b7ce9630b32dddfce1e7551d23cd8
+++ [19:50:40] git -C /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector rev-parse HEAD
++ [19:50:40] REVISION_AFTER=1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e
++ [19:50:40] mkdir -p control evidence genome compare short long
++ [19:50:40] mkdir -p logs
++ [19:50:40] STEPS='A B C D E F G H left_S'
++ [19:50:40] JOB=41720591
++ [19:50:40] echo 'threads 2'
++ [19:50:40] echo 'STEPS=[A B C D E F G H left_S]'
++ [19:50:40] which python samtools git
++ [19:50:40] alias
++ [19:50:40] /usr/bin/which --tty-only --read-alias --read-functions --show-tilde --show-dot python samtools git
++ [19:50:40] eval declare -f
+++ [19:50:40] declare -f
++ [19:50:40] python --version
++ [19:50:40] samtools --version
++ [19:50:40] head -2
++ [19:50:40] for step in $STEPS
++ [19:50:40] set +x
++ [19:50:40] step_A
+++ [19:50:40] git -C /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before rev-parse HEAD
++ [19:50:40] must_be 'the checkout before' c260bc5bf72b7ce9630b32dddfce1e7551d23cd8 c260bc5bf72b7ce9630b32dddfce1e7551d23cd8
++ [19:50:40] '[' c260bc5bf72b7ce9630b32dddfce1e7551d23cd8 '!=' c260bc5bf72b7ce9630b32dddfce1e7551d23cd8 ']'
++ [19:50:40] echo 'after: 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e'
++ [19:50:40] for checkout in $CB $C
+++ [19:50:40] git -C /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before status --porcelain --untracked-files=no
++ [19:50:41] '[' -n '' ']'
++ [19:50:41] for checkout in $CB $C
+++ [19:50:41] git -C /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector status --porcelain --untracked-files=no
++ [19:50:41] '[' -n '' ']'
+++ [19:50:41] /usr/bin/time -v -o logs/A.before.41720591.time env -u RETRODETECTOR_REVISION PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before/src python -c 'import os, retrodetector.genome_evidence as g; print(os.path.realpath(g.__file__), hasattr(g, '\''LEAST_REACH'\''))'
+++ [19:50:42] cd /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before
+++ [19:50:42] pwd -P
++ [19:50:42] must_be 'the code before' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before/src/retrodetector/genome_evidence.py False' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before/src/retrodetector/genome_evidence.py False'
++ [19:50:42] '[' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before/src/retrodetector/genome_evidence.py False' '!=' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before/src/retrodetector/genome_evidence.py False' ']'
+++ [19:50:42] /usr/bin/time -v -o logs/A.after.41720591.time env -u RETRODETECTOR_REVISION PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src python -c 'import os, retrodetector.genome_evidence as g; print(os.path.realpath(g.__file__), hasattr(g, '\''LEAST_REACH'\''))'
+++ [19:50:42] cd /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector
+++ [19:50:42] pwd -P
++ [19:50:42] must_be 'the code after' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src/retrodetector/genome_evidence.py True' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src/retrodetector/genome_evidence.py True'
++ [19:50:42] '[' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src/retrodetector/genome_evidence.py True' '!=' '/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src/retrodetector/genome_evidence.py True' ']'
++ [19:50:42] tee logs/A.41720591.txt
+++ [19:50:42] git -C /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before rev-parse HEAD
++ [19:50:42] echo 'before: c260bc5bf72b7ce9630b32dddfce1e7551d23cd8'
++ [19:50:42] echo 'after: 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e'
++ [19:50:42] echo 'step A passed'
++ [19:50:42] set +x
++ [19:50:42] for step in $STEPS
++ [19:50:42] set +x
++ [19:50:42] step_B
++ [19:50:42] code=0
++ [19:50:42] /usr/bin/time -v -o logs/B.genome_evidence.time env -u RETRODETECTOR_REVISION PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before/src python -m retrodetector genome-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv --evidence /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv --sam /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/supporting.sam --outdir control --prefix iso1 --probe 10
++ [19:50:50] said 0 logs/B.genome_evidence.txt
++ [19:50:50] local code=0 file=logs/B.genome_evidence.txt
++ [19:50:50] cat logs/B.genome_evidence.txt
+Looked up 100269 evidence rows of 51509 molecules in 75553 genome alignment records. 7251 pairs of a molecule and a junction hold the intron at the parent gene and do not count. Junctions with at least 10 supporting molecules: 370, of 495 before. 363 of them meet it with the molecules that are shown to lack the intron there.
+Warning: 10 of 51509 molecules have no genome alignment record that could be used. Their rows are not_aligned and count as support.
++ [19:50:50] '[' 0 -ne 0 ']'
++ [19:50:50] :
++ [19:50:50] cmp control/iso1/iso1.genome_evidence.tsv /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv
++ [19:50:50] echo 'the same: control/iso1/iso1.genome_evidence.tsv and the rows of run 010 on scratch'
++ [19:50:50] tee -a logs/B.cmp.txt
++ [19:50:50] cmp control/iso1/iso1.genome_support.tsv /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-reports/010/genome/iso1/iso1.genome_support.tsv
++ [19:50:50] echo 'the same: control/iso1/iso1.genome_support.tsv and the table of run report 010'
++ [19:50:50] tee -a logs/B.cmp.txt
++ [19:50:50] cmp control/iso1/iso1.genome_intron_support.tsv /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-reports/010/genome/iso1/iso1.genome_intron_support.tsv
++ [19:50:50] echo 'the same: control/iso1/iso1.genome_intron_support.tsv and the table of run report 010'
++ [19:50:50] tee -a logs/B.cmp.txt
+++ [19:50:50] revision_of control/iso1/iso1.genome_evidence.summary.json code_revision
+++ [19:50:50] python -c 'import json, sys; print(json.load(open(sys.argv[1])).get(sys.argv[2]) or "none")' control/iso1/iso1.genome_evidence.summary.json code_revision
++ [19:50:51] must_be 'the summary of the control' c260bc5bf72b7ce9630b32dddfce1e7551d23cd8 c260bc5bf72b7ce9630b32dddfce1e7551d23cd8
++ [19:50:51] '[' c260bc5bf72b7ce9630b32dddfce1e7551d23cd8 '!=' c260bc5bf72b7ce9630b32dddfce1e7551d23cd8 ']'
++ [19:50:51] tee -a logs/B.cmp.txt
++ [19:50:51] echo 'the summary of the control names c260bc5bf72b7ce9630b32dddfce1e7551d23cd8'
++ [19:50:51] set +x
++ [19:50:51] for step in $STEPS
++ [19:50:51] set +x
++ [19:50:51] step_C
++ [19:50:51] code=0
++ [19:50:51] /usr/bin/time -v -o logs/C.samtools_view.time samtools view -h /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam
++ [19:50:51] /usr/bin/time -v -o logs/C.junction_evidence.time env -u RETRODETECTOR_REVISION PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src python -m retrodetector junction-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv --outdir evidence --prefix iso1 --sample iso1
++ [19:59:36] said 0 logs/C.junction_evidence.txt
++ [19:59:36] local code=0 file=logs/C.junction_evidence.txt
++ [19:59:36] cat logs/C.junction_evidence.txt
+Read 87315431 alignment records. 99435 records from 51509 molecules cross a junction. Junctions with at least 10 supporting molecules: 495, in 179 genes.
++ [19:59:36] '[' 0 -ne 0 ']'
++ [19:59:36] :
++ [19:59:36] cmp evidence/iso1/iso1.junction_evidence.tsv /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv
++ [19:59:36] echo 'the same: evidence/iso1/iso1.junction_evidence.tsv and the table of run 010'
++ [19:59:36] tee -a logs/C.cmp.txt
++ [19:59:36] cmp evidence/iso1/iso1.junction_support.tsv /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_support.tsv
++ [19:59:36] echo 'the same: evidence/iso1/iso1.junction_support.tsv and the table of run 010'
++ [19:59:36] tee -a logs/C.cmp.txt
+++ [19:59:36] revision_of evidence/iso1/iso1.junction_evidence.summary.json code_revision
+++ [19:59:36] python -c 'import json, sys; print(json.load(open(sys.argv[1])).get(sys.argv[2]) or "none")' evidence/iso1/iso1.junction_evidence.summary.json code_revision
++ [19:59:36] must_be 'the summary of the evidence' 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e
++ [19:59:36] '[' 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e '!=' 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e ']'
++ [19:59:36] echo 'the summary of the evidence names 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e'
++ [19:59:36] tee -a logs/C.cmp.txt
++ [19:59:36] wc -l evidence/iso1/iso1.junction_evidence.tsv evidence/iso1/iso1.junction_support.tsv
++ [19:59:36] tee logs/C.lines.txt
++ [19:59:36] set +x
++ [19:59:36] for step in $STEPS
++ [19:59:36] set +x
++ [19:59:36] step_D
++ [19:59:36] E=evidence/iso1/iso1.junction_evidence.tsv
++ [19:59:36] :
++ [19:59:36] sort -u
++ [19:59:36] cut -f3 evidence/iso1/iso1.junction_evidence.tsv
++ [19:59:36] tail -n +2
++ [19:59:36] cmp genome/read_names.txt /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/read_names.txt
++ [19:59:36] echo 'the same: genome/read_names.txt and the names of run 010'
++ [19:59:36] tee -a logs/D.cmp.txt
++ [19:59:36] /usr/bin/time -v -o logs/D.samtools_view.time samtools view -h -N genome/read_names.txt -o genome/supporting.sam /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/genome.bam
+++ [20:00:21] grep -v '^@' genome/supporting.sam
++ [20:00:21] cmp /dev/fd/63 /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/supporting.sam
++ [20:00:21] echo 'the same: the records of genome/supporting.sam and those of run 010'
++ [20:00:21] tee -a logs/D.cmp.txt
++ [20:00:21] grep -c '^@SQ' genome/supporting.sam
++ [20:00:21] tee logs/D.sequences_in_the_header.txt
++ [20:00:21] wc -l
++ [20:00:21] tee logs/D.names_header_records.txt
++ [20:00:21] tr '\n' '\t'
++ [20:00:21] grep -c '^@' genome/supporting.sam
++ [20:00:21] grep -vc '^@' genome/supporting.sam
++ [20:00:21] set +x
++ [20:00:21] for step in $STEPS
++ [20:00:21] set +x
++ [20:00:21] step_E
++ [20:00:21] E=evidence/iso1/iso1.junction_evidence.tsv
++ [20:00:21] code=0
++ [20:00:21] /usr/bin/time -v -o logs/E.genome_evidence.time env -u RETRODETECTOR_REVISION PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/src python -m retrodetector genome-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv --evidence evidence/iso1/iso1.junction_evidence.tsv --sam genome/supporting.sam --outdir genome --prefix iso1 --probe 10 --sample iso1
++ [20:00:30] said 0 logs/E.genome_evidence.txt
++ [20:00:30] local code=0 file=logs/E.genome_evidence.txt
++ [20:00:30] cat logs/E.genome_evidence.txt
+Looked up 100269 evidence rows of 51509 molecules in 75553 genome alignment records. 7229 pairs of a molecule and a junction hold the intron at the parent gene and do not count. Junctions with at least 10 supporting molecules: 370, of 495 before. 363 of them meet it with the molecules that are shown to lack the intron there.
+Warning: 10 of 51509 molecules have no genome alignment record that could be used. Their rows are not_aligned and count as support.
++ [20:00:30] '[' 0 -ne 0 ']'
++ [20:00:30] SUMMARY=genome/iso1/iso1.genome_evidence.summary.json
+++ [20:00:30] revision_of genome/iso1/iso1.genome_evidence.summary.json code_revision
+++ [20:00:30] python -c 'import json, sys; print(json.load(open(sys.argv[1])).get(sys.argv[2]) or "none")' genome/iso1/iso1.genome_evidence.summary.json code_revision
++ [20:00:30] must_be 'the summary of the genome stage' 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e
++ [20:00:30] '[' 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e '!=' 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e ']'
+++ [20:00:30] revision_of genome/iso1/iso1.genome_evidence.summary.json evidence_code_revision
+++ [20:00:30] python -c 'import json, sys; print(json.load(open(sys.argv[1])).get(sys.argv[2]) or "none")' genome/iso1/iso1.genome_evidence.summary.json evidence_code_revision
++ [20:00:30] must_be 'the evidence that the genome stage read' 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e
++ [20:00:30] '[' 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e '!=' 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e ']'
++ [20:00:30] tee logs/E.check.txt
++ [20:00:30] /usr/bin/time -v -o logs/E.check.time python -
++ [20:00:30] set +x
++ [20:00:30] for step in $STEPS
++ [20:00:30] set +x
++ [20:00:30] step_F
++ [20:00:30] code=0
++ [20:00:30] /usr/bin/time -v -o logs/F.before_and_after.time python /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-specs/013/before_and_after.py --before-rows control/iso1/iso1.genome_evidence.tsv --after-rows genome/iso1/iso1.genome_evidence.tsv --before-introns control/iso1/iso1.genome_intron_support.tsv --after-introns genome/iso1/iso1.genome_intron_support.tsv --out compare/rule
++ [20:00:32] said 0 logs/F.before_and_after.txt
++ [20:00:32] local code=0 file=logs/F.before_and_after.txt
++ [20:00:32] cat logs/F.before_and_after.txt
+100269 rows, 37 with another category. Introns called: 184 before and 184 after, 0 gained and 0 lost.
++ [20:00:32] '[' 0 -ne 0 ']'
++ [20:00:32] python /scratch/rranallo-benavidez/retrodetector-work/run013/hpc/scripts/surprise.py compare/rule
++ [20:00:32] cat logs/F.surprise.err
++ [20:00:32] cat logs/F.surprise.txt
+++ [20:00:32] tail -n 1 logs/F.surprise.txt
++ [20:00:32] '[' 'surprise: no' '!=' 'surprise: no' ']'
++ [20:00:32] head -n 21 compare/rule.changed_rows.tsv
++ [20:00:32] python -
++ [20:00:32] printf 'read_name\tflag\tcontig\tposition\tcigar\n'
++ [20:00:32] awk -F '\t' 'NR == FNR {if ($1 != "") want[$1] = 1; next} !/^@/ && ($1 in want) {print $1 "\t" $2 "\t" $3 "\t" $4 "\t" $6}' logs/F.names_of_the_first_five.txt genome/supporting.sam
++ [20:00:32] cat logs/F.genome_records_of_the_first_five.tsv
++ [20:00:32] set +x
++ [20:00:32] for step in $STEPS
++ [20:00:32] set +x
++ [20:00:32] step_G
++ [20:00:32] E=evidence/iso1/iso1.junction_evidence.tsv
++ [20:00:32] same=yes
++ [20:00:32] tee logs/G.cmp.txt
++ [20:00:32] same=yes
++ [20:00:32] for name in genome_evidence genome_support genome_intron_support
++ [20:00:32] cmp -s genome/iso1/iso1.genome_evidence.tsv control/iso1/iso1.genome_evidence.tsv
++ [20:00:32] same=no
++ [20:00:32] for name in genome_evidence genome_support genome_intron_support
++ [20:00:32] cmp -s genome/iso1/iso1.genome_support.tsv control/iso1/iso1.genome_support.tsv
++ [20:00:32] same=no
++ [20:00:32] for name in genome_evidence genome_support genome_intron_support
++ [20:00:32] cmp -s genome/iso1/iso1.genome_intron_support.tsv control/iso1/iso1.genome_intron_support.tsv
++ [20:00:32] same=no
++ [20:00:32] echo 'the three tables of step E equal those of step B: no'
++ [20:00:32] echo no
++ [20:00:32] '[' no = yes ']'
++ [20:00:32] L=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-reports/001/result-files/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads
++ [20:00:32] code=0
++ [20:00:32] /usr/bin/time -v -o logs/G.between_genes.time python /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/benchmarks/between_genes.py compare --evidence evidence/iso1/iso1.junction_evidence.tsv --rows genome/iso1/iso1.genome_evidence.tsv --introns genome/iso1/iso1.genome_intron_support.tsv --distances /scratch/rranallo-benavidez/retrodetector-work/run010/work/compare/distances.tsv --legacy all=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-reports/001/result-files/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.numspannedjunctions.tsv --legacy no_alternate=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-reports/001/result-files/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.no_alternate.numspannedjunctions.tsv --legacy no_non_overlapping=/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-reports/001/result-files/Summary/ncbi_dmel/ISO1/short/ncbi_dmel.ISO1.junctover10.insertthresh10.totalsupport10.1000.shortreads.no_non_overlapping.numspannedjunctions.tsv --out compare/between_genes
++ [20:00:35] said 0 logs/G.between_genes.txt
++ [20:00:35] local code=0 file=logs/G.between_genes.txt
++ [20:00:35] cat logs/G.between_genes.txt
+184 introns called in 134 genes. 31 of the introns have a supporting molecule with a row at another gene.
++ [20:00:35] '[' 0 -ne 0 ']'
++ [20:00:35] set +x
++ [20:00:35] for step in $STEPS
++ [20:00:35] set +x
++ [20:00:35] step_H
++ [20:00:35] E=evidence/iso1/iso1.junction_evidence.tsv
+++ [20:00:35] cat logs/G.same.txt
++ [20:00:35] '[' no = yes ']'
++ [20:00:35] code=0
++ [20:00:35] /usr/bin/time -v -o logs/H.samtools_view.time samtools view /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam
++ [20:00:35] /usr/bin/time -v -o logs/H.records.time python /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py records --evidence evidence/iso1/iso1.junction_evidence.tsv --out short/records.tsv
++ [20:03:47] said 0 logs/H.records.txt
++ [20:03:47] local code=0 file=logs/H.records.txt
++ [20:03:47] cat logs/H.records.txt
+100269 rows of evidence/iso1/iso1.junction_evidence.tsv
++ [20:03:47] '[' 0 -ne 0 ']'
++ [20:03:47] wc -l
++ [20:03:47] tee logs/H.lines.txt
++ [20:03:47] code=0
++ [20:03:47] /usr/bin/time -v -o logs/H.compare.time python /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py compare --records short/records.tsv --rows genome/iso1/iso1.genome_evidence.tsv --introns genome/iso1/iso1.genome_intron_support.tsv --junction-support genome/iso1/iso1.genome_support.tsv --out short/aligned
++ [20:03:49] said 0 logs/H.compare.txt
++ [20:03:49] local code=0 file=logs/H.compare.txt
++ [20:03:49] cat logs/H.compare.txt
+as_now: 0 of 100269 rows rejected, 0 of 54447 molecules at an intron lost, 184 of 184 introns still called
+aligned_1: 2072 of 100269 rows rejected, 1517 of 54447 molecules at an intron lost, 183 of 184 introns still called
+aligned_5: 4225 of 100269 rows rejected, 3083 of 54447 molecules at an intron lost, 177 of 184 introns still called
+aligned_10: 11448 of 100269 rows rejected, 7165 of 54447 molecules at an intron lost, 168 of 184 introns still called
+not_crossed: 3705 of 100269 rows rejected, 2523 of 54447 molecules at an intron lost, 182 of 184 introns still called
+boundary_aligned: 5674 of 100269 rows rejected, 3465 of 54447 molecules at an intron lost, 178 of 184 introns still called
+junction_held: 7276 of 100269 rows rejected, 4320 of 54447 molecules at an intron lost, 173 of 184 introns still called
+aligned_1_and_not_crossed: 3987 of 100269 rows rejected, 2695 of 54447 molecules at an intron lost, 182 of 184 introns still called
+aligned_5_and_not_crossed: 6060 of 100269 rows rejected, 4327 of 54447 molecules at an intron lost, 176 of 184 introns still called
+aligned_5_and_boundary_aligned: 7020 of 100269 rows rejected, 4591 of 54447 molecules at an intron lost, 173 of 184 introns still called
+aligned_5_and_junction_held: 8622 of 100269 rows rejected, 5446 of 54447 molecules at an intron lost, 168 of 184 introns still called
++ [20:03:50] '[' 0 -ne 0 ']'
++ [20:03:50] set +x
++ [20:03:50] for step in $STEPS
++ [20:03:50] set +x
++ [20:03:50] step_left_S
++ [20:03:50] set +x
++ [20:03:50] set +x
++ [20:03:50] cd /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector
++ [20:03:50] git status --porcelain
++ [20:03:51] cd /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector-before
++ [20:03:51] git status --porcelain
++ [20:03:51] set +x

@@ -1,0 +1,98 @@
+STEPS=[A B C D E F G H left_S]
+/scratch/rranallo-benavidez/retrodetector-work/run013/env/bin/python
+/scratch/rranallo-benavidez/retrodetector-work/run013/tools/bin/samtools
+/usr/bin/git
+Python 3.12.16
+samtools 1.16.1
+Using htslib 1.21
+===== step A starts 2026-12-11T19:50:40-07:00 =====
+after: 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e
+before: c260bc5bf72b7ce9630b32dddfce1e7551d23cd8
+after: 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e
+step A passed
+step A: 2 seconds
+===== step B starts 2026-12-11T19:50:42-07:00 =====
+the same: control/iso1/iso1.genome_evidence.tsv and the rows of run 010 on scratch
+the same: control/iso1/iso1.genome_support.tsv and the table of run report 010
+the same: control/iso1/iso1.genome_intron_support.tsv and the table of run report 010
+the summary of the control names c260bc5bf72b7ce9630b32dddfce1e7551d23cd8
+step B: 9 seconds
+===== step C starts 2026-12-11T19:50:51-07:00 =====
+the same: evidence/iso1/iso1.junction_evidence.tsv and the table of run 010
+the same: evidence/iso1/iso1.junction_support.tsv and the table of run 010
+the summary of the evidence names 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e
+  100270 evidence/iso1/iso1.junction_evidence.tsv
+    2403 evidence/iso1/iso1.junction_support.tsv
+  102673 total
+step C: 525 seconds
+===== step D starts 2026-12-11T19:59:36-07:00 =====
+the same: genome/read_names.txt and the names of run 010
+the same: the records of genome/supporting.sam and those of run 010
+1870
+51509	1874	107090	step D: 45 seconds
+===== step E starts 2026-12-11T20:00:21-07:00 =====
+the three checks passed, with one sample and the commit after at both stages
+step E: 9 seconds
+===== step F starts 2026-12-11T20:00:30-07:00 =====
+surprise: no
+read_name	flag	contig	position	cigar
+SRR10728584.988694	99	NC_004354.4	14282134	84M1D66M
+SRR10728584.988694	147	NC_004354.4	14282232	5S145M
+SRR10728584.1072499	83	NC_004354.4	16019257	150M
+SRR10728584.1072499	163	NC_004354.4	16019246	150M
+SRR10728584.5181663	83	NC_004354.4	14282105	113M1D37M
+SRR10728584.5181663	163	NC_004354.4	14281903	150M
+SRR10728584.6170199	83	NC_004354.4	14282149	69M1D81M
+SRR10728584.6170199	163	NC_004354.4	14282107	111M1D39M
+step F: 2 seconds
+===== step G starts 2026-12-11T20:00:32-07:00 =====
++ [20:00:32] for name in genome_evidence genome_support genome_intron_support
++ [20:00:32] cmp genome/iso1/iso1.genome_evidence.tsv control/iso1/iso1.genome_evidence.tsv
+genome/iso1/iso1.genome_evidence.tsv control/iso1/iso1.genome_evidence.tsv differ: char 510019, line 2695
++ [20:00:32] same=no
++ [20:00:32] for name in genome_evidence genome_support genome_intron_support
++ [20:00:32] cmp genome/iso1/iso1.genome_support.tsv control/iso1/iso1.genome_support.tsv
+genome/iso1/iso1.genome_support.tsv control/iso1/iso1.genome_support.tsv differ: char 86105, line 1221
++ [20:00:32] same=no
++ [20:00:32] for name in genome_evidence genome_support genome_intron_support
++ [20:00:32] cmp genome/iso1/iso1.genome_intron_support.tsv control/iso1/iso1.genome_intron_support.tsv
+genome/iso1/iso1.genome_intron_support.tsv control/iso1/iso1.genome_intron_support.tsv differ: char 52154, line 433
++ [20:00:32] same=no
+the three tables of step E equal those of step B: no
+step G: 3 seconds
+===== step H starts 2026-12-11T20:00:35-07:00 =====
+100270
+step H: 195 seconds
+===== step left_S starts 2026-12-11T20:03:50-07:00 =====
+path	bytes	lines	sha256
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/compare/between_genes.gene_pairs.tsv	2336	39	2a8612bc004fabf3e33e0b04796575f1ec5640fbab1f0a3660a1e4e1c57b8f27
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/compare/between_genes.introns.tsv	93537	1019	75bd359e222313a232b2519fd267282b6077d9b8ed7828c499b78b0ceba547b3
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/compare/between_genes.legacy.tsv	183	4	b4d998d57b64e407e0b3b31e715369fc6bc1fdea65f0daa3baa8c27aced98f88
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/compare/between_genes.summary.json	1409	30	ba0547d5ae1a3b3e818f46003c7bfe2f3bde428aa240bf713eb55750e1aaad73
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/compare/rule.categories.tsv	233	7	511191988ef905d7c758e4c2f5bea46987ec8f17c1c0ea5b2de9689a60a9d9e6
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/compare/rule.changed_rows.tsv	8217	38	1ed7aff847b03e8e36977114bea147a3d5655163db6e529dabd250456993ec9e
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/compare/rule.columns.tsv	396	27	73d0e794a9f761942d3d49dcc313d8b1b6d4e49d860d64e7bb2161cffd2ff43b
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/compare/rule.introns.tsv	446	3	74e15467a2e426dffa870fc910854fbd6ded94b7599382b8f9ed3defa717cea5
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/compare/rule.summary.json	784	34	f16c2f7bf4a448d52c3e2a092abb5ea661a64a1dde95aee01dd0117c2df16dc0
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/control/iso1/iso1.genome_evidence.summary.json	3121	79	1e3043ece16b29a867b1f094ac2d3df94086f51421de894c864e42d17d198e1c
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/control/iso1/iso1.genome_evidence.tsv	19569032	100270	4418876260605c17432bca850d2f798b01eb5f408728b05338883e0ebabba843
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/control/iso1/iso1.genome_intron_support.tsv	122936	1019	7ee04947c35eb86a1bd87361bb07dc56a4fc79cfcd11cc1bbe5f467a881ba897
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/control/iso1/iso1.genome_support.tsv	165819	2403	0620ea8a8e99e7757d41075a95694fa40f7c7432876ec7b00e7435784be49dd4
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/evidence/iso1/iso1.junction_evidence.summary.json	1553	38	6cb6f1786e86bf51e5e51c08293dddb7849acb82717bb377a707cdf4a529dc82
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/evidence/iso1/iso1.junction_evidence.tsv	15726350	100270	7d601f234a50624413426b57feb3e6a25d16df4cdaabe8d62ab67991e07bafb4
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/evidence/iso1/iso1.junction_support.tsv	129883	2403	08d502f17869a859ef442b6bd13ecbf10c8470c8860d1a470a50a02b60573bf6
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.summary.json	3135	79	56035844945e1c4b79ee78fb3615bc67141abc2f4f6a7e2937f2fc3cdc7ad4f5
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv	19568625	100270	0088b6160729092597c6b7b758f684a3b5d96bc320f2bc929db8e78ef4dc9f0b
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_intron_support.tsv	122938	1019	c498a668ce620830b8fa72a77df44868e859532216cedea16ac2d40ba8b0b99c
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_support.tsv	165821	2403	bca9d899cc64992b28c38f961bbe41bcbd53b1800d362c9a362919285c138f43
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/read_names.txt	1067806	51509	2c2f51aa0c8cb2f358a99408f9007ec4dda69b910250dffdcb8243001d6d22db
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/supporting.sam	48779596	108964	851e1e7786a9281bab65a719c61440d95b835aeb660ec8a544ea6d448f1e6316
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/short/aligned.conditions.tsv	1264	12	52dd850bf62b9374788f7333d89c52000fbdaf67a6b5422c918b884c7274a38c
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/short/aligned.introns.tsv	109658	1019	a9c760affaa1fe8370add1fa851b8f095202e5faf4774b6ec94aa8fe059c499d
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/short/aligned.junctions.tsv	223889	2403	1069b01861e3a45c1f38dfdd471871d56510cce291fa89c128da83583ab99dad
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/short/aligned.kinds.tsv	2478	90	846bb3af36fcb679c0a5f4b202320f89423f28cb1c7539e4ba984cc50a96d88c
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/short/aligned.summary.json	6536	228	10ad479e830823f8d2096decc90efab7791f7df1b5100ecbce06fbae92e07492
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/short/records.tsv	8326998	100270	c9482b37ac68079e5f4d8d4f7d47ed9580b1c95a1ed177a24698f42668125763
+step left_S: 0 seconds
+2026-12-11T20:03:51-07:00
+MAIN_DONE steps: A B C D E F G H left_S

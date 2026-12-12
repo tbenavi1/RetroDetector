@@ -1,0 +1,30 @@
+{
+  "rows": 673272,
+  "rows_whose_category_changed": 0,
+  "rows_by_change": {},
+  "columns_only_before": [],
+  "columns_only_after": [],
+  "columns_that_differ": {},
+  "introns": 1413,
+  "introns_with_another_count_or_call": 0,
+  "call": {
+    "introns_called_before": 351,
+    "introns_called_after": 351,
+    "introns_gained": 0,
+    "introns_lost": 0,
+    "genes_called_before": 219,
+    "genes_called_after": 219,
+    "genes_gained": [],
+    "genes_lost": []
+  },
+  "resolved_call": {
+    "introns_called_before": 330,
+    "introns_called_after": 330,
+    "introns_gained": 0,
+    "introns_lost": 0,
+    "genes_called_before": 204,
+    "genes_called_after": 204,
+    "genes_gained": [],
+    "genes_lost": []
+  }
+}

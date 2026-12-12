@@ -1,0 +1,5 @@
+-rw-r--r-- 1 rranallo-benavidez domain users   13391317 Dec  7 10:32 /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users       1188 Dec 10 16:15 /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.summary.json
+-rw-r--r-- 1 rranallo-benavidez domain users  110496888 Dec 10 16:15 /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users 3147288483 Dec 10 16:17 /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam
+-rw-r--r-- 1 rranallo-benavidez domain users  142109840 Dec 11 11:15 /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv

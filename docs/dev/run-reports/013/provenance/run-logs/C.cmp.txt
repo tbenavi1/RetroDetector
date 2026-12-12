@@ -1,0 +1,3 @@
+the same: evidence/iso1/iso1.junction_evidence.tsv and the table of run 010
+the same: evidence/iso1/iso1.junction_support.tsv and the table of run 010
+the summary of the evidence names 1e95db4a3cb08d89ebb2eaafeceb335ff03ac53e

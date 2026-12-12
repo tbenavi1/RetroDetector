@@ -1,0 +1,12 @@
+compare/between_genes.gene_pairs.tsv: OK
+compare/between_genes.introns.tsv: OK
+compare/between_genes.legacy.tsv: OK
+compare/between_genes.summary.json: OK
+genome/iso1/iso1.genome_evidence.summary.json: OK
+genome/iso1/iso1.genome_intron_support.tsv: OK
+genome/iso1/iso1.genome_support.tsv: OK
+short/aligned.conditions.tsv: OK
+short/aligned.introns.tsv: OK
+short/aligned.junctions.tsv: OK
+short/aligned.kinds.tsv: OK
+short/aligned.summary.json: OK

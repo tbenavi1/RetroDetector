@@ -1,0 +1,4 @@
+list	genes	with_a_row_here	called_before_the_genome_stage	called_here	called_here_and_not_in_the_list
+all	99	98	97	97	37
+no_alternate	56	55	55	55	79
+no_non_overlapping	97	97	97	97	37

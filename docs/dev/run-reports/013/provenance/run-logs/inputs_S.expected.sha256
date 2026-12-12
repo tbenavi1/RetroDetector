@@ -1,0 +1,11 @@
+cc8efddcb548394855e527e2da79f14e94cc76d2b48df7178ee5b8ffbd4e90d1  /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv
+977144d303c5b86daa47c6ab138b50288242d2fbdaa682adfa74aca7b4b43907  /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam
+a6fedf046a76b4969667d9e233497585dccd5cbdedbc98f73cdb0557c0fb9e34  /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/genome.bam
+7d601f234a50624413426b57feb3e6a25d16df4cdaabe8d62ab67991e07bafb4  /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv
+08d502f17869a859ef442b6bd13ecbf10c8470c8860d1a470a50a02b60573bf6  /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_support.tsv
+c8cbfeefd0d77040014bc8e0411b03bba367a99164394975b0afd0ab2be5518f  /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/supporting.sam
+4418876260605c17432bca850d2f798b01eb5f408728b05338883e0ebabba843  /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv
+2916fa5cb1eed13e5113ed90b773bc941ae65db3b62497def96e45d49342f781  /scratch/rranallo-benavidez/retrodetector-work/run010/work/compare/distances.tsv
+2c2f51aa0c8cb2f358a99408f9007ec4dda69b910250dffdcb8243001d6d22db  /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/read_names.txt
+fcef652e2be0a999e911255802c5fb75f7d9c25e0573572186ca7bdeee039927  /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.summary.json
+fcef652e2be0a999e911255802c5fb75f7d9c25e0573572186ca7bdeee039927  /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-reports/010/evidence/iso1/iso1.junction_evidence.summary.json

@@ -1,0 +1,10 @@
+-rw-r--r-- 1 rranallo-benavidez domain users   11729494 Dec  9 17:30 /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users 8239041040 Dec 11 12:03 /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/genome.bam
+-rw-r--r-- 1 rranallo-benavidez domain users 6444706932 Dec 11 11:52 /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam
+-rw-r--r-- 1 rranallo-benavidez domain users    3164669 Dec 11 13:33 /scratch/rranallo-benavidez/retrodetector-work/run010/work/compare/distances.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users       1186 Dec 11 13:29 /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.summary.json
+-rw-r--r-- 1 rranallo-benavidez domain users   15726350 Dec 11 13:29 /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users     129883 Dec 11 13:29 /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_support.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users   19569032 Dec 11 13:30 /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users    1067806 Dec 11 13:29 /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/read_names.txt
+-rw-r--r-- 1 rranallo-benavidez domain users   48722748 Dec 11 13:30 /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/supporting.sam

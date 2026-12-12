@@ -1,0 +1,3 @@
++ [19:52:24] cmp long/before/before.genome_evidence.tsv /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv
++ [19:52:24] echo 'the rows before the change equal those of run 009'
+the rows before the change equal those of run 009

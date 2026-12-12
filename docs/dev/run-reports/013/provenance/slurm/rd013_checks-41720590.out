@@ -1,0 +1,73 @@
+STEPS=[checks_L checks_S]
+/scratch/rranallo-benavidez/retrodetector-work/run013/env/bin/python
+/scratch/rranallo-benavidez/retrodetector-work/run013/tools/bin/samtools
+/usr/bin/git
+Python 3.12.16
+samtools 1.16.1
+Using htslib 1.21
+===== step checks_L starts 2026-12-11T19:49:45-07:00 =====
+report 006: 128 files listed, 128 hold
+report 009: 121 files listed, 121 hold
+3f36a76f3e7f015497bc0a12198e1e9566d7aaeed0dec8a480c63b707acd5eaa  /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv
+d60c3f20da9d762a556f764c2354ec6e4f8c75a4b045e73a2f4a41e2b642fe92  /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam
+4cd03d5ebe08e2aa2dac8d51bc597617fb5c84e74a54aef55d2e3ab42f79982a  /scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv
+1411a6b6f5599948fa864ed52dc792cad58ce14cc1149275836a0f43e3a4abb0  /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv
+8def6e4d7cd0890cb14fcaf88a5531426450e5659b391c64a41d26d5f8898bec  /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.summary.json
+8def6e4d7cd0890cb14fcaf88a5531426450e5659b391c64a41d26d5f8898bec  /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-reports/006/evidence/ont_run001.junction_evidence.summary.json
+/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam: OK
+/scratch/rranallo-benavidez/retrodetector-work/run003/work/legacy.junctions.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.summary.json: OK
+/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-reports/006/evidence/ont_run001.junction_evidence.summary.json: OK
+/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv	673273	673273
+/scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam	83467	83467
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv	673273	673273
+ok
+step checks_L: 10 seconds
+===== step checks_S starts 2026-12-11T19:49:55-07:00 =====
+report 010: 113 files listed, 113 hold
+report 012: 80 files listed, 80 hold
+cc8efddcb548394855e527e2da79f14e94cc76d2b48df7178ee5b8ffbd4e90d1  /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv
+977144d303c5b86daa47c6ab138b50288242d2fbdaa682adfa74aca7b4b43907  /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam
+a6fedf046a76b4969667d9e233497585dccd5cbdedbc98f73cdb0557c0fb9e34  /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/genome.bam
+7d601f234a50624413426b57feb3e6a25d16df4cdaabe8d62ab67991e07bafb4  /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv
+08d502f17869a859ef442b6bd13ecbf10c8470c8860d1a470a50a02b60573bf6  /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_support.tsv
+c8cbfeefd0d77040014bc8e0411b03bba367a99164394975b0afd0ab2be5518f  /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/supporting.sam
+4418876260605c17432bca850d2f798b01eb5f408728b05338883e0ebabba843  /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv
+2916fa5cb1eed13e5113ed90b773bc941ae65db3b62497def96e45d49342f781  /scratch/rranallo-benavidez/retrodetector-work/run010/work/compare/distances.tsv
+2c2f51aa0c8cb2f358a99408f9007ec4dda69b910250dffdcb8243001d6d22db  /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/read_names.txt
+fcef652e2be0a999e911255802c5fb75f7d9c25e0573572186ca7bdeee039927  /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.summary.json
+fcef652e2be0a999e911255802c5fb75f7d9c25e0573572186ca7bdeee039927  /scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-reports/010/evidence/iso1/iso1.junction_evidence.summary.json
+the seven digests of the specification are those of left-on-cluster.tsv of run report 010
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/genome.bam: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_support.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/supporting.sam: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/compare/distances.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/read_names.txt: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.summary.json: OK
+/scratch/rranallo-benavidez/retrodetector-work/run013/RetroDetector/docs/dev/run-reports/010/evidence/iso1/iso1.junction_evidence.summary.json: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv	100270	100270
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_support.tsv	2403	2403
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/supporting.sam	107090	107090
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv	100270	100270
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/compare/distances.tsv	99436	99436
+compare/between_genes.gene_pairs.tsv: OK
+compare/between_genes.introns.tsv: OK
+compare/between_genes.legacy.tsv: OK
+compare/between_genes.summary.json: OK
+genome/iso1/iso1.genome_evidence.summary.json: OK
+genome/iso1/iso1.genome_intron_support.tsv: OK
+genome/iso1/iso1.genome_support.tsv: OK
+short/aligned.conditions.tsv: OK
+short/aligned.introns.tsv: OK
+short/aligned.junctions.tsv: OK
+short/aligned.kinds.tsv: OK
+short/aligned.summary.json: OK
+step checks_S: 34 seconds
+2026-12-11T19:50:32-07:00
+MAIN_DONE steps: checks_L checks_S

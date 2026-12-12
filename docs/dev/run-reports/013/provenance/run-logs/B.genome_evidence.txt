@@ -1,0 +1,2 @@
+Looked up 100269 evidence rows of 51509 molecules in 75553 genome alignment records. 7251 pairs of a molecule and a junction hold the intron at the parent gene and do not count. Junctions with at least 10 supporting molecules: 370, of 495 before. 363 of them meet it with the molecules that are shown to lack the intron there.
+Warning: 10 of 51509 molecules have no genome alignment record that could be used. Their rows are not_aligned and count as support.

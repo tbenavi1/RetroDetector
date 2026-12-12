@@ -1,0 +1,12 @@
++ [20:00:32] for name in genome_evidence genome_support genome_intron_support
++ [20:00:32] cmp genome/iso1/iso1.genome_evidence.tsv control/iso1/iso1.genome_evidence.tsv
+genome/iso1/iso1.genome_evidence.tsv control/iso1/iso1.genome_evidence.tsv differ: char 510019, line 2695
++ [20:00:32] same=no
++ [20:00:32] for name in genome_evidence genome_support genome_intron_support
++ [20:00:32] cmp genome/iso1/iso1.genome_support.tsv control/iso1/iso1.genome_support.tsv
+genome/iso1/iso1.genome_support.tsv control/iso1/iso1.genome_support.tsv differ: char 86105, line 1221
++ [20:00:32] same=no
++ [20:00:32] for name in genome_evidence genome_support genome_intron_support
++ [20:00:32] cmp genome/iso1/iso1.genome_intron_support.tsv control/iso1/iso1.genome_intron_support.tsv
+genome/iso1/iso1.genome_intron_support.tsv control/iso1/iso1.genome_intron_support.tsv differ: char 52154, line 433
++ [20:00:32] same=no

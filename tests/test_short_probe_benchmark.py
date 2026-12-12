@@ -135,6 +135,5 @@ def test_a_missing_commit_is_skipped_and_fails_when_it_is_required(monkeypatch):
         conftest.needs_commit("0" * 40)
     conftest.needs_commit("HEAD")
     # continuous integration fetches the whole history and requires the commit
-    (workflow,) = (REPO / ".github/workflows").glob("*.yml")
-    text = workflow.read_text()
+    text = (REPO / ".github/workflows/ci.yml").read_text()
     assert "fetch-depth: 0" in text and f'{conftest.REQUIRE_BASELINE}: "1"' in text

@@ -258,6 +258,22 @@ def test_what_the_rules_cost_and_what_they_remove():
         assert count(length, "as_now", "spanning_molecules", **shifted()) == 0
         assert count(length, "as_now", "molecules", **shifted()) > 15000
     assert "**None of the 2,208 of the last two lines is called under any rule.**" in section
+    assert "**The genes without a retrocopy have 2,080 of the forms**" in section
+    deleted_itself = [
+        [count(length, rule, **shifted(copy="parent_deletion")) for length in LENGTHS]
+        for rule in ("as_now", "gapless_5")
+    ]
+    assert deleted_itself == [[64, 39, 0], [0, 0, 0]] and 1920 + 64 + 96 == 2080
+    assert "(called 64, 39, and 0 times under `as_now`, and never under `gapless_5`)" in section
+    # with the annotation as simulated, an intron that no event holds has no row
+    for length in LENGTHS:
+        for copy in ("none", "other_intron"):
+            where = {"annotation": "as_simulated", "copy": copy}
+            assert count(length, "as_now", "rows", **where) == 0
+            assert count(length, "as_now", "introns", **where) > 50
+    assert (
+        "The introns that no event holds (the group `none` of these tables) have no row." in readme
+    )
     assert "Each sample has 384 such introns, sixteen for each of its 24 genes" in section
     seed_11 = [row for row in rows_of(76) if (row["seed"], row["condition"]) == ("11", "as_now")]
     assert sum(int(row["introns"]) for row in seed_11 if row["intron"] != "simulated") == 384
@@ -306,6 +322,7 @@ def test_what_the_rules_cost_and_what_they_remove():
             ]
             assert of_deletion == {150: [32, 32], 76: [16, 16]}[length]
     assert "(730 of 730, 630 of 630, and 282 of 282)" in section
+    assert "at a form with fewer bases than the gene's transcript**" in section
     assert "still keeps 215, 175, and 71 of them" in section
     assert "Of the forms of the deletion in a parent it keeps 32 of 32 and 16 of 16." in section
     # what gapless_5 leaves, by the kind of copy and by the shift
@@ -540,7 +557,8 @@ def test_one_sample_comes_out_as_published():
             diverged_copies=module.DIVERGED,
             diverged_indels=module.INDEL_SHARE,
         )
-        found = module.measure(mapped, K, apart=True)
+        copies: list[dict] = []
+        found = module.measure(mapped, K, apart=True, copies=copies)
     published = {
         tuple(row[name] for name in KEYS[3:]): controls.numbers(row)
         for row in rows_of(76)
@@ -549,3 +567,14 @@ def test_one_sample_comes_out_as_published():
     assert set(found) == set(published)
     for key, counts in found.items():
         assert {name: counts[name] for name in module.COUNTS} == published[key], key
+    # and its lines of the table of copies
+    text = (FOLDER / "copies_76.tsv").read_text().splitlines()
+    wanted = [line for line in text if line.startswith("76\t11\twith_shifted_forms\t")]
+    made = [
+        "\t".join(
+            str({"read_length": 76, "seed": 11, **line}.get(name, "with_shifted_forms"))
+            for name in module.COPY_COLUMNS
+        )
+        for line in copies
+    ]
+    assert made == wanted and len(made) > 100

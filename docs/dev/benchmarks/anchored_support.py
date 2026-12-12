@@ -90,6 +90,29 @@ The columns of counts:
     form this is of that intron itself,** which no copy holds, so it is 0 there, while
     ``spanned`` is of the intron that the form was made from. A 0 does not say where
     the pairs came from.
+
+``--copies TABLE`` writes a second table, with one line for every intron that a
+retrocopy holds and every form made from one, in each annotation. It must be another
+file than ``--out``. Its columns beyond the groups:
+
+``event``
+    the label of **one** event that holds the intron, the first of the simulation.
+    Two copies of one parent hold the same introns and are identical here, so the
+    comparison of sequences is that of both. It is no list of the events.
+``spanning_pairs``
+    the pairs that span the junction by the simulator, **of every event that holds
+    it**, as ``spanned`` counts them. For a form, of the intron that it was made from.
+``run_left``, ``left_gap``, ``run_right``, ``right_gap``
+    see ``runs_beside``: what the copy itself has beside the junction, by the edits
+    that the simulator keeps.
+``own_differences``, ``form_differences``, ``fits``
+    see ``differences``: the ten bases around the junction of the gene's own
+    transcript and of the form, each set against the copy without a gap, and which of
+    the two has fewer differing bases. **Each is the fewest over the places that are
+    tried, and the two can be at different places,** so a ``tie`` does not say that
+    the copy has both at one place. It is a local sign and no attribution.
+``molecules_...``
+    the molecules that count at the intron under each rule of ``COPY_RULES``.
 """
 
 from __future__ import annotations
@@ -108,9 +131,10 @@ sys.path.insert(0, str(REPO / "tests"))
 
 import short_read_stage as stage  # noqa: E402
 
+from retrodetector.annotation import read_fasta  # noqa: E402
 from retrodetector.genome_evidence import write_genome_evidence  # noqa: E402
 from retrodetector.junction_evidence import write_junction_evidence  # noqa: E402
-from retrodetector.simulate import diverged_label  # noqa: E402
+from retrodetector.simulate import apply_copy_edits, diverged_label  # noqa: E402
 
 DIVERGED = (0.95, 0.9, 0.85)
 INDEL_SHARE = 0.2
@@ -125,6 +149,16 @@ KEYS = ("read_length", "seed", "annotation", "intron", "copy", "spanned", "condi
 COLUMNS = (*KEYS, *COUNTS)
 PROBE = 10
 SUPPORT = stage.READ_SUPPORT
+# the table of ``--copies``
+WINDOW = 10  # bases beside a junction that are looked at, as the evidence stage does
+FLANK = 5  # the flank of the sequence comparison, as in gapless_5
+REACH = 12  # how far from its place in the copy a form's junction is looked for
+COPY_RULES = ("as_now", "aligned_5_and_boundary_aligned", "aligned_5_and_junction_held")
+COPY_RULES += ("gapless_5",)
+COPY_KEYS = ("read_length", "seed", "annotation", "gene_id", "intron_start", "intron_end")
+COPY_COLUMNS = (*COPY_KEYS, "intron", "copy", "event", "spanning_pairs", "run_left", "left_gap")
+COPY_COLUMNS += ("run_right", "right_gap", "own_differences", "form_differences", "fits")
+COPY_COLUMNS += tuple(f"molecules_{rule}" for rule in COPY_RULES)
 
 
 def script(name: str):
@@ -205,9 +239,164 @@ def groups_of(mapped, apart: bool = False) -> tuple[dict, dict]:
     return group, spanning
 
 
-def measure(mapped, flanks: tuple[int, ...] = (), apart: bool = False) -> dict[tuple, Counter]:
+def runs_beside(event, position: int) -> tuple[int, str, int, str]:
+    """How far the copy of an event goes from a junction on each side before an inserted
+    or a deleted base of its own, and what that is.
+
+    ``position`` is the last transcript base before the junction. The two runs are
+    counted in transcript bases next to the junction, up to ``WINDOW``, and a run of
+    ``WINDOW`` has no such edit within it. The two gaps are ``I`` or ``D`` with the
+    length, or ``.``. Inserted bases between the two bases that meet at the junction
+    end both runs at 0, and so does a deletion that removes a base on each side.
+    Substitutions end nothing.
+    """
+    left, left_gap, right, right_gap = WINDOW, ".", WINDOW, "."
+    for edit in event.copy_edits:
+        first = edit.transcript_position
+        # the copy has the transcript bases up to ``before`` and from ``after`` on, and
+        # they are not in one stretch
+        if edit.operation == "insertion":
+            said, before, after = f"I{edit.length}", first, first + 1
+        elif edit.operation == "deletion":
+            said, before, after = f"D{edit.length}", first - 1, first + edit.length
+        else:
+            continue
+        if after <= position + 1:
+            run = position + 1 - after
+        else:
+            run = 0 if before < position else WINDOW
+        if run < left:
+            left, left_gap = run, said
+        if before >= position:
+            run = before - position
+        else:
+            run = 0 if after > position + 1 else WINDOW
+        if run < right:
+            right, right_gap = run, said
+    return left, left_gap, right, right_gap
+
+
+def differences(window: bytes, copy: bytes, place: int) -> int | None:
+    """The fewest bases in which ``window`` differs from a stretch of the copy of its
+    length, without a gap, over the stretches that begin within ``REACH`` bases of
+    where the window would lie with its middle at ``place`` bases into the copy."""
+    half = len(window) // 2
+    best = None
+    for start in range(place - half - REACH, place - half + REACH + 1):
+        if start < 0 or start + len(window) > len(copy):
+            continue
+        count = sum(a != b for a, b in zip(window, copy[start : start + len(window)], strict=True))
+        best = count if best is None else min(best, count)
+    return best
+
+
+def copies_of(mapped, group: dict, spanning: dict) -> dict[tuple, dict]:
+    """For every intron that a retrocopy holds, and every form made from one: the event,
+    what its copy has beside the junction, and which transcript its sequence fits."""
+    simulation = mapped.simulation
+    sequences = dict(read_fasta(mapped.work / "transcripts.fa"))
+    intron_of, position_of, at_intron = {}, {}, defaultdict(list)
+    for row in table(mapped.root / "ref/annotation/annotation.junctions.tsv"):
+        intron = (row["gene_id"], row["contig"], row["intron_start"], row["intron_end"])
+        key = (row["transcript_id"], int(row["junction_index"]))
+        intron_of[key] = intron
+        position_of[key] = int(row["junction_position"])
+        at_intron[intron].append(key)
+    held: dict[tuple, tuple] = {}
+    for event in simulation.events:
+        if event.kind != "retrocopy":
+            continue
+        for junction in event.retained_junctions:
+            # the first event that holds an intron: two copies of one parent are identical
+            held.setdefault(intron_of[(event.transcript_id, junction.index)], (event, junction))
+    source_of = {intron: intron for intron in held}
+    for added in mapped.alternates:
+        contig, start, end = added["intron"]
+        source = (added["gene_id"], *map(str, added["made_from"]))
+        if source in held:
+            source_of[(added["gene_id"], contig, str(start), str(end))] = source
+    found = {}
+    for intron, source in source_of.items():
+        event, junction = held[source]
+        copy = apply_copy_edits(sequences[event.transcript_id], event)
+
+        def window(key: tuple) -> bytes | None:
+            sequence, middle = sequences[key[0]], position_of[key]
+            if middle < FLANK or middle + FLANK > len(sequence):
+                return None
+            return sequence[middle - FLANK : middle + FLANK]
+
+        own = window((event.transcript_id, junction.index))
+        # a form has one transcript with this intron
+        (form_key,) = (
+            at_intron[intron] if intron != source else [(event.transcript_id, junction.index)]
+        )
+        form = window(form_key)
+        own_count = None if own is None else differences(own, copy, junction.left_flank)
+        form_count = None if form is None else differences(form, copy, junction.left_flank)
+        if own_count is None or form_count is None:
+            fits = "."
+        elif intron == source:
+            fits = "own"
+        else:
+            fits = "form" if form_count < own_count else "tie" if form_count == own_count else "own"
+        left, left_gap, right, right_gap = runs_beside(event, junction.position)
+        found[intron] = {
+            "intron": group[intron][0],
+            "copy": group[intron][1],
+            "event": event.label,
+            "spanning_pairs": len(spanning[source]),
+            "run_left": left,
+            "left_gap": left_gap,
+            "run_right": right,
+            "right_gap": right_gap,
+            "own_differences": "." if own_count is None else own_count,
+            "form_differences": "." if form_count is None else form_count,
+            "fits": fits,
+        }
+    return found
+
+
+def one_file(first: Path, second: Path) -> bool:
+    """Whether two names are of one file, as far as the names and the files that are
+    there can say."""
+    if first.resolve() == second.resolve():
+        return True
+    return first.exists() and second.exists() and first.samefile(second)
+
+
+def prepare_outputs(out: str, copies: str | None, touch=Path.touch) -> None:
+    """Make the folders of the two tables, and refuse two names of one file: the table
+    of copies is written first, and the other table would be written over it.
+
+    Two names that are both new can still be one file, where the file system takes
+    ``data.tsv`` and ``Data.tsv`` for the same (review agent, 12 December 2026). So a
+    table of copies that is not there yet is made empty for a moment, to see whether
+    the other name then finds it, and is taken away again."""
+    paths = [Path(out)] + ([Path(copies)] if copies else [])
+    for path in paths:
+        path.parent.mkdir(parents=True, exist_ok=True)
+    if not copies:
+        return
+    first, second = paths
+    same = one_file(first, second)
+    if not same and not second.exists():
+        touch(second)
+        try:
+            same = one_file(first, second)
+        finally:
+            second.unlink()
+    if same:
+        raise SystemExit(f"--out {out} and --copies {copies} are one file. Give two.")
+
+
+def measure(
+    mapped, flanks: tuple[int, ...] = (), apart: bool = False, copies: list | None = None
+) -> dict[tuple, Counter]:
     """Counts by group and condition for one mapped sample. ``flanks`` adds the
-    conditions ``gapless_K``, and ``apart`` is that of ``groups_of``."""
+    conditions ``gapless_K``, and ``apart`` is that of ``groups_of``. With ``copies``, a
+    line for each intron of ``copies_of`` is added to that list, with its molecules
+    under the rules of ``COPY_RULES`` that are counted."""
     work = mapped.work
     aligned = script("aligned_at_junction")
     group, spanning = groups_of(mapped, apart)
@@ -259,6 +448,14 @@ def measure(mapped, flanks: tuple[int, ...] = (), apart: bool = False) -> dict[t
                 here = counts[(*group[intron], name)]
                 here["rows"] += 1
                 here["counting_rows"] += row["category"] != aligned.NOT_COUNTED
+    if copies is not None:
+        for intron, line in sorted(copies_of(mapped, group, spanning).items()):
+            for rule in COPY_RULES:
+                counted = found.counting.get(rule)
+                molecules = "." if counted is None else len(counted.get(intron, ()))
+                line[f"molecules_{rule}"] = molecules
+            copies.append({"gene_id": intron[0], "intron_start": intron[2], **line})
+            copies[-1]["intron_end"] = intron[3]
     return counts
 
 
@@ -268,13 +465,28 @@ def main() -> int:
     parser.add_argument("--read-lengths", type=int, nargs="+", default=[76])
     parser.add_argument("--annotations", nargs="+", choices=ANNOTATIONS, default=ANNOTATIONS[:2])
     parser.add_argument("--gapless", type=int, nargs="+", default=[])
-    parser.add_argument("--events", choices=EVENTS, default=EVENTS[0])
+    parser.add_argument(
+        "--events",
+        choices=EVENTS,
+        default=EVENTS[0],
+        help="pooled (the default, as on 11 December 2026): the intron that the panel "
+        "deletes from a parent is with the identical copies. apart: it is a group of its "
+        "own. Use apart for anything that is said about retrocopies",
+    )
+    parser.add_argument(
+        "--copies",
+        help="a second table: one line for every intron that a retrocopy holds and every "
+        "form made from one, with what the copy has beside the junction",
+    )
     parser.add_argument("--out", required=True)
     options = parser.parse_args()
+    # before anything is mapped, so that a run does not end without its tables
+    prepare_outputs(options.out, options.copies)
     missing = stage.missing_tools()
     if missing:
         raise SystemExit(f"needs {' and '.join(missing)} on the PATH")
     lines = []
+    copies: list[dict] = []
     for length in options.read_lengths:
         for annotation in options.annotations:
             totals: dict[tuple, Counter] = defaultdict(Counter)
@@ -288,7 +500,13 @@ def main() -> int:
                         diverged_copies=DIVERGED,
                         diverged_indels=INDEL_SHARE,
                     )
-                    found = measure(mapped, tuple(options.gapless), options.events == EVENTS[1])
+                    of_sample: list[dict] | None = [] if options.copies else None
+                    found = measure(
+                        mapped, tuple(options.gapless), options.events == EVENTS[1], of_sample
+                    )
+                for line in of_sample or ():
+                    copies.append({"read_length": length, "seed": seed, "annotation": annotation})
+                    copies[-1].update(line)
                 order = {
                     name: index for index, name in enumerate(dict.fromkeys(k[3] for k in found))
                 }
@@ -305,7 +523,21 @@ def main() -> int:
                 values = [totals[key][column] for column in COUNTS]
                 lines.append([length, "total", annotation, *key, *values])
     tools = stage.versions()
-    Path(options.out).parent.mkdir(parents=True, exist_ok=True)
+    if options.copies:
+        with open(options.copies, "w") as out:
+            out.write(
+                f"# made with {Path(options.out).name}, whose first lines say how, by "
+                f"--copies {Path(options.copies).name}\n"
+            )
+            out.write("\t".join(COPY_COLUMNS) + "\n")
+            for line in copies:
+                out.write("\t".join(str(line[name]) for name in COPY_COLUMNS) + "\n")
+        # once more, now that the table of copies is there, before the other is opened
+        if one_file(Path(options.out), Path(options.copies)):
+            raise SystemExit(
+                f"--out {options.out} and --copies {options.copies} are one file. The table "
+                "of copies is written, and the other is not."
+            )
     with open(options.out, "w") as out:
         out.write(
             "# made by docs/dev/benchmarks/anchored_support.py --seeds "

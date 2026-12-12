@@ -7,7 +7,8 @@ and against the tables of an earlier run of the same rows without ``--gapless``.
 
 ``--now`` and ``--before`` are what was given as ``--out`` to the two runs. It prints
 one line for each thing that holds, and stops with a message at the first that does
-not. **It counts nothing again from records or rows.** It reads tables only.
+not. With ``--gapless-as`` it does the comparison of point 11 and nothing else. **It
+counts nothing again from records or rows.** It reads tables only.
 
 Against the earlier run (left out without ``--before``):
 
@@ -31,6 +32,25 @@ Of the new tables themselves:
    ``aligned_5_and_junction_held`` leaves.
 7. in ``.genes.tsv`` the introns called under each condition add up to those of
    ``.conditions.tsv``, and the genes with one that is called are its genes.
+8. at every intron of ``.introns.tsv``, a longer stretch leaves no more molecules, no
+   ``gapless_K`` leaves more than count now, and ``gapless_5`` leaves no more than
+   ``aligned_5_and_junction_held``.
+9. the rows of ``.gaps.tsv`` of each of its two classes are the rows that count of
+   that class in ``.breakdown.tsv``, and no run of it ends at clipped bases or at the
+   end of an alignment. A row of the evidence stage covers the whole window, so such a
+   line would mean that the tables are not what they are taken to be.
+10. where there is an ``.intron_breakdown.tsv``: for every listed intron its classes
+    add up to the molecules of the intron in ``.introns.tsv``, those without
+    ``left_out`` to the molecules that count now, and ``gapless`` is what
+    ``gapless_K`` leaves there for the K of the breakdown. No line of
+    ``.intron_gaps.tsv`` has more molecules than rows.
+
+``--gapless-as OTHER`` compares the ``gapless_K`` lines of two runs of the same
+records on two sets of rows, as steps D and E of run specification 015 are:
+
+11. each ``gapless_K`` leaves the same rows that count, molecules, introns, and genes
+    in both, and loses more molecules than in the other by exactly as many as count
+    now more than there.
 """
 
 from __future__ import annotations
@@ -155,13 +175,90 @@ def of_itself(now: str) -> None:
         if found != (by_name[name]["introns_called_left"], by_name[name]["genes_called_left"]):
             stop(f"{name}: {introns} introns of {with_one} genes in the table of genes")
     holds(f"the table of genes has the introns and the genes of all {len(columns) - 2} conditions")
+    names, introns = table(now + ".introns.tsv")
+    chain = ["supporting", *(f"supporting_gapless_{flank}" for flank in flanks)]
+    held = f"supporting_{HELD}"
+    for number, line in enumerate(introns, start=2):
+        counts = [int(line[name]) for name in chain]
+        if counts != sorted(counts, reverse=True):
+            stop(f"line {number} of {now}.introns.tsv: a longer stretch leaves more molecules")
+        if 5 in flanks and held in names and int(line["supporting_gapless_5"]) > int(line[held]):
+            stop(f"line {number} of {now}.introns.tsv: gapless_5 leaves more than {HELD}")
+    holds(f"at each of the {len(introns)} introns a longer stretch leaves no more molecules")
+    by_gap = {"inadequate_flank": 0, "gap_beside": 0}
+    for line in table(now + ".gaps.tsv")[1]:
+        by_gap[line["class"]] += int(line["counting_rows"])
+        if set(line["ends_with"].split("/")) - {"I", "D", "N"}:
+            stop(
+                f"{line['counting_rows']} rows of the class {line['class']} have a run that "
+                f"ends with {line['ends_with']}, within the window of the evidence stage"
+            )
+    for name, count in by_gap.items():
+        if count != int(classes[name]["counting_rows"]):
+            stop(f"{count} rows of {name} in the table of gaps, and others in the breakdown")
+    holds("the table of gaps has the rows that count of its two classes, and no run ends at a clip")
+    if not Path(now + ".intron_breakdown.tsv").exists():
+        print(f"not compared: {now} has no listed introns")
+        return
+    where = ("gene_id", "contig", "intron_start", "intron_end")
+    by_intron = {tuple(line[name] for name in where): line for line in introns}
+    listed: dict[tuple, dict[str, int]] = {}
+    for line in table(now + ".intron_breakdown.tsv")[1]:
+        of_intron = listed.setdefault(tuple(line[name] for name in where), {})
+        of_intron[line["class"]] = int(line["molecules"])
+    for intron, counts in listed.items():
+        line = by_intron.get(intron)
+        if line is None:
+            stop(f"{' '.join(intron)} is in the breakdown by intron and not in the intron table")
+        everyone = sum(counts.values())
+        expected = [int(line["molecules"]), int(line["supporting"])]
+        found = [everyone, everyone - counts["left_out"]]
+        if f"supporting_gapless_{flank}" in names:
+            expected.append(int(line[f"supporting_gapless_{flank}"]))
+            found.append(counts["gapless"])
+        if found != expected:
+            stop(
+                f"{' '.join(intron)}: {found} molecules, that count, and gapless by class, "
+                f"and {expected} in the intron table"
+            )
+    for line in table(now + ".intron_gaps.tsv")[1]:
+        if int(line["molecules_with_such_a_row"]) > int(line["rows"]):
+            stop(f"{now}.intron_gaps.tsv: more molecules than rows on a line")
+    holds(f"the classes of the {len(listed)} listed introns add up to their molecules")
+
+
+def same_gapless(now: str, other: str) -> None:
+    here = {line["condition"]: line for line in table(now + ".conditions.tsv")[1]}
+    there = {line["condition"]: line for line in table(other + ".conditions.tsv")[1]}
+    names = [name for name in here if name.startswith("gapless_")]
+    if not names or any(name not in there for name in names):
+        stop(f"{now} and {other} do not have the same gapless conditions")
+    more = int(here["as_now"]["molecule_introns"]) - int(there["as_now"]["molecule_introns"])
+    for name in names:
+        for column in ("counting_rows_left", *LEFT[2:]):
+            if here[name][column] != there[name][column]:
+                stop(
+                    f"{name}: {column} is {here[name][column]} in {now} and "
+                    f"{there[name][column]} in {other}"
+                )
+        lost = int(here[name]["molecule_introns_lost"]) - int(there[name]["molecule_introns_lost"])
+        if lost != more:
+            stop(f"{name}: {lost} more molecules lost than in {other}, and {more} more count now")
+    holds(
+        f"each of the {len(names)} gapless conditions leaves in {now} what it leaves in "
+        f"{other}, and loses {more} more molecules, as many as count now more"
+    )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--now", required=True)
     parser.add_argument("--before")
+    parser.add_argument("--gapless-as")
     options = parser.parse_args()
+    if options.gapless_as:
+        same_gapless(options.now, options.gapless_as)
+        return 0
     if options.before:
         against(options.now, options.before)
     of_itself(options.now)

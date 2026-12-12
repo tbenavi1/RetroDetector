@@ -132,16 +132,42 @@ molecule and an intron: a molecule is ``gapless`` when one of its rows that coun
 has otherwise the class that all its rows that count share, is ``mixed`` when they
 differ, and is ``left_out`` when none of its rows counts. A row that does not count
 never gives a molecule a class. ``.gaps.tsv`` has the rows that count of the classes
-``inadequate_flank`` and ``gap_beside`` by the side with the shorter run (the left on
-a tie), what ends it, its length (in full to 10, then ``11+``, and ``.`` for clipped
-bases and ends), and the run on that side.
+``inadequate_flank`` and ``gap_beside``, each row once, by
+
+``side``
+    the side with the shorter run, ``left`` or ``right`` on the transcript, or ``tie``
+    when the two runs are the same.
+``ends_with``, ``length``
+    what ends the run there, and its length (in full to 10, then ``11+``, and ``.``
+    for clipped bases and ends). On a tie both, the left one first, as ``I/D`` and
+    ``1/2``.
+``run``
+    the run on that side.
+``short_side``
+    the side with fewer than K aligned bases in the window: ``left``, ``right``,
+    ``both``, or ``.`` for neither. It need not be the side with the shorter run: a
+    run of three ended by an insertion can have ten aligned bases in its window, while
+    the other side has a run of four and four aligned bases.
 
 ``--gap-introns TABLE`` (with ``--gapless``) takes a table with ``gene_id``,
-``contig``, ``intron_start``, and ``intron_end``, such as a draw, and writes
-``.intron_gaps.tsv``: for each of those introns that has rows, the rows and their
-molecules by class, by whether the category counts, by the side with the shorter run,
-by what ends it and its length, and by the two runs, each to K. A gene is found with
-or without ``--gene-prefix``. An intron of the table without a row is an error.
+``contig``, ``intron_start``, and ``intron_end``, such as a draw, and writes two
+tables for those introns. A gene is found with or without ``--gene-prefix``, and is
+written as the rows have it. An intron of the table without a row is an error.
+
+``.intron_breakdown.tsv``
+    for each listed intron and each class, the molecules, **by the rule of
+    ``.breakdown.tsv``: one class for a molecule at an intron.** For an intron its
+    classes add up to the molecules there, those without ``left_out`` to the molecules
+    that count now, and ``gapless`` is the molecules that ``gapless_K`` leaves.
+``.intron_gaps.tsv``
+    for each listed intron, the rows by class, by whether the category counts, and by
+    the five columns of ``.gaps.tsv`` with the two runs in place of the one, each to
+    K. ``molecules_with_such_a_row`` counts the molecules that have a row of the
+    line. **Those do not add up:** a molecule with rows in two lines is in both, and
+    the table cannot say which molecules have rows of two kinds. For molecules by
+    class, read ``.intron_breakdown.tsv``.
+
+Padding (``P``) is no gap and ends no stretch.
 
 ``--junction-support`` takes the support table of the same run of the genome stage
 (``genome_support.tsv``) and adds ``.junctions.tsv``: the same for each junction of a
@@ -351,12 +377,23 @@ def gapless(at: Measured, flank: int) -> bool:
     return joined and min(at.run_left, at.run_right) >= flank
 
 
-def limiting(at: Measured) -> tuple[str, str, int, int]:
-    """The side with the shorter run (the left on a tie), what ends the run there, its
-    length, and the run."""
-    if at.run_left <= at.run_right:
-        return ("left", at.left_break, at.left_break_length, at.run_left)
-    return ("right", at.right_break, at.right_break_length, at.run_right)
+def limiting(at: Measured) -> tuple[str, str, str, int]:
+    """The side with the shorter run (``tie`` when they are the same), what ends the
+    run there, its length as the tables give it, and the run. On a tie, what ends each
+    of the two runs, the left one first."""
+    left = (at.left_break, length_said(at.left_break, at.left_break_length))
+    right = (at.right_break, length_said(at.right_break, at.right_break_length))
+    if at.run_left == at.run_right:
+        return ("tie", f"{left[0]}/{right[0]}", f"{left[1]}/{right[1]}", at.run_left)
+    if at.run_left < at.run_right:
+        return ("left", *left, at.run_left)
+    return ("right", *right, at.run_right)
+
+
+def short_side(at: Measured, flank: int) -> str:
+    """The side with fewer than ``flank`` aligned bases in the window, or ``.``."""
+    left, right = at.aligned_left < flank, at.aligned_right < flank
+    return "both" if left and right else "left" if left else "right" if right else "."
 
 
 def failure(at: Measured, flank: int) -> str:
@@ -766,7 +803,7 @@ def junctions_and_classes(options, found: Regrouped, conditions: dict) -> None:
 
 
 def breakdown(options, rows: list[dict[str, str]], measured: dict) -> None:
-    """The three tables of what fails ``gapless``. See the head."""
+    """The tables of what fails ``gapless``. See the head."""
     flank = options.breakdown_flank
     overhang = next(iter(measured.values())).overhang if measured else DEFAULT_OVERHANG
     if not 1 <= flank <= overhang:
@@ -776,14 +813,19 @@ def breakdown(options, rows: list[dict[str, str]], measured: dict) -> None:
     gaps: Counter = Counter()
     # the classes of the rows that count, for each molecule at each intron
     of_molecule: dict[tuple, set[str]] = defaultdict(set)
-    wanted: dict[tuple, tuple] = {}
+    prefix = options.gene_prefix
+
+    def plain(intron: tuple) -> tuple:
+        """An intron with its gene as a list names it, without the prefix."""
+        gene = intron[0]
+        return (gene[len(prefix) :] if prefix and gene.startswith(prefix) else gene, *intron[1:])
+
+    # the listed introns, each with the intron of the rows that it is once that is seen
+    wanted: dict[tuple, tuple | None] = {}
     if options.gap_introns:
-        prefix = options.gene_prefix
         needed = ("gene_id", "contig", "intron_start", "intron_end")
         for line in columns_of(options.gap_introns, needed)[1]:
-            gene = line["gene_id"]
-            gene = gene[len(prefix) :] if prefix and gene.startswith(prefix) else gene
-            wanted[(gene, line["contig"], line["intron_start"], line["intron_end"])] = ()
+            wanted[plain(tuple(line[name] for name in needed))] = None
     of_intron: dict[tuple, dict[tuple, list]] = {intron: {} for intron in wanted}
     for row in rows:
         key = (int(row["record_number"]), row["transcript_id"], row["junction_index"])
@@ -798,27 +840,27 @@ def breakdown(options, rows: list[dict[str, str]], measured: dict) -> None:
         if counts:
             seen.add(name)
         side, kind, length, run = limiting(at)
+        short = short_side(at, flank)
         if counts and name in ("inadequate_flank", "gap_beside"):
-            gaps[(name, side, kind, length_said(kind, length), run)] += 1
-        if wanted:
-            gene = intron[0]
-            if options.gene_prefix and gene.startswith(options.gene_prefix):
-                gene = gene[len(options.gene_prefix) :]
-            listed = (gene, *intron[1:])
-            if listed in of_intron:
-                group = (name, yes(counts), side, kind, length_said(kind, length))
-                group += (min(at.run_left, flank), min(at.run_right, flank))
-                here = of_intron[listed].setdefault(group, [0, set()])
-                here[0] += 1
-                here[1].add(molecule)
-    for seen in of_molecule.values():
+            gaps[(name, side, kind, length, run, short)] += 1
+        if wanted and plain(intron) in of_intron:
+            wanted[plain(intron)] = intron
+            group = (name, yes(counts), side, kind, length)
+            group += (min(at.run_left, flank), min(at.run_right, flank), short)
+            here = of_intron[plain(intron)].setdefault(group, [0, set()])
+            here[0] += 1
+            here[1].add(molecule)
+    by_intron: dict[tuple, Counter] = defaultdict(Counter)
+    for (intron, _molecule), seen in of_molecule.items():
         if not seen:
             name = "left_out"
         elif "gapless" in seen:
             name = "gapless"
         else:
-            name = seen.pop() if len(seen) == 1 else "mixed"
+            name = next(iter(seen)) if len(seen) == 1 else "mixed"
         by_class[name]["molecule_introns"] += 1
+        if wanted and plain(intron) in of_intron:
+            by_intron[plain(intron)][name] += 1
     with open(out + ".breakdown.tsv", "w") as handle:
         handle.write("class\trows\tcounting_rows\tmolecule_introns\n")
         for name in BREAKDOWN:
@@ -826,7 +868,7 @@ def breakdown(options, rows: list[dict[str, str]], measured: dict) -> None:
             values = (name, here["rows"], here["counting_rows"], here["molecule_introns"])
             handle.write("\t".join(map(str, values)) + "\n")
     with open(out + ".gaps.tsv", "w") as handle:
-        handle.write("class\tside\tends_with\tlength\trun\tcounting_rows\n")
+        handle.write("class\tside\tends_with\tlength\trun\tshort_side\tcounting_rows\n")
         for group in sorted(gaps):
             handle.write("\t".join(map(str, (*group, gaps[group]))) + "\n")
     if not wanted:
@@ -837,15 +879,22 @@ def breakdown(options, rows: list[dict[str, str]], measured: dict) -> None:
             f"{options.gap_introns}: no row of {options.rows} at {' '.join(absent[0])}"
             + (f" and {len(absent) - 1} more" if len(absent) > 1 else "")
         )
+    where = ["gene_id", "contig", "intron_start", "intron_end"]
+    with open(out + ".intron_breakdown.tsv", "w") as handle:
+        handle.write("\t".join([*where, "class", "molecules"]) + "\n")
+        for listed, intron in wanted.items():
+            for name in BREAKDOWN:
+                values = (*intron, name, by_intron[listed][name])
+                handle.write("\t".join(map(str, values)) + "\n")
     with open(out + ".intron_gaps.tsv", "w") as handle:
-        head = ["gene_id", "contig", "intron_start", "intron_end", "class", "counts", "side"]
-        head += ["ends_with", "length", "run_left", "run_right", "rows", "molecules"]
+        head = [*where, "class", "counts", "side", "ends_with", "length", "run_left"]
+        head += ["run_right", "short_side", "rows", "molecules_with_such_a_row"]
         handle.write("\t".join(head) + "\n")
-        for intron in wanted:
-            for group in sorted(of_intron[intron]):
-                count, molecules = of_intron[intron][group]
-                said = [f"{run}+" if run == flank else run for run in group[5:]]
-                values = (*intron, *group[:5], *said, count, len(molecules))
+        for listed, intron in wanted.items():
+            for group in sorted(of_intron[listed]):
+                count, molecules = of_intron[listed][group]
+                said = [f"{run}+" if run == flank else run for run in group[5:7]]
+                values = (*intron, *group[:5], *said, group[7], count, len(molecules))
                 handle.write("\t".join(map(str, values)) + "\n")
 
 

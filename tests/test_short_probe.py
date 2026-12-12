@@ -7,9 +7,9 @@ probe bases fell to one for an intron of 50 bases or more, and for one record th
 check of what the record covers had no part in leaving a read out.
 
 Since then the minimum is measured against what the read can show (the reach, or all
-of a shorter intron), a reach of zero shows nothing, and one record must cover the read
-between the two bases, all but the slack, before it leaves a read out. The first cases
-below are those of the review.
+of a shorter intron), a reach below five bases shows nothing, and one record must cover
+the read between the two bases, all but the slack, before it leaves a read out. The
+first cases below are those of the review, and the last ones those of its second round.
 """
 
 import csv
@@ -17,6 +17,8 @@ import csv
 import pytest
 
 from retrodetector.genome_evidence import (
+    LEAST_REACH,
+    PROBE_STEPS,
     Found,
     intron_bases_needed,
     one_record,
@@ -83,8 +85,7 @@ def test_an_insertion_of_twenty_bases_at_the_junction_is_unclear(tmp_path):
         (100, 10, 8),
         (100, 50, 40),
         (100, 5, 4),
-        (100, 4, 4),
-        (100, 1, 1),
+        (100, 8, 7),
         # all of a shorter intron, less a fifth of it
         (30, 50, 24),
         (12, 50, 10),
@@ -98,9 +99,20 @@ def test_the_intron_bases_that_a_read_must_show(intron, reach, needed):
     assert intron_bases_needed(intron, reach, 10) == needed
 
 
-def test_a_reach_of_zero_shows_nothing():
-    assert intron_bases_needed(100, 0, 10) is None
+def test_a_reach_below_five_shows_nothing():
+    """The review agent, 11 December 2026: an actual reach of at least five before a
+    read is said to hold an intron. A shorter intron is asked for by its own length
+    once the reach is there."""
+    assert LEAST_REACH == 5
+    for reach in range(LEAST_REACH):
+        assert intron_bases_needed(100, reach, 10) is None, reach
+        assert intron_bases_needed(12, reach, 10) is None, reach
+    assert intron_bases_needed(100, LEAST_REACH, 10) == 4
+    assert intron_bases_needed(3, 5, 0) == 3
     assert intron_bases_needed(0, 10, 10) is None
+    # no probe of 0 or 1 reaches the floor by the further distances, and 2 does
+    assert max(PROBE_STEPS) == 3
+    assert [probe for probe in range(6) if probe + max(PROBE_STEPS) >= LEAST_REACH] == [2, 3, 4, 5]
 
 
 INTRON = ("chr1", 101, 200, 10)
@@ -152,6 +164,11 @@ def test_one_record_at_each_probe(reverse):
     # at the junction itself nothing shows that the read holds the intron
     at_it = a_record(100, 101, aligned=1, pair=(100, 101))
     assert one_record((100, 101), 0, at_it, *INTRON)[0] == "unclear"
+    # nor does a reach of 1 to 4, with every base of it aligned in the intron
+    for reach in range(1, LEAST_REACH):
+        pair = (100 - reach, 101 + reach)
+        near = a_record(100 - reach, 100 + reach + 1, aligned=reach + 1, pair=pair)
+        assert one_record(pair, reach, near, *INTRON)[0] == "unclear", reach
 
 
 def test_one_record_must_cover_the_read_between_the_two_bases():
@@ -194,6 +211,38 @@ def test_two_records_at_a_short_probe():
         2, "chr1", False, None, 101, ((101, 101),), (), ((101, 101),), ((101, 101), (101, 101))
     )
     assert two_records((100, 101), 0, first, second, *INTRON)[0] == "unclear"
+    # nor at a reach of 1 to 4, straight on into the intron
+    for reach in range(1, LEAST_REACH):
+        near = (60 - reach, 61 + reach)
+        first = Found(
+            1,
+            "chr1",
+            False,
+            100 - reach,
+            None,
+            (),
+            (),
+            ((near[0], 60),),
+            ((near[0], 100 - reach), (60, 100)),
+        )
+        second = Found(
+            2,
+            "chr1",
+            False,
+            None,
+            101 + reach,
+            ((101, 101 + reach),),
+            (),
+            ((61, near[1]),),
+            ((61, 101), (near[1], 101 + reach)),
+        )
+        assert two_records(near, reach, first, second, *INTRON)[0] == "unclear", reach
+    straight = (55, 66)
+    first = Found(1, "chr1", False, 95, None, (), (), ((55, 60),), ((55, 95), (60, 100)))
+    second = Found(
+        2, "chr1", False, None, 106, ((101, 106),), (), ((61, 66),), ((61, 101), (66, 106))
+    )
+    assert two_records(straight, 5, first, second, *INTRON)[0] == "parent_with_intron"
 
 
 def test_reads_of_the_gene_and_of_a_copy_through_the_stage(tmp_path):
@@ -207,3 +256,43 @@ def test_reads_of_the_gene_and_of_a_copy_through_the_stage(tmp_path):
         copy = category(tmp_path / f"copy{probe}", "76M", 5001, probe=probe, probes=None, on="chr2")
         assert copy["category"] == "elsewhere"
         assert copy["called"].junctions_meeting_min_support_on_resolved_molecules == 1
+
+
+def test_a_probe_of_zero_leaves_no_read_out_also_when_it_goes_further(tmp_path):
+    """The review agent's case, 11 December 2026. With the read base after the junction
+    inserted, the stage goes one base further out on each side, to read bases 59 and
+    62, and finds one base of the intron there. Until the floor that left the read out
+    at a probe of 0, where the same read without the insertion was unclear."""
+    straight = category(tmp_path / "straight", "76M", 41, probe=0, probes=("60", "61"))
+    assert straight["category"] == "unclear"
+    further = category(tmp_path / "further", "60M1I15M", 41, probe=0, probes=("59", "62"))
+    assert (further["category"], further["aligned"]) == ("unclear", "1")
+    assert further["called"].junctions_meeting_min_support == 1
+    by_category = further["called"].rows_by_category
+    assert (by_category["unclear"], by_category["parent_with_intron"]) == (10, 0)
+
+
+def test_a_probe_below_five_can_still_reach_five(tmp_path):
+    # at a probe of 4 the two read bases are found at 4, and nothing is shown
+    at_four = category(tmp_path / "four", "76M", 41, probe=4, probes=("56", "65"))
+    assert at_four["category"] == "unclear"
+    # with read base 56 inserted they are found at 5, and five bases of the intron show it
+    at_five = category(tmp_path / "five", "55M1I20M", 41, probe=4, probes=("55", "66"))
+    assert (at_five["category"], at_five["aligned"]) == ("parent_with_intron", "5")
+    # a probe of 1 is below the floor, also when the stage goes one base further
+    at_one = category(tmp_path / "one", "76M", 41, probe=1, probes=("59", "62"))
+    assert (at_one["category"], at_one["aligned"]) == ("unclear", "2")
+    at_two = category(tmp_path / "two", "58M1I17M", 41, probe=1, probes=("58", "63"))
+    assert (at_two["category"], at_two["aligned"]) == ("unclear", "2")
+
+
+def test_an_insertion_that_holds_the_junction_does_not_by_itself_make_a_row_unclear(tmp_path):
+    """The review agent's example, 11 December 2026. Both read bases at the junction lie
+    in an insertion of ten read bases, eight bases of the intron are aligned between
+    the two read bases, and ten read bases is the slack: the read holds the intron. One
+    inserted base more, and it is unclear."""
+    found = category(tmp_path / "ten", "55M10I11M", 48)
+    assert (found["category"], found["aligned"]) == ("parent_with_intron", "8")
+    # eleven inserted, with the record moved so that eight intron bases stay aligned
+    more = category(tmp_path / "eleven", "52M11I13M", 49)
+    assert (more["category"], more["aligned"]) == ("unclear", "8")

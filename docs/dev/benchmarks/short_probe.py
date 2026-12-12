@@ -7,8 +7,9 @@ read bases, each ``--probe`` bases out from the junction. Until 11 December 2026
 measured its slack against the whole intron, so at a probe of 10 with the slack of 10
 one aligned base of the intron was enough to leave a read out (dev code review of
 11 December 2026, point 1). The rule now asks for the bases that the read can show,
-all but a fifth of them (``genome_evidence.intron_bases_needed``), asks nothing of a
-probe of zero, and asks one record to cover the read between the two bases.
+all but a fifth of them (``genome_evidence.intron_bases_needed``), takes read bases
+nearer to the junction than five bases to show nothing, and asks one record to cover
+the read between the two bases.
 
 This script runs both rules on the same alignments and counts the rows by the category
 before and the category after. ``--before`` is a checkout of the repository from before

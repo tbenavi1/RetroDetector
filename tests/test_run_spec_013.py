@@ -2,9 +2,12 @@
 reports, its script for the comparison, and its steps as written."""
 
 import csv
+import hashlib
 import importlib.util
 import json
+import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -54,7 +57,10 @@ def test_the_specification_names_what_exists():
     assert set(re.findall(r"\$B/(\w+\.py)", text)) == {"between_genes.py", "aligned_at_junction.py"}
     assert set(re.findall(r"\$S/(\w+\.py)", text)) == {SCRIPT.name}
     for path in re.findall(r"`(docs/dev/[^`\s]+)`", text):
-        assert (REPO / path).exists() or path == "docs/dev/run-reports/013/", path
+        # the folder of this run, and that of run 012 until pull request 49 is merged
+        later = ("docs/dev/run-reports/013/", "docs/dev/run-reports/012/short/")
+        assert (REPO / path).exists() or path in later, path
+    assert "once pull request 49 is merged" in text
     for path in re.findall(r"\$REP10/([\w./]+\.\w+)", text):
         assert (REPORTS / "010" / path).exists(), path
     # every option of a step is one of the program that the step runs
@@ -155,7 +161,33 @@ def test_the_files_and_numbers_are_those_of_the_reports():
     ]
     assert len(kept) == 767 and "767 junctions kept of 1,501" in text
     # the commit before the change, whole, wherever it is named whole
-    assert text.count(BEFORE) == 3
+    assert text.count(BEFORE) == 4 and f"REVISION_BEFORE={BEFORE}\n" in blocks()["start"]
+    # the two evidence summaries that the stage reads without being told to
+    for report, path in (
+        ("010", "evidence/iso1/iso1.junction_evidence.summary.json"),
+        ("006", "evidence/ont_run001.junction_evidence.summary.json"),
+    ):
+        (line,) = [
+            line
+            for line in (REPORTS / report / "files.sha256").read_text().splitlines()
+            if line.endswith("  " + path)
+        ]
+        assert f"`{line.split()[0]}`" in text and (REPORTS / report / path).exists()
+        assert hashlib.sha256((REPORTS / report / path).read_bytes()).hexdigest() == line.split()[0]
+    assert "$REP10/evidence/iso1/iso1.junction_evidence.summary.json" in text
+    assert "$C/docs/dev/run-reports/006/evidence/ont_run001.junction_evidence.summary.json" in text
+    # the lists of the legacy workflow of step G are in the checkout, as in run 010
+    (legacy,) = re.findall(r"^L=\$C/(\S+)$", blocks()["G"], flags=re.M)
+    for name in ("", ".no_alternate", ".no_non_overlapping"):
+        assert (REPO / f"{legacy}{name}.numspannedjunctions.tsv").exists(), name
+    assert (
+        legacy.split("/")[-1]
+        in (
+            REPO / "docs/dev/run-specs/010-the-short-read-stages-on-the-pairs-of-iso1.md"
+        ).read_text()
+    )
+    # run 005 is read for its junction table only
+    assert "from the work directory of run 005 its junction table `J` and nothing else" in text
     benchmark = (REPO / "tests/test_short_probe_benchmark.py").read_text()
     assert f'BEFORE = "{BEFORE[:7]}"' in benchmark
 
@@ -301,22 +333,45 @@ def test_a_table_without_a_column_is_turned_down(tmp_path):
     assert done.returncode != 0 and "no column category" in done.stderr
 
 
-@pytest.mark.skipif(bool(stage.missing_tools()), reason="needs bwa and samtools on the PATH")
-def test_the_steps_run_as_written(tmp_path):
-    """On one simulated sample, laid out as the work directories of the runs before."""
-    has = subprocess.run(
-        ["git", "cat-file", "-e", f"{BEFORE}^{{commit}}"], cwd=REPO, capture_output=True
-    )
-    if has.returncode:
+needs_tools = pytest.mark.skipif(
+    bool(stage.missing_tools()), reason="needs bwa and samtools on the PATH"
+)
+
+
+def git(*arguments: str, cwd: Path = REPO) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", *arguments], cwd=cwd, capture_output=True, text=True)
+
+
+@pytest.fixture(scope="module")
+def laid_out(tmp_path_factory):
+    """One simulated sample, laid out as the work directories of the runs before, with a
+    clean checkout of the commit before and a clean checkout of the code of this
+    working tree, committed in a clone so that it has a commit of its own."""
+    if git("cat-file", "-e", f"{BEFORE}^{{commit}}").returncode:
         pytest.skip(f"this clone does not hold commit {BEFORE}")
-    before = tmp_path / "before"
-    subprocess.run(
-        ["git", "clone", "-q", "--shared", "--no-checkout", str(REPO), str(before)], check=True
-    )
-    subprocess.run(["git", "-C", str(before), "checkout", "-q", "--detach", BEFORE], check=True)
-    mapped = stage.map_reads(tmp_path / "sample", 11, short_read_length=76)
+    root = tmp_path_factory.mktemp("run013")
+    before, after = root / "before", root / "after"
+    for checkout, commit in ((before, BEFORE), (after, "HEAD")):
+        done = git("clone", "-q", "--shared", "--no-checkout", str(REPO), str(checkout))
+        assert done.returncode == 0, done.stderr
+        assert git("checkout", "-q", "--detach", commit, cwd=checkout).returncode == 0
+    for folder in ("src", "docs/dev/benchmarks", "docs/dev/run-specs/013", "tests"):
+        shutil.copytree(
+            REPO / folder,
+            after / folder,
+            dirs_exist_ok=True,
+            ignore=shutil.ignore_patterns("__pycache__", "*.egg-info"),
+        )
+    git("add", "src", "docs/dev/benchmarks", "docs/dev/run-specs/013", "tests", cwd=after)
+    if git("status", "--porcelain", "--untracked-files=no", cwd=after).stdout.strip():
+        done = git(
+            "-c", "user.name=test", "-c", "user.email=test@example.org", "commit", "-q", "-m",
+            "the working tree", cwd=after,
+        )  # fmt: skip
+        assert done.returncode == 0, done.stderr
+    mapped = stage.map_reads(root / "sample", 11, short_read_length=76)
     junctions = mapped.root / "ref/annotation/annotation.junctions.tsv"
-    old = f"env PYTHONPATH={before}/src python -m retrodetector"
+    old = f"env -u RETRODETECTOR_REVISION PYTHONPATH={before}/src python -m retrodetector"
     made = f"""
 set -euo pipefail
 mkdir -p w10/bam w10/evidence w10/genome w10/compare r6/evidence r6/genome r9 rep10/genome
@@ -339,45 +394,139 @@ cp w10/genome/supporting.sam r6/genome/supporting.sam
     --evidence r6/evidence/ont_run001/ont_run001.junction_evidence.tsv \
     --sam r6/genome/supporting.sam --outdir r9 --prefix cli.w10 --probe 50
 """
-    done = subprocess.run(["bash", "-c", made], cwd=tmp_path, capture_output=True, text=True)
+    done = subprocess.run(["bash", "-c", made], cwd=root, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr[-3000:]
-    found = blocks()
-    start = found["start"]
     settings = {
-        "C": REPO,
+        "C": after,
         "CB": before,
-        "W10": tmp_path / "w10",
+        "W10": root / "w10",
         "J": junctions,
-        "REP10": tmp_path / "rep10",
-        "R6": tmp_path / "r6",
+        "REP10": root / "rep10",
+        "R6": root / "r6",
         "JL": junctions,
-        "ROWS9": tmp_path / "r9/cli.w10/cli.w10.genome_evidence.tsv",
+        "ROWS9": root / "r9/cli.w10/cli.w10.genome_evidence.tsv",
     }
-    text = "".join(f"{name}={value}\n" for name, value in settings.items())
-    text += start + "".join(found[step] for step in "ABCDEFGHI")
-    work = tmp_path / "work"
+    return root, settings
+
+
+def run_steps(root: Path, settings: dict, name: str, steps: str, change=None, environment=None):
+    found = blocks()
+    text = "".join(f"{key}={value}\n" for key, value in settings.items())
+    text += found["start"] + "".join(found[step] for step in steps)
+    if change is not None:
+        text = change(text)
+    work = root / name
     work.mkdir()
-    done = subprocess.run(["bash", "-c", text], cwd=work, capture_output=True, text=True)
+    done = subprocess.run(
+        ["bash", "-c", text],
+        cwd=work,
+        capture_output=True,
+        text=True,
+        env={**os.environ, **(environment or {})},
+    )
+    return work, done
+
+
+@needs_tools
+def test_the_steps_run_as_written(laid_out):
+    root, settings = laid_out
+    head = git("rev-parse", "HEAD", cwd=settings["C"]).stdout.strip()
+    # a revision that is set by hand in the environment of the job has no part
+    work, done = run_steps(
+        root, settings, "work", "ABCDEFGHI", environment={"RETRODETECTOR_REVISION": "unit-fixture"}
+    )
     assert done.returncode == 0, done.stderr[-3000:]
     lines = done.stdout.splitlines()
-    # step A: the commit before, and which code each of the two commands runs
-    assert lines[0] == BEFORE
-    assert lines[2] == f"{before}/src/retrodetector/genome_evidence.py False"
-    assert lines[3] == f"{REPO}/src/retrodetector/genome_evidence.py True"
-    assert "the three checks passed, with one sample and one revision at both stages" in lines
+    assert lines[0] == f"after: {head}"
+    assert "the three checks passed, with one sample and the commit after at both stages" in lines
     assert "the rows before the change equal those of run 009" in lines
-    assert "is not as asked" not in done.stderr
+    assert "the three tables of step E equal those of step B: yes" in lines
     control = json.loads((work / "control/iso1/iso1.genome_evidence.summary.json").read_text())
     assert control["reference_check"] == "not_verified_no_header"
+    assert control["code_revision"] == BEFORE
     after = json.loads((work / "genome/iso1/iso1.genome_evidence.summary.json").read_text())
     assert after["reference_check"] == "contigs_and_lengths_in_the_header"
+    assert after["code_revision"] == after["evidence_code_revision"] == head != BEFORE
     assert after["rows_by_category"] == control["rows_by_category"]
-    for name in ("compare/rule", "long/rule"):
+    for name in ("compare/rule", "compare/rule_on_the_same_files", "long/rule"):
         summary = json.loads((work / f"{name}.summary.json").read_text())
         assert summary["rows"] == control["evidence_rows"] > 0
         assert summary["rows_whose_category_changed"] == 0
         assert summary["columns_that_differ"] == {} and summary["columns_only_after"] == []
         assert summary["call"]["introns_gained"] == summary["call"]["introns_lost"] == 0
     assert (work / "compare/between_genes.summary.json").exists()
+    assert (work / "compare/between_genes.legacy.tsv").exists()
     conditions = {row["condition"]: row for row in table(work / "short/aligned.conditions.tsv")}
     assert int(conditions["as_now"]["rows"]) == control["evidence_rows"]
+
+
+@needs_tools
+def test_the_job_stops_when_a_summary_names_another_revision(laid_out):
+    """The review agent, 11 December 2026: the same wrong revision at both stages passed
+    a check that set the two beside each other only."""
+    root, settings = laid_out
+
+    def other_commit(text: str) -> str:
+        line = "REVISION_AFTER=$(git -C $C rev-parse HEAD)\n"
+        assert text.count(line) == 1
+        return text.replace(line, f"REVISION_AFTER={'0' * 40}\n")
+
+    work, done = run_steps(root, settings, "another_revision", "ABCDEF", change=other_commit)
+    assert done.returncode != 0
+    assert "the summary of the evidence names the revision" in done.stderr
+    assert f"and it must be {'0' * 40}" in done.stderr
+    assert (work / "evidence/iso1/iso1.junction_evidence.summary.json").exists()
+    assert not (work / "genome/iso1").exists() and not (work / "compare/rule.summary.json").exists()
+
+    # the commit before in the place of the commit after, at the control
+    def wrong_before(text: str) -> str:
+        line = f"REVISION_BEFORE={BEFORE}\n"
+        assert text.count(line) == 1
+        return text.replace(line, f"REVISION_BEFORE={'1' * 40}\n")
+
+    work, done = run_steps(root, settings, "another_before", "AB", change=wrong_before)
+    assert done.returncode != 0 and "the checkout before names the revision" in done.stderr
+    assert not (work / "control/iso1").exists()
+
+
+@needs_tools
+def test_the_job_stops_when_the_header_check_fails(laid_out):
+    root, settings = laid_out
+
+    def without_header(text: str) -> str:
+        assert text.count("samtools view -h -N genome/read_names.txt") == 1
+        return text.replace(
+            "samtools view -h -N genome/read_names.txt", "samtools view -N genome/read_names.txt"
+        )
+
+    # step D ends the job when the records were taken without their header
+    work, done = run_steps(root, settings, "no_header", "ABCDEF", change=without_header)
+    assert done.returncode != 0
+    assert (work / "genome/supporting.sam").exists() and not (work / "genome/iso1").exists()
+
+    # and step E ends it when the stage could not check the records against a header
+    def old_records(text: str) -> str:
+        line = "    --sam genome/supporting.sam --outdir genome --prefix iso1 --probe 10"
+        assert text.count(line) == 1
+        return text.replace(line, line.replace("--sam genome/", "--sam $W10/genome/"))
+
+    work, done = run_steps(root, settings, "old_records", "ABCDEF", change=old_records)
+    assert done.returncode != 0
+    assert "the summary of the genome stage is not as asked" in done.stderr
+    assert "not_verified_no_header" in done.stderr
+    # the summary stays for the report, and no comparison was made
+    assert (work / "genome/iso1/iso1.genome_evidence.summary.json").exists()
+    assert not (work / "compare/rule.summary.json").exists()
+
+
+@needs_tools
+def test_the_job_stops_when_a_checkout_has_changes(laid_out):
+    root, settings = laid_out
+    dirty = root / "dirty"
+    shutil.copytree(settings["C"], dirty, symlinks=True)
+    with open(dirty / "src/retrodetector/cigar.py", "a") as handle:
+        handle.write("# changed\n")
+    work, done = run_steps(root, {**settings, "C": dirty}, "dirty_work", "AB")
+    assert done.returncode != 0
+    assert "has tracked files that differ from its commit" in done.stderr
+    assert not (work / "control/iso1").exists()

@@ -69,10 +69,11 @@ both align them. Categories of an evidence row, and of a molecule for a junction
 ``unclear``
     Both bases are aligned and none of the other categories holds: two records that
     cannot be taken together, a jump that is not the intron, a junction of the read
-    that lies in an insertion, an intron that is skipped while as many bases are
-    inserted beside it, an intron of which the read holds a
-    part and lacks a part, a single base of the intron at the far end of the stretch,
-    or explanations that disagree.
+    that lies in an insertion of more read bases than the slack, an intron that is
+    skipped while as many bases are inserted beside it, an intron of which the read
+    holds a part and lacks a part, a single base of the intron at the far end of the
+    stretch, read bases nearer to the junction than five bases, or explanations that
+    disagree. A row that is ``unclear`` counts as support, since nothing is shown of it.
 ``not_aligned``
     At none of the distances are both bases aligned in a genome record that is not
     secondary: the read ends too soon, the base is clipped or inserted, the read is
@@ -83,8 +84,11 @@ both align them. Categories of an evidence row, and of a molecule for a junction
     can show that many bases of the intron between the two, or all of a shorter intron.
     All of them but a fifth must be aligned there (8 of 10 at a probe of 10, and 40 of
     50 at 50, with no more than the slack missing), and no more of the intron than the
-    allowance may be skipped there. A probe of 0 shows nothing of the intron, and no
-    row is in this category at that distance. That is a read of the gene itself, and
+    allowance may be skipped there. The distance is the one at which the two read
+    bases were found, which is up to three bases more than ``probe`` when a read base
+    is not aligned. Below five bases it shows nothing of the intron: no row is in this
+    category with ``probe`` at 0 or 1, and with 2 to 4 only a row whose read bases were
+    found at five bases or more. That is a read of the gene itself, and
     its support for the junction comes from the alignment. One record must align the
     read from one of the two bases to the other, all but the slack. For two records,
     the read must also run straight on from one to the other.
@@ -174,6 +178,7 @@ NOT_COUNTED = "parent_with_intron"
 RESOLVED = ("elsewhere", "parent_without_intron")  # the read is shown to lack the intron here
 MOST_RECORDS = 8  # records looked at for the two read bases of one row
 PROBE_STEPS = (0, 1, 2, 3)  # tried in turn when a probe base is not aligned
+LEAST_REACH = 5  # a read base nearer to the junction than this shows no held intron
 
 _OUTPUTS = {
     "rows": "genome_evidence.tsv",
@@ -472,10 +477,22 @@ def intron_bases_needed(intron: int, reach: int, slack: int) -> int | None:
     intron. Measured against the intron, a slack of 10 took all of a reach of 10, and
     one aligned base of the intron was enough to leave a read out.
 
-    At a reach of zero the two read bases are the two at the junction, and a read that
-    holds the intron and one that does not can both have them next to each other. So a
-    reach of zero shows nothing, and the answer is None.
+    A reach below ``LEAST_REACH`` shows nothing, and the answer is None. At a reach of
+    zero the two read bases are the two at the junction, and a read that holds the
+    intron and one that does not can both have them next to each other. At a reach of 1
+    to 4 a fifth is no base, and one to four aligned bases would be all that is asked:
+    an aligner puts that many bases of a read of a copy into the intron of the gene by
+    chance. The reach is the distance at which the two read bases were found, and not
+    the ``probe`` that was asked for: when a read base is not aligned the stage goes up
+    to three bases further out, so a probe of 2 to 4 can reach 5, and a probe of 0 or 1
+    cannot. The floor is a cautious choice and no measured optimum (review agent,
+    11 December 2026).
+
+    An intron shorter than the reach is asked for by its own length, once the reach is
+    at the floor.
     """
+    if reach < LEAST_REACH:
+        return None
     shown = min(intron, reach)
     if shown <= 0:
         return None
@@ -485,13 +502,14 @@ def intron_bases_needed(intron: int, reach: int, slack: int) -> int | None:
 def _holds(aligned: int, skipped: int, intron: int, reach: int, slack: int) -> bool:
     """Whether the read holds the intron between the two read bases: it has the bases
     of ``intron_bases_needed`` aligned and skips no more of the intron than the
-    allowance. At a reach of 5 or more, a single base of the intron at the far end of
-    the stretch, with the junction itself in an insertion, does not show that.
+    allowance. A single base of the intron at the far end of the stretch, with the
+    junction itself in an insertion, does not show that, and below ``LEAST_REACH``
+    nothing does.
 
-    Below a reach of 5 a fifth is no base, and every base of the reach is asked for.
-    That is one base at a reach of 1, which the stage tries when a read base right at
-    the junction is not aligned and ``probe`` is 0. Whether so short a reach should
-    show anything is open (``docs/dev/benchmarks/short_probe/``).
+    An insertion that holds the junction of the read does not by itself make a row
+    unclear. A record with eight of ten intron bases aligned beyond an insertion of ten
+    read bases still holds the intron, by this rule and by the slack of ``one_record``.
+    An insertion of more read bases than the slack does make it unclear.
     """
     needed = intron_bases_needed(intron, reach, slack)
     return needed is not None and aligned >= needed and skipped <= allowance(intron, slack)
@@ -518,8 +536,9 @@ def one_record(
 
     A read is shown to lack the intron, here or elsewhere, only when the record aligns
     the read from one of the two bases to the other, all but the slack. A record that
-    has the junction of the read in an insertion says nothing about it, whatever the
-    distance between its two ends. The same is asked before a read is said to hold the
+    has the junction of the read in an insertion of more read bases than the slack says
+    nothing about it, whatever the distance between its two ends. The same is asked
+    before a read is said to hold the
     intron: a record with most of the read between the two bases inserted shows the
     intron under neither of them.
     """

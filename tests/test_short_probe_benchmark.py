@@ -70,15 +70,15 @@ def test_the_long_reads_that_the_documents_quote():
         assert rows(table, probe=probe, **gene) == rows(table, probe=probe, **gene, **left_out)
         assert rows(table, probe=probe, **gene) == 120
         assert rows(table, probe=probe, **copy, **left_out) == (4 if probe == 5 else 0)
-    # a probe of 0 left out 409 rows of reads of copies, and now leaves out one of them
+    # a probe of 0 left out 409 rows of reads of copies, and now leaves out none of them.
+    # Before the floor of five bases one was still left out, at a distance of 1.
     before = {"probe": 0, "category_before": "parent_with_intron"}
     assert rows(table, **before, **copy) == 409
-    assert rows(table, **before, **copy, category_after="unclear") == 408
-    assert rows(table, **before, **copy, category_after="parent_with_intron") == 1
+    assert rows(table, **before, **copy, category_after="unclear") == 409
     assert round(100 * 409 / 6713) == 6
     # and it no longer leaves out the reads of a parent gene
     assert rows(table, **before, **gene, category_after="unclear") == 120
-    assert rows(table, probe=0, category_after="parent_with_intron") == 1
+    assert rows(table, probe=0, category_after="parent_with_intron") == 0
 
 
 def test_the_pairs_that_the_documents_quote():

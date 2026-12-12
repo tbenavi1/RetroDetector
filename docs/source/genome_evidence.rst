@@ -115,7 +115,8 @@ Which records explain a row
 
 1. **One record.** A record that aligns both bases explains the row by itself.
    When a probe base is not aligned, because it is an inserted base for
-   example, the next three distances are tried. If the read has a record with
+   example, the next three distances are tried. The distance at which the two
+   bases are found is the one that the categories go by. If the read has a record with
    both bases at any of the four, the nearest one is used, and records that
    align only one of the two bases are not looked at. A supplementary record
    somewhere else that happens to cover one of the bases changes nothing.
@@ -180,11 +181,13 @@ slack".
    * - ``unclear``
      - Both bases are aligned and no other category holds.
      - Not known. Two records that cannot be taken together, a jump that is
-       not the intron, a junction of the read that lies in an insertion, an
-       intron that is skipped while as many bases are
-       inserted beside it, an intron of which the read holds a part and lacks
-       a part, a single base of the intron at the far end of the stretch, or
-       explanations that disagree.
+       not the intron, a junction of the read that lies in an insertion of
+       more read bases than ``--slack``, an intron that is skipped while as
+       many bases are inserted beside it, an intron of which the read holds a
+       part and lacks a part, a single base of the intron at the far end of
+       the stretch, read bases that were found nearer to the junction than
+       five bases, or explanations that disagree. The row counts as support,
+       since nothing is shown of it.
    * - ``not_aligned``
      - At no distance are both bases aligned in a genome record that is not
        secondary.
@@ -199,8 +202,12 @@ slack".
        default. No more of the intron than the allowance may be skipped
        there. One record must align the read from one of the two bases to the
        other, all but ``--slack``. For two records, the read must also run
-       straight on from one to the other. With ``--probe 0`` no read is in
-       this category.
+       straight on from one to the other. An insertion that holds the
+       junction of the read does not by itself prevent this: a record with
+       eight of ten intron bases aligned beyond an insertion of ten read bases
+       still holds the intron. The distance must be five bases or more. With
+       ``--probe 0`` or ``1`` no read is in this category, and with 2 to 4
+       only a read whose bases were found at five or more.
      - A read of the gene itself. Its support for the junction comes from the
        alignment.
 
@@ -369,8 +376,11 @@ What it does not do
   one simulation (``docs/dev/benchmarks/short_read_genome_evidence`` in the
   repository), and it covers one side of the question. On simulated pairs of
   150, 76, and 45 bases the command left out no pair of a copy at a probe of
-  5, 10, 20, or 50. A probe of 0 shows nothing of the intron, so with it the
-  command leaves out no read at all, of a copy or of a gene. No pair of an intact gene
+  5, 10, 20, or 50. A distance below five bases shows nothing of the intron,
+  so with a probe of 0 or 1 the command leaves out no read at all, of a copy
+  or of a gene. Small values stay available for looking at a sample, and are
+  of no use for removing reads of a gene. That no read is left out says
+  nothing on whether reads of a gene were there. No pair of an intact gene
   passed ``junction-evidence`` in that simulation, so it does not show how
   well a probe of 5 to 20 bases removes pairs of a gene. Few short pairs of a
   copy that the reference lacks are resolved, since a mate mostly aligns to

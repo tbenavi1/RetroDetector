@@ -1,0 +1,9 @@
+6812005661447ece1b4d973fa024ca54192fd90a
+0
+f0dc4af35f0c00e60e27628051d7c4b0ae10a2038411dd0e31bca75ca0772fab  /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/015/same_as_run_012.py
+b05208a7d684aaaa27c110b43c967bec50e0086b6c7f34aa93092e2c078cd785  /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/015/introns_of_part_s.tsv
+df9d0c733f5f329860632fb66f1a0bd6ab3cec1118c6a5842f989b847be11076  /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py
+c3820b1dcbd5b1fcc90eb2f8ca823e285c5439acc2053e0aa617d03cdaa6b384  /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/014/draw.tsv
+   5 /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/015/introns_of_part_s.tsv
+  16 /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/014/draw.tsv
+  21 total

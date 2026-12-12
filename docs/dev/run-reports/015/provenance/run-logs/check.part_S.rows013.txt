@@ -1,0 +1,4 @@
++ [11:20:05] set +x
+0088b6160729092597c6b7b758f684a3b5d96bc320f2bc929db8e78ef4dc9f0b  /scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv	100270	100270	100270

@@ -1,0 +1,13 @@
+/scratch/rranallo-benavidez/retrodetector-work/run015/env/bin/python
+/scratch/rranallo-benavidez/retrodetector-work/run015/tools/bin/samtools
+Python 3.12.16
+samtools 1.16.1
+Using htslib 1.21
+===== step C starts 2026-12-12T11:20:48-07:00 =====
+c9482b37ac68079e5f4d8d4f7d47ed9580b1c95a1ed177a24698f42668125763
+the first fourteen columns of short/records.tsv are the table of runs 012 and 013
+step C: 158 seconds
+path	bytes	lines	sha256
+/scratch/rranallo-benavidez/retrodetector-work/run015/work/short/records.tsv	10005233	100270	acb0e767db54d69a2a4799e50a2cb0d23e07dbaf7967266a6db2e854b87df41e
+2026-12-12T11:23:27-07:00
+DONE step_C

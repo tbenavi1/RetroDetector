@@ -1,0 +1,10 @@
+**The sites of run report 014** (`docs/dev/run-reports/014/long/inspect.sites.tsv`), each with the molecules that every one of the ten rules leaves there (`long/aligned.introns.tsv`). A site is `drawn`, `candidate`, or `context` as run 014 named it, and the offsets are its start and its end less those of the drawn intron. The molecules of every site here are as many as run 014 counted there. "(not called)" marks a count under ten, or a site that is not informative. The column of molecules has every molecule with a row at the site, whether it counts or not. **No form is named as the copied one.** The table: **[ran]**
+
+| Line | Gene | Relation in run 014 | Site start | Site end | Start offset | End offset | Molecules | Called now | `as_now` | `aligned_5_and_boundary_aligned` | `aligned_5_and_junction_held` | `gapless_1` | `gapless_3` | `gapless_4` | `gapless_5` | `gapless_6` | `gapless_8` | `gapless_10` |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 480 | `CG2033` | `context` | 13,336,380 | 13,337,504 | -1160 | -98 | 166 | yes | 166 | 166 | 166 | 166 | 163 | 159 | 159 | 159 | 155 | 155 |
+| 480 | `CG2033` | `drawn` | 13,337,540 | 13,337,602 | 0 | 0 | 166 | yes | 166 | 1 (not called) | 1 (not called) | 1 (not called) | 0 (not called) | 0 (not called) | 0 (not called) | 0 (not called) | 0 (not called) | 0 (not called) |
+| 480 | `CG2033` | `candidate` | 13,337,540 | 13,337,606 | 0 | 4 | 166 | yes | 166 | 166 | 166 | 166 | 165 | 164 | 163 | 163 | 161 | 157 |
+| 480 | `CG2033` | `candidate` | 13,337,540 | 13,337,610 | 0 | 8 | 166 | yes | 166 | 166 | 1 (not called) | 1 (not called) | 1 (not called) | 0 (not called) | 0 (not called) | 0 (not called) | 0 (not called) | 0 (not called) |
+| 533 | `CG3019` | `candidate` | 1,033,402 | 1,040,981 | -6 | -5 | 77 | yes | 77 | 77 | 77 | 77 | 77 | 77 | 77 | 77 | 76 | 76 |
+| 533 | `CG3019` | `drawn` | 1,033,408 | 1,040,986 | 0 | 0 | 142 | yes | 142 | 0 (not called) | 0 (not called) | 0 (not called) | 0 (not called) | 0 (not called) | 0 (not called) | 0 (not called) | 0 (not called) | 0 (not called) |

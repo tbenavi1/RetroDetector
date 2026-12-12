@@ -1,0 +1,29 @@
+host=g-c-1-7-29 job=41734646 threads=2 start=2026-12-12T11:20:48-07:00
++ [11:20:48] input_is records
+++ [11:20:48] cat logs/part_S.records.txt
++ [11:20:48] '[' ok = ok ']'
+++ [11:20:48] date -Is
++ [11:20:48] echo '===== step C starts 2026-12-12T11:20:48-07:00 ====='
++ [11:20:48] SECONDS=0
++ [11:20:48] code=0
++ [11:20:48] /usr/bin/time -v -o logs/C.samtools_view.time samtools view /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam
++ [11:20:48] /usr/bin/time -v -o logs/C.records.time python /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py records --evidence /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv --out short/records.tsv
++ [11:23:26] said 0 '' logs/C.records.txt
++ [11:23:26] local code=0 out= err=logs/C.records.txt
++ [11:23:26] '[' -n '' ']'
++ [11:23:26] cat logs/C.records.txt
+100269 rows of /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv
++ [11:23:26] '[' 0 -ne 0 ']'
++ [11:23:26] cut -f1-14 short/records.tsv
++ [11:23:26] sha256sum
++ [11:23:26] tee logs/C.first_fourteen.sha256
++ [11:23:26] cut -c1-64
+++ [11:23:26] cut -f1-14 short/records.tsv
+++ [11:23:26] cut -c1-64
+++ [11:23:26] sha256sum
++ [11:23:26] test c9482b37ac68079e5f4d8d4f7d47ed9580b1c95a1ed177a24698f42668125763 = c9482b37ac68079e5f4d8d4f7d47ed9580b1c95a1ed177a24698f42668125763
++ [11:23:26] echo 'the first fourteen columns of short/records.tsv are the table of runs 012 and 013'
++ [11:23:26] tee logs/C.first_fourteen.txt
++ [11:23:26] echo 'step C: 158 seconds'
++ [11:23:26] tee logs/step_C.seconds.41734646.txt
++ [11:23:26] set +x

@@ -1,0 +1,1 @@
+673272 rows of /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv

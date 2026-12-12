@@ -137,3 +137,7 @@ def test_a_missing_commit_is_skipped_and_fails_when_it_is_required(monkeypatch):
     # continuous integration fetches the whole history and requires the commit
     text = (REPO / ".github/workflows/ci.yml").read_text()
     assert "fetch-depth: 0" in text and f'{conftest.REQUIRE_BASELINE}: "1"' in text
+    # and runs the tests in as many processes as the runner has cores, with the plugin
+    # that the development dependencies name
+    assert "run: python -m pytest -q -rs -n auto\n" in text
+    assert '"pytest-xdist>=3"' in (REPO / "pyproject.toml").read_text()

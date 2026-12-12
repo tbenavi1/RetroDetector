@@ -1,0 +1,23 @@
+	Command being timed: "python /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py compare --records /scratch/rranallo-benavidez/retrodetector-work/run015/work/short/records.tsv --rows /scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv --introns /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/013/genome/iso1/iso1.genome_intron_support.tsv --junction-support /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/013/genome/iso1/iso1.genome_support.tsv --gapless 1 3 4 5 6 8 10 --gap-introns /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-specs/015/introns_of_part_s.tsv --lost gapless_1:gapless_3 gapless_1:gapless_5 aligned_5_and_boundary_aligned:gapless_5 --out short/aligned.run013"
+	User time (seconds): 5.25
+	System time (seconds): 0.47
+	Percent of CPU this job got: 88%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.48
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 401100
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 52
+	Minor (reclaiming a frame) page faults: 374338
+	Voluntary context switches: 532
+	Involuntary context switches: 26
+	Swaps: 0
+	File system inputs: 69648
+	File system outputs: 1240
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

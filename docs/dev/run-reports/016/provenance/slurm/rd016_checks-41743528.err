@@ -1,0 +1,81 @@
+host=g-h-1-8-25 job=41743528 threads=1 start=2026-12-12T14:09:10-07:00
++ [14:09:10] REP=/scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports
++ [14:09:10] L_SUM=d1d3973e332725a00687663a02f9799ba6d85d533f0ac1ff485e60f21289e5d6
++ [14:09:10] S_SUM=acb0e767db54d69a2a4799e50a2cb0d23e07dbaf7967266a6db2e854b87df41e
++ [14:09:10] R13_SUM=0088b6160729092597c6b7b758f684a3b5d96bc320f2bc929db8e78ef4dc9f0b
++ [14:09:10] :
++ [14:09:10] for n in 009 013 015
++ [14:09:10] cd /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/009
++ [14:09:10] sha256sum -c files.sha256
+++ [14:09:10] wc -l
++ [14:09:10] listed=121
+++ [14:09:10] grep -c ': OK$' logs/check.report009.txt
++ [14:09:10] held=121
++ [14:09:10] tee -a logs/check.reports.txt
++ [14:09:10] echo 'report 009: 121 files listed, 121 hold'
++ [14:09:10] '[' 121 -ne 121 ']'
++ [14:09:10] for n in 009 013 015
++ [14:09:10] cd /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/013
++ [14:09:10] sha256sum -c files.sha256
+++ [14:09:11] wc -l
++ [14:09:11] listed=146
+++ [14:09:11] grep -c ': OK$' logs/check.report013.txt
++ [14:09:11] held=146
++ [14:09:11] tee -a logs/check.reports.txt
++ [14:09:11] echo 'report 013: 146 files listed, 146 hold'
++ [14:09:11] '[' 146 -ne 146 ']'
++ [14:09:11] for n in 009 013 015
++ [14:09:11] cd /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/015
++ [14:09:11] sha256sum -c files.sha256
+++ [14:09:11] wc -l
++ [14:09:11] listed=180
+++ [14:09:11] grep -c ': OK$' logs/check.report015.txt
++ [14:09:11] held=180
++ [14:09:11] tee -a logs/check.reports.txt
++ [14:09:11] echo 'report 015: 180 files listed, 180 hold'
++ [14:09:11] '[' 180 -ne 180 ']'
++ [14:09:11] tee logs/check.checkout.txt
++ [14:09:11] cd /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector
++ [14:09:11] git rev-parse HEAD
++ [14:09:11] wc -l
++ [14:09:11] git status --porcelain
++ [14:09:12] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-specs/016/lost_adds_up.py /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-specs/014/draw.tsv /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-specs/015/introns_of_part_s.tsv
++ [14:09:12] wc -l /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-specs/014/draw.tsv /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-specs/015/introns_of_part_s.tsv
++ [14:09:12] expect /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/015/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run015/work/long/records.tsv
++ [14:09:12] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run015/work/long/records.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/015/left-on-cluster.tsv
++ [14:09:12] expect /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/009/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv
++ [14:09:12] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/009/left-on-cluster.tsv
++ [14:09:12] cat logs/inputs_L.expected.sha256
+++ [14:09:12] wc -l
++ [14:09:12] '[' 2 -ne 2 ']'
+++ [14:09:12] cut -d ' ' -f 1
+++ [14:09:12] head -n 1 logs/inputs_L.expected.sha256
++ [14:09:12] '[' d1d3973e332725a00687663a02f9799ba6d85d533f0ac1ff485e60f21289e5d6 '!=' d1d3973e332725a00687663a02f9799ba6d85d533f0ac1ff485e60f21289e5d6 ']'
++ [14:09:12] tee logs/check.inputs_L.txt
++ [14:09:12] sha256sum -c logs/inputs_L.expected.sha256
+++ [14:09:13] grep -c ': OK$' logs/check.inputs_L.txt
++ [14:09:13] '[' 2 -ne 2 ']'
+++ [14:09:13] wc -l
++ [14:09:13] '[' 2 -ne 2 ']'
++ [14:09:13] tee logs/check.lines_L.tsv
+++ [14:09:13] wc -l
+++ [14:09:13] lines_of /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/015/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run015/work/long/records.tsv
+++ [14:09:13] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run015/work/long/records.tsv '$1 == path {print $3}' /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/015/left-on-cluster.tsv
++ [14:09:13] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run015/work/long/records.tsv 673273 673273 673273
+++ [14:09:13] wc -l
+++ [14:09:13] lines_of /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/009/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv
+++ [14:09:13] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv '$1 == path {print $3}' /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/009/left-on-cluster.tsv
++ [14:09:13] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv 673273 673273 673273
+++ [14:09:13] wc -l
+++ [14:09:13] awk -F '\t' '$2 != $3 || $2 != $4' logs/check.lines_L.tsv
++ [14:09:13] '[' 0 -ne 0 ']'
++ [14:09:13] ls -l /scratch/rranallo-benavidez/retrodetector-work/run015/work/long/records.tsv /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv
++ [14:09:13] set +e
++ [14:09:13] code=0
++ [14:09:13] set -e
++ [14:09:13] cat logs/check.part_S.txt
++ [14:09:13] tee logs/part_S.inputs.txt
++ [14:09:13] '[' 0 -eq 0 ']'
++ [14:09:13] echo ok
++ [14:09:13] finish checks
++ [14:09:13] set +x

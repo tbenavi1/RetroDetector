@@ -357,19 +357,37 @@ def copies_of(mapped, group: dict, spanning: dict) -> dict[tuple, dict]:
     return found
 
 
-def prepare_outputs(out: str, copies: str | None) -> None:
+def one_file(first: Path, second: Path) -> bool:
+    """Whether two names are of one file, as far as the names and the files that are
+    there can say."""
+    if first.resolve() == second.resolve():
+        return True
+    return first.exists() and second.exists() and first.samefile(second)
+
+
+def prepare_outputs(out: str, copies: str | None, touch=Path.touch) -> None:
     """Make the folders of the two tables, and refuse two names of one file: the table
-    of copies is written first, and the other table would be written over it."""
+    of copies is written first, and the other table would be written over it.
+
+    Two names that are both new can still be one file, where the file system takes
+    ``data.tsv`` and ``Data.tsv`` for the same (review agent, 12 December 2026). So a
+    table of copies that is not there yet is made empty for a moment, to see whether
+    the other name then finds it, and is taken away again."""
     paths = [Path(out)] + ([Path(copies)] if copies else [])
-    if copies:
-        first, second = paths
-        same = first.resolve() == second.resolve()
-        if not same and first.exists() and second.exists():
-            same = first.samefile(second)
-        if same:
-            raise SystemExit(f"--out {out} and --copies {copies} are one file. Give two.")
     for path in paths:
         path.parent.mkdir(parents=True, exist_ok=True)
+    if not copies:
+        return
+    first, second = paths
+    same = one_file(first, second)
+    if not same and not second.exists():
+        touch(second)
+        try:
+            same = one_file(first, second)
+        finally:
+            second.unlink()
+    if same:
+        raise SystemExit(f"--out {out} and --copies {copies} are one file. Give two.")
 
 
 def measure(
@@ -514,6 +532,12 @@ def main() -> int:
             out.write("\t".join(COPY_COLUMNS) + "\n")
             for line in copies:
                 out.write("\t".join(str(line[name]) for name in COPY_COLUMNS) + "\n")
+        # once more, now that the table of copies is there, before the other is opened
+        if one_file(Path(options.out), Path(options.copies)):
+            raise SystemExit(
+                f"--out {options.out} and --copies {options.copies} are one file. The table "
+                "of copies is written, and the other is not."
+            )
     with open(options.out, "w") as out:
         out.write(
             "# made by docs/dev/benchmarks/anchored_support.py --seeds "

@@ -125,6 +125,7 @@ import sys
 import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
+from types import SimpleNamespace
 
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "tests"))
@@ -391,12 +392,18 @@ def prepare_outputs(out: str, copies: str | None, touch=Path.touch) -> None:
 
 
 def measure(
-    mapped, flanks: tuple[int, ...] = (), apart: bool = False, copies: list | None = None
+    mapped,
+    flanks: tuple[int, ...] = (),
+    apart: bool = False,
+    copies: list | None = None,
+    inspect=None,
 ) -> dict[tuple, Counter]:
     """Counts by group and condition for one mapped sample. ``flanks`` adds the
     conditions ``gapless_K``, and ``apart`` is that of ``groups_of``. With ``copies``, a
     line for each intron of ``copies_of`` is added to that list, with its molecules
-    under the rules of ``COPY_RULES`` that are counted."""
+    under the rules of ``COPY_RULES`` that are counted. ``inspect`` is called once with
+    what was read and counted, for a script that counts something more of the same
+    sample (``differing_bases.py``)."""
     work = mapped.work
     aligned = script("aligned_at_junction")
     group, spanning = groups_of(mapped, apart)
@@ -448,6 +455,20 @@ def measure(
                 here = counts[(*group[intron], name)]
                 here["rows"] += 1
                 here["counting_rows"] += row["category"] != aligned.NOT_COUNTED
+    if inspect is not None:
+        inspect(
+            SimpleNamespace(
+                mapped=mapped,
+                aligned=aligned,
+                group=group,
+                spanning=spanning,
+                transcripts=transcripts,
+                rows=rows,
+                measured=measured,
+                conditions=conditions,
+                found=found,
+            )
+        )
     if copies is not None:
         for intron, line in sorted(copies_of(mapped, group, spanning).items()):
             for rule in COPY_RULES:

@@ -300,12 +300,81 @@ def add_alternates(gtf: Path, out: Path) -> list[dict]:
     return made
 
 
+# the bases by which one end of an intron is moved in another form of the gene, and the
+# four ways to move it, by genome position
+SHIFTED_BY = (1, 2, 4, 8)
+SHIFTED_KINDS = ("start_minus", "start_plus", "end_minus", "end_plus")
+SHIFTED = "shifted"
+
+
+def add_shifted_forms(gtf: Path, out: Path) -> list[dict]:
+    """Write the annotation again with sixteen more transcripts for every gene of two
+    or more exons. Each has the first intron of the gene, by genome position, with one
+    of its ends moved by 1, 2, 4, or 8 bases:
+
+    ``<name>.start_minus<N>``, ``<name>.start_plus<N>``
+        the intron begins N bases earlier or later: the exon before it in the genome
+        is N bases shorter or longer.
+    ``<name>.end_minus<N>``, ``<name>.end_plus<N>``
+        the intron ends N bases earlier or later: the exon after it is N bases longer
+        or shorter.
+
+    Where the form has more bases than the gene's transcript (``start_plus`` and
+    ``end_minus``), a read of a copy lacks them. Where it has fewer, the read has bases
+    that the form lacks. The simulation knows nothing of the forms, so **no copy holds
+    a junction that only one of these has.** Returns one entry for each new intron, as
+    ``add_alternates`` does: the gene, the transcript, the kind, the size, the intron,
+    and the intron of the first transcript that it was made from.
+    """
+    lines = gtf.read_text().splitlines()
+    exons: dict[str, list[list[str]]] = defaultdict(list)
+    for line in lines:
+        fields = line.split("\t")
+        if len(fields) > 8 and fields[2] == "exon":
+            exons[re.search(r'transcript_id "([^"]+)"', fields[8]).group(1)].append(fields)
+    made = []
+    for name, of_transcript in exons.items():
+        ordered = sorted(of_transcript, key=lambda fields: int(fields[3]))
+        if len(ordered) < 2:
+            continue
+        gene = re.search(r'gene_id "([^"]+)"', ordered[0][8]).group(1)
+        contig = ordered[0][0]
+        before, after = (int(ordered[0][3]), int(ordered[0][4])), int(ordered[1][3])
+        first = (contig, before[1] + 1, after - 1)
+        for kind in SHIFTED_KINDS:
+            for size in SHIFTED_BY:
+                by = size if kind.endswith("plus") else -size
+                start, end = first[1] + by * kind.startswith("start"), first[2]
+                end += by * kind.startswith("end")
+                new = f"{name}.{kind}{size}"
+                rows = [*ordered]
+                rows[0] = [*ordered[0][:4], str(start - 1), *ordered[0][5:]]
+                rows[1] = [*ordered[1][:3], str(end + 1), *ordered[1][4:]]
+                for fields in rows:
+                    attributes = fields[8].replace(
+                        f'transcript_id "{name}"', f'transcript_id "{new}"'
+                    )
+                    lines.append("\t".join([*fields[:8], attributes]))
+                made.append(
+                    {
+                        "gene_id": gene,
+                        "transcript_id": new,
+                        "kind": kind,
+                        "size": size,
+                        "intron": (contig, start, end),
+                        "made_from": first,
+                    }
+                )
+    out.write_text("\n".join(lines) + "\n")
+    return made
+
+
 def map_reads(
     root: Path,
     seed: int,
     second_transcripts: bool = False,
     transcript_options: tuple[str, ...] = TRANSCRIPT_BWA_OPTIONS,
-    alternates: bool = False,
+    alternates: bool | str = False,
     **scenario,
 ) -> SimpleNamespace:
     """Simulate one sample at the default 30x and map its read pairs. The slow part.
@@ -315,8 +384,8 @@ def map_reads(
     transcript for the genes of three or more exons (``add_second_transcripts``).
     ``transcript_options`` are the options of ``bwa mem`` for the transcripts, which are
     the workflow's unless others are given. With ``alternates`` the annotation has the
-    other forms of ``add_alternates``, and what was added is in ``alternates`` of the
-    result.
+    other forms of ``add_alternates``, or those of ``add_shifted_forms`` when it is
+    ``"shifted"``, and what was added is in ``alternates`` of the result.
     """
     if alternates and second_transcripts:
         raise ValueError("second_transcripts and alternates are two annotations")
@@ -328,7 +397,10 @@ def map_reads(
         annotation = root / "sim/annotation.second_transcripts.gtf"
         add_second_transcripts(root / "sim/annotation.gtf", annotation)
     added: list[dict] = []
-    if alternates:
+    if alternates == SHIFTED:
+        annotation = root / "sim/annotation.shifted.gtf"
+        added = add_shifted_forms(root / "sim/annotation.gtf", annotation)
+    elif alternates:
         annotation = root / "sim/annotation.alternates.gtf"
         added = add_alternates(root / "sim/annotation.gtf", annotation)
     prepare_annotation(root / "sim/reference.fa", annotation, root / "ref", legacy_tables=True)

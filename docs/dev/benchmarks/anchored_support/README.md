@@ -19,6 +19,8 @@ A read of a copy shows on such a transcript as follows. On the longer exon it la
 
 **An intron is eligible when a copy holds it and ten pairs span it by one mate, with ten bases of the copy on each side, by the simulator.** The set is made for each sample before anything is tallied. A right call is a called intron of that set, in the annotation as simulated.
 
+**In these tables the set includes one intron that is no retrocopy** (review agent, 12 December 2026). The panel of the simulator deletes one intron from a parent on one haplotype in every sample, as a control. Pairs of that haplotype hold the junction, the script of 11 December counted it with the identical copies, and 9, 8, and 5 of the right calls below are of it. So `controls_*.tsv` measure whether a junction that the sample has is found, with the deletion in a parent among them. They are kept as they were made. The tables of 12 December at the end tell the two apart.
+
 With the annotation as simulated, no intron outside that set is called in any of the 30 samples, under any condition. No gene without a copy has a single row. Of the molecules that count, 1 of 7,934, 0 of 6,537, and 3 of 4,811 do not span the junction by the simulator.
 
 ## The conditions
@@ -114,9 +116,116 @@ With the other forms in the annotation, the molecules of copies that count under
 
 ## What this does not show
 
-- Simulated genes, one aligner, substitution errors in the reads, and no repeats or gene families. The other forms are three kinds that I chose, at sizes that I chose, and a real annotation has others.
+- Simulated genes, one aligner, and no repeats or gene families. Each base of a mate has a 0.1% chance of an error, which is a substitution, one inserted base, or one deleted base, with equal chance (corrected 12 December 2026: this line said substitution errors). The other forms are three kinds that I chose, at sizes that I chose, and a real annotation has others.
 - Short pairs only. The rows that run 009 counted are of long reads, and nothing here says what they are.
 - A deletion of an exon is counted at both of its junctions, so the calls beside an added exon come in pairs.
 - The diverged copies have few insertions or deletions at a junction: the cost of `boundary_aligned` rests on 76 molecules in all.
 - No negative control here has a read through an intact short intron, and none has a paralog. Those are in the plan, and `docs/dev/benchmarks/paralog_places/` has the second.
 - **Controls that the review asked for before a rule is frozen, and that are not here yet:** a copy that was made from another form of the gene while the first form is in the annotation too, more genuine insertions and deletions at the two bases of a junction, intact introns of the parent, a paralog nearby, and for a default of the package long reads of known origin.
+
+## One stretch without a gap, and forms 1 to 8 bases off (12 December 2026)
+
+`shifted_forms_150.tsv`, `shifted_forms_76.tsv`, and `shifted_forms_45.tsv` are made by the same script with `--annotations as_simulated with_shifted_forms --gapless 1 3 4 5 6 8 10 --events apart`, on the same ten seeds. The reads of a seed are the reads of the tables above.
+
+**Three things are new.**
+
+- **The conditions `gapless_K`** (`docs/dev/benchmarks/aligned_at_junction.py`): the two bases that meet at the junction lie in one stretch of the alignment without an insertion, a deletion, or a skip, with K transcript bases of that stretch on each side.
+- **A third annotation, `with_shifted_forms`** (`tests/short_read_stage.py`, `add_shifted_forms`): sixteen more transcripts for every gene of two or more exons, each with the first intron of the gene and one of its ends moved by 1, 2, 4, or 8 bases, earlier or later. No copy was made from such a form, so **a call at one of those introns is a call at a boundary that the transcript that the copy was made from does not have.** It is the control of `docs/dev/benchmarks/direct_support/` on pairs, at both ends of an intron and with shifts of 1 and 2.
+- **The kinds of event are told apart before anything is counted** (`--events apart`, review agent, 12 December 2026). `identical` is an intron that a retrocopy without changes holds. `parent_deletion` is the intron that the panel deletes from a parent on one haplotype: pairs of that haplotype hold the junction, and **it is a junction found in a parent, and no retrocopy.** `other_intron` is an intron that no event holds, in a gene where an event holds another (a truncated copy, or the deletion). `none` is an intron of a gene without any event that holds a junction. A form has the kind of the intron that it was made from. The first version of these tables had the deletion with the identical copies, as the tables of 11 December have it. Pooled again, the lines of `as_simulated` under the eleven conditions are those of `controls_*.tsv`, and a test compares them that way. The whole first version came out the same when the new tables were pooled, in every number (checked once, 12 December 2026).
+
+**One row of one mate must pass the whole condition** (review agent, 12 December 2026). An intron is eligible when an event holds it and ten pairs span it by one mate, with ten bases on each side.
+
+**The numbers 95, 90, and 85 are the identities that were asked for.** The identity that a copy came out with is another number, which these tables do not give.
+
+### What the rules cost: right calls of retrocopies, with the annotation as simulated
+
+| Pairs of | Eligible | `as_now` | `aligned_5_and_boundary_aligned` | `aligned_5_and_junction_held` | `gapless_3` | `gapless_4` | `gapless_5` | `gapless_6` | `gapless_8` | `gapless_10` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 150 | 330 | 329 | 327 | 326 | 323 | 318 | 316 | 313 | 308 | 303 |
+| 76 | 316 | 305 | 305 | 304 | 302 | 296 | 295 | 292 | 288 | 284 |
+| 45 | 272 | 234 | 234 | 234 | 233 | 231 | 229 | 228 | 227 | 226 |
+
+No intron outside the eligible set is called under any rule, in any of the 30 samples.
+
+- **The deletion in a parent, apart.** One intron in each of the ten samples of a read length. Ten pairs span it in 9, 8, and 5 of them, and it is called there under every rule, with the same 121, 91, and 57 molecules under `as_now` and under `gapless_5`. Where fewer pairs span it, no rule calls it. These calls are right as junctions and are no retrocopies, and they are not in the table above.
+- **`gapless_5` costs 13, 10, and 5 right calls, nearly all of diverged copies.** Of identical copies it keeps 244 of 245, 229 of 231, and 187 of 188 calls, and 5,518 of 5,552, 4,598 of 4,620, and 3,250 of 3,272 molecules (99.3% to 99.5%). That share is of the molecules that count now at those introns.
+- With pairs of 150 bases the right calls of diverged copies under `as_now`, `aligned_5_and_junction_held`, and `gapless_5` are 33, 33, and 31 where 95% was asked for, 30, 30, and 24 at 90%, and 21, 18, and 17 at 85%. Why a call is lost was not tested: the tables do not say where the differences of a copy lie.
+- **The totals of `gapless_5` and of `aligned_10` are close, and the calls are not the same ones** (review agent). The totals are 316, 295, and 229 against 316, 295, and 228. Counted by sample and kind of copy, the two differ in 8, 8, and 5 groups, so at least that many calls differ.
+
+### What they remove: calls at a boundary that the transcript of the copy does not have
+
+Each sample has 384 such introns, sixteen for each of its 24 genes, and a read length has 3,840. By the intron that a form was made from:
+
+| Made from an intron of | 150 | 76 | 45 |
+|---|---:|---:|---:|
+| an identical copy, with ten spanning pairs | 992 | 976 | 800 |
+| an identical copy, with fewer | 96 | 112 | 288 |
+| a diverged copy | 480 | 480 | 480 |
+| the deletion in a parent, with ten spanning pairs | 64 | 48 | 0 |
+| the deletion in a parent, with fewer | 0 | 16 | 64 |
+| a gene where an event holds another intron (`other_intron`) | 288 | 288 | 288 |
+| a gene without an event that holds a junction (`none`) | 1,920 | 1,920 | 1,920 |
+
+**None of the 2,208 of the last two lines is called under any rule.** The 288 are of genes with a truncated copy that does not hold the first intron by position, and of the parent whose deleted intron is another one. The 1,920 are of the twelve genes of a sample where no event holds a junction, of which one has the duplication of the whole gene with its introns.
+
+Calls at the introns made from one of an **identical** copy with ten spanning pairs:
+
+| Pairs of | Introns | `as_now` | `aligned_5_and_boundary_aligned` | `aligned_5_and_junction_held` | `gapless_3` | `gapless_5` | `gapless_10` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 150 | 992 | 986 | 540 | 179 | 13 | 1 | 0 |
+| 76 | 976 | 968 | 527 | 173 | 13 | 1 | 0 |
+| 45 | 800 | 654 | 307 | 107 | 8 | 0 | 0 |
+
+At the introns made from the one **deleted in a parent**, with ten spanning pairs:
+
+| Pairs of | Introns | `as_now` | `aligned_5_and_boundary_aligned` | `aligned_5_and_junction_held` | `gapless_3` | `gapless_5` | `gapless_10` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 150 | 64 | 64 | 37 | 16 | 1 | 0 | 0 |
+| 76 | 48 | 39 | 20 | 10 | 0 | 0 | 0 |
+
+At the 480 made from one of a **diverged** copy:
+
+| Pairs of | Introns | `as_now` | `aligned_5_and_boundary_aligned` | `aligned_5_and_junction_held` | `gapless_3` | `gapless_5` | `gapless_10` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 150 | 480 | 421 | 249 | 116 | 37 | 16 | 10 |
+| 76 | 480 | 281 | 163 | 72 | 20 | 7 | 6 |
+| 45 | 480 | 43 | 19 | 8 | 0 | 0 | 0 |
+
+Calls at all 3,840, by whether the form has fewer bases than the gene's transcript or more:
+
+| Pairs of | Form has | `as_now` | `aligned_5_and_boundary_aligned` | `aligned_5_and_junction_held` | `gapless_3` | `gapless_5` | `gapless_10` |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 150 | fewer bases | 730 | 730 | 215 | 31 | 9 | 6 |
+| 150 | more bases | 742 | 96 | 96 | 20 | 8 | 4 |
+| 76 | fewer bases | 630 | 630 | 175 | 20 | 4 | 2 |
+| 76 | more bases | 661 | 80 | 80 | 13 | 4 | 4 |
+| 45 | fewer bases | 282 | 282 | 71 | 5 | 0 | 0 |
+| 45 | more bases | 428 | 44 | 44 | 3 | 0 | 0 |
+
+- **On pairs too, the nominated condition keeps every call at a form with fewer bases than the copy** (730 of 730, 630 of 630, and 282 of 282), and leaving out inserted bases still keeps 215, 175, and 71 of them. Of the forms of the deletion in a parent it keeps 32 of 32 and 16 of 16.
+- **`gapless_5` leaves 17, 8, and 0 calls of 3,840.** One of the 17 and one of the 8 are at a form of an identical copy, both 4 bases off. The other 16 and 7 are at forms of a diverged copy: 2, 5, and 9 where 95%, 90%, and 85% were asked for with pairs of 150 bases, and 2, 2, and 3 with pairs of 76. None is at a form of the deletion in a parent. By the shift: 10, 5, 2, and 0 with pairs of 150 bases for shifts of 1, 2, 4, and 8, and 6, 1, 1, and 0 with pairs of 76.
+- **Every one of them is counted as a call that disagrees with the transcript that the copy was made from** (review agent). Whether the sequence of a diverged copy fits a shifted form as well as its own is another question, and these tables cannot answer it.
+- **What the tables cannot tell apart:** a difference that the copy itself has near the junction, an error of a read, and where the aligner placed a gap. A remaining call can come from any of the three. The simulator does not yet keep where the differences of a copy lie, and that is the next step.
+- **A longer stretch than five removes little more here** (17, 15, 11, and 10 calls at 5, 6, 8, and 10 with pairs of 150 bases) and costs right calls (316, 313, 308, and 303).
+
+### With the seventeen forms in the annotation: the introns of the gene's own transcript, and all the forms
+
+Calls under `as_now` and under `gapless_5`, with the shifted forms in the annotation (review agent):
+
+| Pairs of | Eligible introns of retrocopies | The deletion in a parent | All 3,840 shifted forms |
+|---|---:|---:|---:|
+| 150 | 329 to 316 | 9 to 9 | 1,472 to 17 |
+| 76 | 305 to 295 | 8 to 8 | 1,291 to 8 |
+| 45 | 227 to 224 | 5 to 5 | 710 to 0 |
+
+**With mates of 45 bases two losses are apart.** The annotation with the forms takes 7 right calls before any rule (227 against 234 with the annotation as simulated), as with the other forms above. `gapless_5` then takes 3 of the 227, and 5 of the 234 with the annotation as simulated. With mates of 150 and 76 bases the totals under `as_now` are the same with both annotations.
+
+**The column `spanning_molecules` is 0 at every shifted form,** since no copy holds such an intron, while `spanned` is of the intron that the form was made from. The 0 does not say where the pairs that count there came from.
+
+### What this part does not show
+
+- What `gapless_K` costs on real pairs. Run specification 015 measures that on the pairs of ISO1.
+- **The errors of the reads are not those of a platform.** Each base of a mate has a 0.1% chance of an error, which is a substitution, one inserted base, or one deleted base, with equal chance. The 150, 76, and 45 bases are of the template, before errors. (Corrected 12 December 2026: the first version said substitutions only.)
+- A copy whose own differences are known by place and kind, a paralog next to its gene, coverage near the threshold, and the end of the story for diverged copies. Those are the next controls, in that order.
+- The forms move one end of the first intron of a gene. A form that differs at both ends, or in another intron, is not here.
+- Which mate supports an intron, and which pairs span it by the simulator, as lists. The tables have counts.

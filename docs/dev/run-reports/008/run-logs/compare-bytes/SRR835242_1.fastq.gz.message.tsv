@@ -1,0 +1,5 @@
+first_byte	last_byte	copy	holds_the_message	first_byte_of_the_message	bytes_of_the_message	message
+3611468877	3611469075	the copy of the correction	yes	3611468877	199	<Error><Code>ConnectionClosedException</Code><Message>Premature end of Content-Length delimited message body (expected: 230,863,209; received: 29,727,947)</Message><ErrorMessage/><RequestId/></Error>
+3611468877	3611469075	the file with the archive's MD5	no	.	.	.
+3762904937	3762905135	the copy of the correction	yes	3762904937	199	<Error><Code>ConnectionClosedException</Code><Message>Premature end of Content-Length delimited message body (expected: 132,551,602; received: 82,852,400)</Message><ErrorMessage/><RequestId/></Error>
+3762904937	3762905135	the file with the archive's MD5	no	.	.	.

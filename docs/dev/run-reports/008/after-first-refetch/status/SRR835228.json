@@ -1,0 +1,13 @@
+{
+  "run": "SRR835228",
+  "status": "checksum_differs",
+  "files": {
+    "SRR835228_1.fastq.gz": "19fa7aa524536a7a3d35ff7805bb9956",
+    "SRR835228_2.fastq.gz": "6cb87c2601d1941dd8a50b7db00a0178"
+  },
+  "note": "SRR835228_2.fastq.gz has 6cb87c2601d1941dd8a50b7db00a0178, and the archive 14b9557e750a8aaf75447137066538ec",
+  "sample_accession": "SAMN00014228",
+  "library_layout": "PAIRED",
+  "read_count": "161621929",
+  "base_count": "29486219138"
+}

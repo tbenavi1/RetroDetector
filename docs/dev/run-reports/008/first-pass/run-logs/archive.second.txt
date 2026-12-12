@@ -1,0 +1,6 @@
+SRR835228: file_missing fastq/SRR835228_1.fastq.gz is not there
+SRR835242: file_missing fastq/SRR835242_1.fastq.gz is not there
+SRR018592: verified
+SRR018591: file_missing fastq/SRR018591_1.fastq.gz is not there
+SRR933575: file_missing fastq/SRR933575_1.fastq.gz is not there
+SRR933600: file_missing fastq/SRR933600_1.fastq.gz is not there

@@ -1,10 +1,21 @@
 {
   "run": "SRR933575",
-  "status": "file_missing",
-  "files": {},
-  "note": "fastq/SRR933575_1.fastq.gz is not there",
+  "status": "verified",
+  "files": {
+    "SRR933575_1.fastq.gz": "5a07f3f7025e0f63f69b31b3b46ac579",
+    "SRR933575_2.fastq.gz": "216468588668cb3a44e20c4f27f487c4"
+  },
+  "note": "",
   "sample_accession": "SAMN00014236",
   "library_layout": "PAIRED",
   "read_count": "27838535",
-  "base_count": "2945422290"
+  "base_count": "2945422290",
+  "mates": [
+    "fastq/SRR933575_1.fastq.gz",
+    "fastq/SRR933575_2.fastq.gz"
+  ],
+  "reads_without_a_mate": {
+    "records": 0,
+    "bases": 0
+  }
 }

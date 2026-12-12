@@ -7,15 +7,17 @@
 #SBATCH --chdir=/scratch/rranallo-benavidez/retrodetector-work/run008/work
 #SBATCH --output=/scratch/rranallo-benavidez/retrodetector-work/run008/hpc/slurm/%x-%A_%a.out
 #SBATCH --error=/scratch/rranallo-benavidez/retrodetector-work/run008/hpc/slurm/%x-%A_%a.err
-# Run specification 008: a correction for runs that were not verified. PROPOSED, AND NOT SUBMITTED
-# when the report was written. The specification allows one second fetch and no more, so this
-# job waits for a decision.
+# Run specification 008: a correction for runs that were not verified. It was proposed in the
+# partial report (commit 61ad68f) and not submitted then, since the specification allows one
+# second fetch and no more. Rhyker decided on 11 December 2026 that it is submitted, for the four
+# planned runs and for SRR018591. Before it was submitted, the most attempts for a file went
+# from 40 to 200 and this comment was rewritten. Nothing else was changed from the proposed script.
 #
 # Task N is for the Nth run of runs.tsv, and does nothing unless that run is named in CORRECT
 # (given at submission, for example: sbatch --export=ALL,CORRECT="SRR835228 SRR835242" ...).
 # For such a run, each file that the archive lists and that is not there whole is fetched with
 # a fetch that goes on from the part that is there (curl -C -), tries HTTPS and FTP in turn,
-# and tries again up to 40 times. Then the archive command of the specification is run again
+# and tries again up to 200 times. Then the archive command of the specification is run again
 # for that run. The status that was there before is kept in logs/status-before-correction/.
 # It fetches files and takes checksums. It aligns nothing and searches no read.
 set -euo pipefail
@@ -51,7 +53,7 @@ EOF2
 fetch_file() {  # location, bytes of the archive
     local location=$1 size=$2 name=${1##*/} started=$(date +%s) attempt=0 code=0 scheme=https have=0
     : > logs/correction/$name.attempts.tsv
-    while [ $attempt -lt 40 ]; do
+    while [ $attempt -lt 200 ]; do
         attempt=$((attempt + 1))
         have=$(stat -c %s fastq/$name.part 2>/dev/null || echo 0)
         if [ "$have" = "$size" ]; then break; fi

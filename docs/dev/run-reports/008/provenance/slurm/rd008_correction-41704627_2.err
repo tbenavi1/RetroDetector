@@ -1,0 +1,75 @@
+host=g-c-1-4-11 job=41704631 start=2026-12-11T07:37:30-07:00
+++ [07:37:30] cut -f2
+++ [07:37:30] tail -n +2 /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/truth-sets/tan-2016/runs.tsv
++ [07:37:30] RUNS='SRR835228
+SRR835242
+SRR018521
+SRR018522
+SRR018592
+SRR018593
+SRR018591
+SRR933575
+SRR933577
+SRR835333
+SRR933588
+SRR933600'
+++ [07:37:30] wc -w
+++ [07:37:30] echo SRR835228 SRR835242 SRR018521 SRR018522 SRR018592 SRR018593 SRR018591 SRR933575 SRR933577 SRR835333 SRR933588 SRR933600
++ [07:37:30] '[' 12 -ne 12 ']'
+++ [07:37:30] cut -d ' ' -f 2
+++ [07:37:30] echo SRR835228 SRR835242 SRR018521 SRR018522 SRR018592 SRR018593 SRR018591 SRR933575 SRR933577 SRR835333 SRR933588 SRR933600
++ [07:37:30] run=SRR835242
++ [07:37:30] case " ${CORRECT:-} " in
++ [07:37:30] echo 'task 2: SRR835242 is to be corrected'
+++ [07:37:30] python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' status/SRR835242.json
++ [07:37:30] state=file_missing
++ [07:37:30] '[' file_missing = verified ']'
++ [07:37:30] mkdir -p logs/status-before-correction logs/correction
++ [07:37:30] cp -n status/SRR835242.json logs/status-before-correction/SRR835242.json
++ [07:37:30] python - SRR835242
++ [07:37:30] IFS='	'
++ [07:37:30] read -r location size
++ [07:37:30] name=SRR835242_1.fastq.gz
++ [07:37:30] '[' -e fastq/SRR835242_1.fastq.gz ']'
++ [07:37:30] IFS='	'
++ [07:37:30] fetch_file ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835242/SRR835242_1.fastq.gz 3812604138
++ [07:37:30] read -r location size
+++ [07:37:30] date +%s
++ [07:37:30] name=SRR835242_2.fastq.gz
++ [07:37:30] local location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835242/SRR835242_1.fastq.gz size=3812604138 name=SRR835242_1.fastq.gz started=1796999850 attempt=0 code=0 scheme=https have=0
++ [07:37:30] '[' -e fastq/SRR835242_2.fastq.gz ']'
++ [07:37:30] :
++ [07:37:30] echo 'SRR835242_2.fastq.gz is there, not fetched'
++ [07:37:30] continue
++ [07:37:30] IFS='	'
++ [07:37:30] read -r location size
++ [07:37:30] wait
++ [07:37:30] '[' 0 -lt 200 ']'
++ [07:37:30] attempt=1
+++ [07:37:30] stat -c %s fastq/SRR835242_1.fastq.gz.part
++ [07:37:30] have=1082167745
++ [07:37:30] '[' 1082167745 = 3812604138 ']'
++ [07:37:30] code=0
++ [07:37:30] curl -sS --fail -C - --connect-timeout 120 --speed-limit 1000 --speed-time 300 -o fastq/SRR835242_1.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835242/SRR835242_1.fastq.gz
+++ [08:29:23] stat -c %s fastq/SRR835242_1.fastq.gz.part
+++ [08:29:23] date -Is
++ [08:29:23] printf '%s\t%s\t%s\t%s\t%s\t%s\n' SRR835242_1.fastq.gz 1 https 0 3812604138 2026-12-11T08:29:23-07:00
++ [08:29:23] '[' 0 -ne 0 ']'
++ [08:29:23] '[' 1 -lt 200 ']'
++ [08:29:23] attempt=2
+++ [08:29:23] stat -c %s fastq/SRR835242_1.fastq.gz.part
++ [08:29:23] have=3812604138
++ [08:29:23] '[' 3812604138 = 3812604138 ']'
++ [08:29:23] break
+++ [08:29:23] stat -c %s fastq/SRR835242_1.fastq.gz.part
++ [08:29:23] have=3812604138
++ [08:29:23] '[' 3812604138 = 3812604138 ']'
++ [08:29:23] mv fastq/SRR835242_1.fastq.gz.part fastq/SRR835242_1.fastq.gz
+++ [08:29:23] date +%s
+++ [08:29:23] date -Is
++ [08:29:23] printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' SRR835242 SRR835242_1.fastq.gz 2 3812604138 3812604138 3113 2026-12-11T08:29:23-07:00
++ [08:29:23] cat logs/correction/SRR835242_1.fastq.gz.line
++ [08:29:23] ls -l fastq/SRR835242_1.fastq.gz fastq/SRR835242_2.fastq.gz
++ [08:29:23] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR835242 --table archive/SRR835242.tsv --fastq fastq --out status/SRR835242.json
++ [08:29:37] cat logs/correction/SRR835242.archive.txt
++ [08:29:37] set +x

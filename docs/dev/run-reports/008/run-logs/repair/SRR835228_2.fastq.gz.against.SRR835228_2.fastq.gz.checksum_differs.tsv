@@ -1,0 +1,5 @@
+# fastq/SRR835228_2.fastq.gz	9800891033 bytes
+# set-aside/SRR835228_2.fastq.gz.checksum_differs	9800891033 bytes
+first_byte_that_differs	last_byte_that_differs	bytes_from_first_to_last	bytes_that_differ	blocks_of_4096_that_differ
+1355515102	1355515302	201	200	1
+8643243326	8643243526	201	200	1

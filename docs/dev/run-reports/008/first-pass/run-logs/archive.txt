@@ -1,0 +1,36 @@
++ [02:43:48] for run in $RUNS
++ [02:43:48] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR835228 --table archive/SRR835228.tsv --fastq fastq --out status/SRR835228.json
+SRR835228: file_missing fastq/SRR835228_1.fastq.gz is not there
++ [02:43:48] for run in $RUNS
++ [02:43:48] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR835242 --table archive/SRR835242.tsv --fastq fastq --out status/SRR835242.json
+SRR835242: file_missing fastq/SRR835242_1.fastq.gz is not there
++ [02:43:48] for run in $RUNS
++ [02:43:48] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR018521 --table archive/SRR018521.tsv --fastq fastq --out status/SRR018521.json
+SRR018521: verified
++ [02:43:57] for run in $RUNS
++ [02:43:57] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR018522 --table archive/SRR018522.tsv --fastq fastq --out status/SRR018522.json
+SRR018522: verified
++ [02:43:58] for run in $RUNS
++ [02:43:58] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR018592 --table archive/SRR018592.tsv --fastq fastq --out status/SRR018592.json
+SRR018592: file_missing fastq/SRR018592_1.fastq.gz is not there
++ [02:43:59] for run in $RUNS
++ [02:43:59] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR018593 --table archive/SRR018593.tsv --fastq fastq --out status/SRR018593.json
+SRR018593: verified
++ [02:44:03] for run in $RUNS
++ [02:44:03] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR018591 --table archive/SRR018591.tsv --fastq fastq --out status/SRR018591.json
+SRR018591: file_missing fastq/SRR018591_1.fastq.gz is not there
++ [02:44:03] for run in $RUNS
++ [02:44:03] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR933575 --table archive/SRR933575.tsv --fastq fastq --out status/SRR933575.json
+SRR933575: file_missing fastq/SRR933575_1.fastq.gz is not there
++ [02:44:03] for run in $RUNS
++ [02:44:03] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR933577 --table archive/SRR933577.tsv --fastq fastq --out status/SRR933577.json
+SRR933577: verified
++ [02:44:10] for run in $RUNS
++ [02:44:10] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR835333 --table archive/SRR835333.tsv --fastq fastq --out status/SRR835333.json
+SRR835333: verified
++ [02:44:29] for run in $RUNS
++ [02:44:29] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR933588 --table archive/SRR933588.tsv --fastq fastq --out status/SRR933588.json
+SRR933588: verified
++ [02:44:39] for run in $RUNS
++ [02:44:39] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR933600 --table archive/SRR933600.tsv --fastq fastq --out status/SRR933600.json
+SRR933600: file_missing fastq/SRR933600_1.fastq.gz is not there

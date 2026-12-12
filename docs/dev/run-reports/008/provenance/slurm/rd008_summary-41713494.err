@@ -1,0 +1,233 @@
+host=g-c-1-4-29 job=41713494 start=2026-12-11T15:28:50-07:00
+++ [15:28:50] tail -n +2 /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/truth-sets/tan-2016/runs.tsv
+++ [15:28:50] cut -f2
++ [15:28:50] RUNS='SRR835228
+SRR835242
+SRR018521
+SRR018522
+SRR018592
+SRR018593
+SRR018591
+SRR933575
+SRR933577
+SRR835333
+SRR933588
+SRR933600'
+++ [15:28:50] wc -w
+++ [15:28:50] echo SRR835228 SRR835242 SRR018521 SRR018522 SRR018592 SRR018593 SRR018591 SRR933575 SRR933577 SRR835333 SRR933588 SRR933600
++ [15:28:50] '[' 12 -ne 12 ']'
++ [15:28:50] for run in $RUNS
++ [15:28:50] '[' -e logs/measure.SRR835228.txt ']'
++ [15:28:50] cat logs/measure.SRR835228.txt
++ [15:28:50] for run in $RUNS
++ [15:28:50] '[' -e logs/measure.SRR835242.txt ']'
++ [15:28:50] cat logs/measure.SRR835242.txt
++ [15:28:50] for run in $RUNS
++ [15:28:50] '[' -e logs/measure.SRR018521.txt ']'
++ [15:28:50] cat logs/measure.SRR018521.txt
++ [15:28:50] for run in $RUNS
++ [15:28:50] '[' -e logs/measure.SRR018522.txt ']'
++ [15:28:50] cat logs/measure.SRR018522.txt
++ [15:28:50] for run in $RUNS
++ [15:28:50] '[' -e logs/measure.SRR018592.txt ']'
++ [15:28:50] cat logs/measure.SRR018592.txt
++ [15:28:50] for run in $RUNS
++ [15:28:50] '[' -e logs/measure.SRR018593.txt ']'
++ [15:28:50] cat logs/measure.SRR018593.txt
++ [15:28:50] for run in $RUNS
++ [15:28:50] '[' -e logs/measure.SRR018591.txt ']'
++ [15:28:50] cat logs/measure.SRR018591.txt
++ [15:28:50] for run in $RUNS
++ [15:28:50] '[' -e logs/measure.SRR933575.txt ']'
++ [15:28:50] cat logs/measure.SRR933575.txt
++ [15:28:50] for run in $RUNS
++ [15:28:50] '[' -e logs/measure.SRR933577.txt ']'
++ [15:28:50] cat logs/measure.SRR933577.txt
++ [15:28:50] for run in $RUNS
++ [15:28:50] '[' -e logs/measure.SRR835333.txt ']'
++ [15:28:50] cat logs/measure.SRR835333.txt
++ [15:28:50] for run in $RUNS
++ [15:28:50] '[' -e logs/measure.SRR933588.txt ']'
++ [15:28:50] cat logs/measure.SRR933588.txt
++ [15:28:50] for run in $RUNS
++ [15:28:50] '[' -e logs/measure.SRR933600.txt ']'
++ [15:28:50] cat logs/measure.SRR933600.txt
++ [15:28:50] cat logs/measure.txt
++ [15:28:50] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py summarize --runs /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/truth-sets/tan-2016/runs.tsv --status status --mates mates --out preflight
++ [15:28:51] cat logs/summarize.txt
++ [15:28:51] cat preflight.runs.tsv preflight.lines.tsv
++ [15:28:51] printf 'path\tbytes\tmd5\tsha256\n'
++ [15:28:51] for f in fastq/*
+++ [15:28:51] stat -c %s fastq/SRR018521_1.fastq.gz
+++ [15:28:51] md5sum fastq/SRR018521_1.fastq.gz
+++ [15:28:51] cut -d ' ' -f 1
+++ [15:28:54] sha256sum fastq/SRR018521_1.fastq.gz
+++ [15:28:54] cut -d ' ' -f 1
++ [15:28:55] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018521_1.fastq.gz 1065638287 78c72df6d050623be2901dbb89bf9a45 d7a193c38d10d24c374f4ff261f4ec41362d738c370da346532ed9ba5a944113
++ [15:28:55] for f in fastq/*
+++ [15:28:55] stat -c %s fastq/SRR018521_2.fastq.gz
+++ [15:28:55] md5sum fastq/SRR018521_2.fastq.gz
+++ [15:28:55] cut -d ' ' -f 1
+++ [15:28:57] sha256sum fastq/SRR018521_2.fastq.gz
+++ [15:28:57] cut -d ' ' -f 1
++ [15:28:58] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018521_2.fastq.gz 1066524213 0e675e47e332e7d41b6a6150456c0947 b71ea662fb4c9ca692e2d61c7c8f5865dd9b8bd7c28151b9ad4f0c6beabfc423
++ [15:28:58] for f in fastq/*
+++ [15:28:58] stat -c %s fastq/SRR018522_1.fastq.gz
+++ [15:28:58] md5sum fastq/SRR018522_1.fastq.gz
+++ [15:28:58] cut -d ' ' -f 1
+++ [15:28:59] sha256sum fastq/SRR018522_1.fastq.gz
+++ [15:28:59] cut -d ' ' -f 1
++ [15:28:59] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018522_1.fastq.gz 303142167 50c3c18f0a048dea37dab6e9343c0cad 7b6b18101fd0e510dfede88b88979939baf15486631e50839f8448a015369d9c
++ [15:28:59] for f in fastq/*
+++ [15:28:59] stat -c %s fastq/SRR018522_2.fastq.gz
+++ [15:28:59] md5sum fastq/SRR018522_2.fastq.gz
+++ [15:28:59] cut -d ' ' -f 1
+++ [15:29:00] sha256sum fastq/SRR018522_2.fastq.gz
+++ [15:29:00] cut -d ' ' -f 1
++ [15:29:00] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018522_2.fastq.gz 309810500 0c0a08a6dbdd146e8e2dcd50c78a1817 534314b28318ee42d74a05fd62eeb14ff41319947ab7aa6a9e89577640e95ecc
++ [15:29:00] for f in fastq/*
+++ [15:29:00] stat -c %s fastq/SRR018591_1.fastq.gz
+++ [15:29:00] md5sum fastq/SRR018591_1.fastq.gz
+++ [15:29:00] cut -d ' ' -f 1
+++ [15:29:02] sha256sum fastq/SRR018591_1.fastq.gz
+++ [15:29:02] cut -d ' ' -f 1
++ [15:29:03] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018591_1.fastq.gz 761459931 a1763d1a0d400eddc3699fdedfd82a66 37ac1ad7e024fcb9a8400f50540d2c9071d74a942f9eb96d39297bf0388ba874
++ [15:29:03] for f in fastq/*
+++ [15:29:03] stat -c %s fastq/SRR018591_2.fastq.gz
+++ [15:29:03] md5sum fastq/SRR018591_2.fastq.gz
+++ [15:29:03] cut -d ' ' -f 1
+++ [15:29:05] cut -d ' ' -f 1
+++ [15:29:05] sha256sum fastq/SRR018591_2.fastq.gz
++ [15:29:05] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018591_2.fastq.gz 731405498 6f5a2cd9b08d8a22b824d2e3b84b1097 6f808a6d766d768fc0b523e92f704bdf9c9910b6dfe87fbf8d724de5a3645085
++ [15:29:05] for f in fastq/*
+++ [15:29:05] stat -c %s fastq/SRR018592_1.fastq.gz
+++ [15:29:05] md5sum fastq/SRR018592_1.fastq.gz
+++ [15:29:05] cut -d ' ' -f 1
+++ [15:29:07] sha256sum fastq/SRR018592_1.fastq.gz
+++ [15:29:07] cut -d ' ' -f 1
++ [15:29:08] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018592_1.fastq.gz 768448141 3c7c1cd8fe647ef7cf01c54d5aeb6069 4b4ed6d60f1606397cf1b3ebe274def8b5623c8698f231fe7399a7089e407a38
++ [15:29:08] for f in fastq/*
+++ [15:29:08] stat -c %s fastq/SRR018592_2.fastq.gz
+++ [15:29:08] md5sum fastq/SRR018592_2.fastq.gz
+++ [15:29:08] cut -d ' ' -f 1
+++ [15:29:10] sha256sum fastq/SRR018592_2.fastq.gz
+++ [15:29:10] cut -d ' ' -f 1
++ [15:29:11] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018592_2.fastq.gz 735548107 9f283c167a296d17132f8a38a5fa8b68 c7a1852ccef5592f9bd50a232047feb8b48b0a7547ca2cb5e2a967c957ff5a7d
++ [15:29:11] for f in fastq/*
+++ [15:29:11] stat -c %s fastq/SRR018593_1.fastq.gz
+++ [15:29:11] md5sum fastq/SRR018593_1.fastq.gz
+++ [15:29:11] cut -d ' ' -f 1
+++ [15:29:13] sha256sum fastq/SRR018593_1.fastq.gz
+++ [15:29:13] cut -d ' ' -f 1
++ [15:29:13] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018593_1.fastq.gz 774644868 1ceb3c7ae240f990dc454459841caee2 f229b00e641039fc3229d329724860632ad893b8a724a95a19235df0fbfc585c
++ [15:29:13] for f in fastq/*
+++ [15:29:13] stat -c %s fastq/SRR018593_2.fastq.gz
+++ [15:29:13] md5sum fastq/SRR018593_2.fastq.gz
+++ [15:29:13] cut -d ' ' -f 1
+++ [15:29:15] sha256sum fastq/SRR018593_2.fastq.gz
+++ [15:29:15] cut -d ' ' -f 1
++ [15:29:17] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018593_2.fastq.gz 746564621 3db0c51497eb94ca4bcedb34ef6c490f daffe3b70ed212263f8666531aad55659d7c99b3a3e9f3b78755e0d7143078f5
++ [15:29:17] for f in fastq/*
+++ [15:29:17] stat -c %s fastq/SRR835228_1.fastq.gz
+++ [15:29:18] md5sum fastq/SRR835228_1.fastq.gz
+++ [15:29:18] cut -d ' ' -f 1
+++ [15:29:43] sha256sum fastq/SRR835228_1.fastq.gz
+++ [15:29:43] cut -d ' ' -f 1
++ [15:30:02] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR835228_1.fastq.gz 9375360029 19fa7aa524536a7a3d35ff7805bb9956 0556cfb4cfe7a37a247fa83dc637e38ff9917c9bae6873a369f02e66344cb765
++ [15:30:02] for f in fastq/*
+++ [15:30:02] stat -c %s fastq/SRR835228_2.fastq.gz
+++ [15:30:02] md5sum fastq/SRR835228_2.fastq.gz
+++ [15:30:02] cut -d ' ' -f 1
+++ [15:30:26] sha256sum fastq/SRR835228_2.fastq.gz
+++ [15:30:26] cut -d ' ' -f 1
++ [15:30:48] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR835228_2.fastq.gz 9800891033 a004b11e5e06afc46cc5aca787f53847 2e089118ca5a7545895b4c11401683b3777eb8e491533754814f667c9d19e3a9
++ [15:30:48] for f in fastq/*
+++ [15:30:48] stat -c %s fastq/SRR835242_1.fastq.gz
+++ [15:30:48] md5sum fastq/SRR835242_1.fastq.gz
+++ [15:30:48] cut -d ' ' -f 1
+++ [15:31:01] sha256sum fastq/SRR835242_1.fastq.gz
+++ [15:31:01] cut -d ' ' -f 1
++ [15:31:04] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR835242_1.fastq.gz 3812604138 b67a0fde81f30f1c68988cc10a75d421 0dfcd952e8b8121748c56d34ae8abe3f6d99d7dfa4847a0007fb0330a11ac044
++ [15:31:04] for f in fastq/*
+++ [15:31:04] stat -c %s fastq/SRR835242_2.fastq.gz
+++ [15:31:04] md5sum fastq/SRR835242_2.fastq.gz
+++ [15:31:04] cut -d ' ' -f 1
+++ [15:31:16] sha256sum fastq/SRR835242_2.fastq.gz
+++ [15:31:16] cut -d ' ' -f 1
++ [15:31:19] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR835242_2.fastq.gz 4002521378 985fd94655fd13ee1d152fc073047bf3 a50887c16fea738a90cde744f1750f844b707cf22613790b326046c191a95d46
++ [15:31:19] for f in fastq/*
+++ [15:31:19] stat -c %s fastq/SRR835333_1.fastq.gz
+++ [15:31:19] md5sum fastq/SRR835333_1.fastq.gz
+++ [15:31:19] cut -d ' ' -f 1
+++ [15:31:25] sha256sum fastq/SRR835333_1.fastq.gz
+++ [15:31:25] cut -d ' ' -f 1
++ [15:31:28] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR835333_1.fastq.gz 2752050824 13e979fc384da14b01b72a0d549c9936 18da305b6a8900ed7ab230292d2f45d273a88d79d8be5c4f35be397d2a5c7347
++ [15:31:28] for f in fastq/*
+++ [15:31:28] stat -c %s fastq/SRR835333_2.fastq.gz
+++ [15:31:28] md5sum fastq/SRR835333_2.fastq.gz
+++ [15:31:28] cut -d ' ' -f 1
+++ [15:31:34] sha256sum fastq/SRR835333_2.fastq.gz
+++ [15:31:34] cut -d ' ' -f 1
++ [15:31:37] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR835333_2.fastq.gz 2636921699 d5e8ea931dd053ccdad5dfbbd2043d60 b74e905dcea57039bb026f5ee44a9e94cd907e2173b0a6e0e69bde6bacbb714e
++ [15:31:37] for f in fastq/*
+++ [15:31:37] stat -c %s fastq/SRR933575_1.fastq.gz
+++ [15:31:37] md5sum fastq/SRR933575_1.fastq.gz
+++ [15:31:37] cut -d ' ' -f 1
+++ [15:31:40] sha256sum fastq/SRR933575_1.fastq.gz
+++ [15:31:40] cut -d ' ' -f 1
++ [15:31:41] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933575_1.fastq.gz 1160255929 5a07f3f7025e0f63f69b31b3b46ac579 3dc43968c2fc8be310e5ab9a7aa3de6bba7407a21cacdeeb0e56cd1cca53ce23
++ [15:31:41] for f in fastq/*
+++ [15:31:41] stat -c %s fastq/SRR933575_2.fastq.gz
+++ [15:31:41] md5sum fastq/SRR933575_2.fastq.gz
+++ [15:31:41] cut -d ' ' -f 1
+++ [15:31:43] sha256sum fastq/SRR933575_2.fastq.gz
+++ [15:31:43] cut -d ' ' -f 1
++ [15:31:44] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933575_2.fastq.gz 1106081830 216468588668cb3a44e20c4f27f487c4 7d9b3bf353b93880aef93e63fb745f599e0b6b4c51588d098177c6f1527cb69d
++ [15:31:44] for f in fastq/*
+++ [15:31:44] stat -c %s fastq/SRR933577_1.fastq.gz
+++ [15:31:44] md5sum fastq/SRR933577_1.fastq.gz
+++ [15:31:44] cut -d ' ' -f 1
+++ [15:31:47] sha256sum fastq/SRR933577_1.fastq.gz
+++ [15:31:47] cut -d ' ' -f 1
++ [15:31:48] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933577_1.fastq.gz 1163175689 46304e58bdc81aebe25be655e3501c3f 747252ebc4e32376c7996b4ce149aae9b7fa2428c77479a13a1583fb21574723
++ [15:31:48] for f in fastq/*
+++ [15:31:48] stat -c %s fastq/SRR933577_2.fastq.gz
+++ [15:31:48] md5sum fastq/SRR933577_2.fastq.gz
+++ [15:31:48] cut -d ' ' -f 1
+++ [15:31:52] sha256sum fastq/SRR933577_2.fastq.gz
+++ [15:31:52] cut -d ' ' -f 1
++ [15:31:53] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933577_2.fastq.gz 1158597314 d4c39547d85e224d2e82548793fc9e51 b5ab9b9d0b512ba327872ec286f506237203f7ee56e62b4f079d7601cb33043f
++ [15:31:53] for f in fastq/*
+++ [15:31:53] stat -c %s fastq/SRR933588_1.fastq.gz
+++ [15:31:53] md5sum fastq/SRR933588_1.fastq.gz
+++ [15:31:53] cut -d ' ' -f 1
+++ [15:31:56] sha256sum fastq/SRR933588_1.fastq.gz
+++ [15:31:56] cut -d ' ' -f 1
++ [15:31:57] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933588_1.fastq.gz 1132960246 f840ed32a9ab36a4604caa29d4f941a6 469d7ba2e4681843057ec40edc80e9eafe0c202034bfe8ff436d0d4c3a9e49cd
++ [15:31:57] for f in fastq/*
+++ [15:31:57] stat -c %s fastq/SRR933588_2.fastq.gz
+++ [15:31:57] md5sum fastq/SRR933588_2.fastq.gz
+++ [15:31:57] cut -d ' ' -f 1
+++ [15:32:00] sha256sum fastq/SRR933588_2.fastq.gz
+++ [15:32:00] cut -d ' ' -f 1
++ [15:32:02] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933588_2.fastq.gz 1195691593 5f36d3915ed1d19869092900bcf810d1 83015fcbe9f6ebf2df3eab01f2698b602793782a7ff9aa479f25131b2016f67f
++ [15:32:02] for f in fastq/*
+++ [15:32:03] stat -c %s fastq/SRR933600_1.fastq.gz
+++ [15:32:03] md5sum fastq/SRR933600_1.fastq.gz
+++ [15:32:03] cut -d ' ' -f 1
+++ [15:32:06] cut -d ' ' -f 1
+++ [15:32:06] sha256sum fastq/SRR933600_1.fastq.gz
++ [15:32:07] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933600_1.fastq.gz 951386194 6e916c34c6f5044383ffc6f7eecd4450 665672f7412bd3d385c7691ddf32f2093243b8855677b35ab7e68d14140114ee
++ [15:32:07] for f in fastq/*
+++ [15:32:07] stat -c %s fastq/SRR933600_2.fastq.gz
+++ [15:32:07] md5sum fastq/SRR933600_2.fastq.gz
+++ [15:32:07] cut -d ' ' -f 1
+++ [15:32:10] sha256sum fastq/SRR933600_2.fastq.gz
+++ [15:32:10] cut -d ' ' -f 1
++ [15:32:10] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933600_2.fastq.gz 891758652 074853e3820efe9c1062ba96d7be4862 81976e5fd00e7f7e7caac6cbe994c6f4a7210a4d42f7fc1923e915f291b56861
++ [15:32:10] cat logs/left_on_cluster.tsv
++ [15:32:10] du -sb fastq .
++ [15:32:10] tee logs/bytes_on_scratch.txt
++ [15:32:11] cd /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector
++ [15:32:11] git status --porcelain
++ [15:32:12] set +x

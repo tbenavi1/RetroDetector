@@ -64,7 +64,7 @@ The fetches that ended with an error, with what curl printed (`logs/fetch/FILE.P
 | `SRR933600` | `SRR933600_1.fastq.gz` | second | https | 7 | `curl: (7) Failed to connect to ftp.sra.ebi.ac.uk port 443: Connection refused` | 0 | 2026-12-11T05:40:49-07:00 |
 | `SRR933600` | `SRR933600_2.fastq.gz` | second | https | 7 | `curl: (7) Failed to connect to ftp.sra.ebi.ac.uk port 443: Connection refused` | 0 | 2026-12-11T05:40:49-07:00 |
 
-What was tried for each run that is not verified: **[ran]**
+What was tried in the first pass for each run that was then not verified: **[ran]**
 
 - `SRR835228`: `SRR835228_1.fastq.gz` first fetch by HTTPS: curl exit 18 after 552 s; `SRR835228_2.fastq.gz` first fetch by HTTPS: curl exit 18 after 8,099 s; `SRR835228_1.fastq.gz` second fetch by HTTPS: curl exit 7 after 1 s; `SRR835228_2.fastq.gz` second fetch by HTTPS: curl exit 18 after 5,447 s. Status after the second fetch: `file_missing` (fastq/SRR835228_1.fastq.gz is not there). **[ran]**
 - `SRR835242`: `SRR835242_1.fastq.gz` first fetch by HTTPS: curl exit 18 after 1,766 s; `SRR835242_2.fastq.gz` first fetch by HTTPS: curl exit 18 after 1,762 s; `SRR835242_1.fastq.gz` second fetch by HTTPS: curl exit 18 after 976 s; `SRR835242_2.fastq.gz` second fetch by HTTPS: fetched. Status after the second fetch: `file_missing` (fastq/SRR835242_1.fastq.gz is not there). **[ran]**
@@ -72,7 +72,7 @@ What was tried for each run that is not verified: **[ran]**
 - `SRR933575`: `SRR933575_1.fastq.gz` first fetch by HTTPS: curl exit 7 after 0 s; `SRR933575_2.fastq.gz` first fetch by HTTPS: fetched; `SRR933575_1.fastq.gz` second fetch by HTTPS: curl exit 7 after 0 s. Status after the second fetch: `file_missing` (fastq/SRR933575_1.fastq.gz is not there). **[ran]**
 - `SRR933600`: `SRR933600_1.fastq.gz` first fetch by FTP: curl exit 18 after 1,033 s; `SRR933600_2.fastq.gz` first fetch by FTP: curl exit 18 after 287 s; `SRR933600_1.fastq.gz` second fetch by HTTPS: curl exit 7 after 0 s; `SRR933600_2.fastq.gz` second fetch by HTTPS: curl exit 7 after 0 s. Status after the second fetch: `file_missing` (fastq/SRR933600_1.fastq.gz is not there). **[ran]**
 
-Each file that the archive lists, with its size and MD5 in the archive's table and as fetched. The MD5 found is the one in the status of the run, taken by the `archive` command. The command stops at the first file of a run that is missing, so it took no MD5 for any file of a run that is not verified: **[ran]**
+Each file that the archive lists, with its size and MD5 in the archive's table and as fetched. The MD5 found is the one in the status of the run, taken by the `archive` command. The command stops at the first file of a run that is missing, so in the first pass it took no MD5 for any file of a run that was not verified: **[ran]**
 
 | Run | File | `fastq_bytes` of the archive | Bytes fetched | The same | `fastq_md5` of the archive | MD5 found | The same |
 |---|---|---:|---:|---|---|---|---|
@@ -101,7 +101,7 @@ Each file that the archive lists, with its size and MD5 in the archive's table a
 | `SRR933600` | `SRR933600_1.fastq.gz` | 951,386,194 | not fetched | . | `6e916c34c6f5044383ffc6f7eecd4450` | not taken | . |
 | `SRR933600` | `SRR933600_2.fastq.gz` | 891,758,652 | not fetched | . | `074853e3820efe9c1062ba96d7be4862` | not taken | . |
 
-Whole files of runs that are not verified. The `archive` command stops at the first file of a run that is missing, so no status holds a checksum of these. The MD5 here is the one that `md5sum` gave in the summary job, for `left-on-cluster.tsv`. It is no status, and the run stays not verified: **[ran]**
+Whole files of runs that were not verified after the first pass. The `archive` command stops at the first file of a run that is missing, so no status of the first pass holds a checksum of these. The MD5 here is the one that `md5sum` gave in the summary job of the first pass. It is no status: **[ran]**
 
 | Run | File | Bytes | The bytes of the archive | MD5 by `md5sum` | `fastq_md5` of the archive | The same |
 |---|---|---:|---|---|---|---|
@@ -175,7 +175,7 @@ SRR933575: file_missing fastq/SRR933575_1.fastq.gz is not there
 SRR933600: file_missing fastq/SRR933600_1.fastq.gz is not there
 ```
 
-The status of every run (`status/RUN.json`): **[ran]**
+The status of every run after the first pass (`first-pass/status/RUN.json`): **[ran]**
 
 | Run | `status` | `note` | Files with a checksum | `library_layout` | `sample_accession` | Reads without a mate (third file): records | Bases |
 |---|---|---|---:|---|---|---:|---:|

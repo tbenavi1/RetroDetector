@@ -1,5 +1,0 @@
-SRR835228 is file_missing: not measured
-SRR835242 is file_missing: not measured
-SRR018591 is file_missing: not measured
-SRR933575 is file_missing: not measured
-SRR933600 is file_missing: not measured

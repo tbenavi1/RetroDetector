@@ -1,0 +1,2 @@
+2 stretches, 400 bytes that differ, of 9800891033 and 9800891033 bytes
+3 stretches, 601 bytes that differ, of 9800891033 and 9800891033 bytes

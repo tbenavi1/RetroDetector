@@ -1,0 +1,11 @@
+first_byte	bytes	file	zero_bytes	values_of_a_byte	longest_run_of_one_value
+1355515102	201	fastq/SRR835228_2.fastq.gz	1	138	2
+1355515102	201	set-aside/SRR835228_2.fastq.gz.checksum_differs	0	47	2
+5335329946	201	fastq/SRR835228_2.fastq.gz	0	47	2
+5335329946	201	set-aside/SRR835228_2.fastq.gz.checksum_differs	0	137	2
+7933528121	201	fastq/SRR835228_2.fastq.gz	0	48	2
+7933528121	201	set-aside/SRR835228_2.fastq.gz.checksum_differs	0	128	2
+8643243326	201	fastq/SRR835228_2.fastq.gz	0	139	1
+8643243326	201	set-aside/SRR835228_2.fastq.gz.checksum_differs	0	48	2
+8791277368	201	fastq/SRR835228_2.fastq.gz	0	47	2
+8791277368	201	set-aside/SRR835228_2.fastq.gz.checksum_differs	0	137	2

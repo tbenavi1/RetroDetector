@@ -1,0 +1,8 @@
+task 8: SRR933575 is to be corrected
+SRR933575_2.fastq.gz is there, not fetched
+SRR933575	SRR933575_1.fastq.gz	2	1160255929	1160255929	1377	2026-12-11T08:00:27-07:00
+-rw-r--r-- 1 rranallo-benavidez domain users 1160255929 Dec 11 08:00 fastq/SRR933575_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1106081830 Dec 11 00:49 fastq/SRR933575_2.fastq.gz
+SRR933575: verified
+2026-12-11T08:00:31-07:00
+CORRECTION_DONE SRR933575

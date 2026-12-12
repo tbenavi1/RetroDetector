@@ -1,0 +1,34 @@
+host=g-c-1-4-10 job=41717680 start=2026-12-11T17:36:15-07:00
++ [17:36:15] run=SRR835228
++ [17:36:15] name=SRR835228_2.fastq.gz
++ [17:36:15] first=set-aside/SRR835228_2.fastq.gz.checksum_differs
++ [17:36:15] second=set-aside/SRR835228_2.fastq.gz.checksum_differs.second
++ [17:36:15] mkdir logs/repair
+++ [17:36:15] python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' status/SRR835228.json
++ [17:36:15] state=checksum_differs
++ [17:36:15] '[' checksum_differs '!=' checksum_differs ']'
++ [17:36:15] '[' '!' -e fastq/SRR835228_2.fastq.gz ']'
++ [17:36:15] '[' '!' -e set-aside/SRR835228_2.fastq.gz.checksum_differs ']'
++ [17:36:15] '[' -e set-aside/SRR835228_2.fastq.gz.checksum_differs.second ']'
++ [17:36:15] '[' -e fastq/SRR835228_2.fastq.gz.part ']'
++ [17:36:15] python /scratch/rranallo-benavidez/retrodetector-work/run008/hpc/scripts/compare_bytes.py fastq/SRR835228_2.fastq.gz set-aside/SRR835228_2.fastq.gz.checksum_differs logs/repair/SRR835228_2.fastq.gz.stretches.before.tsv
++ [17:36:34] cat logs/repair/SRR835228_2.fastq.gz.compare.before.txt
++ [17:36:34] cp -p status/SRR835228.json set-aside/SRR835228.status.checksum_differs.second.json
++ [17:36:34] mv -n fastq/SRR835228_2.fastq.gz set-aside/SRR835228_2.fastq.gz.checksum_differs.second
++ [17:36:34] cp set-aside/SRR835228_2.fastq.gz.checksum_differs.second fastq/SRR835228_2.fastq.gz.part
++ [17:37:02] python - set-aside/SRR835228_2.fastq.gz.checksum_differs.second set-aside/SRR835228_2.fastq.gz.checksum_differs fastq/SRR835228_2.fastq.gz.part logs/repair/SRR835228_2.fastq.gz.stretches.before.tsv logs/repair/SRR835228_2.fastq.gz.patched.tsv
+3 stretches written, 603 bytes
++ [17:37:03] cat logs/repair/SRR835228_2.fastq.gz.patched.tsv
+++ [17:37:03] stat -c %s fastq/SRR835228_2.fastq.gz.part
+++ [17:37:03] stat -c %s set-aside/SRR835228_2.fastq.gz.checksum_differs.second
++ [17:37:03] '[' 9800891033 '!=' 9800891033 ']'
++ [17:37:03] mv fastq/SRR835228_2.fastq.gz.part fastq/SRR835228_2.fastq.gz
++ [17:37:03] for other in $first $second
+++ [17:37:03] basename set-aside/SRR835228_2.fastq.gz.checksum_differs
++ [17:37:03] python /scratch/rranallo-benavidez/retrodetector-work/run008/hpc/scripts/compare_bytes.py fastq/SRR835228_2.fastq.gz set-aside/SRR835228_2.fastq.gz.checksum_differs logs/repair/SRR835228_2.fastq.gz.against.SRR835228_2.fastq.gz.checksum_differs.tsv
++ [17:37:22] for other in $first $second
+++ [17:37:22] basename set-aside/SRR835228_2.fastq.gz.checksum_differs.second
++ [17:37:22] python /scratch/rranallo-benavidez/retrodetector-work/run008/hpc/scripts/compare_bytes.py fastq/SRR835228_2.fastq.gz set-aside/SRR835228_2.fastq.gz.checksum_differs.second logs/repair/SRR835228_2.fastq.gz.against.SRR835228_2.fastq.gz.checksum_differs.second.tsv
++ [17:37:41] cat logs/repair/SRR835228_2.fastq.gz.compare.after.txt
++ [17:37:41] ls -l fastq/SRR835228_1.fastq.gz fastq/SRR835228_2.fastq.gz set-aside
++ [17:37:41] set +x

@@ -1,0 +1,25 @@
+host=g-c-1-6-28 job=41713493 start=2026-12-11T15:27:50-07:00
+++ [15:27:50] cut -f2
+++ [15:27:50] tail -n +2 /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/truth-sets/tan-2016/runs.tsv
++ [15:27:50] RUNS='SRR835228
+SRR835242
+SRR018521
+SRR018522
+SRR018592
+SRR018593
+SRR018591
+SRR933575
+SRR933577
+SRR835333
+SRR933588
+SRR933600'
+++ [15:27:50] wc -w
+++ [15:27:50] echo SRR835228 SRR835242 SRR018521 SRR018522 SRR018592 SRR018593 SRR018591 SRR933575 SRR933577 SRR835333 SRR933588 SRR933600
++ [15:27:50] '[' 12 -ne 12 ']'
+++ [15:27:50] cut -d ' ' -f 1
+++ [15:27:50] echo SRR835228 SRR835242 SRR018521 SRR018522 SRR018592 SRR018593 SRR018591 SRR933575 SRR933577 SRR835333 SRR933588 SRR933600
++ [15:27:50] run=SRR835228
++ [15:27:50] echo 'task 1: SRR835228'
++ [15:27:50] /usr/bin/time -v -o logs/measure.SRR835228.time python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py measure --status status/SRR835228.json --out mates/SRR835228.json
++ [15:27:51] cat logs/measure.SRR835228.txt
++ [15:27:51] set +x

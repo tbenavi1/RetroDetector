@@ -1,0 +1,21 @@
+{
+  "run": "SRR933577",
+  "status": "verified",
+  "files": {
+    "SRR933577_1.fastq.gz": "46304e58bdc81aebe25be655e3501c3f",
+    "SRR933577_2.fastq.gz": "d4c39547d85e224d2e82548793fc9e51"
+  },
+  "note": "",
+  "sample_accession": "SAMN00014237",
+  "library_layout": "PAIRED",
+  "read_count": "32053468",
+  "base_count": "2884812120",
+  "mates": [
+    "fastq/SRR933577_1.fastq.gz",
+    "fastq/SRR933577_2.fastq.gz"
+  ],
+  "reads_without_a_mate": {
+    "records": 0,
+    "bases": 0
+  }
+}

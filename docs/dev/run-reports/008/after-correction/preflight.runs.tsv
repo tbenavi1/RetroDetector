@@ -1,0 +1,13 @@
+line	run_accession	planned	archive_status	records_1	records_2	in_step	lengths_1	lengths_2	bases	reads_without_a_mate	records_as_in_the_list	bases_as_in_the_list	archive_now_as_in_the_list	usable	used	state
+303	SRR835228	yes	checksum_differs	.	.	.	.	.	.	.	.	.	yes	no	no	technical_failure
+306	SRR835242	yes	checksum_differs	.	.	.	.	.	.	.	.	.	yes	no	no	technical_failure
+335	SRR018521	yes	verified	21450832	21450832	yes	45:21450832	45:21450832	1930574880	0	yes	yes	yes	yes	yes	ok
+335	SRR018522	yes	verified	8808367	8808367	yes	45:8808367	45:8808367	792753030	0	yes	yes	yes	yes	yes	ok
+380	SRR018592	yes	verified	10190478	10190478	yes	75:10190478	75:10190478	1528571700	0	yes	yes	yes	yes	yes	ok
+380	SRR018593	yes	verified	10302670	10302670	yes	75:10302670	75:10302670	1545400500	0	yes	yes	yes	yes	yes	ok
+380	SRR018591	if_the_preflight_passes	verified	10046350	10046350	yes	75:10046350	73:10046350	1486859800	0	yes	yes	yes	yes	yes	passed
+399	SRR933575	yes	verified	27838535	27838535	yes	45:20505966;75:7332569	45:20505966;75:7332569	2945422290	0	yes	yes	yes	yes	yes	ok
+427	SRR933577	yes	verified	32053468	32053468	yes	45:32053468	45:32053468	2884812120	0	yes	yes	yes	yes	yes	ok
+437	SRR835333	yes	verified	46855270	46855270	yes	45:21604032;125:25251238	45:21604032;125:25251238	8257172380	0	yes	yes	yes	yes	yes	ok
+714	SRR933588	yes	verified	21045461	21045461	yes	75:21045461	75:21045461	3156819150	0	yes	yes	yes	yes	yes	ok
+859	SRR933600	yes	verified	18459744	18459744	yes	75:18459744	75:18459744	2768961600	0	yes	yes	yes	yes	yes	ok

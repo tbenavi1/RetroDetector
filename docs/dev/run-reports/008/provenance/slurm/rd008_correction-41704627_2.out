@@ -1,0 +1,8 @@
+task 2: SRR835242 is to be corrected
+SRR835242_2.fastq.gz is there, not fetched
+SRR835242	SRR835242_1.fastq.gz	2	3812604138	3812604138	3113	2026-12-11T08:29:23-07:00
+-rw-r--r-- 1 rranallo-benavidez domain users 3812604138 Dec 11 08:29 fastq/SRR835242_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 4002521378 Dec 11 05:29 fastq/SRR835242_2.fastq.gz
+SRR835242: checksum_differs SRR835242_1.fastq.gz has b3c0c7df7d0350acbcf9427187fd8715, and the archive b67a0fde81f30f1c68988cc10a75d421
+2026-12-11T08:29:37-07:00
+CORRECTION_DONE SRR835242

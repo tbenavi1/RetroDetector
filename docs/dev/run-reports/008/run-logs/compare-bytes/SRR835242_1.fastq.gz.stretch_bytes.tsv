@@ -1,0 +1,5 @@
+first_byte	bytes	file	zero_bytes	values_of_a_byte	longest_run_of_one_value
+3611468877	199	fastq/SRR835242_1.fastq.gz	1	142	2
+3611468877	199	set-aside/SRR835242_1.fastq.gz.checksum_differs	0	47	2
+3762904937	199	fastq/SRR835242_1.fastq.gz	0	133	1
+3762904937	199	set-aside/SRR835242_1.fastq.gz.checksum_differs	0	47	2

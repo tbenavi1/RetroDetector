@@ -1,0 +1,10 @@
+commit: c260bc5bf72b7ce9630b32dddfce1e7551d23cd8
+tracked changes: []
+python: Python 3.12.16
+retrodetector installed: no
+samtools: samtools 1.16.1 Using htslib 1.21 
+time: time (GNU Time) 1.9
+coreutils: sha256sum (GNU coreutils) 8.32
+os: Rocky Linux 9.7 (Blue Onyx)
+kernel: Linux 5.14.0-687.44.1.el9_8.x86_64 x86_64
+conda: conda 26.1.0

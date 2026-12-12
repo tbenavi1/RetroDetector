@@ -1,0 +1,23 @@
+	Command being timed: "python /scratch/rranallo-benavidez/retrodetector-work/run012/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py records --evidence /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv --out long/records.tsv"
+	User time (seconds): 38.26
+	System time (seconds): 2.59
+	Percent of CPU this job got: 87%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:46.70
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1348884
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 45
+	Minor (reclaiming a frame) page faults: 1284001
+	Voluntary context switches: 663523
+	Involuntary context switches: 66
+	Swaps: 0
+	File system inputs: 10312
+	File system outputs: 121504
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

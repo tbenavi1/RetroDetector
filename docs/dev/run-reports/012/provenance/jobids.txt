@@ -1,0 +1,2 @@
+setup=41713764
+main=41713765 (the checksum checks, steps A to D, the things known beforehand, and the files that stay)

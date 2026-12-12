@@ -1,0 +1,2 @@
+-rw-r--r-- 1 rranallo-benavidez domain users 142109840 Dec 11 11:15 /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv
+-rw-r--r-- 1 rranallo-benavidez domain users  72557396 Dec 12 11:21 /scratch/rranallo-benavidez/retrodetector-work/run015/work/long/records.tsv

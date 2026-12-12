@@ -1,0 +1,6 @@
++ [13:27:48] stat -c '%s bytes: %n' fastq/SRR835242_1.fastq.gz set-aside/SRR835242_1.fastq.gz.checksum_differs
+3812604138 bytes: fastq/SRR835242_1.fastq.gz
+3812604138 bytes: set-aside/SRR835242_1.fastq.gz.checksum_differs
++ [13:27:48] cmp fastq/SRR835242_1.fastq.gz set-aside/SRR835242_1.fastq.gz.checksum_differs
+fastq/SRR835242_1.fastq.gz set-aside/SRR835242_1.fastq.gz.checksum_differs differ: char 3611468877, line 13390659
++ [13:27:58] true

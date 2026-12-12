@@ -1,0 +1,67 @@
+host=g-c-1-4-20 job=41697690 start=2026-12-11T00:37:26-07:00
+++ [00:37:26] cut -f2
+++ [00:37:26] tail -n +2 /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/truth-sets/tan-2016/runs.tsv
++ [00:37:26] RUNS='SRR835228
+SRR835242
+SRR018521
+SRR018522
+SRR018592
+SRR018593
+SRR018591
+SRR933575
+SRR933577
+SRR835333
+SRR933588
+SRR933600'
+++ [00:37:26] wc -w
+++ [00:37:26] echo SRR835228 SRR835242 SRR018521 SRR018522 SRR018592 SRR018593 SRR018591 SRR933575 SRR933577 SRR835333 SRR933588 SRR933600
++ [00:37:26] '[' 12 -ne 12 ']'
+++ [00:37:26] cut -d ' ' -f 10
+++ [00:37:26] echo SRR835228 SRR835242 SRR018521 SRR018522 SRR018592 SRR018593 SRR018591 SRR933575 SRR933577 SRR835333 SRR933588 SRR933600
++ [00:37:26] run=SRR835333
++ [00:37:26] echo 'task 10: SRR835333'
++ [00:37:26] mkdir -p logs/fetch
++ [00:37:26] '[' '!' -s archive/SRR835333.tsv ']'
++ [00:37:26] SCHEME=none
++ [00:37:26] curl -sS --fail --max-time 120 -o /dev/null -I https://ftp.sra.ebi.ac.uk/vol1/fastq/
++ [00:37:27] SCHEME=https
++ [00:37:27] tee logs/fetch/SRR835333.scheme.txt
++ [00:37:27] echo https
++ [00:37:27] python - SRR835333
++ [00:37:27] cat logs/fetch/SRR835333.listed.txt
++ [00:37:27] read -r location
++ [00:37:27] name=SRR835333_1.fastq.gz
++ [00:37:27] '[' -e logs/fetch.first-job.tsv ']'
++ [00:37:27] '[' -e fastq/SRR835333_1.fastq.gz ']'
++ [00:37:27] read -r location
++ [00:37:27] fetch_file ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835333/SRR835333_1.fastq.gz first
++ [00:37:27] name=SRR835333_2.fastq.gz
+++ [00:37:27] date +%s
++ [00:37:27] '[' -e logs/fetch.first-job.tsv ']'
++ [00:37:27] local location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835333/SRR835333_1.fastq.gz pass=first name=SRR835333_1.fastq.gz started=1796974647 code=0 bytes=.
++ [00:37:27] '[' -e fastq/SRR835333_2.fastq.gz ']'
++ [00:37:27] curl -sS --fail --retry 3 --retry-delay 60 --connect-timeout 120 -o fastq/SRR835333_1.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835333/SRR835333_1.fastq.gz
++ [00:37:27] read -r location
++ [00:37:27] fetch_file ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835333/SRR835333_2.fastq.gz first
++ [00:37:27] wait
+++ [00:37:27] date +%s
++ [00:37:27] local location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835333/SRR835333_2.fastq.gz pass=first name=SRR835333_2.fastq.gz started=1796974647 code=0 bytes=.
++ [00:37:27] curl -sS --fail --retry 3 --retry-delay 60 --connect-timeout 120 -o fastq/SRR835333_2.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835333/SRR835333_2.fastq.gz
++ [01:23:30] '[' 0 -eq 0 ']'
++ [01:23:30] mv fastq/SRR835333_2.fastq.gz.part fastq/SRR835333_2.fastq.gz
+++ [01:23:31] stat -c %s fastq/SRR835333_2.fastq.gz
++ [01:23:31] bytes=2636921699
+++ [01:23:31] date +%s
+++ [01:23:31] date -Is
++ [01:23:32] printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' SRR835333 SRR835333_2.fastq.gz first https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835333/SRR835333_2.fastq.gz 0 2636921699 2764 2026-12-11T01:23:31-07:00
++ [01:34:16] '[' 0 -eq 0 ']'
++ [01:34:16] mv fastq/SRR835333_1.fastq.gz.part fastq/SRR835333_1.fastq.gz
+++ [01:34:16] stat -c %s fastq/SRR835333_1.fastq.gz
++ [01:34:16] bytes=2752050824
+++ [01:34:16] date +%s
+++ [01:34:16] date -Is
++ [01:34:16] printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' SRR835333 SRR835333_1.fastq.gz first https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835333/SRR835333_1.fastq.gz 0 2752050824 3409 2026-12-11T01:34:16-07:00
++ [01:34:17] cat logs/fetch/SRR835333_1.fastq.gz.first.line logs/fetch/SRR835333_2.fastq.gz.first.line
++ [01:34:17] cat logs/fetch/SRR835333.tsv
++ [01:34:18] ls -l fastq/SRR835333_1.fastq.gz fastq/SRR835333_2.fastq.gz
++ [01:34:18] set +x

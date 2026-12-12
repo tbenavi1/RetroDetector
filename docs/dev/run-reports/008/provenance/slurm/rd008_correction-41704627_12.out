@@ -1,0 +1,8 @@
+task 12: SRR933600 is to be corrected
+SRR933600	SRR933600_1.fastq.gz	3	951386194	951386194	1800	2026-12-11T08:07:29-07:00
+SRR933600	SRR933600_2.fastq.gz	3	891758652	891758652	1471	2026-12-11T08:02:00-07:00
+-rw-r--r-- 1 rranallo-benavidez domain users 951386194 Dec 11 08:07 fastq/SRR933600_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 891758652 Dec 11 08:02 fastq/SRR933600_2.fastq.gz
+SRR933600: verified
+2026-12-11T08:07:33-07:00
+CORRECTION_DONE SRR933600

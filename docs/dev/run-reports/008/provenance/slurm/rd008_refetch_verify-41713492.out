@@ -1,0 +1,9 @@
+SRR835228: checksum_differs SRR835228_2.fastq.gz has a004b11e5e06afc46cc5aca787f53847, and the archive 14b9557e750a8aaf75447137066538ec
++ [15:26:48] stat -c '%s bytes: %n' fastq/SRR835228_2.fastq.gz set-aside/SRR835228_2.fastq.gz.checksum_differs
+9800891033 bytes: fastq/SRR835228_2.fastq.gz
+9800891033 bytes: set-aside/SRR835228_2.fastq.gz.checksum_differs
++ [15:26:48] cmp fastq/SRR835228_2.fastq.gz set-aside/SRR835228_2.fastq.gz.checksum_differs
+fastq/SRR835228_2.fastq.gz set-aside/SRR835228_2.fastq.gz.checksum_differs differ: char 1355515102, line 4923386
++ [15:26:52] true
+2026-12-11T15:26:52-07:00
+REFETCH_VERIFY_DONE SRR835228

@@ -1,0 +1,10 @@
+task 1: SRR835228
+https
+ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz
+ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_2.fastq.gz
+SRR835228	SRR835228_1.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz	18	.	552	2026-12-11T00:29:20-07:00
+SRR835228	SRR835228_2.fastq.gz	first	https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_2.fastq.gz	18	.	8099	2026-12-11T02:35:07-07:00
+-rw-r--r-- 1 rranallo-benavidez domain users  538570752 Dec 11 00:29 fastq/SRR835228_1.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users 7558000640 Dec 11 02:35 fastq/SRR835228_2.fastq.gz.part
+2026-12-11T02:35:07-07:00
+FILES_DONE SRR835228

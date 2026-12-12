@@ -1,0 +1,22 @@
+total 27606861
+-rw-r--r-- 1 rranallo-benavidez domain users 1065638287 Dec 11 00:34 SRR018521_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1066524213 Dec 11 00:37 SRR018521_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  303142167 Dec 11 00:29 SRR018522_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  309810500 Dec 11 00:42 SRR018522_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users   53247746 Dec 11 00:21 SRR018592_1.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users  735548107 Dec 11 00:30 SRR018592_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  774644868 Dec 11 00:30 SRR018593_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  746564621 Dec 11 00:32 SRR018593_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  538570752 Dec 11 00:29 SRR835228_1.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users 7558000640 Dec 11 02:35 SRR835228_2.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users 1675463745 Dec 11 00:49 SRR835242_1.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users 1851791745 Dec 11 00:49 SRR835242_2.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users 2752050824 Dec 11 01:34 SRR835333_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 2636921699 Dec 11 01:23 SRR835333_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1106081830 Dec 11 00:49 SRR933575_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1163175689 Dec 11 00:54 SRR933577_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1158597314 Dec 11 00:50 SRR933577_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1132960246 Dec 11 01:11 SRR933588_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 1195691593 Dec 11 01:20 SRR933588_2.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users  267390976 Dec 11 01:07 SRR933600_1.fastq.gz.part
+-rw-r--r-- 1 rranallo-benavidez domain users  177602560 Dec 11 00:54 SRR933600_2.fastq.gz.part

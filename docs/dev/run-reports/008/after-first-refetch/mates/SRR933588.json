@@ -1,0 +1,29 @@
+{
+  "run": "SRR933588",
+  "files": {
+    "SRR933588_1.fastq.gz": "f840ed32a9ab36a4604caa29d4f941a6",
+    "SRR933588_2.fastq.gz": "5f36d3915ed1d19869092900bcf810d1"
+  },
+  "md5_of_the_bytes_measured": {
+    "SRR933588_1.fastq.gz": "f840ed32a9ab36a4604caa29d4f941a6",
+    "SRR933588_2.fastq.gz": "5f36d3915ed1d19869092900bcf810d1"
+  },
+  "mate_1": "fastq/SRR933588_1.fastq.gz",
+  "mate_2": "fastq/SRR933588_2.fastq.gz",
+  "records_1": 21045461,
+  "records_2": 21045461,
+  "names_agree": true,
+  "records_whose_names_differ": 0,
+  "first_names_that_differ": [],
+  "in_step": true,
+  "lengths_1": {
+    "75": 21045461
+  },
+  "lengths_2": {
+    "75": 21045461
+  },
+  "pairs_with_mates_of_equal_length": 21045461,
+  "bases_1": 1578409575,
+  "bases_2": 1578409575,
+  "bases": 3156819150
+}

@@ -1,0 +1,9 @@
+SRR835228: verified
++ [17:39:02] stat -c '%s bytes: %n' fastq/SRR835228_2.fastq.gz set-aside/SRR835228_2.fastq.gz.checksum_differs
+9800891033 bytes: fastq/SRR835228_2.fastq.gz
+9800891033 bytes: set-aside/SRR835228_2.fastq.gz.checksum_differs
++ [17:39:02] cmp fastq/SRR835228_2.fastq.gz set-aside/SRR835228_2.fastq.gz.checksum_differs
+fastq/SRR835228_2.fastq.gz set-aside/SRR835228_2.fastq.gz.checksum_differs differ: char 1355515102, line 4923386
++ [17:39:05] true
+2026-12-11T17:39:05-07:00
+REFETCH_VERIFY_DONE SRR835228

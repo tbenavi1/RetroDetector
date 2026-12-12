@@ -1,0 +1,31 @@
+host=g-h-1-8-09 job=41713492 start=2026-12-11T15:25:52-07:00
+++ [15:25:52] cut -f2
+++ [15:25:52] tail -n +2 /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/truth-sets/tan-2016/runs.tsv
++ [15:25:52] RUNS='SRR835228
+SRR835242
+SRR018521
+SRR018522
+SRR018592
+SRR018593
+SRR018591
+SRR933575
+SRR933577
+SRR835333
+SRR933588
+SRR933600'
+++ [15:25:52] wc -w
+++ [15:25:52] echo SRR835228 SRR835242 SRR018521 SRR018522 SRR018592 SRR018593 SRR018591 SRR933575 SRR933577 SRR835333 SRR933588 SRR933600
++ [15:25:52] '[' 12 -ne 12 ']'
++ [15:25:52] run=SRR835228
++ [15:25:52] case " $(echo $RUNS) " in
+++ [15:25:52] echo SRR835228 SRR835242 SRR018521 SRR018522 SRR018592 SRR018593 SRR018591 SRR933575 SRR933577 SRR835333 SRR933588 SRR933600
++ [15:25:52] SNAPSHOT=after-first-refetch
++ [15:25:52] mkdir after-first-refetch
++ [15:25:52] cp -rp status mates logs preflight.runs.tsv preflight.lines.tsv after-first-refetch/
++ [15:25:54] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR835228 --table archive/SRR835228.tsv --fastq fastq --out status/SRR835228.json
++ [15:26:48] cat logs/refetch/SRR835228.archive.txt
++ [15:26:48] for old in set-aside/${run}_*.checksum_differs
+++ [15:26:48] basename set-aside/SRR835228_2.fastq.gz.checksum_differs .checksum_differs
++ [15:26:48] name=SRR835228_2.fastq.gz
++ [15:26:52] cat logs/refetch/SRR835228_2.fastq.gz.cmp.txt
++ [15:26:52] set +x

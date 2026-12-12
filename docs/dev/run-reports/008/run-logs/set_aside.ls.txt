@@ -1,0 +1,35 @@
+fetch-ranges:
+total 11963980
+-rw-r--r-- 1 rranallo-benavidez domain users 1225111380 Dec 11 14:55 SRR835228_2.fastq.gz.range.0
+-rw-r--r-- 1 rranallo-benavidez domain users          0 Dec 11 14:55 SRR835228_2.fastq.gz.range.0.piece
+-rw-r--r-- 1 rranallo-benavidez domain users 1225111380 Dec 11 15:24 SRR835228_2.fastq.gz.range.1
+-rw-r--r-- 1 rranallo-benavidez domain users  612555690 Dec 11 15:24 SRR835228_2.fastq.gz.range.1.part.0
+-rw-r--r-- 1 rranallo-benavidez domain users          0 Dec 11 15:24 SRR835228_2.fastq.gz.range.1.part.0.piece
+-rw-r--r-- 1 rranallo-benavidez domain users  612555690 Dec 11 14:56 SRR835228_2.fastq.gz.range.1.part.1
+-rw-r--r-- 1 rranallo-benavidez domain users          0 Dec 11 14:56 SRR835228_2.fastq.gz.range.1.part.1.piece
+-rw-r--r-- 1 rranallo-benavidez domain users          0 Dec 11 14:21 SRR835228_2.fastq.gz.range.1.piece
+-rw-r--r-- 1 rranallo-benavidez domain users 1225111380 Dec 11 14:32 SRR835228_2.fastq.gz.range.2
+-rw-r--r-- 1 rranallo-benavidez domain users          0 Dec 11 14:32 SRR835228_2.fastq.gz.range.2.piece
+-rw-r--r-- 1 rranallo-benavidez domain users 1225111380 Dec 11 15:24 SRR835228_2.fastq.gz.range.3
+-rw-r--r-- 1 rranallo-benavidez domain users  612555690 Dec 11 14:54 SRR835228_2.fastq.gz.range.3.part.0
+-rw-r--r-- 1 rranallo-benavidez domain users          0 Dec 11 14:54 SRR835228_2.fastq.gz.range.3.part.0.piece
+-rw-r--r-- 1 rranallo-benavidez domain users  612555690 Dec 11 15:11 SRR835228_2.fastq.gz.range.3.part.1
+-rw-r--r-- 1 rranallo-benavidez domain users          0 Dec 11 15:11 SRR835228_2.fastq.gz.range.3.part.1.piece
+-rw-r--r-- 1 rranallo-benavidez domain users          0 Dec 11 14:21 SRR835228_2.fastq.gz.range.3.piece
+-rw-r--r-- 1 rranallo-benavidez domain users 1225111380 Dec 11 14:32 SRR835228_2.fastq.gz.range.4
+-rw-r--r-- 1 rranallo-benavidez domain users          0 Dec 11 14:32 SRR835228_2.fastq.gz.range.4.piece
+-rw-r--r-- 1 rranallo-benavidez domain users 1225111380 Dec 11 14:34 SRR835228_2.fastq.gz.range.5
+-rw-r--r-- 1 rranallo-benavidez domain users          0 Dec 11 14:34 SRR835228_2.fastq.gz.range.5.piece
+-rw-r--r-- 1 rranallo-benavidez domain users 1225111380 Dec 11 14:35 SRR835228_2.fastq.gz.range.6
+-rw-r--r-- 1 rranallo-benavidez domain users          0 Dec 11 14:35 SRR835228_2.fastq.gz.range.6.piece
+-rw-r--r-- 1 rranallo-benavidez domain users 1225111373 Dec 11 14:40 SRR835228_2.fastq.gz.range.7
+-rw-r--r-- 1 rranallo-benavidez domain users          0 Dec 11 14:40 SRR835228_2.fastq.gz.range.7.piece
+
+set-aside:
+total 22865614
+-rw-r--r-- 1 rranallo-benavidez domain users        451 Dec 11 13:18 SRR835228.status.checksum_differs.json
+-rw-r--r-- 1 rranallo-benavidez domain users        451 Dec 11 15:26 SRR835228.status.checksum_differs.second.json
+-rw-r--r-- 1 rranallo-benavidez domain users 9800891033 Dec 11 09:23 SRR835228_2.fastq.gz.checksum_differs
+-rw-r--r-- 1 rranallo-benavidez domain users 9800891033 Dec 11 15:25 SRR835228_2.fastq.gz.checksum_differs.second
+-rw-r--r-- 1 rranallo-benavidez domain users        386 Dec 11 08:29 SRR835242.status.checksum_differs.json
+-rw-r--r-- 1 rranallo-benavidez domain users 3812604138 Dec 11 08:29 SRR835242_1.fastq.gz.checksum_differs

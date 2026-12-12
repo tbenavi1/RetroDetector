@@ -1,0 +1,10 @@
+{
+  "run": "SRR018592",
+  "status": "file_missing",
+  "files": {},
+  "note": "fastq/SRR018592_1.fastq.gz is not there",
+  "sample_accession": "SAMN00014261",
+  "library_layout": "PAIRED",
+  "read_count": "10190478",
+  "base_count": "1528571700"
+}

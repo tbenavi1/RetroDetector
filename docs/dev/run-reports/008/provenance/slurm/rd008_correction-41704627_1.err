@@ -1,0 +1,176 @@
+host=g-c-1-4-11 job=41704630 start=2026-12-11T07:37:30-07:00
+++ [07:37:30] cut -f2
+++ [07:37:30] tail -n +2 /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/truth-sets/tan-2016/runs.tsv
++ [07:37:30] RUNS='SRR835228
+SRR835242
+SRR018521
+SRR018522
+SRR018592
+SRR018593
+SRR018591
+SRR933575
+SRR933577
+SRR835333
+SRR933588
+SRR933600'
+++ [07:37:30] wc -w
+++ [07:37:30] echo SRR835228 SRR835242 SRR018521 SRR018522 SRR018592 SRR018593 SRR018591 SRR933575 SRR933577 SRR835333 SRR933588 SRR933600
++ [07:37:30] '[' 12 -ne 12 ']'
+++ [07:37:30] cut -d ' ' -f 1
+++ [07:37:30] echo SRR835228 SRR835242 SRR018521 SRR018522 SRR018592 SRR018593 SRR018591 SRR933575 SRR933577 SRR835333 SRR933588 SRR933600
++ [07:37:30] run=SRR835228
++ [07:37:30] case " ${CORRECT:-} " in
++ [07:37:30] echo 'task 1: SRR835228 is to be corrected'
+++ [07:37:30] python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' status/SRR835228.json
++ [07:37:30] state=file_missing
++ [07:37:30] '[' file_missing = verified ']'
++ [07:37:30] mkdir -p logs/status-before-correction logs/correction
++ [07:37:30] cp -n status/SRR835228.json logs/status-before-correction/SRR835228.json
++ [07:37:30] python - SRR835228
++ [07:37:30] IFS='	'
++ [07:37:30] read -r location size
++ [07:37:30] name=SRR835228_1.fastq.gz
++ [07:37:30] '[' -e fastq/SRR835228_1.fastq.gz ']'
++ [07:37:30] IFS='	'
++ [07:37:30] fetch_file ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz 9375360029
++ [07:37:30] read -r location size
+++ [07:37:30] date +%s
++ [07:37:30] name=SRR835228_2.fastq.gz
++ [07:37:30] local location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz size=9375360029 name=SRR835228_1.fastq.gz started=1796999850 attempt=0 code=0 scheme=https have=0
++ [07:37:30] '[' -e fastq/SRR835228_2.fastq.gz ']'
++ [07:37:30] :
++ [07:37:30] IFS='	'
++ [07:37:30] fetch_file ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_2.fastq.gz 9800891033
++ [07:37:30] read -r location size
++ [07:37:30] wait
+++ [07:37:30] date +%s
++ [07:37:30] local location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_2.fastq.gz size=9800891033 name=SRR835228_2.fastq.gz started=1796999850 attempt=0 code=0 scheme=https have=0
++ [07:37:30] '[' 0 -lt 200 ']'
++ [07:37:30] :
++ [07:37:30] attempt=1
+++ [07:37:30] stat -c %s fastq/SRR835228_1.fastq.gz.part
++ [07:37:30] have=538570752
++ [07:37:30] '[' 0 -lt 200 ']'
++ [07:37:30] '[' 538570752 = 9375360029 ']'
++ [07:37:30] attempt=1
++ [07:37:30] code=0
++ [07:37:30] curl -sS --fail -C - --connect-timeout 120 --speed-limit 1000 --speed-time 300 -o fastq/SRR835228_1.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz
+++ [07:37:30] stat -c %s fastq/SRR835228_2.fastq.gz.part
++ [07:37:30] have=5527236608
++ [07:37:30] '[' 5527236608 = 9800891033 ']'
++ [07:37:30] code=0
++ [07:37:30] curl -sS --fail -C - --connect-timeout 120 --speed-limit 1000 --speed-time 300 -o fastq/SRR835228_2.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_2.fastq.gz
++ [07:43:43] code=18
++ [07:43:43] code=18
+++ [07:43:43] stat -c %s fastq/SRR835228_2.fastq.gz.part
+++ [07:43:43] stat -c %s fastq/SRR835228_1.fastq.gz.part
+++ [07:43:43] date -Is
+++ [07:43:43] date -Is
++ [07:43:43] printf '%s\t%s\t%s\t%s\t%s\t%s\n' SRR835228_2.fastq.gz 1 https 18 5884164284 2026-12-11T07:43:43-07:00
++ [07:43:43] printf '%s\t%s\t%s\t%s\t%s\t%s\n' SRR835228_1.fastq.gz 1 https 18 898426429 2026-12-11T07:43:43-07:00
++ [07:43:43] '[' 18 -ne 0 ']'
++ [07:43:43] '[' 18 -ne 0 ']'
++ [07:43:43] '[' https = https ']'
++ [07:43:43] '[' https = https ']'
++ [07:43:43] scheme=ftp
++ [07:43:43] scheme=ftp
++ [07:43:43] sleep 30
++ [07:43:43] sleep 30
++ [07:44:13] '[' 1 -lt 200 ']'
++ [07:44:13] attempt=2
++ [07:44:13] '[' 1 -lt 200 ']'
++ [07:44:13] attempt=2
+++ [07:44:13] stat -c %s fastq/SRR835228_2.fastq.gz.part
+++ [07:44:13] stat -c %s fastq/SRR835228_1.fastq.gz.part
++ [07:44:13] have=5884164284
++ [07:44:13] '[' 5884164284 = 9800891033 ']'
++ [07:44:13] have=898426429
++ [07:44:13] code=0
++ [07:44:13] '[' 898426429 = 9375360029 ']'
++ [07:44:13] curl -sS --fail -C - --connect-timeout 120 --speed-limit 1000 --speed-time 300 -o fastq/SRR835228_2.fastq.gz.part ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_2.fastq.gz
++ [07:44:13] code=0
++ [07:44:13] curl -sS --fail -C - --connect-timeout 120 --speed-limit 1000 --speed-time 300 -o fastq/SRR835228_1.fastq.gz.part ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz
++ [08:37:05] code=18
+++ [08:37:05] stat -c %s fastq/SRR835228_1.fastq.gz.part
+++ [08:37:05] date -Is
++ [08:37:05] printf '%s\t%s\t%s\t%s\t%s\t%s\n' SRR835228_1.fastq.gz 2 ftp 18 2546198077 2026-12-11T08:37:05-07:00
++ [08:37:06] '[' 18 -ne 0 ']'
++ [08:37:06] '[' ftp = https ']'
++ [08:37:06] scheme=https
++ [08:37:06] sleep 30
++ [08:37:36] '[' 2 -lt 200 ']'
++ [08:37:36] attempt=3
+++ [08:37:36] stat -c %s fastq/SRR835228_1.fastq.gz.part
++ [08:37:36] have=2546198077
++ [08:37:36] '[' 2546198077 = 9375360029 ']'
++ [08:37:36] code=0
++ [08:37:36] curl -sS --fail -C - --connect-timeout 120 --speed-limit 1000 --speed-time 300 -o fastq/SRR835228_1.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz
++ [08:39:29] code=18
+++ [08:39:29] stat -c %s fastq/SRR835228_1.fastq.gz.part
+++ [08:39:29] date -Is
++ [08:39:29] printf '%s\t%s\t%s\t%s\t%s\t%s\n' SRR835228_1.fastq.gz 3 https 18 2659669753 2026-12-11T08:39:29-07:00
++ [08:39:29] '[' 18 -ne 0 ']'
++ [08:39:29] '[' https = https ']'
++ [08:39:29] scheme=ftp
++ [08:39:29] sleep 30
++ [08:39:29] code=18
+++ [08:39:29] stat -c %s fastq/SRR835228_2.fastq.gz.part
+++ [08:39:29] date -Is
++ [08:39:29] printf '%s\t%s\t%s\t%s\t%s\t%s\n' SRR835228_2.fastq.gz 2 ftp 18 8045738171 2026-12-11T08:39:29-07:00
++ [08:39:29] '[' 18 -ne 0 ']'
++ [08:39:29] '[' ftp = https ']'
++ [08:39:29] scheme=https
++ [08:39:29] sleep 30
++ [08:39:59] '[' 3 -lt 200 ']'
++ [08:39:59] attempt=4
+++ [08:39:59] stat -c %s fastq/SRR835228_1.fastq.gz.part
++ [08:39:59] have=2659669753
++ [08:39:59] '[' 2659669753 = 9375360029 ']'
++ [08:39:59] code=0
++ [08:39:59] curl -sS --fail -C - --connect-timeout 120 --speed-limit 1000 --speed-time 300 -o fastq/SRR835228_1.fastq.gz.part ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz
++ [08:39:59] '[' 2 -lt 200 ']'
++ [08:39:59] attempt=3
+++ [08:39:59] stat -c %s fastq/SRR835228_2.fastq.gz.part
++ [08:39:59] have=8045738171
++ [08:39:59] '[' 8045738171 = 9800891033 ']'
++ [08:39:59] code=0
++ [08:39:59] curl -sS --fail -C - --connect-timeout 120 --speed-limit 1000 --speed-time 300 -o fastq/SRR835228_2.fastq.gz.part https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_2.fastq.gz
+++ [09:23:13] stat -c %s fastq/SRR835228_2.fastq.gz.part
+++ [09:23:13] date -Is
++ [09:23:13] printf '%s\t%s\t%s\t%s\t%s\t%s\n' SRR835228_2.fastq.gz 3 https 0 9800891033 2026-12-11T09:23:13-07:00
++ [09:23:13] '[' 0 -ne 0 ']'
++ [09:23:13] '[' 3 -lt 200 ']'
++ [09:23:14] attempt=4
+++ [09:23:14] stat -c %s fastq/SRR835228_2.fastq.gz.part
++ [09:23:14] have=9800891033
++ [09:23:14] '[' 9800891033 = 9800891033 ']'
++ [09:23:14] break
+++ [09:23:14] stat -c %s fastq/SRR835228_2.fastq.gz.part
++ [09:23:14] have=9800891033
++ [09:23:14] '[' 9800891033 = 9800891033 ']'
++ [09:23:14] mv fastq/SRR835228_2.fastq.gz.part fastq/SRR835228_2.fastq.gz
+++ [09:23:14] date +%s
+++ [09:23:14] date -Is
++ [09:23:14] printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' SRR835228 SRR835228_2.fastq.gz 4 9800891033 9800891033 6344 2026-12-11T09:23:14-07:00
+++ [13:17:56] stat -c %s fastq/SRR835228_1.fastq.gz.part
+++ [13:17:56] date -Is
++ [13:17:56] printf '%s\t%s\t%s\t%s\t%s\t%s\n' SRR835228_1.fastq.gz 4 ftp 0 9375360029 2026-12-11T13:17:56-07:00
++ [13:17:56] '[' 0 -ne 0 ']'
++ [13:17:56] '[' 4 -lt 200 ']'
++ [13:17:56] attempt=5
+++ [13:17:56] stat -c %s fastq/SRR835228_1.fastq.gz.part
++ [13:17:56] have=9375360029
++ [13:17:56] '[' 9375360029 = 9375360029 ']'
++ [13:17:56] break
+++ [13:17:56] stat -c %s fastq/SRR835228_1.fastq.gz.part
++ [13:17:56] have=9375360029
++ [13:17:56] '[' 9375360029 = 9375360029 ']'
++ [13:17:56] mv fastq/SRR835228_1.fastq.gz.part fastq/SRR835228_1.fastq.gz
+++ [13:17:56] date +%s
+++ [13:17:56] date -Is
++ [13:17:56] printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' SRR835228 SRR835228_1.fastq.gz 5 9375360029 9375360029 20426 2026-12-11T13:17:56-07:00
++ [13:17:56] cat logs/correction/SRR835228_1.fastq.gz.line logs/correction/SRR835228_2.fastq.gz.line
++ [13:17:56] ls -l fastq/SRR835228_1.fastq.gz fastq/SRR835228_2.fastq.gz
++ [13:17:56] python /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/run-specs/008/fastq_mates.py archive --run SRR835228 --table archive/SRR835228.tsv --fastq fastq --out status/SRR835228.json
++ [13:18:44] cat logs/correction/SRR835228.archive.txt
++ [13:18:44] set +x

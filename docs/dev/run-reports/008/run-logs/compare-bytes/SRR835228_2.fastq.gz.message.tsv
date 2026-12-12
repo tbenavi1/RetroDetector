@@ -1,0 +1,16 @@
+first_byte	last_byte	copy	holds_the_message	first_byte_of_the_message	bytes_of_the_message	message
+1355515102	1355515302	the copy of the correction	yes	1355515102	201	<Error><Code>ConnectionClosedException</Code><Message>Premature end of Content-Length delimited message body (expected: 8,511,052,729; received: 65,676,797)</Message><ErrorMessage/><RequestId/></Error>
+1355515102	1355515302	the copy fetched in ranges	no	.	.	.
+1355515102	1355515302	the file put together	no	.	.	.
+5335329946	5335330146	the copy of the correction	no	.	.	.
+5335329946	5335330146	the copy fetched in ranges	yes	5335329946	201	<Error><Code>ConnectionClosedException</Code><Message>Premature end of Content-Length delimited message body (expected: 4,493,355,673; received: 27,794,585)</Message><ErrorMessage/><RequestId/></Error>
+5335329946	5335330146	the file put together	no	.	.	.
+7933528121	7933528321	the copy of the correction	no	.	.	.
+7933528121	7933528321	the copy fetched in ranges	yes	7933528121	201	<Error><Code>ConnectionClosedException</Code><Message>Premature end of Content-Length delimited message body (expected: 1,900,269,984; received: 32,907,071)</Message><ErrorMessage/><RequestId/></Error>
+7933528121	7933528321	the file put together	no	.	.	.
+8643243326	8643243526	the copy of the correction	yes	8643243326	201	<Error><Code>ConnectionClosedException</Code><Message>Premature end of Content-Length delimited message body (expected: 1,180,908,579; received: 23,260,871)</Message><ErrorMessage/><RequestId/></Error>
+8643243326	8643243526	the copy fetched in ranges	no	.	.	.
+8643243326	8643243526	the file put together	no	.	.	.
+8791277368	8791277568	the copy of the correction	no	.	.	.
+8791277368	8791277568	the copy fetched in ranges	yes	8791277368	201	<Error><Code>ConnectionClosedException</Code><Message>Premature end of Content-Length delimited message body (expected: 1,028,635,289; received: 19,021,623)</Message><ErrorMessage/><RequestId/></Error>
+8791277368	8791277568	the file put together	no	.	.	.

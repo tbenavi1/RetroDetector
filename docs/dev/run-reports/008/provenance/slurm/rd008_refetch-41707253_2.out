@@ -1,0 +1,7 @@
+task 2: SRR835242 is to be corrected
+SRR835242_2.fastq.gz is there, not fetched
+SRR835242	SRR835242_1.fastq.gz	5	3812604138	3812604138	9489	2026-12-11T13:20:15-07:00
+-rw-r--r-- 1 rranallo-benavidez domain users 3812604138 Dec 11 13:20 fastq/SRR835242_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 4002521378 Dec 11 05:29 fastq/SRR835242_2.fastq.gz
+2026-12-11T13:20:15-07:00
+REFETCH_DONE SRR835242

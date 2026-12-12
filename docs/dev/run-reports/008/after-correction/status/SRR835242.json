@@ -1,0 +1,12 @@
+{
+  "run": "SRR835242",
+  "status": "checksum_differs",
+  "files": {
+    "SRR835242_1.fastq.gz": "b3c0c7df7d0350acbcf9427187fd8715"
+  },
+  "note": "SRR835242_1.fastq.gz has b3c0c7df7d0350acbcf9427187fd8715, and the archive b67a0fde81f30f1c68988cc10a75d421",
+  "sample_accession": "SAMN00014230",
+  "library_layout": "PAIRED",
+  "read_count": "63246817",
+  "base_count": "11817901026"
+}

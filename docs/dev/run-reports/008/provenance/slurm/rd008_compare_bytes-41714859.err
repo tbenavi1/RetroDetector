@@ -1,0 +1,121 @@
+host=g-c-1-4-30 job=41714859 start=2026-12-11T15:28:50-07:00
++ [15:28:50] mkdir -p logs/compare-bytes
++ [15:28:50] for name in SRR835242_1.fastq.gz SRR835228_2.fastq.gz
++ [15:28:50] python /scratch/rranallo-benavidez/retrodetector-work/run008/hpc/scripts/compare_bytes.py fastq/SRR835242_1.fastq.gz set-aside/SRR835242_1.fastq.gz.checksum_differs logs/compare-bytes/SRR835242_1.fastq.gz.stretches.tsv
++ [15:29:00] head -60
++ [15:29:00] cat logs/compare-bytes/SRR835242_1.fastq.gz.txt logs/compare-bytes/SRR835242_1.fastq.gz.stretches.tsv
++ [15:29:00] for name in SRR835242_1.fastq.gz SRR835228_2.fastq.gz
++ [15:29:00] python /scratch/rranallo-benavidez/retrodetector-work/run008/hpc/scripts/compare_bytes.py fastq/SRR835228_2.fastq.gz set-aside/SRR835228_2.fastq.gz.checksum_differs logs/compare-bytes/SRR835228_2.fastq.gz.stretches.tsv
++ [15:29:25] head -60
++ [15:29:25] cat logs/compare-bytes/SRR835228_2.fastq.gz.txt logs/compare-bytes/SRR835228_2.fastq.gz.stretches.tsv
++ [15:29:25] name=SRR835228_2.fastq.gz
++ [15:29:25] printf 'range\tfirst_byte\tbytes\tmd5_of_the_range_as_fetched\tmd5_of_these_bytes_of_fastq\tmd5_of_these_bytes_of_the_copy_set_aside\n'
++ [15:29:25] IFS='	'
++ [15:29:25] tail -n +2 logs/refetch-ranges/SRR835228_2.fastq.gz.ranges.tsv
++ [15:29:25] read -r k first last bytes
+++ [15:29:25] cut -d ' ' -f 1
+++ [15:29:25] md5sum
+++ [15:29:29] cut -d ' ' -f 1
+++ [15:29:29] md5sum
+++ [15:29:29] head -c 1225111380
+++ [15:29:29] tail -c +1 fastq/SRR835228_2.fastq.gz
+++ [15:29:36] cut -d ' ' -f 1
+++ [15:29:36] md5sum
+++ [15:29:36] head -c 1225111380
+++ [15:29:36] tail -c +1 set-aside/SRR835228_2.fastq.gz.checksum_differs
++ [15:29:41] printf '%s\t%s\t%s\t%s\t%s\t%s\n' 0 0 1225111380 f92da53c20ef0f98d6b643275e114459 f92da53c20ef0f98d6b643275e114459 f92da53c20ef0f98d6b643275e114459
++ [15:29:41] IFS='	'
++ [15:29:41] read -r k first last bytes
+++ [15:29:41] cut -d ' ' -f 1
+++ [15:29:41] md5sum
+++ [15:29:44] cut -d ' ' -f 1
+++ [15:29:44] md5sum
+++ [15:29:44] head -c 1225111380
+++ [15:29:44] tail -c +1225111381 fastq/SRR835228_2.fastq.gz
+++ [15:29:48] cut -d ' ' -f 1
+++ [15:29:48] md5sum
+++ [15:29:48] head -c 1225111380
+++ [15:29:48] tail -c +1225111381 set-aside/SRR835228_2.fastq.gz.checksum_differs
++ [15:29:53] printf '%s\t%s\t%s\t%s\t%s\t%s\n' 1 1225111380 1225111380 b8736e68c1354a2c4236b4de33f7307d b8736e68c1354a2c4236b4de33f7307d 2c295431a6b0b059e5bb100e7500be60
++ [15:29:53] IFS='	'
++ [15:29:53] read -r k first last bytes
+++ [15:29:53] cut -d ' ' -f 1
+++ [15:29:53] md5sum
+++ [15:29:57] cut -d ' ' -f 1
+++ [15:29:57] md5sum
+++ [15:29:57] head -c 1225111380
+++ [15:29:57] tail -c +2450222761 fastq/SRR835228_2.fastq.gz
+++ [15:30:01] cut -d ' ' -f 1
+++ [15:30:01] md5sum
+++ [15:30:01] head -c 1225111380
+++ [15:30:01] tail -c +2450222761 set-aside/SRR835228_2.fastq.gz.checksum_differs
++ [15:30:07] printf '%s\t%s\t%s\t%s\t%s\t%s\n' 2 2450222760 1225111380 55351441108fd45603a2a05da1865451 55351441108fd45603a2a05da1865451 55351441108fd45603a2a05da1865451
++ [15:30:07] IFS='	'
++ [15:30:07] read -r k first last bytes
+++ [15:30:07] cut -d ' ' -f 1
+++ [15:30:07] md5sum
+++ [15:30:12] cut -d ' ' -f 1
+++ [15:30:12] md5sum
+++ [15:30:12] head -c 1225111380
+++ [15:30:12] tail -c +3675334141 fastq/SRR835228_2.fastq.gz
+++ [15:30:19] cut -d ' ' -f 1
+++ [15:30:19] md5sum
+++ [15:30:19] head -c 1225111380
+++ [15:30:19] tail -c +3675334141 set-aside/SRR835228_2.fastq.gz.checksum_differs
++ [15:30:24] printf '%s\t%s\t%s\t%s\t%s\t%s\n' 3 3675334140 1225111380 273052c082ad4777e17f8ab44b28888c 273052c082ad4777e17f8ab44b28888c 273052c082ad4777e17f8ab44b28888c
++ [15:30:24] IFS='	'
++ [15:30:24] read -r k first last bytes
+++ [15:30:24] cut -d ' ' -f 1
+++ [15:30:24] md5sum
+++ [15:30:29] cut -d ' ' -f 1
+++ [15:30:29] md5sum
+++ [15:30:29] head -c 1225111380
+++ [15:30:29] tail -c +4900445521 fastq/SRR835228_2.fastq.gz
+++ [15:30:34] cut -d ' ' -f 1
+++ [15:30:34] md5sum
+++ [15:30:34] head -c 1225111380
+++ [15:30:34] tail -c +4900445521 set-aside/SRR835228_2.fastq.gz.checksum_differs
++ [15:30:38] printf '%s\t%s\t%s\t%s\t%s\t%s\n' 4 4900445520 1225111380 d2b75260dcbfbf3f9432ab0a2d51317a d2b75260dcbfbf3f9432ab0a2d51317a 91cce48e4840351da86e2b852a12da5b
++ [15:30:38] IFS='	'
++ [15:30:38] read -r k first last bytes
+++ [15:30:38] cut -d ' ' -f 1
+++ [15:30:38] md5sum
+++ [15:30:41] cut -d ' ' -f 1
+++ [15:30:41] md5sum
+++ [15:30:41] head -c 1225111380
+++ [15:30:41] tail -c +6125556901 fastq/SRR835228_2.fastq.gz
+++ [15:30:47] cut -d ' ' -f 1
+++ [15:30:47] md5sum
+++ [15:30:47] head -c 1225111380
+++ [15:30:47] tail -c +6125556901 set-aside/SRR835228_2.fastq.gz.checksum_differs
++ [15:30:51] printf '%s\t%s\t%s\t%s\t%s\t%s\n' 5 6125556900 1225111380 ccadbc2ca73259af7461cb25af4c31f6 ccadbc2ca73259af7461cb25af4c31f6 ccadbc2ca73259af7461cb25af4c31f6
++ [15:30:51] IFS='	'
++ [15:30:51] read -r k first last bytes
+++ [15:30:51] cut -d ' ' -f 1
+++ [15:30:51] md5sum
+++ [15:30:55] cut -d ' ' -f 1
+++ [15:30:55] md5sum
+++ [15:30:55] head -c 1225111380
+++ [15:30:55] tail -c +7350668281 fastq/SRR835228_2.fastq.gz
+++ [15:31:02] cut -d ' ' -f 1
+++ [15:31:02] md5sum
+++ [15:31:02] head -c 1225111380
+++ [15:31:02] tail -c +7350668281 set-aside/SRR835228_2.fastq.gz.checksum_differs
++ [15:31:10] printf '%s\t%s\t%s\t%s\t%s\t%s\n' 6 7350668280 1225111380 59e3478beed28edbc7c87e1fd8214a17 59e3478beed28edbc7c87e1fd8214a17 24bc35b17d43deef10abf79f6f91a467
++ [15:31:10] IFS='	'
++ [15:31:10] read -r k first last bytes
+++ [15:31:10] cut -d ' ' -f 1
+++ [15:31:10] md5sum
+++ [15:31:14] cut -d ' ' -f 1
+++ [15:31:14] md5sum
+++ [15:31:14] head -c 1225111373
+++ [15:31:14] tail -c +8575779661 fastq/SRR835228_2.fastq.gz
+++ [15:31:19] cut -d ' ' -f 1
+++ [15:31:19] md5sum
+++ [15:31:19] head -c 1225111373
+++ [15:31:19] tail -c +8575779661 set-aside/SRR835228_2.fastq.gz.checksum_differs
++ [15:31:24] printf '%s\t%s\t%s\t%s\t%s\t%s\n' 7 8575779660 1225111373 7d9be47223498d16907ec5c7e4596252 7d9be47223498d16907ec5c7e4596252 9d987f823c1ae9639121b92723cc0c22
++ [15:31:24] IFS='	'
++ [15:31:24] read -r k first last bytes
++ [15:31:24] cat logs/compare-bytes/SRR835228_2.fastq.gz.ranges.md5.tsv
++ [15:31:24] set +x

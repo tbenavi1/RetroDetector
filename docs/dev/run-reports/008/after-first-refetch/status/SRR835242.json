@@ -1,0 +1,21 @@
+{
+  "run": "SRR835242",
+  "status": "verified",
+  "files": {
+    "SRR835242_1.fastq.gz": "b67a0fde81f30f1c68988cc10a75d421",
+    "SRR835242_2.fastq.gz": "985fd94655fd13ee1d152fc073047bf3"
+  },
+  "note": "",
+  "sample_accession": "SAMN00014230",
+  "library_layout": "PAIRED",
+  "read_count": "63246817",
+  "base_count": "11817901026",
+  "mates": [
+    "fastq/SRR835242_1.fastq.gz",
+    "fastq/SRR835242_2.fastq.gz"
+  ],
+  "reads_without_a_mate": {
+    "records": 0,
+    "bases": 0
+  }
+}

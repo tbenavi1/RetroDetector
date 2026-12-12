@@ -1,0 +1,71 @@
+host=g-c-1-4-17 job=41696594 start=2026-12-10T23:51:34-07:00
+++ [23:51:34] cut -f2
+++ [23:51:34] tail -n +2 /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector/docs/dev/truth-sets/tan-2016/runs.tsv
++ [23:51:34] RUNS='SRR835228
+SRR835242
+SRR018521
+SRR018522
+SRR018592
+SRR018593
+SRR018591
+SRR933575
+SRR933577
+SRR835333
+SRR933588
+SRR933600'
+++ [23:51:34] wc -w
+++ [23:51:34] echo SRR835228 SRR835242 SRR018521 SRR018522 SRR018592 SRR018593 SRR018591 SRR933575 SRR933577 SRR835333 SRR933588 SRR933600
++ [23:51:34] '[' 12 -ne 12 ']'
++ [23:51:34] tee logs/commit.txt
++ [23:51:34] git -C /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector rev-parse HEAD
++ [23:51:34] tee logs/fetch.checkout-status.txt
++ [23:51:34] cd /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector
++ [23:51:34] git status --porcelain
++ [23:51:37] tee logs/fetch.started_at.txt
++ [23:51:37] date -Is
++ [23:51:37] FIELDS=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes
++ [23:51:37] for run in $RUNS
++ [23:51:37] curl -sS --fail -o archive/SRR835228.tsv 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR835228&result=read_run&fields=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes'
++ [23:52:57] for run in $RUNS
++ [23:52:57] curl -sS --fail -o archive/SRR835242.tsv 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR835242&result=read_run&fields=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes'
++ [23:53:11] for run in $RUNS
++ [23:53:11] curl -sS --fail -o archive/SRR018521.tsv 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR018521&result=read_run&fields=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes'
++ [23:53:15] for run in $RUNS
++ [23:53:15] curl -sS --fail -o archive/SRR018522.tsv 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR018522&result=read_run&fields=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes'
++ [23:53:28] for run in $RUNS
++ [23:53:28] curl -sS --fail -o archive/SRR018592.tsv 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR018592&result=read_run&fields=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes'
++ [23:53:36] for run in $RUNS
++ [23:53:36] curl -sS --fail -o archive/SRR018593.tsv 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR018593&result=read_run&fields=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes'
++ [23:53:43] for run in $RUNS
++ [23:53:43] curl -sS --fail -o archive/SRR018591.tsv 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR018591&result=read_run&fields=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes'
++ [23:53:53] for run in $RUNS
++ [23:53:53] curl -sS --fail -o archive/SRR933575.tsv 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR933575&result=read_run&fields=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes'
++ [23:54:11] for run in $RUNS
++ [23:54:11] curl -sS --fail -o archive/SRR933577.tsv 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR933577&result=read_run&fields=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes'
++ [23:55:16] for run in $RUNS
++ [23:55:16] curl -sS --fail -o archive/SRR835333.tsv 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR835333&result=read_run&fields=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes'
++ [23:55:22] for run in $RUNS
++ [23:55:22] curl -sS --fail -o archive/SRR933588.tsv 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR933588&result=read_run&fields=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes'
++ [23:55:44] for run in $RUNS
++ [23:55:44] curl -sS --fail -o archive/SRR933600.tsv 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR933600&result=read_run&fields=run_accession,sample_accession,experiment_accession,library_layout,read_count,base_count,fastq_ftp,fastq_md5,fastq_bytes'
++ [23:56:10] ls -l archive
++ [23:56:10] SCHEME=none
++ [23:56:10] curl -sS --fail --max-time 120 -o /dev/null -I https://ftp.sra.ebi.ac.uk/vol1/fastq/
+curl: (7) Failed to connect to ftp.sra.ebi.ac.uk port 443: Connection refused
++ [23:56:10] curl -sS --fail --max-time 120 -o /dev/null -l ftp://ftp.sra.ebi.ac.uk/vol1/fastq/
++ [23:56:12] SCHEME=ftp
++ [23:56:12] tee logs/scheme.txt
++ [23:56:12] echo ftp
++ [23:56:12] mkdir -p logs/fetch
++ [23:56:12] printf 'run\tfile\tpass\turl\tcurl_exit\tbytes\tseconds\tended_at\n'
++ [23:56:12] for run in $RUNS
++ [23:56:12] '[' '!' -s archive/SRR835228.tsv ']'
++ [23:56:12] IFS='	'
+++ [23:56:12] listed SRR835228
++ [23:56:12] read -r location md5
+++ [23:56:12] python - SRR835228
++ [23:56:13] fetch_file SRR835228 ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz first
+++ [23:56:13] date +%s
++ [23:56:13] local run=SRR835228 location=ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz pass=first name=SRR835228_1.fastq.gz started=1796972173 code=0 bytes=.
++ [23:56:13] curl -sS --fail --retry 3 --retry-delay 60 --connect-timeout 120 -o fastq/SRR835228_1.fastq.gz.part ftp://ftp.sra.ebi.ac.uk/vol1/fastq/SRR835/SRR835228/SRR835228_1.fastq.gz
+slurmstepd: error: *** JOB 41696594 ON g-c-1-4-17 CANCELLED AT 2026-12-11T00:19:49 ***

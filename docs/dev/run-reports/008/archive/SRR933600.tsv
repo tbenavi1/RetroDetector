@@ -1,0 +1,2 @@
+run_accession	sample_accession	experiment_accession	library_layout	read_count	base_count	fastq_ftp	fastq_md5	fastq_bytes
+SRR933600	SAMN00014253	SRX006176	PAIRED	18459744	2768961600	ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933600/SRR933600_1.fastq.gz;ftp.sra.ebi.ac.uk/vol1/fastq/SRR933/SRR933600/SRR933600_2.fastq.gz	6e916c34c6f5044383ffc6f7eecd4450;074853e3820efe9c1062ba96d7be4862	951386194;891758652

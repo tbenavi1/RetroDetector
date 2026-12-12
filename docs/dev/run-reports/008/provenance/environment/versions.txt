@@ -1,0 +1,12 @@
+commit: d71e78e1958d6f1ccb5a545b5bd9b30c86123b08
+tracked changes: []
+python: Python 3.12.16
+retrodetector installed in this environment: no
+aligners on the PATH of the jobs: 
+curl: curl 7.76.1 (x86_64-redhat-linux-gnu) libcurl/7.76.1 OpenSSL/3.5.1 zlib/1.2.11 nghttp2/1.43.0
+md5sum and sha256sum: md5sum (GNU coreutils) 8.32
+gzip: gzip 1.12
+time: time (GNU Time) 1.9
+os: Rocky Linux 9.7 (Blue Onyx)
+kernel: Linux 5.14.0-687.44.1.el9_8.x86_64 x86_64
+conda: conda 26.1.0

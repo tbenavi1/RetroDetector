@@ -1,0 +1,8 @@
+task 1: SRR835228 is to be corrected
+SRR835228	SRR835228_1.fastq.gz	5	9375360029	9375360029	20426	2026-12-11T13:17:56-07:00
+SRR835228	SRR835228_2.fastq.gz	4	9800891033	9800891033	6344	2026-12-11T09:23:14-07:00
+-rw-r--r-- 1 rranallo-benavidez domain users 9375360029 Dec 11 13:17 fastq/SRR835228_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 9800891033 Dec 11 09:23 fastq/SRR835228_2.fastq.gz
+SRR835228: checksum_differs SRR835228_2.fastq.gz has 6cb87c2601d1941dd8a50b7db00a0178, and the archive 14b9557e750a8aaf75447137066538ec
+2026-12-11T13:18:44-07:00
+CORRECTION_DONE SRR835228

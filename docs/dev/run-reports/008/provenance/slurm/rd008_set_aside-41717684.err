@@ -1,0 +1,165 @@
+host=g-c-1-7-23 job=41717684 start=2026-12-11T18:00:02-07:00
++ [18:00:02] printf 'path\tbytes\tmd5\tsha256\n'
++ [18:00:02] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:00:02] '[' '!' -s set-aside/SRR835228_2.fastq.gz.checksum_differs ']'
+++ [18:00:02] stat -c %s set-aside/SRR835228_2.fastq.gz.checksum_differs
+++ [18:00:02] cut -d ' ' -f 1
+++ [18:00:02] md5sum set-aside/SRR835228_2.fastq.gz.checksum_differs
+++ [18:00:23] cut -d ' ' -f 1
+++ [18:00:23] sha256sum set-aside/SRR835228_2.fastq.gz.checksum_differs
++ [18:00:43] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/set-aside/SRR835228_2.fastq.gz.checksum_differs 9800891033 6cb87c2601d1941dd8a50b7db00a0178 77075afd0d7cba5db64b9f6c8f662df165f73d6ba518c1abd12b6d73af72bb9f
++ [18:00:43] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:00:43] '[' '!' -s set-aside/SRR835242_1.fastq.gz.checksum_differs ']'
+++ [18:00:43] stat -c %s set-aside/SRR835242_1.fastq.gz.checksum_differs
+++ [18:00:43] cut -d ' ' -f 1
+++ [18:00:43] md5sum set-aside/SRR835242_1.fastq.gz.checksum_differs
+++ [18:00:51] cut -d ' ' -f 1
+++ [18:00:51] sha256sum set-aside/SRR835242_1.fastq.gz.checksum_differs
++ [18:00:56] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/set-aside/SRR835242_1.fastq.gz.checksum_differs 3812604138 b3c0c7df7d0350acbcf9427187fd8715 ca42c0fb43c309ad486003fe3b23bd2e077e1074045e43d8545707e4ce2e519e
++ [18:00:56] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:00:56] '[' '!' -s set-aside/SRR835228_2.fastq.gz.checksum_differs.second ']'
+++ [18:00:56] stat -c %s set-aside/SRR835228_2.fastq.gz.checksum_differs.second
+++ [18:00:56] cut -d ' ' -f 1
+++ [18:00:56] md5sum set-aside/SRR835228_2.fastq.gz.checksum_differs.second
+++ [18:01:19] cut -d ' ' -f 1
+++ [18:01:19] sha256sum set-aside/SRR835228_2.fastq.gz.checksum_differs.second
++ [18:01:39] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/set-aside/SRR835228_2.fastq.gz.checksum_differs.second 9800891033 a004b11e5e06afc46cc5aca787f53847 2e089118ca5a7545895b4c11401683b3777eb8e491533754814f667c9d19e3a9
++ [18:01:39] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:01:39] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.0 ']'
+++ [18:01:39] stat -c %s fetch-ranges/SRR835228_2.fastq.gz.range.0
+++ [18:01:39] cut -d ' ' -f 1
+++ [18:01:39] md5sum fetch-ranges/SRR835228_2.fastq.gz.range.0
+++ [18:01:41] cut -d ' ' -f 1
+++ [18:01:41] sha256sum fetch-ranges/SRR835228_2.fastq.gz.range.0
++ [18:01:43] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fetch-ranges/SRR835228_2.fastq.gz.range.0 1225111380 f92da53c20ef0f98d6b643275e114459 1253d0b3cbfdc1744055286b9250bfef2de6b5756daa8073fce0bcdde12288d0
++ [18:01:43] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:01:43] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.0.piece ']'
++ [18:01:43] continue
++ [18:01:43] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:01:43] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.1 ']'
+++ [18:01:43] stat -c %s fetch-ranges/SRR835228_2.fastq.gz.range.1
+++ [18:01:43] cut -d ' ' -f 1
+++ [18:01:43] md5sum fetch-ranges/SRR835228_2.fastq.gz.range.1
+++ [18:01:46] cut -d ' ' -f 1
+++ [18:01:46] sha256sum fetch-ranges/SRR835228_2.fastq.gz.range.1
++ [18:01:47] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fetch-ranges/SRR835228_2.fastq.gz.range.1 1225111380 b8736e68c1354a2c4236b4de33f7307d ed3bf74c5168720fd87834980fdcdb551a70a304db356fa381de65113ac532bb
++ [18:01:47] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:01:47] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.1.part.0 ']'
+++ [18:01:47] stat -c %s fetch-ranges/SRR835228_2.fastq.gz.range.1.part.0
+++ [18:01:47] cut -d ' ' -f 1
+++ [18:01:47] md5sum fetch-ranges/SRR835228_2.fastq.gz.range.1.part.0
+++ [18:01:48] cut -d ' ' -f 1
+++ [18:01:48] sha256sum fetch-ranges/SRR835228_2.fastq.gz.range.1.part.0
++ [18:01:49] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fetch-ranges/SRR835228_2.fastq.gz.range.1.part.0 612555690 0b3de1fb0a219841c8f46743f84c948d 9f605a928274ea8e32b63278c0e9de35ba09e5d3b46a3a4e3dad9c7387b53053
++ [18:01:49] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:01:49] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.1.part.0.piece ']'
++ [18:01:49] continue
++ [18:01:49] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:01:49] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.1.part.1 ']'
+++ [18:01:49] stat -c %s fetch-ranges/SRR835228_2.fastq.gz.range.1.part.1
+++ [18:01:49] cut -d ' ' -f 1
+++ [18:01:49] md5sum fetch-ranges/SRR835228_2.fastq.gz.range.1.part.1
+++ [18:01:51] cut -d ' ' -f 1
+++ [18:01:51] sha256sum fetch-ranges/SRR835228_2.fastq.gz.range.1.part.1
++ [18:01:52] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fetch-ranges/SRR835228_2.fastq.gz.range.1.part.1 612555690 bb9ad2aae2b10208554169ed27d748a3 93e01ded8c3aa34795ed197ba14f48882ed0d8bec5d260cce9fb19a1cced9c83
++ [18:01:52] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:01:52] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.1.part.1.piece ']'
++ [18:01:52] continue
++ [18:01:52] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:01:52] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.1.piece ']'
++ [18:01:52] continue
++ [18:01:52] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:01:52] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.2 ']'
+++ [18:01:52] stat -c %s fetch-ranges/SRR835228_2.fastq.gz.range.2
+++ [18:01:52] cut -d ' ' -f 1
+++ [18:01:52] md5sum fetch-ranges/SRR835228_2.fastq.gz.range.2
+++ [18:01:54] cut -d ' ' -f 1
+++ [18:01:54] sha256sum fetch-ranges/SRR835228_2.fastq.gz.range.2
++ [18:01:56] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fetch-ranges/SRR835228_2.fastq.gz.range.2 1225111380 55351441108fd45603a2a05da1865451 82f4a7673214c016747aea651cf4e92ce663ef7ee43d651958b1f68bd58267df
++ [18:01:56] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:01:56] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.2.piece ']'
++ [18:01:56] continue
++ [18:01:56] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:01:56] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.3 ']'
+++ [18:01:56] stat -c %s fetch-ranges/SRR835228_2.fastq.gz.range.3
+++ [18:01:56] cut -d ' ' -f 1
+++ [18:01:56] md5sum fetch-ranges/SRR835228_2.fastq.gz.range.3
+++ [18:01:58] cut -d ' ' -f 1
+++ [18:01:58] sha256sum fetch-ranges/SRR835228_2.fastq.gz.range.3
++ [18:02:00] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fetch-ranges/SRR835228_2.fastq.gz.range.3 1225111380 273052c082ad4777e17f8ab44b28888c f67ad34a35e3515d4c8fd6270dda6415d4ac76ec5f094cf74afdfdb35688c005
++ [18:02:00] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:02:00] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.3.part.0 ']'
+++ [18:02:00] stat -c %s fetch-ranges/SRR835228_2.fastq.gz.range.3.part.0
+++ [18:02:00] cut -d ' ' -f 1
+++ [18:02:00] md5sum fetch-ranges/SRR835228_2.fastq.gz.range.3.part.0
+++ [18:02:01] cut -d ' ' -f 1
+++ [18:02:01] sha256sum fetch-ranges/SRR835228_2.fastq.gz.range.3.part.0
++ [18:02:02] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fetch-ranges/SRR835228_2.fastq.gz.range.3.part.0 612555690 75de3ff4826af1933551c7af7cade08c 00eaf88ba292c0d37ef16b449d6784d7a17aa89fa2e74b077cef1f5f6a29026e
++ [18:02:02] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:02:02] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.3.part.0.piece ']'
++ [18:02:02] continue
++ [18:02:02] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:02:02] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.3.part.1 ']'
+++ [18:02:02] stat -c %s fetch-ranges/SRR835228_2.fastq.gz.range.3.part.1
+++ [18:02:02] cut -d ' ' -f 1
+++ [18:02:02] md5sum fetch-ranges/SRR835228_2.fastq.gz.range.3.part.1
+++ [18:02:03] cut -d ' ' -f 1
+++ [18:02:03] sha256sum fetch-ranges/SRR835228_2.fastq.gz.range.3.part.1
++ [18:02:04] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fetch-ranges/SRR835228_2.fastq.gz.range.3.part.1 612555690 10c3951141eb46fe0739d355e0524c0e e616aafd91bd7029452cf5a84b75c54f85c7adc58cb045440d9fdf6379145882
++ [18:02:04] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:02:04] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.3.part.1.piece ']'
++ [18:02:04] continue
++ [18:02:04] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:02:04] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.3.piece ']'
++ [18:02:04] continue
++ [18:02:04] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:02:04] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.4 ']'
+++ [18:02:04] stat -c %s fetch-ranges/SRR835228_2.fastq.gz.range.4
+++ [18:02:04] cut -d ' ' -f 1
+++ [18:02:04] md5sum fetch-ranges/SRR835228_2.fastq.gz.range.4
+++ [18:02:06] cut -d ' ' -f 1
+++ [18:02:06] sha256sum fetch-ranges/SRR835228_2.fastq.gz.range.4
++ [18:02:07] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fetch-ranges/SRR835228_2.fastq.gz.range.4 1225111380 d2b75260dcbfbf3f9432ab0a2d51317a f8ece0ddbde6997677bcbb7b2f034f6a337d1c67239768ccc09a7a9bea89904a
++ [18:02:07] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:02:07] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.4.piece ']'
++ [18:02:07] continue
++ [18:02:07] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:02:07] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.5 ']'
+++ [18:02:07] stat -c %s fetch-ranges/SRR835228_2.fastq.gz.range.5
+++ [18:02:07] cut -d ' ' -f 1
+++ [18:02:07] md5sum fetch-ranges/SRR835228_2.fastq.gz.range.5
+++ [18:02:11] cut -d ' ' -f 1
+++ [18:02:11] sha256sum fetch-ranges/SRR835228_2.fastq.gz.range.5
++ [18:02:12] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fetch-ranges/SRR835228_2.fastq.gz.range.5 1225111380 ccadbc2ca73259af7461cb25af4c31f6 5df0ce836a3dbe27fbe7edd284a957a08b1c9e68e67a19aa7907aefde87a964a
++ [18:02:12] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:02:12] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.5.piece ']'
++ [18:02:12] continue
++ [18:02:12] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:02:12] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.6 ']'
+++ [18:02:12] stat -c %s fetch-ranges/SRR835228_2.fastq.gz.range.6
+++ [18:02:12] cut -d ' ' -f 1
+++ [18:02:12] md5sum fetch-ranges/SRR835228_2.fastq.gz.range.6
+++ [18:02:14] cut -d ' ' -f 1
+++ [18:02:14] sha256sum fetch-ranges/SRR835228_2.fastq.gz.range.6
++ [18:02:16] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fetch-ranges/SRR835228_2.fastq.gz.range.6 1225111380 59e3478beed28edbc7c87e1fd8214a17 67894996a545b7219a89a3443c057fc007180c14c2c8b9eb456f325fdf2556bf
++ [18:02:16] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:02:16] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.6.piece ']'
++ [18:02:16] continue
++ [18:02:16] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:02:16] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.7 ']'
+++ [18:02:16] stat -c %s fetch-ranges/SRR835228_2.fastq.gz.range.7
+++ [18:02:16] cut -d ' ' -f 1
+++ [18:02:16] md5sum fetch-ranges/SRR835228_2.fastq.gz.range.7
+++ [18:02:18] cut -d ' ' -f 1
+++ [18:02:18] sha256sum fetch-ranges/SRR835228_2.fastq.gz.range.7
++ [18:02:20] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run008/work/fetch-ranges/SRR835228_2.fastq.gz.range.7 1225111373 7d9be47223498d16907ec5c7e4596252 10fa514b5909c0aeafcb3e61d5c1ac1bd33eab45db63662269a881f022ce5b61
++ [18:02:20] for f in set-aside/*.checksum_differs set-aside/*.checksum_differs.second fetch-ranges/*
++ [18:02:20] '[' '!' -s fetch-ranges/SRR835228_2.fastq.gz.range.7.piece ']'
++ [18:02:20] continue
++ [18:02:20] cat logs/set_aside.tsv
++ [18:02:20] ls -l set-aside fetch-ranges
++ [18:02:20] tee logs/bytes_on_scratch.all.txt
++ [18:02:20] du -sb set-aside fetch-ranges fastq .
++ [18:02:20] cd /scratch/rranallo-benavidez/retrodetector-work/run008/RetroDetector
++ [18:02:20] git status --porcelain
++ [18:02:21] set +x

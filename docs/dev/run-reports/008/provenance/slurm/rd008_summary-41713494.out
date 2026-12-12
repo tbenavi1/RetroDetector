@@ -1,0 +1,54 @@
+SRR835228 is checksum_differs: not measured
+planned and not usable: SRR835228
+line	run_accession	planned	archive_status	records_1	records_2	in_step	lengths_1	lengths_2	bases	reads_without_a_mate	records_as_in_the_list	bases_as_in_the_list	archive_now_as_in_the_list	usable	used	state
+303	SRR835228	yes	checksum_differs	.	.	.	.	.	.	.	.	.	yes	no	no	technical_failure
+306	SRR835242	yes	verified	63246817	63246817	yes	45:14684056;64:4255162;75:11252245;125:33055354	45:14684056;64:4255162;75:11252245;125:33055354	11817901026	0	yes	yes	yes	yes	yes	ok
+335	SRR018521	yes	verified	21450832	21450832	yes	45:21450832	45:21450832	1930574880	0	yes	yes	yes	yes	yes	ok
+335	SRR018522	yes	verified	8808367	8808367	yes	45:8808367	45:8808367	792753030	0	yes	yes	yes	yes	yes	ok
+380	SRR018592	yes	verified	10190478	10190478	yes	75:10190478	75:10190478	1528571700	0	yes	yes	yes	yes	yes	ok
+380	SRR018593	yes	verified	10302670	10302670	yes	75:10302670	75:10302670	1545400500	0	yes	yes	yes	yes	yes	ok
+380	SRR018591	if_the_preflight_passes	verified	10046350	10046350	yes	75:10046350	73:10046350	1486859800	0	yes	yes	yes	yes	yes	passed
+399	SRR933575	yes	verified	27838535	27838535	yes	45:20505966;75:7332569	45:20505966;75:7332569	2945422290	0	yes	yes	yes	yes	yes	ok
+427	SRR933577	yes	verified	32053468	32053468	yes	45:32053468	45:32053468	2884812120	0	yes	yes	yes	yes	yes	ok
+437	SRR835333	yes	verified	46855270	46855270	yes	45:21604032;125:25251238	45:21604032;125:25251238	8257172380	0	yes	yes	yes	yes	yes	ok
+714	SRR933588	yes	verified	21045461	21045461	yes	75:21045461	75:21045461	3156819150	0	yes	yes	yes	yes	yes	ok
+859	SRR933600	yes	verified	18459744	18459744	yes	75:18459744	75:18459744	2768961600	0	yes	yes	yes	yes	yes	ok
+line	runs_used	runs_not_used	pairs	bases	depth_at_168_mb	mate_lengths	state
+303	.	SRR835228:technical_failure	0	0	0.0	.	a_planned_run_failed
+306	SRR835242	.	63246817	11817901026	70.3	45;64;75;125	ok
+335	SRR018521;SRR018522	.	30259199	2723327910	16.2	45	ok
+380	SRR018592;SRR018593;SRR018591	.	30539498	4560832000	27.1	73;75	ok
+399	SRR933575	.	27838535	2945422290	17.5	45;75	ok
+427	SRR933577	.	32053468	2884812120	17.2	45	ok
+437	SRR835333	.	46855270	8257172380	49.1	45;125	ok
+714	SRR933588	.	21045461	3156819150	18.8	75	ok
+859	SRR933600	.	18459744	2768961600	16.5	75	ok
+path	bytes	md5	sha256
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018521_1.fastq.gz	1065638287	78c72df6d050623be2901dbb89bf9a45	d7a193c38d10d24c374f4ff261f4ec41362d738c370da346532ed9ba5a944113
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018521_2.fastq.gz	1066524213	0e675e47e332e7d41b6a6150456c0947	b71ea662fb4c9ca692e2d61c7c8f5865dd9b8bd7c28151b9ad4f0c6beabfc423
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018522_1.fastq.gz	303142167	50c3c18f0a048dea37dab6e9343c0cad	7b6b18101fd0e510dfede88b88979939baf15486631e50839f8448a015369d9c
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018522_2.fastq.gz	309810500	0c0a08a6dbdd146e8e2dcd50c78a1817	534314b28318ee42d74a05fd62eeb14ff41319947ab7aa6a9e89577640e95ecc
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018591_1.fastq.gz	761459931	a1763d1a0d400eddc3699fdedfd82a66	37ac1ad7e024fcb9a8400f50540d2c9071d74a942f9eb96d39297bf0388ba874
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018591_2.fastq.gz	731405498	6f5a2cd9b08d8a22b824d2e3b84b1097	6f808a6d766d768fc0b523e92f704bdf9c9910b6dfe87fbf8d724de5a3645085
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018592_1.fastq.gz	768448141	3c7c1cd8fe647ef7cf01c54d5aeb6069	4b4ed6d60f1606397cf1b3ebe274def8b5623c8698f231fe7399a7089e407a38
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018592_2.fastq.gz	735548107	9f283c167a296d17132f8a38a5fa8b68	c7a1852ccef5592f9bd50a232047feb8b48b0a7547ca2cb5e2a967c957ff5a7d
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018593_1.fastq.gz	774644868	1ceb3c7ae240f990dc454459841caee2	f229b00e641039fc3229d329724860632ad893b8a724a95a19235df0fbfc585c
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR018593_2.fastq.gz	746564621	3db0c51497eb94ca4bcedb34ef6c490f	daffe3b70ed212263f8666531aad55659d7c99b3a3e9f3b78755e0d7143078f5
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR835228_1.fastq.gz	9375360029	19fa7aa524536a7a3d35ff7805bb9956	0556cfb4cfe7a37a247fa83dc637e38ff9917c9bae6873a369f02e66344cb765
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR835228_2.fastq.gz	9800891033	a004b11e5e06afc46cc5aca787f53847	2e089118ca5a7545895b4c11401683b3777eb8e491533754814f667c9d19e3a9
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR835242_1.fastq.gz	3812604138	b67a0fde81f30f1c68988cc10a75d421	0dfcd952e8b8121748c56d34ae8abe3f6d99d7dfa4847a0007fb0330a11ac044
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR835242_2.fastq.gz	4002521378	985fd94655fd13ee1d152fc073047bf3	a50887c16fea738a90cde744f1750f844b707cf22613790b326046c191a95d46
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR835333_1.fastq.gz	2752050824	13e979fc384da14b01b72a0d549c9936	18da305b6a8900ed7ab230292d2f45d273a88d79d8be5c4f35be397d2a5c7347
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR835333_2.fastq.gz	2636921699	d5e8ea931dd053ccdad5dfbbd2043d60	b74e905dcea57039bb026f5ee44a9e94cd907e2173b0a6e0e69bde6bacbb714e
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933575_1.fastq.gz	1160255929	5a07f3f7025e0f63f69b31b3b46ac579	3dc43968c2fc8be310e5ab9a7aa3de6bba7407a21cacdeeb0e56cd1cca53ce23
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933575_2.fastq.gz	1106081830	216468588668cb3a44e20c4f27f487c4	7d9b3bf353b93880aef93e63fb745f599e0b6b4c51588d098177c6f1527cb69d
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933577_1.fastq.gz	1163175689	46304e58bdc81aebe25be655e3501c3f	747252ebc4e32376c7996b4ce149aae9b7fa2428c77479a13a1583fb21574723
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933577_2.fastq.gz	1158597314	d4c39547d85e224d2e82548793fc9e51	b5ab9b9d0b512ba327872ec286f506237203f7ee56e62b4f079d7601cb33043f
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933588_1.fastq.gz	1132960246	f840ed32a9ab36a4604caa29d4f941a6	469d7ba2e4681843057ec40edc80e9eafe0c202034bfe8ff436d0d4c3a9e49cd
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933588_2.fastq.gz	1195691593	5f36d3915ed1d19869092900bcf810d1	83015fcbe9f6ebf2df3eab01f2698b602793782a7ff9aa479f25131b2016f67f
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933600_1.fastq.gz	951386194	6e916c34c6f5044383ffc6f7eecd4450	665672f7412bd3d385c7691ddf32f2093243b8855677b35ab7e68d14140114ee
+/scratch/rranallo-benavidez/retrodetector-work/run008/work/fastq/SRR933600_2.fastq.gz	891758652	074853e3820efe9c1062ba96d7be4862	81976e5fd00e7f7e7caac6cbe994c6f4a7210a4d42f7fc1923e915f291b56861
+48403446977	fastq
+25865087949	.
+2026-12-11T15:32:12-07:00
+SUMMARY_DONE

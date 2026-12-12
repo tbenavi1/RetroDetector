@@ -1,0 +1,8 @@
+task 7: SRR018591 is to be corrected
+SRR018591	SRR018591_1.fastq.gz	7	761459931	761459931	2275	2026-12-11T08:15:25-07:00
+SRR018591	SRR018591_2.fastq.gz	3	731405498	731405498	1806	2026-12-11T08:07:36-07:00
+-rw-r--r-- 1 rranallo-benavidez domain users 761459931 Dec 11 08:15 fastq/SRR018591_1.fastq.gz
+-rw-r--r-- 1 rranallo-benavidez domain users 731405498 Dec 11 08:07 fastq/SRR018591_2.fastq.gz
+SRR018591: verified
+2026-12-11T08:15:28-07:00
+CORRECTION_DONE SRR018591

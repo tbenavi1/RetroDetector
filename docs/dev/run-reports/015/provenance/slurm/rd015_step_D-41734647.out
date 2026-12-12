@@ -1,0 +1,31 @@
+/scratch/rranallo-benavidez/retrodetector-work/run015/env/bin/python
+/scratch/rranallo-benavidez/retrodetector-work/run015/tools/bin/samtools
+Python 3.12.16
+samtools 1.16.1
+Using htslib 1.21
+===== step D starts 2026-12-12T11:23:48-07:00 =====
+path	bytes	lines	sha256
+/scratch/rranallo-benavidez/retrodetector-work/run015/work/short/aligned.breakdown.tsv	273	10	67d64651f2a421c1b58bd12b935490db9d62732e208386ff50b81a9bff421938
+/scratch/rranallo-benavidez/retrodetector-work/run015/work/short/aligned.conditions.tsv	1877	19	015b3da801947690761805762e27c0c05b61f4b39149866a956d0a63f13046b8
+/scratch/rranallo-benavidez/retrodetector-work/run015/work/short/aligned.gaps.tsv	1910	64	45934ca1904b3a3ae2de90b5d858f7a0564b373612dedfe7920d10e4d1615ede
+/scratch/rranallo-benavidez/retrodetector-work/run015/work/short/aligned.genes.tsv	44666	877	7233ab6a4f6c74c5dcbdad985ad13d0b126b717c6693ea549689d6eafab782f1
+/scratch/rranallo-benavidez/retrodetector-work/run015/work/short/aligned.intron_breakdown.tsv	2092	37	ca2745d55388ed9f5aae4abb53436aede108c47e8dfd77116d39013d158fd3cd
+/scratch/rranallo-benavidez/retrodetector-work/run015/work/short/aligned.intron_gaps.tsv	1335	15	1e4d2f01e94df2c620c67dfe4095ab28b6b53d0294ecdd1c5f73c37f59cd21d4
+/scratch/rranallo-benavidez/retrodetector-work/run015/work/short/aligned.introns.tsv	148002	1019	9fa3c4e6e9f1eec04a81f196db8bf8465d431204a8d8d7578c45516340cfea34
+/scratch/rranallo-benavidez/retrodetector-work/run015/work/short/aligned.junctions.tsv	313178	2403	24e0f47a7ce6ebc6258feb6afbf27fac106891c6fb779a6c6764f17ea396de3f
+/scratch/rranallo-benavidez/retrodetector-work/run015/work/short/aligned.kinds.tsv	2494	90	9f49f1dd19361796b9dc9c749a0f6ac46175560c9c83226df8df99d73975cd2a
+/scratch/rranallo-benavidez/retrodetector-work/run015/work/short/aligned.summary.json	10735	365	e0c938ffa01cd5199baf87dddde89554a1eaefab4854a3496320315335b67956
+holds: the 11 conditions of /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/012/short/aligned have the same line in short/aligned
+holds: the 1018 introns of /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/012/short/aligned have the same 28 columns in short/aligned
+holds: the two tables of kinds are the same, byte for byte
+holds: the line of gapless_1 is that of junction_held
+holds: each of gapless_1, gapless_3, gapless_4, gapless_5, gapless_6, gapless_8, gapless_10 leaves no more than the one before it
+holds: gapless_5 leaves no more than aligned_5_and_junction_held
+holds: the breakdown has all 100269 rows and the molecules that count now, and its two classes that pass aligned_5_and_junction_held are the rows that it leaves
+holds: the table of genes has the introns and the genes of all 18 conditions
+holds: at each of the 1018 introns a longer stretch leaves no more molecules
+holds: the table of gaps has the rows that count of its two classes, and no run ends at a clip
+holds: each of the 4 listed introns has the 9 classes once, on 36 lines, and they add up to its molecules
+step D: 4 seconds
+2026-12-12T11:23:53-07:00
+DONE step_D

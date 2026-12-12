@@ -1,0 +1,140 @@
+host=g-c-1-4-02 job=41734644 threads=2 start=2026-12-12T11:19:47-07:00
++ [11:19:48] REP=/scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports
++ [11:19:48] :
++ [11:19:48] for n in 006 009 010 012 013 014
++ [11:19:48] cd /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/006
++ [11:19:48] sha256sum -c files.sha256
+++ [11:19:48] wc -l
++ [11:19:48] listed=128
+++ [11:19:48] grep -c ': OK$' logs/check.report006.txt
++ [11:19:48] held=128
++ [11:19:48] echo 'report 006: 128 files listed, 128 hold'
++ [11:19:48] tee -a logs/check.reports.txt
++ [11:19:48] '[' 128 -ne 128 ']'
++ [11:19:48] for n in 006 009 010 012 013 014
++ [11:19:48] cd /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/009
++ [11:19:48] sha256sum -c files.sha256
+++ [11:19:48] wc -l
++ [11:19:48] listed=121
+++ [11:19:48] grep -c ': OK$' logs/check.report009.txt
++ [11:19:48] held=121
++ [11:19:48] echo 'report 009: 121 files listed, 121 hold'
++ [11:19:48] tee -a logs/check.reports.txt
++ [11:19:48] '[' 121 -ne 121 ']'
++ [11:19:48] for n in 006 009 010 012 013 014
++ [11:19:48] cd /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/010
++ [11:19:48] sha256sum -c files.sha256
+++ [11:19:48] wc -l
++ [11:19:48] listed=113
+++ [11:19:48] grep -c ': OK$' logs/check.report010.txt
++ [11:19:48] held=113
++ [11:19:48] echo 'report 010: 113 files listed, 113 hold'
++ [11:19:48] tee -a logs/check.reports.txt
++ [11:19:48] '[' 113 -ne 113 ']'
++ [11:19:48] for n in 006 009 010 012 013 014
++ [11:19:48] cd /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/012
++ [11:19:48] sha256sum -c files.sha256
+++ [11:19:48] wc -l
++ [11:19:48] listed=80
+++ [11:19:48] grep -c ': OK$' logs/check.report012.txt
++ [11:19:49] held=80
++ [11:19:49] echo 'report 012: 80 files listed, 80 hold'
++ [11:19:49] tee -a logs/check.reports.txt
++ [11:19:49] '[' 80 -ne 80 ']'
++ [11:19:49] for n in 006 009 010 012 013 014
++ [11:19:49] cd /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/013
++ [11:19:49] sha256sum -c files.sha256
+++ [11:19:49] wc -l
++ [11:19:49] listed=146
+++ [11:19:49] grep -c ': OK$' logs/check.report013.txt
++ [11:19:49] held=146
++ [11:19:49] echo 'report 013: 146 files listed, 146 hold'
++ [11:19:49] tee -a logs/check.reports.txt
++ [11:19:49] '[' 146 -ne 146 ']'
++ [11:19:49] for n in 006 009 010 012 013 014
++ [11:19:49] cd /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/014
++ [11:19:49] sha256sum -c files.sha256
+++ [11:19:49] wc -l
++ [11:19:49] listed=141
+++ [11:19:49] grep -c ': OK$' logs/check.report014.txt
++ [11:19:49] held=141
++ [11:19:49] echo 'report 014: 141 files listed, 141 hold'
++ [11:19:49] tee -a logs/check.reports.txt
++ [11:19:49] '[' 141 -ne 141 ']'
++ [11:19:49] tee logs/check.report001.txt
++ [11:19:49] cd /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector
++ [11:19:49] git status --porcelain -- docs/dev/run-reports/001
++ [11:19:49] git ls-files --error-unmatch docs/dev/run-reports/001/provenance/counts/merged_bams.sha256
++ [11:19:49] tee logs/check.checkout.txt
++ [11:19:49] cd /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector
++ [11:19:49] git rev-parse HEAD
++ [11:19:49] git status --porcelain
++ [11:19:49] wc -l
++ [11:19:51] sha256sum /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/015/same_as_run_012.py /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/015/introns_of_part_s.tsv /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/014/draw.tsv
++ [11:19:51] wc -l /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/015/introns_of_part_s.tsv /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/014/draw.tsv
++ [11:19:51] expect /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/012/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run012/work/long/records.tsv
++ [11:19:51] tee logs/check.records_sums.txt
++ [11:19:51] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run012/work/long/records.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/012/left-on-cluster.tsv
++ [11:19:51] expect /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/012/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run012/work/short/records.tsv
++ [11:19:51] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run012/work/short/records.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/012/left-on-cluster.tsv
++ [11:19:51] expect /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/013/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run013/work/short/records.tsv
++ [11:19:51] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run013/work/short/records.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/013/left-on-cluster.tsv
+++ [11:19:51] cut -d ' ' -f 1 logs/check.records_sums.txt
+++ [11:19:51] tr '\n' ' '
++ [11:19:51] '[' '70224057baa8a1480151d89d7f5c279937a6ff76fcfa3d039e35b2b9dd46220c c9482b37ac68079e5f4d8d4f7d47ed9580b1c95a1ed177a24698f42668125763 c9482b37ac68079e5f4d8d4f7d47ed9580b1c95a1ed177a24698f42668125763 ' '!=' '70224057baa8a1480151d89d7f5c279937a6ff76fcfa3d039e35b2b9dd46220c c9482b37ac68079e5f4d8d4f7d47ed9580b1c95a1ed177a24698f42668125763 c9482b37ac68079e5f4d8d4f7d47ed9580b1c95a1ed177a24698f42668125763 ' ']'
++ [11:19:51] awk -v path=results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam -v full=/scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam '$2 == path {print $1 "  " full}' /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/001/provenance/counts/merged_bams.sha256
++ [11:19:51] expect /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/006/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv
++ [11:19:51] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/006/left-on-cluster.tsv
++ [11:19:51] expect /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/009/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv
++ [11:19:51] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv '$1 == path {print $4 "  " path}' /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/009/left-on-cluster.tsv
++ [11:19:51] cat logs/inputs_L.expected.sha256
+++ [11:19:51] wc -l
++ [11:19:51] '[' 3 -ne 3 ']'
++ [11:19:51] sha256sum -c logs/inputs_L.expected.sha256
++ [11:19:51] tee logs/check.inputs_L.txt
+++ [11:19:53] grep -c ': OK$' logs/check.inputs_L.txt
++ [11:19:53] '[' 3 -ne 3 ']'
+++ [11:19:53] wc -l
++ [11:19:53] '[' 3 -ne 3 ']'
++ [11:19:53] tee logs/check.lines_L.tsv
+++ [11:19:53] wc -l
+++ [11:19:53] lines_of /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/006/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv
+++ [11:19:53] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv '$1 == path {print $3}' /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/006/left-on-cluster.tsv
++ [11:19:53] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv 673273 673273 673273
+++ [11:19:53] wc -l
+++ [11:19:53] lines_of /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/009/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv
+++ [11:19:53] awk -F '\t' -v path=/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv '$1 == path {print $3}' /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/009/left-on-cluster.tsv
++ [11:19:53] printf '%s\t%s\t%s\t%s\n' /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv 673273 673273 673273
+++ [11:19:53] awk -F '\t' '$2 != $3 || $2 != $4' logs/check.lines_L.tsv
+++ [11:19:53] wc -l
++ [11:19:53] '[' 0 -ne 0 ']'
++ [11:19:53] ls -l /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv
++ [11:19:53] one_S records '' 2 /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/010/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/010/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv
++ [11:19:53] local name=records code
++ [11:19:53] set +e
++ [11:20:04] code=0
++ [11:20:04] set -e
++ [11:20:04] cat logs/check.part_S.records.txt
++ [11:20:04] '[' 0 -eq 0 ']'
++ [11:20:04] echo ok
++ [11:20:04] tee logs/part_S.records.txt
++ [11:20:04] one_S rows010 '' 1 /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/010/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv
++ [11:20:04] local name=rows010 code
++ [11:20:04] set +e
++ [11:20:05] code=0
++ [11:20:05] set -e
++ [11:20:05] cat logs/check.part_S.rows010.txt
++ [11:20:05] '[' 0 -eq 0 ']'
++ [11:20:05] tee logs/part_S.rows010.txt
++ [11:20:05] echo ok
++ [11:20:05] one_S rows013 0088b6160729092597c6b7b758f684a3b5d96bc320f2bc929db8e78ef4dc9f0b 1 /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/013/left-on-cluster.tsv /scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv
++ [11:20:05] local name=rows013 code
++ [11:20:05] set +e
++ [11:20:05] code=0
++ [11:20:05] set -e
++ [11:20:05] cat logs/check.part_S.rows013.txt
++ [11:20:05] '[' 0 -eq 0 ']'
++ [11:20:05] echo ok
++ [11:20:05] tee logs/part_S.rows013.txt
++ [11:20:05] finish checks
++ [11:20:05] set +x

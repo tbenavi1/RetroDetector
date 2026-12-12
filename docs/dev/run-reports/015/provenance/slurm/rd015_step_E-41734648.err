@@ -1,0 +1,50 @@
+host=g-c-1-4-02 job=41734648 threads=2 start=2026-12-12T11:24:48-07:00
++ [11:24:48] test -s logs/C.first_fourteen.txt
++ [11:24:48] input_is rows013
+++ [11:24:48] cat logs/part_S.rows013.txt
++ [11:24:48] '[' ok = ok ']'
+++ [11:24:48] date -Is
++ [11:24:48] echo '===== step E starts 2026-12-12T11:24:48-07:00 ====='
++ [11:24:48] SECONDS=0
++ [11:24:48] code=0
++ [11:24:48] /usr/bin/time -v -o logs/E.compare.time python /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py compare --records short/records.tsv --rows /scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv --introns /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/013/genome/iso1/iso1.genome_intron_support.tsv --junction-support /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/013/genome/iso1/iso1.genome_support.tsv --gapless 1 3 4 5 6 8 10 --gap-introns /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/015/introns_of_part_s.tsv --out short/aligned.run013
++ [11:24:52] said 0 logs/E.compare.out.txt logs/E.compare.txt
++ [11:24:52] local code=0 out=logs/E.compare.out.txt err=logs/E.compare.txt
++ [11:24:52] '[' -n logs/E.compare.out.txt ']'
++ [11:24:52] cat logs/E.compare.out.txt
++ [11:24:52] cat logs/E.compare.txt
+as_now: 0 of 100269 rows rejected, 0 of 54447 molecules at an intron lost, 184 of 184 introns still called
+aligned_1: 2072 of 100269 rows rejected, 1517 of 54447 molecules at an intron lost, 183 of 184 introns still called
+aligned_5: 4225 of 100269 rows rejected, 3083 of 54447 molecules at an intron lost, 177 of 184 introns still called
+aligned_10: 11448 of 100269 rows rejected, 7165 of 54447 molecules at an intron lost, 168 of 184 introns still called
+not_crossed: 3705 of 100269 rows rejected, 2523 of 54447 molecules at an intron lost, 182 of 184 introns still called
+boundary_aligned: 5674 of 100269 rows rejected, 3465 of 54447 molecules at an intron lost, 178 of 184 introns still called
+junction_held: 7276 of 100269 rows rejected, 4320 of 54447 molecules at an intron lost, 173 of 184 introns still called
+aligned_1_and_not_crossed: 3987 of 100269 rows rejected, 2695 of 54447 molecules at an intron lost, 182 of 184 introns still called
+aligned_5_and_not_crossed: 6060 of 100269 rows rejected, 4327 of 54447 molecules at an intron lost, 176 of 184 introns still called
+aligned_5_and_boundary_aligned: 7020 of 100269 rows rejected, 4591 of 54447 molecules at an intron lost, 173 of 184 introns still called
+aligned_5_and_junction_held: 8622 of 100269 rows rejected, 5446 of 54447 molecules at an intron lost, 168 of 184 introns still called
+gapless_1: 7276 of 100269 rows rejected, 4320 of 54447 molecules at an intron lost, 173 of 184 introns still called
+gapless_3: 19764 of 100269 rows rejected, 12998 of 54447 molecules at an intron lost, 168 of 184 introns still called
+gapless_4: 20181 of 100269 rows rejected, 13310 of 54447 molecules at an intron lost, 164 of 184 introns still called
+gapless_5: 20894 of 100269 rows rejected, 13890 of 54447 molecules at an intron lost, 162 of 184 introns still called
+gapless_6: 21399 of 100269 rows rejected, 13987 of 54447 molecules at an intron lost, 160 of 184 introns still called
+gapless_8: 24061 of 100269 rows rejected, 15882 of 54447 molecules at an intron lost, 160 of 184 introns still called
+gapless_10: 24286 of 100269 rows rejected, 16030 of 54447 molecules at an intron lost, 158 of 184 introns still called
++ [11:24:52] '[' 0 -ne 0 ']'
++ [11:24:52] set +x
++ [11:24:52] code=0
++ [11:24:52] /usr/bin/time -v -o logs/E.same.time python /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/015/same_as_run_012.py --now short/aligned.run013 --before /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/013/short/aligned --gapless 1 3 4 5 6 8 10 --listed /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/015/introns_of_part_s.tsv
++ [11:24:52] said 0 logs/E.same.out.txt logs/E.same.txt
++ [11:24:52] local code=0 out=logs/E.same.out.txt err=logs/E.same.txt
++ [11:24:52] '[' -n logs/E.same.out.txt ']'
++ [11:24:52] cat logs/E.same.out.txt
++ [11:24:52] cat logs/E.same.txt
++ [11:24:52] '[' 0 -ne 0 ']'
++ [11:24:52] echo 'step E, the first two commands: 4 seconds'
++ [11:24:52] tee logs/step_E.seconds.41734648.txt
++ [11:24:52] finish step_E
++ [11:24:52] set +x
++ [11:24:53] /usr/bin/time -v -o logs/E.gapless_as.time python /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/015/same_as_run_012.py --now short/aligned.run013 --gapless-as short/aligned --gapless 1 3 4 5 6 8 10
++ [11:24:53] cat logs/E.gapless_as.out.txt
++ [11:24:53] cat logs/E.gapless_as.txt

@@ -158,6 +158,7 @@ def test_the_numbers_that_the_specification_gives_beforehand():
     for out, (of_pairs, either, both, starting) in expected.items():
         rows = table(REPORTS / "015" / f"{out}.introns.tsv")
         lose = {}
+        kept_said: list[str] = []
         for pair, numbers in zip(PAIRS, of_pairs, strict=True):
             start, end = pair.split(":")
             called = [row for row in rows if row[f"called_{start}"] == "yes"]
@@ -173,12 +174,15 @@ def test_the_numbers_that_the_specification_gives_beforehand():
             assert found == numbers, (out, pair)
             # every intron that loses the call loses a molecule
             assert all(less(row) > 0 for row in gone)
+            kept_said.append(f"{numbers[5]} of {len(kept)}")
             # the second rule is the stricter one at every intron of the table
             assert all(
                 int(row[f"supporting_{end}"]) <= int(row[f"supporting_{start}"]) for row in rows
             )
             said = f"| `{start}` to `{end}` | " + " | ".join(f"{n:,}" for n in numbers) + " |"
             assert said in text, said
+        said = f"{kept_said[0]}, {kept_said[1]}, and {kept_said[2]}"
+        assert said in text, said
         at_five = (lose[PAIRS[1]], lose[PAIRS[2]])
         assert (len(at_five[0] | at_five[1]), len(at_five[0] & at_five[1])) == (either, both)
         assert f"are {either}, and {both} of them under both" in text
@@ -308,14 +312,21 @@ def test_the_check_holds_on_tables_of_one_run_and_stops_on_others(tmp_path):
     done = check("--now", now, "--before", before, "--lost", *PAIRS)
     assert done.returncode == 0, done.stderr
     said = done.stdout.splitlines()
-    assert [line.split(":")[0] for line in said] == ["holds"] * 5 + ["counted"] * 9
+    assert [line.split(":")[0] for line in said] == ["holds"] * 5 + ["counted"] * 9 + [
+        "example"
+    ] * 3
+    assert said[14:] == [
+        f"example: {pair}, most molecules lost: k chr3 2001 2400: 10 of 10 lost, 10 with the "
+        "top break (1.0000), which is left I 1 2, tied 2"
+        for pair in PAIRS
+    ]
     assert "the 9 tables of" in said[0] and "byte for byte" in said[0]
     assert said[1] == "holds: the table of lost molecules has the 3 pairs of rules of the run"
     assert "on each of the 6 lines the support, the loss, and the calls add up" in said[3]
     assert "the 12 lines of breaks are those of the 5 lines with lost molecules" in said[4]
     assert "no intron has more molecules under the second rule" in said[2]
     tail = "at introns that lose the call and {} at introns that keep it"
-    assert said[5::3] == [
+    assert said[5:14:3] == [
         "counted: gapless_1:gapless_3: 2 introns, 1 lose the call, 10 molecules lost, 10 "
         + tail.format(0),
         "counted: gapless_1:gapless_5: 2 introns, 1 lose the call, 22 molecules lost, 10 "
@@ -332,7 +343,7 @@ def test_the_check_holds_on_tables_of_one_run_and_stops_on_others(tmp_path):
     assert said[10] == "counted: gapless_1:gapless_5, " + keep.format(1, 0)
     assert said[13] == f"counted: {NOMINATED}:gapless_5, " + keep.format(1, 0)
     # without the run before, and with other pairs than those of the run
-    assert len(check("--now", now).stdout.splitlines()) == 13
+    assert len(check("--now", now).stdout.splitlines()) == 16
     done = check("--now", now, "--lost", *PAIRS[:2])
     assert done.returncode != 0 and "and not gapless_1:gapless_3 gapless_1:gapless_5" in done.stderr
     done = check("--now", before)
@@ -543,6 +554,7 @@ def test_the_steps_run_as_written(tmp_path):
     )
     assert done.returncode == 0, done.stderr[-3000:]
     assert done.stdout.count("holds: ") == 10 and done.stdout.count("counted: ") == 18
+    assert done.stdout.count("example: ") == 6
     assert done.stdout.count("the 9 tables of") == 2
     for out in ("long/aligned", "short/aligned.run013"):
         lost = table(work / f"{out}.lost.tsv")

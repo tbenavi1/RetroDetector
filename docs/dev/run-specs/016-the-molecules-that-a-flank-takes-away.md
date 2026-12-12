@@ -22,7 +22,7 @@ Three pairs of rules, on both samples:
 | `gapless_1` | `gapless_5` | what a flank of five takes from `junction_held` |
 | `aligned_5_and_boundary_aligned` | `gapless_5` | what it takes from the nominated condition |
 
-`gapless_3` is not set against the nominated condition: a row with four aligned bases on a side passes the first and not the second, so neither is the stricter one, and the script refuses such a pair by what the two rules ask for, before it reads a row. **The three pairs are counted apart and are never added:** a molecule that both rules to start from count is lost in two of them.
+`gapless_3` is not set against the nominated condition: a row with four aligned bases on a side passes the first and not the second, so neither is the stricter one, and the script refuses such a pair by what the two rules ask for, before it reads a row. **The three pairs are counted apart and are never added:** the same molecule can be lost in more than one of them, and a molecule that `gapless_5` keeps is lost in none.
 
 **Part L** is the long reads of run 001, and **part S** the pairs of ISO1 on the rows of run 013, which is the genome stage as it decides today and was the main result for the pairs in run 015.
 
@@ -95,7 +95,7 @@ The first command is step B of run 015 with `--lost` added, on the records that 
 - On every line the molecules with the top break alone, with it and another, and without it add up to the molecules lost.
 - The lines of `aligned.lost_breaks.tsv` are those of the lines with lost molecules, the top break is the one with the most molecules, and **no run ends at clipped bases or at the end of an alignment.**
 
-It then prints nine lines that begin with `counted:`, three for each pair of rules. **Known beforehand from the intron table of run 015:**
+It then prints nine lines that begin with `counted:`, three for each pair of rules, and after them the lines that begin with `example:`. **Known beforehand from the intron table of run 015:**
 
 | Pair of rules | Introns called under the first | Lose the call | Molecules lost | At introns that lose the call | At introns that keep it | Keep the call and lose no molecule |
 |---|---:|---:|---:|---:|---:|---:|
@@ -113,7 +113,7 @@ Put `long/aligned.lost.tsv` and `long/aligned.summary.json` in the report, whole
 
 - **Each pair of rules apart, and each sample apart.** Never add the molecules or the introns of two pairs.
 - **The share of an intron** is `with_top` over `lost`: the lost molecules that have the top break, alone or beside another, of all that are lost. The table has it as `share_with_top`, and `share_class` says where it lies by the counts themselves: `90_or_more`, `50_to_90` for 50% to under 90%, and `under_50`. Give the counts with every share. Count an intron once.
-- **An intron that loses no molecule has no share** (`no_loss`, with `.`). Count those apart and put them in no class. Most introns that keep the call are of this kind.
+- **An intron that loses no molecule has no share** (`no_loss`, with `.`). Count those apart and put them in no class. On the pairs of ISO1 most introns that keep the call are of this kind: 158 of 168, 155 of 162, and 154 of 162 in the three pairs of rules. On the long reads they are 103 of 229, 49 of 207, and 45 of 207.
 - **An intron that the rule to start from does not call has no line.** Say so where one is asked for, and do not write a zero for it.
 - **A tie** (`tied` above 1): the share is that of every break that ties, and the one that the line names is only the first by side, kind, length, and run. Count the tied introns apart wherever top breaks are tallied by kind, and give every break that ties from `aligned.lost_breaks.tsv`, with its own molecules with it alone. A molecule with two breaks is on two lines of that table, so its lines for an intron do not add up to molecules. Do not add them.
 - The cut-offs of 90% and 50% are a way to count and define no kind of intron.
@@ -121,7 +121,7 @@ Put `long/aligned.lost.tsv` and `long/aligned.summary.json` in the report, whole
 **The document stays short, and the tables carry the rest** (review agent). State in it:
 
 - **The nine lines that begin with `counted:`,** beside the table above.
-- **The introns that lose the call at a flank of five,** which is the main comparison: the 100 of `gapless_1` and the 101 of the nominated condition, each pair apart. For each pair: how many are in each class of share, with the tied ones apart, and of those with 90% or more and no tie, the top breaks tallied by side, by what ends the run, by length, and by run. Every one of these introns is a line of `aligned.lost.tsv`, which is in the folder, so the document needs no line for each. Give ten of them as examples, the five with the most molecules lost and the five with the lowest share.
+- **The introns that lose the call at a flank of five,** which is the main comparison: the 100 of `gapless_1` and the 101 of the nominated condition, each pair apart. For each pair: how many are in each class of share, with the tied ones apart, and of those with 90% or more and no tie, the top breaks tallied by side, by what ends the run, by length, and by run. Every one of these introns is a line of `aligned.lost.tsv`, which is in the folder, so the document needs no line for each. **Give up to ten of them as examples for each pair of rules, as the check prints them** on its lines that begin with `example:`: the five with the most molecules lost, and then, of the others, up to five with the lowest share by the counts. Where two are equal, the one that comes first by gene, contig, first base, and last base is taken, so that the choice is no one's. A pair of rules with fewer introns that lose the call has fewer examples.
 - **The introns that keep the call, as context,** each pair apart: those that lose no molecule, those in each class of share, and a line for every intron that loses half of its molecules or more and stays called.
 - **A flank of three:** the 78 introns that lose the call from `gapless_1` to `gapless_3`, in the same way.
 - **Three lines that the review named.** Line 648 and line 693 of the long reads, the two of the stratum `flank` of the draw: each has a line under `gapless_1` and none under the nominated condition, which does not call it. Line 661 (CG32580, the intron from 16,048,677 to 16,049,412): 351 molecules under `gapless_1`, 265 under the nominated condition, and 18 under `gapless_5`, so 333 are lost from the first and 247 from the second. Give their lines and their breaks.

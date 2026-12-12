@@ -1384,6 +1384,9 @@ def test_a_rule_that_is_not_the_stricter_one_is_refused(tmp_path):
             assert f"--lost {pair}: give RULE:gapless_K, both conditions of this run" in said
         said = stops("--lost", "gapless_1:gapless_5")
         assert "--lost gapless_1:gapless_5: give RULE:gapless_K" in said
+        twice = ("gapless_1:gapless_5", "gapless_3:gapless_5", "gapless_1:gapless_5")
+        said = stops("--gapless", 1, 3, 5, "--lost", *twice)
+        assert "--lost gapless_1:gapless_5: the pair is given more than once" in said
     # a pair that is stricter by its rules goes through for the one row, which is lost
     # at a flank of five and has its one break
     done = run(

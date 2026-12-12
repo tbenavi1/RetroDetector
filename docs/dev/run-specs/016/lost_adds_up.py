@@ -52,6 +52,11 @@ that lose the call, and the molecules lost at each of the two, and then, for the
 introns that lose the call and for those that keep it, how many have the top break on
 90% or more of the lost molecules, on 50% to under 90%, and on fewer, how many of each
 are ties, and how many lose no molecule and have no share.
+
+Last, for each pair, lines that begin with ``example:``: up to ten introns that lose
+the call, the five with the most molecules lost and then, of the others, up to five
+with the lowest share by the counts. Where two are equal, the first by gene, contig,
+first base, and last base is taken.
 """
 
 from __future__ import annotations
@@ -61,6 +66,7 @@ import csv
 import json
 import sys
 from collections import Counter
+from fractions import Fraction
 from pathlib import Path
 
 SAME = ("conditions", "kinds", "genes", "introns", "junctions", "breakdown", "gaps")
@@ -120,6 +126,11 @@ def against(now: str, before: str) -> None:
         if not new.exists() or old.read_bytes() != new.read_bytes():
             stop(f"{new} is not {old}")
     holds(f"the {len(SAME)} tables of {before} are those of {now}, byte for byte")
+
+
+def place(line: dict[str, str]) -> tuple:
+    """Where an intron is, to put introns that are equal in a count in one order."""
+    return (line["gene_id"], line["contig"], int(line["intron_start"]), int(line["intron_end"]))
 
 
 def column(rule: str, what: str) -> str:
@@ -302,6 +313,23 @@ def of_itself(now: str, planned: list[str] | None) -> None:
             print(
                 f"counted: {pair}, the {len(by_call[name])} introns that {said} the call: {shares}"
             )
+    for pair, of_rules in of_pair.items():
+        gone = [line for line in of_rules if line["called_to"] == "no"]
+        most = sorted(gone, key=lambda line: (-int(line["lost"]), place(line)))[:5]
+        others = [line for line in gone if line not in most]
+        lowest = sorted(
+            others,
+            key=lambda line: (Fraction(int(line["with_top"]), int(line["lost"])), place(line)),
+        )[:5]
+        for said, lines_of in (("most molecules lost", most), ("lowest share", lowest)):
+            for line in lines_of:
+                top = " ".join(line[name] for name in TOP)
+                print(
+                    f"example: {pair}, {said}: {' '.join(line[name] for name in WHERE)}: "
+                    f"{line['lost']} of {line['supporting_from']} lost, {line['with_top']} "
+                    f"with the top break ({line['share_with_top']}), which is {top}, "
+                    f"tied {line['tied']}"
+                )
 
 
 def main() -> int:

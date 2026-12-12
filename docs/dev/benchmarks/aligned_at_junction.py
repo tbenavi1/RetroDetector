@@ -514,6 +514,8 @@ def lost_pairs(said_pairs, conditions: dict) -> list[tuple[str, str, int]]:
     pair is refused when a row could pass the second rule and not the first."""
     pairs = []
     for said in said_pairs:
+        if list(said_pairs).count(said) > 1:
+            raise SystemExit(f"--lost {said}: the pair is given more than once")
         start, _, end = said.partition(":")
         if start not in conditions or end not in conditions or not end.startswith("gapless_"):
             raise SystemExit(f"--lost {said}: give RULE:gapless_K, both conditions of this run")

@@ -84,8 +84,8 @@ junction of the annotated transcript that the intron is, or is another form of:
     the gene itself.
 
 It writes three tables, each with one line for a seed and a ``total`` over the seeds.
-**The unit of the first and the third is a pair of a read and an intron.** A read
-that holds three junctions is three pairs.
+**``molecules.tsv`` and ``spanning.tsv`` count pairs of a read and an intron, and
+``introns.tsv`` counts introns.** A read that holds three junctions is three pairs.
 
 ``molecules.tsv``
     for a scenario, a form of the intron (``annotated`` or one of the four), an
@@ -112,8 +112,9 @@ that holds three junctions is three pairs.
 The script stops when its count of the molecules that count now at an intron is not
 that of the intron table of the genome stage.
 
-**What this does not measure.** The genome is random sequence, so an aligner has no
-repeat or microhomology at a junction to slide a gap along, and the tables do not show
+**What this does not measure.** The genome is random sequence. The benchmark puts no
+repeat and no microhomology at a junction on purpose, and a short match can still be
+there by chance, for an aligner to slide a gap along. The tables do not show
 how many reads of a gene itself reach the junction stage. Real reads have both (runs
 006 and 012). Each of the other forms moves the **start** of an intron in the genome,
 and not its end. Pairs of short reads, a paralog next to its gene, and the reach of a read into

@@ -1,0 +1,398 @@
+"""Run specification 015: what its markdown names, the numbers that it takes from the
+tables of runs 012 and 013, the script that checks the new tables, and its steps as
+written."""
+
+import csv
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+import short_read_stage as stage
+import test_aligned_at_junction as aligned
+
+REPO = Path(__file__).resolve().parents[1]
+SPEC = REPO / "docs/dev/run-specs/015-one-stretch-without-a-gap-at-the-junction.md"
+FOLDER = REPO / "docs/dev/run-specs/015"
+CHECK = FOLDER / "same_as_run_012.py"
+REPORTS = REPO / "docs/dev/run-reports"
+K = ("1", "3", "4", "5", "6", "8", "10")
+NOMINATED, HELD = "aligned_5_and_boundary_aligned", "aligned_5_and_junction_held"
+
+
+def blocks() -> dict[str, str]:
+    found: dict[str, str] = {}
+    step = "start"
+    inside = False
+    for line in SPEC.read_text().splitlines():
+        heading = re.match(r"### ([A-Z])\. ", line)
+        if heading:
+            step = heading.group(1)
+        elif line.startswith("```"):
+            inside = line == "```sh"
+        elif inside:
+            found[step] = found.get(step, "") + line + "\n"
+    return found
+
+
+def table(path: Path) -> list[dict[str, str]]:
+    with open(path, newline="") as handle:
+        return list(csv.DictReader(handle, delimiter="\t"))
+
+
+def check(*arguments) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(CHECK), *map(str, arguments)], capture_output=True, text=True
+    )
+
+
+def reads():
+    """Twelve reads that hold the junction of g, eleven with a gap beside it, three with
+    an insertion at it, two crossed, and ten at the junction of k with a gap beside."""
+    found = [aligned.a_read(f"held{n}", "200M") for n in range(12)]
+    found += [aligned.a_read(f"beside{n}", "97M2I103M") for n in range(11)]
+    found += [aligned.a_read(f"inserted{n}", "100M4I96M") for n in range(3)]
+    found += [aligned.a_read(f"crossed{n}", "99M2D99M") for n in range(2)]
+    found += [aligned.a_read(f"other{n}", "62M3D55M", "t3") for n in range(10)]
+    return found
+
+
+def test_the_specification_names_what_exists():
+    text = SPEC.read_text()
+    found = blocks()
+    assert sorted(found) == ["A", "B", "C", "D", "E", "start"]
+    assert set(re.findall(r"\$S/(\w+\.\w+)", text)) == {
+        "same_as_run_012.py",
+        "introns_of_part_s.tsv",
+    }
+    for name in ("same_as_run_012.py", "introns_of_part_s.tsv"):
+        assert (FOLDER / name).exists()
+    assert set(re.findall(r"\$B/(\w+\.\w+)", text)) == {"aligned_at_junction.py"}
+    for path in re.findall(r"`(docs/dev/[^`\s]+)`", text):
+        assert (REPO / path).exists() or path == "docs/dev/run-reports/015/", path
+    for number in ("9", "10", "12", "13"):
+        assert f"REP{number}=$C/docs/dev/run-reports/{int(number):03d}\n" in found["start"]
+        for path in set(re.findall(rf"\$REP{number}/([\w./]+)", text)):
+            # a prefix of tables, as --before takes it, or a file
+            there = REPORTS / f"{int(number):03d}" / path
+            assert there.exists() or Path(f"{there}.conditions.tsv").exists(), path
+    assert "DRAW=$C/docs/dev/run-specs/014/draw.tsv\n" in found["start"]
+    assert f'K="{" ".join(K)}"\n' in found["start"]
+    for step in "BDE":
+        assert "--gapless $K" in found[step] and "--aligned" not in found[step], step
+        assert found[step].count("same_as_run_012.py --now") == 1
+    assert "--gap-introns $DRAW" in found["B"]
+    assert found["D"].count("$S/introns_of_part_s.tsv") == found["E"].count("_part_s.tsv") == 1
+    commands = "".join(found.values()).replace("\\\n", " ")
+    options = set(re.findall(r"(--[a-z][a-z0-9-]+)", commands))
+    assert options == {
+        "--evidence",
+        "--out",
+        "--records",
+        "--rows",
+        "--introns",
+        "--junction-support",
+        "--gapless",
+        "--gap-introns",
+        "--now",
+        "--before",
+    }
+    sources = aligned.SCRIPT.read_text() + CHECK.read_text()
+    for option in options:
+        assert f'"{option}"' in sources, option
+    # the files on scratch, by the manifests that the specification names
+    for report, path, lines in (
+        ("006", "run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv", 673273),
+        ("009", "run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv", 673273),
+        ("010", "run010/work/bam/transcripts.bam", None),
+        ("010", "run010/work/evidence/iso1/iso1.junction_evidence.tsv", 100270),
+        ("010", "run010/work/genome/iso1/iso1.genome_evidence.tsv", 100270),
+        ("013", "run013/work/genome/iso1/iso1.genome_evidence.tsv", 100270),
+    ):
+        (line,) = [
+            line
+            for line in (REPORTS / report / "left-on-cluster.tsv").read_text().splitlines()
+            if f"/{path}\t" in line
+        ]
+        assert path in text or path.split("/work/")[1] in text, path
+        if lines:
+            assert int(line.split("\t")[2]) == lines and f"{lines:,} lines" in text, path
+        if report == "013":
+            assert f"`{line.split(chr(9))[3]}`" in text
+    # the records tables of run 012, whose first fourteen columns the new ones must be
+    left = {
+        row["path"].rsplit("/work/", 1)[1]: row["sha256"]
+        for row in table(REPORTS / "012/left-on-cluster.tsv")
+    }
+    for step, name in (("A", "long/records.tsv"), ("C", "short/records.tsv")):
+        assert f"cut -f1-14 {name} | sha256sum\n" in found[step]
+        assert f"`{left[name]}`" in text
+    module = aligned.load()
+    assert len(module.RECORD_COLUMNS) == 14 and len(module.RUN_COLUMNS) == 6
+    again = {
+        row["path"].rsplit("/work/", 1)[1]: row["sha256"]
+        for row in table(REPORTS / "013/left-on-cluster.tsv")
+    }
+    assert again["short/records.tsv"] == left["short/records.tsv"]
+
+
+def test_the_numbers_that_the_specification_gives_beforehand():
+    text = SPEC.read_text()
+
+    def lines(report: str, part: str) -> dict[str, dict[str, str]]:
+        path = REPORTS / report / part / "aligned.conditions.tsv"
+        return {row["condition"]: row for row in table(path)}
+
+    def left(row) -> tuple[str, str, str]:
+        return (
+            f"{int(row['introns_called_left']):,}",
+            f"{int(row['genes_called_left']):,}",
+            f"{int(row['molecule_introns_left']):,}",
+        )
+
+    long_ = lines("012", "long")
+    assert len(long_) == 11
+    assert {row["rows"] for row in long_.values()} == {"673272"}
+    assert left(long_["as_now"]) == ("351", "219", "62,217")
+    assert "`as_now` calls 351 introns of 219 genes" in text
+    assert left(long_[NOMINATED]) == ("308", "200", "52,144")
+    assert "leaves 308 introns of 200 genes and 52,144 of 62,217 molecules at an intron" in text
+    assert left(long_[HELD]) == ("299", "194", "50,633")
+    assert "`aligned_5_and_junction_held` leaves 299 of 194 and 50,633" in text
+    assert left(long_["junction_held"]) == ("307", "200", "52,783")
+    assert "(307 introns, 200 genes, and 52,783 molecules)" in text
+    assert "all 673,272 rows, and its molecules that count are the 62,217" in text
+    short = lines("012", "short")
+    assert {row["rows"] for row in short.values()} == {"100269"}
+    assert left(short["as_now"]) == ("184", "134", "54,425")
+    assert left(short[NOMINATED]) == ("173", "131", "49,856")
+    assert left(short[HELD]) == ("168", "128", "49,001")
+    assert left(short["junction_held"]) == ("173", "130", "50,127")
+    said = "`as_now` calls 184 introns of 134 genes, `aligned_5_and_boundary_aligned` leaves "
+    said += "173 of 131 and 49,856 of 54,425 molecules, `aligned_5_and_junction_held` leaves "
+    said += "168 of 128 and 49,001, and `gapless_1` is `junction_held` (173 of 130 and 50,127)"
+    assert said in text and "The breakdown has all 100,269 rows." in text
+    # on the rows of run 013: more molecules count now, and the two conditions are as
+    # they were
+    after = lines("013", "short")
+    assert left(after["as_now"]) == ("184", "134", "54,447")
+    assert int(after["as_now"]["molecule_introns"]) - int(short["as_now"]["molecule_introns"]) == 22
+    assert "with 54,447 molecules at an intron, which is 22 more than in step D" in text
+    for name in (NOMINATED, HELD):
+        assert left(after[name]) == left(short[name])
+    assert "49,856, 173, and 131 under `aligned_5_and_boundary_aligned`" in text
+    assert "49,001, 168, and 128 under `aligned_5_and_junction_held`" in text
+    assert not (REPORTS / "013/short/aligned.introns.tsv").exists()
+    assert "The report of run 013 has no intron table of the comparison" in text
+    # of the benchmark that the purpose names
+    assert "calls 1 of 160 there" in text
+    readme = (REPO / "docs/dev/benchmarks/direct_support/README.md").read_text()
+    assert "| 0.2% changed | 4 or 8 bases off | 160 of 160 | 160 | 82 | 27 | 1 |" in readme
+
+
+def test_the_introns_of_part_s_are_lines_of_the_draw():
+    draw = (REPO / "docs/dev/run-specs/014/draw.tsv").read_text().splitlines()
+    listed = (FOLDER / "introns_of_part_s.tsv").read_text().splitlines()
+    assert listed[0] == draw[0]
+    wanted = {"842", "480", "533", "669"}
+    assert listed[1:] == [line for line in draw[1:] if line.split("\t")[2] in wanted]
+    rows = table(FOLDER / "introns_of_part_s.tsv")
+    assert {row["long_table_line"] for row in rows} == wanted
+    # the three of step C of run 014 and the joint intron of its step D, each with rows
+    # on the pairs
+    assert sum(row["short_line_if_shared_boundary_loss"] != "." for row in rows) == 3
+    short = {
+        (row["gene_id"], row["contig"], row["intron_start"], row["intron_end"])
+        for row in table(REPORTS / "012/short/aligned.introns.tsv")
+    }
+    for row in rows:
+        key = (f"Dmel_{row['gene_id']}", row["contig"], row["intron_start"], row["intron_end"])
+        assert key in short, row["gene_id"]
+    # and every intron of the draw has rows on the long reads
+    long_ = {
+        (row["gene_id"], row["contig"], row["intron_start"], row["intron_end"])
+        for row in table(REPORTS / "012/long/aligned.introns.tsv")
+    }
+    for row in table(REPO / "docs/dev/run-specs/014/draw.tsv"):
+        assert (row["gene_id"], row["contig"], row["intron_start"], row["intron_end"]) in long_
+
+
+def test_the_specification_keeps_off_the_held_out_reads_and_chooses_nothing():
+    text = SPEC.read_text()
+    for said in (
+        "touches none of them",
+        "It reads no file of run 008",
+        "**Look no gene up:**",
+        "nobody opens `docs/dev/truth-sets/bai-panel-curation/`",
+        "It aligns nothing",
+        "**This run measures no accuracy, changes no call, and chooses nothing.**",
+        "**The condition for Tan et al. is not chosen from this run alone:**",
+        "Choose no setting from what a table of this run shows",
+        "No table that goes into the report has a read name",
+        "Name no form as the copied one",
+        "Do not look them up",
+        "are not compared with each other",
+        # one row of one mate, as the review agent set it
+        "when **one row** of it passes the whole condition",
+        "The flanks of one mate and the boundary bases of the other do not add up",
+        "**A row whose category does not count (`counts` is `no`) supplies nothing:**",
+    ):
+        assert said in text, said
+    deliverables = text.split("## Deliverables")[1]
+    assert "records.tsv" in deliverables.split("3. `files.sha256`")[1]
+    assert "records.tsv" not in deliverables.split("3. `files.sha256`")[0]
+
+
+def test_the_check_holds_on_tables_of_one_run_and_stops_on_others(tmp_path):
+    more = ("--gapless", *K)
+    _made, _records, _introns, _conditions, before = aligned.both_steps(tmp_path / "old", reads())
+    _made, _records, _introns, conditions, now = aligned.both_steps(
+        tmp_path / "new", reads(), *more
+    )
+    assert conditions["gapless_5"]["introns_called_left"] == "1"
+    done = check("--now", now, "--before", before)
+    assert done.returncode == 0, done.stderr
+    said = done.stdout.splitlines()
+    assert len(said) == 8 and all(line.startswith("holds: ") for line in said)
+    assert "the 11 conditions of" in said[0] and "the 2 introns of" in said[1]
+    assert "byte for byte" in said[2]
+    assert said[3] == "holds: the line of gapless_1 is that of junction_held"
+    assert "gapless_5 leaves no more than aligned_5_and_junction_held" in said[5]
+    assert "the table of genes has the introns and the genes of all 18 conditions" in said[7]
+    # without an earlier run, the new tables against themselves
+    done = check("--now", now)
+    assert done.returncode == 0 and len(done.stdout.splitlines()) == 5
+    # an earlier report without an intron table
+    Path(f"{before}.introns.tsv").rename(tmp_path / "kept.tsv")
+    done = check("--now", now, "--before", before)
+    assert done.returncode == 0 and "not compared: " in done.stdout
+    assert "has no intron table" in done.stdout
+    (tmp_path / "kept.tsv").rename(f"{before}.introns.tsv")
+    # tables without the gapless conditions
+    done = check("--now", before)
+    assert done.returncode != 0 and "has no gapless conditions" in done.stderr
+
+    def changed(prefix, suffix: str, old: str, new: str, expected: str) -> None:
+        path = Path(f"{prefix}.{suffix}")
+        text = path.read_text()
+        assert text.count(old) >= 1, (suffix, old)
+        path.write_text(text.replace(old, new, 1))
+        done = check("--now", now, "--before", before)
+        assert done.returncode != 0 and "does not hold: " in done.stderr, expected
+        assert expected in done.stderr, done.stderr
+        path.write_text(text)
+
+    line = "\t".join(conditions[HELD][name] for name in conditions[HELD])
+    assert line.startswith(f"{HELD}\t38\t33\t")
+    # another number in the earlier run, in the new one, and in each of the other tables
+    changed(before, "conditions.tsv", f"{HELD}\t38\t33\t", f"{HELD}\t38\t34\t", "rows_left is 33")
+    changed(before, "introns.tsv", "\tyes\t", "\tno\t", "line 2 of the intron tables")
+    changed(before, "kinds.tsv", "\t", "\t ", "kinds.tsv is not")
+    changed(now, "conditions.tsv", "gapless_1\t38\t33\t", "gapless_1\t38\t32\t", "gapless_1 and")
+    changed(now, "conditions.tsv", "gapless_6\t38\t12\t", "gapless_6\t38\t13\t", "leaves more than")
+    changed(now, "breakdown.tsv", "gap_beside\t21\t", "gap_beside\t20\t", "rows of the breakdown")
+    changed(now, "breakdown.tsv", "gapless\t12\t12\t12", "gapless\t12\t12\t11", "gapless molecules")
+    changed(now, "genes.tsv", "k\t1\t1\t", "k\t1\t0\t", "in the table of genes")
+    assert check("--now", now, "--before", before).returncode == 0
+
+
+@pytest.mark.skipif(bool(stage.missing_tools()), reason="needs bwa and samtools on the PATH")
+def test_the_steps_run_as_written(tmp_path):
+    """On made-up reads, with both parts on the same files."""
+    checkout = tmp_path / "checkout"
+    for folder in ("docs/dev/run-specs/014", "docs/dev/run-specs/015", "docs/dev/benchmarks"):
+        (checkout / folder).mkdir(parents=True)
+    (checkout / "src").symlink_to(REPO / "src")
+    shutil.copy(aligned.SCRIPT, checkout / "docs/dev/benchmarks")
+    shutil.copy(CHECK, checkout / "docs/dev/run-specs/015")
+    listed = "gene_id\tcontig\tintron_start\tintron_end\ng\tchr1\t1101\t1600\n"
+    (checkout / "docs/dev/run-specs/014/draw.tsv").write_text(listed + "k\tchr3\t2001\t2400\n")
+    (checkout / "docs/dev/run-specs/015/introns_of_part_s.tsv").write_text(listed)
+    # the runs before: the tables of the two stages, and the comparison without --gapless
+    made, _records, _introns, _conditions, before = aligned.both_steps(tmp_path / "run", reads())
+    bam = tmp_path / "transcripts.bam"
+    header = "".join(f"@SQ\tSN:{name}\tLN:400\n" for name in ("t1", "t2", "t3"))
+    records = "".join(line for line in made["sam"].read_text().splitlines(True) if line[0] != "@")
+    subprocess.run(
+        ["samtools", "view", "-b", "-o", str(bam), "-"],
+        input=header + records,
+        text=True,
+        check=True,
+    )
+    reports = checkout / "docs/dev/run-reports"
+    w10 = tmp_path / "w10"
+    for folder in (
+        reports / "009/genome/cli.w10",
+        reports / "010/genome/iso1",
+        reports / "013/genome/iso1",
+        reports / "012/long",
+        reports / "012/short",
+        reports / "013/short",
+        w10 / "bam",
+        w10 / "evidence/iso1",
+        w10 / "genome/iso1",
+    ):
+        folder.mkdir(parents=True)
+    for name in ("introns", "junction_support"):
+        ending = made[name].name.split(".", 1)[1]
+        shutil.copy(made[name], reports / f"009/genome/cli.w10/cli.w10.{ending}")
+        for report in ("010", "013"):
+            shutil.copy(made[name], reports / f"{report}/genome/iso1/iso1.{ending}")
+    for ending in ("conditions.tsv", "introns.tsv", "kinds.tsv", "summary.json"):
+        for part in ("012/long", "012/short", "013/short"):
+            if (part, ending) != ("013/short", "introns.tsv"):
+                shutil.copy(f"{before}.{ending}", reports / part / f"aligned.{ending}")
+    shutil.copy(bam, w10 / "bam/transcripts.bam")
+    shutil.copy(made["evidence"], w10 / "evidence/iso1/iso1.junction_evidence.tsv")
+    shutil.copy(made["rows"], w10 / "genome/iso1/iso1.genome_evidence.tsv")
+    settings = {
+        "C": checkout,
+        "TX_BAM": bam,
+        "E": made["evidence"],
+        "ROWS": made["rows"],
+        "W10": w10,
+        "ROWS13": made["rows"],
+    }
+    found = blocks()
+    text = "".join(f"{name}={value}\n" for name, value in settings.items())
+    work = tmp_path / "work"
+    work.mkdir()
+    done = subprocess.run(
+        ["bash", "-c", text + found["start"] + "".join(found[step] for step in "ABCDE")],
+        cwd=work,
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == 0, done.stderr[-3000:]
+    # the first fourteen columns of the new records are the records of before
+    old = (tmp_path / "run/records.tsv").read_text().splitlines()
+    for part in ("long", "short"):
+        new = (work / part / "records.tsv").read_text().splitlines()
+        assert [line.split("\t")[:14] for line in new] == [line.split("\t")[:14] for line in old]
+        assert len(new[0].split("\t")) == 20
+    assert done.stdout.count("  -\n") == 2  # the two checksums that are to be compared
+    assert done.stdout.count("holds: ") == 8 + 8 + 7
+    assert done.stdout.count("not compared: ") == 1
+    endings = ("conditions", "breakdown", "gaps", "intron_gaps", "genes", "kinds", "introns")
+    for out in ("long/aligned", "short/aligned", "short/aligned.run013"):
+        for ending in (*endings, "junctions"):
+            assert len(table(work / f"{out}.{ending}.tsv")) > 0, (out, ending)
+        names = [row["condition"] for row in table(work / f"{out}.conditions.tsv")]
+        assert names[:11] == list(aligned.CONDITIONS)
+        assert names[11:] == [f"gapless_{flank}" for flank in K]
+    # part L lists the two introns of the made-up draw, and part S the one
+    assert {row["gene_id"] for row in table(work / "long/aligned.intron_gaps.tsv")} == {"g", "k"}
+    assert {row["gene_id"] for row in table(work / "short/aligned.intron_gaps.tsv")} == {"g"}
+    # each step in a job script of its own, with the shared setup
+    alone = tmp_path / "alone"
+    alone.mkdir()
+    shutil.copytree(work / "short", alone / "short", ignore=shutil.ignore_patterns("aligned*"))
+    done = subprocess.run(
+        ["bash", "-c", text + found["start"] + found["E"]],
+        cwd=alone,
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == 0, done.stderr[-3000:]

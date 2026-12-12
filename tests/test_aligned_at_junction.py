@@ -773,3 +773,281 @@ def test_two_reads_of_two_groups_under_one_name_are_told_apart(tmp_path):
     without = "".join([*lines[:-2], lines[-2].replace("\tRG:Z:A", ""), lines[-1]])
     done = run("records", "--evidence", made["evidence"], "--out", records, stdin=without)
     assert done.returncode != 0 and "is of read group '', and" in done.stderr
+
+
+def test_the_runs_on_each_side_of_a_junction():
+    from retrodetector.cigar import parse_cigar
+
+    def runs(cigar: str, position: int = 1, junction: int = 20):
+        return load().runs(parse_cigar(cigar), position, junction)
+
+    assert runs("60M") == (20, "end", 0, 40, "end", 0)
+    assert runs("5S15M1X4M40M3H") == (20, "S", 5, 40, "H", 3)  # a substitution is no gap
+    assert runs("19M4I41M") == (1, "I", 4, 40, "end", 0)
+    assert runs("15M2D43M") == (3, "D", 2, 40, "end", 0)
+    assert runs("24M3N33M") == (20, "end", 0, 4, "N", 3)
+    # read bases inserted between the two bases: each side has its own stretch
+    assert runs("20M4I40M") == (20, "end", 0, 40, "I", 4)[:3] + (40, "end", 0)
+    # a base at the junction without a read base has a run of 0, and what lies there
+    assert runs("20M4D36M") == (20, "end", 0, 0, "D", 4)
+    assert runs("16M4D40M") == (0, "D", 4, 40, "end", 0)
+    assert runs("18M5D37M") == (0, "D", 5, 0, "D", 5)
+    # the nearest of two operations in a row ends a stretch
+    assert runs("15M3I2D43M")[:3] == (3, "D", 2)
+    assert runs("25M3I2D30M")[3:] == (5, "I", 3)
+    # a record that begins after the junction, or ends before it
+    assert runs("7S60M", 30) == (0, "S", 7, 0, "S", 7)
+    assert runs("10M2H") == (0, "H", 2, 0, "H", 2)
+    assert runs("20M") == (20, "end", 0, 0, "end", 0)
+
+
+def test_gapless_is_one_stretch_with_enough_bases_on_each_side():
+    import random
+    from collections import Counter
+
+    module = load()
+    spec = importlib.util.spec_from_file_location(
+        "direct_support", SCRIPT.parent / "direct_support.py"
+    )
+    direct = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(direct)
+    random_ = random.Random(15)
+    seen = Counter()
+    for _case in range(400):
+        # a record of 60 to 90 aligned bases around a junction after base 40, with up
+        # to four gaps anywhere in it
+        lengths = [random_.randint(1, 30) for _piece in range(random_.randint(1, 5))]
+        pieces = [f"{lengths[0]}M"]
+        for length in lengths[1:]:
+            pieces.append(f"{random_.randint(1, 6)}{random_.choice('IDN')}{length}M")
+        cigar = random_.choice(("", "4S")) + "".join(pieces) + random_.choice(("", "9H"))
+        position = random_.randint(20, 45)
+        at = module.measure(cigar, position, 40, 10)
+        block = direct.gapless(cigar, position, 40)
+        joined = at.before_aligned and at.after_aligned and not at.inserted
+        # the stretch of the benchmark is the two runs, where one stretch holds both
+        assert block == ((at.run_left, at.run_right) if joined else (0, 0)), cigar
+        for flank in (1, 3, 4, 5, 6, 8, 10, 12):
+            assert module.gapless(at, flank) == (min(block) >= flank), (cigar, flank)
+        assert module.gapless(at, 1) == joined
+        name = module.failure(at, 5)
+        seen[name] += 1
+        assert (name == "gapless") == module.gapless(at, 5)
+        # the classes of run 012 and the two that are new
+        held = min(at.aligned_left, at.aligned_right) >= 5 and joined
+        assert (name in ("gapless", "gap_beside")) == held, cigar
+        if name in ("inadequate_flank", "gap_beside"):
+            assert joined and module.limiting(at)[3] < 5, cigar
+    assert set(seen) == {"gapless", *module.FAILURES}
+    conditions = module.conditions_for((5,), 10, (1, 5, 5, 12))
+    assert tuple(conditions)[-3:] == ("gapless_1", "gapless_5", "gapless_12")
+    with pytest.raises(SystemExit, match="--gapless must be at least 1"):
+        module.conditions_for((5,), 10, (0,))
+    # a records table of before has no runs, and says so when they are asked for
+    old = module.Measured(10, 10, 10, True, True, "", 0, 0)
+    with pytest.raises(SystemExit, match="the records table has no runs"):
+        conditions["gapless_5"](old)
+    assert conditions["aligned_5_and_junction_held"](old)
+
+
+def test_the_classes_of_what_fails_gapless():
+    module = load()
+    expected = {
+        "200M": "gapless",
+        "99M2D99M": "crossed",
+        "80M40N80M": "crossed",
+        "100M5D95M": "one_boundary_base",
+        "96M4D100M": "one_boundary_base",
+        "100M4I96M": "inserted_at_boundary",
+        "97M2I103M": "gap_beside",  # an insertion three bases before the junction
+        "103M3D94M": "gap_beside",
+        "105M3D92M": "gapless",  # and a deletion five bases after it
+        "104M96S": "inadequate_flank",  # the alignment ends four bases after it
+        "90M6D104M": "inadequate_flank",  # four aligned bases before it in the window
+        "197S3M100M": "inadequate_flank",
+        "97M2I9M92S": "gap_beside",  # an insertion three bases before it, and six after
+    }
+    for cigar, name in expected.items():
+        position = 98 if cigar.startswith("197S") else 1
+        assert module.failure(module.measure(cigar, position, 100, 10), 5) == name, cigar
+    # the side with the shorter run, and the left on a tie
+    at = module.measure("97M2I6M2D95M", 1, 100, 10)
+    assert (at.run_left, at.run_right) == (3, 3)
+    assert module.limiting(at) == ("left", "I", 2, 3)
+    assert module.limiting(module.measure("100M4M96S", 1, 100, 10)) == ("right", "S", 96, 4)
+    assert [module.length_said(*pair) for pair in (("I", 10), ("D", 11), ("S", 3), ("end", 0))] == [
+        "10",
+        "11+",
+        ".",
+        ".",
+    ]
+
+
+def test_one_row_of_one_mate_must_pass_the_whole_condition():
+    """The six cases of the review agent (12 December 2026): a pair at one intron."""
+    module = load()
+    conditions = module.conditions_for((5,), 10, (5,))
+    stricter = ("aligned_5_and_boundary_aligned", "aligned_5_and_junction_held", "gapless_5")
+    passes, flank_only, boundary_only = "200M", "100M4D100M", "90M9D101M"
+    left_4, right_4 = "90M6D104M", "104M6D90M"
+    for cigar, flank, boundary in (
+        (passes, True, True),
+        (flank_only, True, False),
+        (boundary_only, False, True),
+        (left_4, False, True),
+        (right_4, False, True),
+    ):
+        at = module.measure(cigar, 1, 100, 10)
+        assert (min(at.aligned_left, at.aligned_right) >= 5) == flank, cigar
+        assert (at.before_aligned and at.after_aligned) == boundary, cigar
+    kept, excluded = "elsewhere", "parent_with_intron"
+    cases = {
+        "the flanks on one mate and the two bases on the other": (
+            [(flank_only, kept), (boundary_only, kept)],
+            0,
+        ),
+        "four and ten bases on one mate, ten and four on the other": (
+            [(left_4, kept), (right_4, kept)],
+            0,
+        ),
+        "only the row that is left out passes": ([(passes, excluded), (left_4, kept)], 0),
+        "only the first mate passes": ([(passes, kept), (left_4, kept)], 1),
+        "only the second mate passes": ([(left_4, kept), (passes, kept)], 1),
+        "both mates pass": ([(passes, kept), (passes, kept)], 1),
+    }
+    for said, (of_mates, expected) in cases.items():
+        rows, measured = [], {}
+        for mate, (cigar, category) in enumerate(of_mates, start=1):
+            key = (mate, "t1", "1")
+            measured[key] = module.measure(cigar, 1, 100, 10)._replace(read=("", "pair", str(mate)))
+            rows.append(
+                {
+                    "record_number": str(mate),
+                    "transcript_id": "t1",
+                    "junction_index": "1",
+                    "read_group": "",
+                    "read_name": "pair",
+                    "mate": str(mate),
+                    "category": category,
+                    "gene_id": "g",
+                    "contig": "chr1",
+                    "intron_start": "1101",
+                    "intron_end": "1600",
+                }
+            )
+        found = module.regroup(rows, measured, conditions)
+        intron = ("g", "chr1", "1101", "1600")
+        assert len(found.counting["as_now"][intron]) == 1, said
+        for name in stricter:
+            assert len(found.counting[name].get(intron, ())) == expected, (said, name)
+
+
+def test_compare_with_gapless_conditions_and_what_fails_them(tmp_path):
+    # at the intron of g: twelve reads that hold the junction, eleven with an insertion
+    # three bases before it, ten with four aligned bases before it, three with an
+    # insertion at it, and two crossed. One read holds the junction with a record that
+    # the genome stage leaves out. At the intron of k: ten reads with a deletion beside it
+    reads = [a_read(f"held{n}", "200M") for n in range(12)]
+    reads += [a_read(f"beside{n}", "97M2I103M") for n in range(11)]
+    reads += [a_read(f"short{n}", "90M6D104M") for n in range(10)]
+    reads += [a_read(f"inserted{n}", "100M4I96M") for n in range(3)]
+    reads += [a_read(f"crossed{n}", "99M2D99M") for n in range(2)]
+    reads += [([record("parent", 0, "t1", 1, "200M")], [record("parent", 0, "chr1", 1001, "200M")])]
+    reads += [a_read(f"other{n}", "62M3D55M", "t3") for n in range(10)]
+    listed = tmp_path / "listed.tsv"
+    listed.write_text("gene_id\tcontig\tintron_start\tintron_end\nDmel_g\tchr1\t1101\t1600\n")
+    more = ("--aligned", 5, "--gapless", 1, 3, 5, 12, "--gap-introns", listed)
+    _made, _records, introns, conditions, out = both_steps(tmp_path / "run", reads, *more)
+    names = ("supporting", "supporting_aligned_5_and_boundary_aligned")
+    names += ("supporting_aligned_5_and_junction_held", "supporting_gapless_1")
+    names += ("supporting_gapless_3", "supporting_gapless_5", "supporting_gapless_12")
+    # four aligned bases on a side fail the flank of five, and pass a stretch of three
+    assert [introns[G][name] for name in names] == ["38", "26", "23", "33", "33", "12", "12"]
+    assert introns[G]["called_gapless_5"] == "yes" and introns[G]["molecules"] == "39"
+    k = ("k", "chr3", "2001", "2400")
+    assert [introns[k][name] for name in names] == ["10", "10", "10", "10", "0", "0", "0"]
+    assert (introns[k]["called_gapless_1"], introns[k]["called_gapless_3"]) == ("yes", "no")
+    line = conditions["gapless_5"]
+    assert (line["introns_called"], line["introns_called_left"]) == ("2", "1")
+    assert (line["genes_called"], line["genes_called_left"]) == ("2", "1")
+    assert conditions["gapless_1"]["molecule_introns_left"] == "43"
+    # a gene whose count goes to 0 has lost its last call
+    genes = {row["gene_id"]: row for row in read(f"{out}.genes.tsv")}
+    assert (genes["g"]["introns"], genes["g"]["called"], genes["g"]["called_gapless_5"]) == (
+        "1",
+        "1",
+        "1",
+    )
+    assert (genes["k"]["called"], genes["k"]["called_gapless_1"]) == ("1", "1")
+    assert (genes["k"]["called_gapless_3"], genes["k"]["called_gapless_5"]) == ("0", "0")
+    by_class = {row["class"]: row for row in read(f"{out}.breakdown.tsv")}
+    assert list(by_class) == list(load().BREAKDOWN)
+    counts = {
+        name: (row["rows"], row["counting_rows"], row["molecule_introns"])
+        for name, row in by_class.items()
+    }
+    assert counts == {
+        "gapless": ("13", "12", "12"),  # the row that is left out is a row, and no molecule
+        "crossed": ("2", "2", "2"),
+        "one_boundary_base": ("0", "0", "0"),
+        "no_boundary_base": ("0", "0", "0"),
+        "inserted_at_boundary": ("3", "3", "3"),
+        "inadequate_flank": ("10", "10", "10"),
+        "gap_beside": ("21", "21", "21"),
+        "mixed": ("0", "0", "0"),
+        "left_out": ("0", "0", "1"),
+    }
+    assert sum(int(row["molecule_introns"]) for row in by_class.values()) == 39 + 10
+    gaps = {
+        (row["class"], row["side"], row["ends_with"], row["length"], row["run"]): row[
+            "counting_rows"
+        ]
+        for row in read(f"{out}.gaps.tsv")
+    }
+    assert gaps == {
+        ("gap_beside", "left", "I", "2", "3"): "11",
+        ("gap_beside", "right", "D", "3", "2"): "10",
+        ("inadequate_flank", "left", "D", "6", "4"): "10",
+    }
+    of_g = read(f"{out}.intron_gaps.tsv")
+    assert {row["gene_id"] for row in of_g} == {"g"}  # as the rows name it, without a prefix
+    found = {
+        (row["class"], row["counts"], row["side"], row["ends_with"], row["length"]): (
+            row["run_left"],
+            row["run_right"],
+            row["rows"],
+            row["molecules"],
+        )
+        for row in of_g
+    }
+    assert found == {
+        ("gapless", "yes", "left", "end", "."): ("5+", "5+", "12", "12"),
+        ("gapless", "no", "left", "end", "."): ("5+", "5+", "1", "1"),
+        ("gap_beside", "yes", "left", "I", "2"): ("3", "5+", "11", "11"),
+        ("inadequate_flank", "yes", "left", "D", "6"): ("4", "5+", "10", "10"),
+        ("inserted_at_boundary", "yes", "right", "end", "."): ("5+", "5+", "3", "3"),
+        ("crossed", "yes", "left", "D", "2"): ("0", "0", "2", "2"),
+    }
+    summary = json.loads(Path(f"{out}.summary.json").read_text())
+    assert (summary["gapless"], summary["breakdown_flank"]) == ([1, 3, 5, 12], 5)
+    # without --gapless there is none of this, and the summary is as it was
+    _made, _records, _introns, _conditions, plain = both_steps(tmp_path / "plain", reads)
+    for name in ("genes", "breakdown", "gaps", "intron_gaps"):
+        assert not Path(f"{plain}.{name}.tsv").exists()
+    assert "gapless" not in json.loads(Path(f"{plain}.summary.json").read_text())
+    # an intron of the list without a row, and the list without the conditions
+    listed.write_text("gene_id\tcontig\tintron_start\tintron_end\ng\tchr1\t1101\t1601\n")
+    arguments = ["compare", "--records", tmp_path / "run/records.tsv", "--rows", _made["rows"]]
+    arguments += ["--introns", _made["introns"], "--out", tmp_path / "again/aligned"]
+    done = run(*arguments, "--gapless", 5, "--gap-introns", listed)
+    assert done.returncode != 0 and "no row of" in done.stderr and "g chr1 1101 1601" in done.stderr
+    done = run(*arguments, "--gap-introns", listed)
+    assert done.returncode != 0 and "--gap-introns needs --gapless" in done.stderr
+    # a records table of before, without the runs
+    old = tmp_path / "old.records.tsv"
+    lines = (tmp_path / "run/records.tsv").read_text().splitlines()
+    old.write_text("".join("\t".join(line.split("\t")[:-6]) + "\n" for line in lines))
+    arguments[2] = old
+    assert run(*arguments).returncode == 0
+    done = run(*arguments, "--gapless", 5)
+    assert done.returncode != 0 and "the records table has no runs" in done.stderr

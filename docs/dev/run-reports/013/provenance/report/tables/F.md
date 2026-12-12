@@ -103,6 +103,8 @@ The line that the script printed (`provenance/run-logs/F.before_and_after.txt`):
 
 **The genes gained and lost, by name:** none, by either column. **[ran]**
 
+**The introns and the genes that are called were compared as sets, and not by their counts alone.** I read the two tables of introns that the stage wrote, before and after, and took an intron by its gene, contig, start, and end: by `meets_min_support`, the 184 introns before and the 184 after are the same introns, and the 134 genes before and the 134 after are the same genes. The table of run report 010 calls the same introns and genes; by `resolved_meets_min_support`, the 179 introns before and the 179 after are the same introns, and the 129 genes before and the 129 after are the same genes. The table of run report 010 calls the same introns and genes. **[ran]**
+
 **The introns with another count and the same call:** 2 of the 1,018 introns (`compare/rule.introns.tsv`, above). 2 introns have another count or call in all. **[ran]**
 
 **The changed rows by the records that explain them** (`records` in `compare/rule.changed_rows.tsv`): 37 by 1 record. **[ran]**
@@ -123,7 +125,25 @@ The values of `intron_aligned` and `intron_skipped` that the changed rows have, 
 | `Dmel_CG32602` | `NC_004354.4` | 14,282,191 | 14,282,248 | 13 | 13 | 585 to 595 | 14 to 4 | 0 to 10 | 585 to 585 |
 | `Dmel_CG32602` | `NC_004354.4` | 14,283,932 | 14,284,004 | 1 | 1 | 1,429 to 1,429 | 33 to 33 | 0 to 0 | 1,414 to 1,414 |
 
-Together 22 molecules count as support after the change that did not before, at 2 introns. **[ran]** A molecule with a changed row counts only when no other row of it at that intron is `parent_with_intron`. That is why fewer molecules are gained than have a changed row, and why the third intron keeps its counts: its one molecule has a row of the other mate that is `parent_with_intron` before and after. **[inferred]** from the rows of that molecule in the two row tables.
+**How the molecules of the changed rows count.** The 37 changed rows are of 27 molecules. 22 of them count as support after the change and did not before, at 2 introns. The other 5 counted already before the change, through another row of theirs at the intron, and count after it as before. **[ran]** (the two row tables, `control/iso1/iso1.genome_evidence.tsv` and `genome/iso1/iso1.genome_evidence.tsv`, which stay on the cluster)
+
+The package ranks the categories, and `parent_with_intron` is the last of them. It keeps the best rank over the rows of a molecule at the intron, and leaves out only the molecules that end in `parent_with_intron`. One row that counts is enough: a `parent_with_intron` row of the other mate does not keep a molecule from counting. **[read]** (`src/retrodetector/genome_evidence.py`: `CATEGORIES`, and "one row that counts is enough, and a molecule is `parent_with_intron` only when every row of it for that junction is")
+
+**The subtraction, from the table above alone:** the three introns, in the order of the table, have 13, 13, 1 molecules with a changed row, and their support differs by +12, +10, 0. So 1, 3, 1 of the molecules, 5 in all, counted already before the change. **[inferred]** The count from the row tables agrees: the category of the molecule at the intron, before and after, is `parent_with_intron` and `unclear` for 22 molecules, and `elsewhere` and `elsewhere` for 5. **[ran]**
+
+**An example: the molecule at the third intron,** `Dmel_CG32602`, 14,283,932 to 14,284,004. The read pair `SRR10728584.36430362` has three rows there, of three records of the alignment to the transcripts: **[ran]**
+
+| `record_number` | Mate | `intron_aligned` | `intron_skipped` | Category before | Category after |
+|---:|---:|---:|---:|---|---|
+| 77501104 | 1 | 5 | 1 | `parent_with_intron` | `unclear` |
+| 77501132 | 1 | 0 | 0 | `elsewhere` | `elsewhere` |
+| 77501185 | 2 | 22 | 0 | `parent_with_intron` | `parent_with_intron` |
+
+Record 77501132 is `elsewhere` before and after, and that row counts. So the molecule counted before the change and counts after it, the support of the intron is the same, and neither the changed row of record 77501104 nor the `parent_with_intron` row of the other mate, record 77501185, decides anything. **[inferred]** from the three rows and the rule of the package.
+
+**Why the changed rows are no longer `parent_with_intron`.** The two read bases of every changed row are 10 bases out from the junction (`probe_before` and `probe_after` against `read_base_before` and `read_base_after`). At a reach of 10 the rule after the change asks for 8 bases of the intron aligned between the two read bases (`intron_bases_needed`: the 10 that the read can show, less a fifth of them). The changed rows have 1, 5, or 7. The 37th row, record 77501104, has 5 aligned and 1 skipped, so it is not shown to hold the intron, and it is not shown to lack it either: it is `unclear`. **[inferred]** from the columns of the changed rows and the function. I called `intron_bases_needed` of the checkout after with the lengths of the three introns (58, 73, 292), a reach of 10, and the slack of the summary of step E (10): it gives 8, 8, 8. **[ran]**
+
+*Corrected after the review of pull request 53.* The first version of this report said here that a molecule with a changed row counts only when no other row of it at that intron is `parent_with_intron`, and that the third intron keeps its counts because of the `parent_with_intron` row of the other mate. That was wrong, as the rule above and the example show. No number of the run changed. **[read]** (the review)
 
 **What the specification expects, and what the run found:**
 
@@ -176,7 +196,7 @@ Together 22 molecules count as support after the change that did not before, at 
 | `SRR10728584.6170199` | 83 | `NC_004354.4` | 14,282,149 | `69M1D81M` |
 | `SRR10728584.6170199` | 163 | `NC_004354.4` | 14,282,107 | `111M1D39M` |
 
-**An addition of mine: what the genome record of every changed row does at its intron** (`provenance/run-logs/F.intron_bases_of_the_changed_rows.tsv`, from `provenance/scripts/intron_bases_of_changed_rows.py`, which I ran from the login node after the job). For each changed row it takes the genome records of the same read and mate that are not secondary, and counts from the CIGAR the bases of the intron to which a read base is aligned, and the aligned bases of the record before and after the intron. Every changed row has one such record, 37 in all. **In each of them, read bases are aligned to between 19 and 107 bases of the intron,** while `intron_aligned` of the row, which counts between the two read bases at the probe alone, is 1, 5, or 7. 9 of the records also have aligned bases after the last base of the intron. All 37: **[ran]**
+**An addition of mine: what the genome record of every changed row does at its intron** (`provenance/run-logs/F.intron_bases_of_the_changed_rows.tsv`, from `provenance/scripts/intron_bases_of_changed_rows.py`, which I ran from the login node after the job). For each changed row it takes the genome record that the row names (`record_before` and `record_after`, which are one record in every changed row), checks that the record is of the read group, read, and mate of the row, and counts from the CIGAR the bases of the intron to which a read base is aligned, and the aligned bases of the record before and after the intron. That is 37 records. **In each of them, read bases are aligned to between 19 and 107 bases of the intron,** while `intron_aligned` of the row, which counts between the two read bases at the probe alone, is 1, 5, or 7. 9 of the records also have aligned bases after the last base of the intron. All 37: **[ran]**
 
 | Read name | Mate | Gene | Length of the intron | `intron_aligned` of the row | Flag | Position | CIGAR | Bases of the intron with an aligned read base | Aligned bases before the intron | After it |
 |---|---:|---|---:|---:|---:|---:|---|---:|---:|---:|

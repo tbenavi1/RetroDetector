@@ -286,6 +286,8 @@ No condition has more rows, molecules, or calls than `as_now`. **[ran]**
 | `aligned_5_and_boundary_aligned` | 7,020 (7.0%) | 6,855 (7.6%) [6,818] | 4,591 (8.4%) [4,569] | 50 | 173 of 184 | 131 of 134 |
 | `aligned_5_and_junction_held` | 8,622 (8.6%) | 8,153 (9.0%) [8,116] | 5,446 (10.0%) [5,424] | 63 | 168 of 184 | 128 of 134 |
 
+**The introns that keep their call were compared with those of run 012 as sets, and not by their counts alone** (`short/aligned.introns.tsv` of this run, which the specification does not ask for and which is not in the folder, and `docs/dev/run-reports/012/short/aligned.introns.tsv`; an intron by its gene, contig, start, and end): under each of the 11 conditions the introns that keep their call are the same introns as in run 012, and so the genes are the same genes. **[ran]**
+
 Of the 15 columns of numbers, those that differ from run 012 on some line are `counting_rows`, `counting_rows_left`, `counting_rows_rejected`, `molecule_introns`, `molecule_introns_left`, `molecule_introns_lost`. Those that are the same on every line are `rows`, `rows_left`, `rows_rejected`, `introns_with_a_molecule_lost`, `introns_called`, `introns_called_left`, `introns_called_lost`, `genes_called`, `genes_called_left`. **[ran]**
 
 **What the records do at the junction** (`short/aligned.summary.json` and `short/aligned.kinds.tsv`), with run 012 beside it: **[ran]**

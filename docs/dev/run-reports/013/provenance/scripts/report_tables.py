@@ -164,6 +164,15 @@ def genes_of(path, column):
     return len({r["gene_id"] for r in table(path) if r[column] == "yes"})
 
 
+INTRON = ("gene_id", "contig", "intron_start", "intron_end")
+
+
+def called_of(path, column):
+    """The introns that a table of introns calls by a column, as a set, and the genes of those introns."""
+    introns = {tuple(r[k] for k in INTRON) for r in table(path) if r[column] == "yes"}
+    return introns, {k[0] for k in introns}
+
+
 def step_e():
     g = E_SUM
     parts = ["The lines that the command printed (`provenance/run-logs/E.genome_evidence.txt`):\n", code(text(work / "logs/E.genome_evidence.txt"))]
@@ -212,7 +221,7 @@ def step_e():
 
 
 # ------------------------------------------------------------------------------------ steps F and I
-def rule(prefix, name, letter, parts):
+def rule(prefix, name, letter, parts, before_table, after_table, earlier_table, earlier):
     s = load(f"{prefix}.summary.json")
     parts.append(f"The line that the script printed (`provenance/run-logs/{letter}.before_and_after.txt`):\n")
     parts.append(code(text(work / f"logs/{letter}.before_and_after.txt")))
@@ -233,6 +242,23 @@ def rule(prefix, name, letter, parts):
     parts.append(md(["By", "Introns before", "Introns after", "Gained", "Lost", "Genes before", "Genes after", "Gained", "Lost"], rows, right=range(1, 9)))
     named = [g for key in ("call", "resolved_call") for g in s[key]["genes_gained"] + s[key]["genes_lost"]]
     parts.append("**The genes gained and lost, by name:** " + ("none, by either column." if not named else ", ".join(f"`{g}`" for g in named) + ".") + f" {RAN}\n")
+    # the sets of called introns and genes, and not their counts alone
+    said = []
+    for column, key in (("meets_min_support", "call"), ("resolved_meets_min_support", "resolved_call")):
+        b_introns, b_genes = called_of(before_table, column)
+        a_introns, a_genes = called_of(after_table, column)
+        e_introns, e_genes = called_of(earlier_table, column)
+        assert len(b_introns) == s[key]["introns_called_before"] and len(a_introns) == s[key]["introns_called_after"]
+        assert len(b_genes) == s[key]["genes_called_before"] and len(a_genes) == s[key]["genes_called_after"]
+        assert len(a_introns - b_introns) == s[key]["introns_gained"] and len(b_introns - a_introns) == s[key]["introns_lost"]
+        assert sorted(a_genes - b_genes) == sorted(s[key]["genes_gained"]) and sorted(b_genes - a_genes) == sorted(s[key]["genes_lost"])
+        same = a_introns == b_introns and a_genes == b_genes
+        same_earlier = a_introns == e_introns and a_genes == e_genes
+        said.append(f"by `{column}`, the {n(len(b_introns))} introns before and the {n(len(a_introns))} after are " + ("the same introns" if a_introns == b_introns else f"not the same: {n(len(a_introns - b_introns))} gained and {n(len(b_introns - a_introns))} lost")
+                    + f", and the {n(len(b_genes))} genes before and the {n(len(a_genes))} after are " + ("the same genes" if a_genes == b_genes else "not the same genes")
+                    + f". The table of {earlier} calls " + ("the same introns and genes" if same_earlier else f"other introns or genes ({n(len(a_introns ^ e_introns))} introns in one and not the other)"))
+    parts.append("**The introns and the genes that are called were compared as sets, and not by their counts alone.** I read the two tables of introns that the stage wrote, before and after, and took an intron by its gene, contig, start, and end: "
+                 + "; ".join(said) + f". {RAN}\n")
     introns = table(f"{prefix}.introns.tsv")
     same_call = [r for r in introns if r["call"] in ("called_in_both", "called_in_neither") and r["resolved_call"] in ("called_in_both", "called_in_neither")]
     parts.append(f"**The introns with another count and the same call:** {n(len(same_call))} of the {n(s['introns'])} introns" + (f" (`{name}.introns.tsv`, above)" if same_call else "") + f". {n(s['introns_with_another_count_or_call'])} introns have another count or call in all. {RAN}\n")
@@ -252,7 +278,8 @@ def rule(prefix, name, letter, parts):
 
 def step_f():
     parts = []
-    s, changed = rule(work / "compare/rule", "compare/rule", "F", parts)
+    s, changed = rule(work / "compare/rule", "compare/rule", "F", parts, work / "control/iso1/iso1.genome_intron_support.tsv", work / "genome/iso1/iso1.genome_intron_support.tsv",
+                      REP / "010/genome/iso1/iso1.genome_intron_support.tsv", "run report 010")
     # the molecules of the changed rows, intron by intron
     by = {}
     for r in changed:
@@ -269,9 +296,74 @@ def step_f():
                  "all on one contig. For each intron, the changed rows, their molecules, and the counts of the intron before and after (from the two tables of introns):\n")
     parts.append(md(["Gene", "Contig", "Intron start", "Intron end", "Changed rows", "Their molecules", "Supporting molecules", "`parent_with_intron`", "`unclear`", "Resolved molecules"], rows, right=range(2, 10)))
     gained = sum(int(now[k]["supporting_molecules"]) - int(was[k]["supporting_molecules"]) for k in by)
-    parts.append(f"Together {n(gained)} molecules count as support after the change that did not before, at {sum(int(now[k]['supporting_molecules']) != int(was[k]['supporting_molecules']) for k in by)} introns. {RAN} "
-                 f"A molecule with a changed row counts only when no other row of it at that intron is `parent_with_intron`. That is why fewer molecules are gained than have a changed row, and why the third intron keeps its counts: "
-                 f"its one molecule has a row of the other mate that is `parent_with_intron` before and after. **[inferred]** from the rows of that molecule in the two row tables.\n")
+    # how the molecules of the changed rows count, before and after: from the two row tables, by the order of the package
+    order = ["elsewhere", "parent_without_intron", "unclear", "not_aligned", "parent_with_intron"]
+    wanted = {(m, k) for k, v in by.items() for m in v}
+
+    def rows_at(path):
+        found = {}
+        for r in table(path):
+            key = ((r["read_group"], r["read_name"]), tuple(r[x] for x in INTRON))
+            if key in wanted:
+                found.setdefault(key, []).append(r)
+        return found
+
+    rows_before, rows_after = rows_at(work / "control/iso1/iso1.genome_evidence.tsv"), rows_at(work / "genome/iso1/iso1.genome_evidence.tsv")
+    assert set(rows_before) == set(rows_after) == wanted
+    best = lambda found: min((r["category"] for r in found), key=order.index)
+    of_molecule = {key: (best(rows_before[key]), best(rows_after[key])) for key in wanted}
+    molecules = {m for m, _ in wanted}
+    assert len(molecules) == len(wanted), "a molecule has a changed row at two introns"
+    newly = {key for key, (b, a) in of_molecule.items() if b == "parent_with_intron" and a != "parent_with_intron"}
+    already = {key for key, (b, a) in of_molecule.items() if b != "parent_with_intron"}
+    assert len(newly) + len(already) == len(wanted) and all(a != "parent_with_intron" for _, a in of_molecule.values())
+    assert len(newly) == gained
+    # the subtraction, intron by intron, from the two tables that are in the folder
+    sub = [(k, len(by[k]), int(now[k]["supporting_molecules"]) - int(was[k]["supporting_molecules"])) for k in sorted(by, key=lambda k: (k[0], k[1], int(k[2])))]
+    for k, molecules_here, more in sub:
+        assert molecules_here - more == sum(1 for key in already if key[1] == k) and more == sum(1 for key in newly if key[1] == k)
+    assert sum(m for _, m, _ in sub) - sum(d for _, _, d in sub) == len(already)
+    parts.append(f"**How the molecules of the changed rows count.** The {n(len(changed))} changed rows are of {n(len(molecules))} molecules. {n(len(newly))} of them count as support after the change and did not before, "
+                 f"at {sum(d != 0 for _, _, d in sub)} introns. The other {n(len(already))} counted already before the change, through another row of theirs at the intron, and count after it as before. {RAN} "
+                 "(the two row tables, `control/iso1/iso1.genome_evidence.tsv` and `genome/iso1/iso1.genome_evidence.tsv`, which stay on the cluster)\n")
+    parts.append("The package ranks the categories, and `parent_with_intron` is the last of them. It keeps the best rank over the rows of a molecule at the intron, and leaves out only the molecules that end in `parent_with_intron`. "
+                 "One row that counts is enough: a `parent_with_intron` row of the other mate does not keep a molecule from counting. **[read]** (`src/retrodetector/genome_evidence.py`: `CATEGORIES`, and \"one row that counts is enough, "
+                 "and a molecule is `parent_with_intron` only when every row of it for that junction is\")\n")
+    parts.append("**The subtraction, from the table above alone:** the three introns, in the order of the table, have " + ", ".join(str(m) for _, m, _ in sub) + " molecules with a changed row, and their support differs by "
+                 + ", ".join(f"+{d}" if d else "0" for _, _, d in sub) + ". So " + ", ".join(str(m - d) for _, m, d in sub) + f" of the molecules, {n(sum(m - d for _, m, d in sub))} in all, counted already before the change. **[inferred]** "
+                 f"The count from the row tables agrees: the category of the molecule at the intron, before and after, is `parent_with_intron` and `unclear` for {n(sum(v == ('parent_with_intron', 'unclear') for v in of_molecule.values()))} molecules, "
+                 f"and `elsewhere` and `elsewhere` for {n(sum(v == ('elsewhere', 'elsewhere') for v in of_molecule.values()))}. {RAN}\n")
+    assert Counter(of_molecule.values()) == Counter({("parent_with_intron", "unclear"): len(newly), ("elsewhere", "elsewhere"): len(already)})
+    # the example: the one molecule of the third intron
+    third = [k for k, m, d in sub if d == 0]
+    assert len(third) == 1 and len(by[third[0]]) == 1
+    key = (next(iter(by[third[0]])), third[0])
+    example_before, example_after = rows_before[key], rows_after[key]
+    assert [r["record_number"] for r in example_before] == [r["record_number"] for r in example_after] == ["77501104", "77501132", "77501185"]
+    parts.append(f"**An example: the molecule at the third intron,** `{third[0][0]}`, {n(third[0][2])} to {n(third[0][3])}. The read pair `{key[0][1]}` has three rows there, of three records of the alignment to the transcripts:\n")
+    parts.append(md(["`record_number`", "Mate", "`intron_aligned`", "`intron_skipped`", "Category before", "Category after"],
+                    [[b["record_number"], b["mate"], b["intron_aligned"], b["intron_skipped"], f"`{b['category']}`", f"`{a['category']}`"] for b, a in zip(example_before, example_after)], right=(0, 1, 2, 3)))
+    assert [(b["category"], a["category"]) for b, a in zip(example_before, example_after)] == [("parent_with_intron", "unclear"), ("elsewhere", "elsewhere"), ("parent_with_intron", "parent_with_intron")]
+    parts.append("Record 77501132 is `elsewhere` before and after, and that row counts. So the molecule counted before the change and counts after it, the support of the intron is the same, "
+                 "and neither the changed row of record 77501104 nor the `parent_with_intron` row of the other mate, record 77501185, decides anything. **[inferred]** from the three rows and the rule of the package.\n")
+    last = [r for r in changed if r["record_number"] == "77501104"]
+    assert len(last) == 1 and (last[0]["intron_aligned"], last[0]["intron_skipped"]) == ("5", "1")
+    sys.dont_write_bytecode = True  # python -I does not read PYTHONDONTWRITEBYTECODE, and nothing may be written into the checkout
+    sys.path.insert(0, str(checkout / "src"))
+    from retrodetector.genome_evidence import intron_bases_needed
+    sys.path.pop(0)
+    lengths_of = sorted({int(r["intron_end"]) - int(r["intron_start"]) + 1 for r in changed})
+    needed = [intron_bases_needed(x, 10, E_SUM["slack"]) for x in lengths_of]
+    assert needed == [8] * len(lengths_of)
+    reach = {abs(int(r["read_base_before"]) - int(r["probe_before"])) for r in changed} | {abs(int(r["read_base_after"]) - int(r["probe_after"])) for r in changed}
+    assert reach == {10} and max(int(r["intron_aligned"]) for r in changed) < 8 and min(int(r["intron_end"]) - int(r["intron_start"]) + 1 for r in changed) >= 10
+    parts.append("**Why the changed rows are no longer `parent_with_intron`.** The two read bases of every changed row are 10 bases out from the junction (`probe_before` and `probe_after` against `read_base_before` and `read_base_after`). "
+                 "At a reach of 10 the rule after the change asks for 8 bases of the intron aligned between the two read bases (`intron_bases_needed`: the 10 that the read can show, less a fifth of them). "
+                 "The changed rows have 1, 5, or 7. The 37th row, record 77501104, has 5 aligned and 1 skipped, so it is not shown to hold the intron, and it is not shown to lack it either: it is `unclear`. "
+                 f"**[inferred]** from the columns of the changed rows and the function. I called `intron_bases_needed` of the checkout after with the lengths of the three introns ({', '.join(str(x) for x in lengths_of)}), a reach of 10, "
+                 f"and the slack of the summary of step E ({E_SUM['slack']}): it gives {', '.join(str(x) for x in needed)}. **[ran]**\n")
+    parts.append("*Corrected after the review of pull request 53.* The first version of this report said here that a molecule with a changed row counts only when no other row of it at that intron is `parent_with_intron`, "
+                 "and that the third intron keeps its counts because of the `parent_with_intron` row of the other mate. That was wrong, as the rule above and the example show. No number of the run changed. **[read]** (the review)\n")
     parts.append("**What the specification expects, and what the run found:**\n")
     only = set(s["rows_by_change"]) <= {"parent_with_intron to unclear"}
     fewer = sum(int(r["supporting_molecules_after"]) < int(r["supporting_molecules_before"]) or int(r["resolved_molecules_after"]) < int(r["resolved_molecules_before"]) for r in introns.values())
@@ -301,8 +393,8 @@ def step_f():
     assert len(extra) == len(changed) and [r["record_number"] for r in extra] == [r["record_number"] for r in changed]
     inside = [int(r["intron_bases_with_an_aligned_read_base"]) for r in extra]
     parts.append(f"**An addition of mine: what the genome record of every changed row does at its intron** (`provenance/run-logs/F.intron_bases_of_the_changed_rows.tsv`, from `provenance/scripts/intron_bases_of_changed_rows.py`, "
-                 f"which I ran from the login node after the job). For each changed row it takes the genome records of the same read and mate that are not secondary, and counts from the CIGAR the bases of the intron to which a read base is aligned, "
-                 f"and the aligned bases of the record before and after the intron. Every changed row has one such record, {n(len(extra))} in all. "
+                 f"which I ran from the login node after the job). For each changed row it takes the genome record that the row names (`record_before` and `record_after`, which are one record in every changed row), checks that the record is of the read group, read, and mate of the row, and counts from the CIGAR the bases of the intron to which a read base is aligned, "
+                 f"and the aligned bases of the record before and after the intron. That is {n(len(extra))} records. "
                  f"**In each of them, read bases are aligned to between {min(inside)} and {max(inside)} bases of the intron,** while `intron_aligned` of the row, which counts between the two read bases at the probe alone, is 1, 5, or 7. "
                  f"{sum(int(r['aligned_bases_after_the_intron']) > 0 for r in extra)} of the records also have aligned bases after the last base of the intron. All {n(len(extra))}:\n")
     assert sorted({r["intron_aligned_of_the_row"] for r in extra}) == ["1", "5", "7"]
@@ -311,7 +403,7 @@ def step_f():
                       r["aligned_bases_before_the_intron"], r["aligned_bases_after_the_intron"]] for r in extra], right=(1, 3, 4, 5, 6, 8, 9, 10)))
     parts.append("This describes records, and it is no measure of accuracy: nobody knows where these reads came from. I did not look at the sequence of a read, and I did not ask why the transcript record and the genome record of a read place the junction differently. **[read]** (the specification, and the script)\n")
     write("F", parts)
-    return s, gained, by, extra
+    return s, gained, by, extra, len(already)
 
 
 def step_i():
@@ -321,7 +413,8 @@ def step_i():
     parts.append(f"**The rows before the change equal those of run 009:** the job printed `{said[0]}` (`I.cmp.txt`). The two `must_be` lines passed: the summary before names `{L_BEFORE['code_revision']}` and the summary after `{L_AFTER['code_revision']}`. {RAN}\n")
     assert said == ["the rows before the change equal those of run 009"]
     parts.append(f"The three checks of both summaries say `{L_AFTER['junction_table_check']}`, `{L_AFTER['evidence_table_check']}`, and `{L_AFTER['reference_check']}`, which the specification accepts for this part. {RAN}\n")
-    s, changed = rule(work / "long/rule", "long/rule", "I", parts)
+    s, changed = rule(work / "long/rule", "long/rule", "I", parts, work / "long/before/before.genome_intron_support.tsv", work / "long/after/after.genome_intron_support.tsv",
+                      REP / "009/genome/cli.w10/cli.w10.genome_intron_support.tsv", "run report 009")
     differ = [k for k in L_BEFORE if L_BEFORE[k] != L_AFTER.get(k)]
     parts.append(f"The two summaries of the stage differ in " + ", ".join(f"`{k}`" for k in differ) + f" and in nothing else. The three tables of the stage are the same before and after: the summaries give one SHA-256 for each (`rows_table_sha256`, `support_table_sha256`, `intron_support_table_sha256`). {RAN}\n")
     assert all(L_BEFORE[k] == L_AFTER[k] for k in ("rows_table_sha256", "support_table_sha256", "intron_support_table_sha256"))
@@ -463,6 +556,20 @@ def step_h():
                      f"{n(r['introns_called_left'])} of {n(r['introns_called'])}" + (f" [{n(o['introns_called_left'])}]" if r["introns_called_left"] != o["introns_called_left"] else ""),
                      f"{n(r['genes_called_left'])} of {n(r['genes_called'])}" + (f" [{n(o['genes_called_left'])}]" if r["genes_called_left"] != o["genes_called_left"] else "")])
     parts.append(md(["Condition", "Rows rejected", "Of them, rows whose category counts", "Molecules lost at an intron (`molecule_introns_lost`)", "Introns with such a molecule", "Introns that keep their call", "Genes that keep their call"], body, right=range(1, 7)))
+    # the introns and genes that keep their call under each condition, as sets, against run 012
+    here, there = table(f"{prefix}.introns.tsv"), table(f"{old_prefix}.introns.tsv")
+    not_same = []
+    for r in rows:
+        column = "called" if r["condition"] == "as_now" else f"called_{r['condition']}"
+        a = {tuple(x[k] for k in INTRON) for x in here if x[column] == "yes"}
+        b = {tuple(x[k] for k in INTRON) for x in there if x[column] == "yes"}
+        assert len(a) == int(r["introns_called_left"]) and len({k[0] for k in a}) == int(r["genes_called_left"])
+        if a != b:
+            not_same.append(r["condition"])
+    sets_same = not not_same
+    parts.append("**The introns that keep their call were compared with those of run 012 as sets, and not by their counts alone** (`short/aligned.introns.tsv` of this run, which the specification does not ask for and which is not in the folder, and `docs/dev/run-reports/012/short/aligned.introns.tsv`; "
+                 "an intron by its gene, contig, start, and end): " + (f"under each of the {len(rows)} conditions the introns that keep their call are the same introns as in run 012, and so the genes are the same genes."
+                                                                      if sets_same else "the sets differ under " + ", ".join(f"`{c}`" for c in not_same) + ".") + f" {RAN}\n")
     columns = [k for k in rows[0] if k != "condition"]
     differ = sorted({k for r, o in zip(rows, old_rows) for k in columns if r[k] != o[k]}, key=columns.index)
     same = [k for k in columns if k not in differ]
@@ -503,7 +610,7 @@ def step_h():
                     [[f"`{a_}`" if a_ != "not crossed" else a_, b_, c_, d_, e_, n(v)] for (a_, b_, c_, d_, e_), v in sorted(by.items(), key=lambda kv: -kv[1])], right=(1, 2, 5)))
     parts += whole(f"{prefix}.kinds.tsv", "short/aligned.kinds.tsv")
     write("H", parts)
-    return differ
+    return differ, sets_same
 
 
 # ------------------------------------------------------------------------------------ times
@@ -549,11 +656,11 @@ def times():
 
 
 # ------------------------------------------------------------------------------------ in short
-def short(rule_s, gained, by, long_s, same_json, between_rows, h_differ, extra):
+def short(rule_s, gained, by, long_s, same_json, between_rows, h_differ, extra, already, h_sets_same):
     kinds_moved = sum(r["crossed_by"] == "D" for r in records_of_the_changed_rows())
     old_cond = {r["condition"]: r for r in table(REP / "012/short/aligned.conditions.tsv")}
     new_cond = {r["condition"]: r for r in table(work / "short/aligned.conditions.tsv")}
-    calls_same = all(new_cond[c]["introns_called_left"] == old_cond[c]["introns_called_left"] and new_cond[c]["genes_called_left"] == old_cond[c]["genes_called_left"] for c in new_cond)
+    calls_same = h_sets_same
     g = E_SUM
     parts = []
     inside = [int(r["intron_bases_with_an_aligned_read_base"]) for r in extra]
@@ -564,7 +671,7 @@ def short(rule_s, gained, by, long_s, same_json, between_rows, h_differ, extra):
                  f"by its CIGAR. The rule after the change calls these rows `unclear`, and {n(gained)} molecules count as support through them. In the transcript records, {kinds_moved} of the {n(len(extra))} rows are crossed by a deletion at the junction (section 12). "
                  f"I counted the bases of the intron with a script of my own, after the job (section 10). It describes records and is no measure of accuracy. {RAN}\n")
     parts.append(f"1. **Part S, a probe of 10: {n(rule_s['rows_whose_category_changed'])} of {n(rule_s['rows'])} rows change, all from `parent_with_intron` to `unclear`.** No other column differs. "
-                 f"The rows are of {n(len({m for v in by.values() for m in v}))} molecules at {len(by)} introns of {len({k[0] for k in by})} genes. {n(gained)} molecules count as support after the change that did not before, at 2 introns that are called before and after. {RAN}")
+                 f"The rows are of {n(len({m for v in by.values() for m in v}))} molecules at {len(by)} introns of {len({k[0] for k in by})} genes. {n(gained)} of the molecules count as support after the change and did not before, at 2 introns that are called before and after. The other {n(already)} counted already, through another row. {RAN}")
     parts.append(f"2. **No call changes in part S.** {n(rule_s['call']['introns_called_after'])} introns of {n(rule_s['call']['genes_called_after'])} genes are called before and after, and {n(rule_s['resolved_call']['introns_called_after'])} introns of "
                  f"{n(rule_s['resolved_call']['genes_called_after'])} genes on resolved molecules alone. No intron and no gene is gained or lost, and no intron loses a molecule. "
                  f"The junctions that meet the minimum are {n(g['junctions_meeting_min_support'])} of {n(g['junctions_meeting_min_support_before'])}, as in run 010. {RAN}")
@@ -576,7 +683,7 @@ def short(rule_s, gained, by, long_s, same_json, between_rows, h_differ, extra):
     parts.append(f"6. **Step E passed all its checks:** the three input checks, one sample at both stages, and the commit after at both stages. {RAN}")
     parts.append(f"7. **Steps G and H ran,** since the three tables of step E differ from those of step B. **The molecules between genes (step G) are as run 010 reported them:** "
                  + ("the summary has the same value for every key" if same_json else "the summary differs") + f", and the table of introns differs in {between_rows} rows, which are the two introns with more supporting molecules. {RAN}")
-    parts.append(f"8. **The read bases at the junction (step H): every condition keeps the calls that part S of run report 012 gave it.** " + ("The introns and the genes that keep their call are the same on every line. " if calls_same else "The calls differ on some line. ")
+    parts.append(f"8. **The read bases at the junction (step H): every condition keeps the calls that part S of run report 012 gave it.** " + ("The introns and the genes that keep their call are the same introns and genes under every condition, compared as sets. " if calls_same else "The calls differ on some line. ")
                  + f"What differs is the count of rows and molecules that count: {n(new_cond['as_now']['counting_rows'])} rows against {n(old_cond['as_now']['counting_rows'])}, and {n(new_cond['as_now']['molecule_introns'])} pairs of a molecule and an intron against {n(old_cond['as_now']['molecule_introns'])}. {RAN}")
     parts.append(f"\nThis run measures no accuracy. A row that is now `unclear` counts as support because nothing is shown of it, and it is not thereby a read of a copy. **[read]** (the specification)\n")
     write("short", parts)
@@ -588,10 +695,10 @@ step_b()
 step_c()
 step_d()
 step_e()
-rule_s, gained, by, extra = step_f()
+rule_s, gained, by, extra, already = step_f()
 long_s = step_i()
 same_json, between_rows = step_g()
-h_differ = step_h()
+h_differ, h_sets_same = step_h()
 times()
-short(rule_s, gained, by, long_s, same_json, between_rows, h_differ, extra)
+short(rule_s, gained, by, long_s, same_json, between_rows, h_differ, extra, already, h_sets_same)
 print(f"tables written to {out}")

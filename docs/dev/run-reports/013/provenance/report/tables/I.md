@@ -110,6 +110,8 @@ gene_id	contig	intron_start	intron_end	supporting_molecules_before	supporting_mo
 
 **The genes gained and lost, by name:** none, by either column. **[ran]**
 
+**The introns and the genes that are called were compared as sets, and not by their counts alone.** I read the two tables of introns that the stage wrote, before and after, and took an intron by its gene, contig, start, and end: by `meets_min_support`, the 351 introns before and the 351 after are the same introns, and the 219 genes before and the 219 after are the same genes. The table of run report 009 calls the same introns and genes; by `resolved_meets_min_support`, the 330 introns before and the 330 after are the same introns, and the 204 genes before and the 204 after are the same genes. The table of run report 009 calls the same introns and genes. **[ran]**
+
 **The introns with another count and the same call:** 0 of the 1,413 introns. 0 introns have another count or call in all. **[ran]**
 
 **No row changed,** so there is no `records`, `intron_aligned`, or `intron_skipped` of a changed row to count. `long/rule.changed_rows.tsv` has its header and no row. **[ran]**

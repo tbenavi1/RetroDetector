@@ -1,5 +1,5 @@
 """``docs/dev/benchmarks/direct_support.py``: the classes of a row at a junction, the
-other annotated forms of an intron, the published tables, and one sample of them."""
+other annotated forms of an intron, the three published tables, and one sample of them."""
 
 import csv
 import importlib.util
@@ -132,68 +132,145 @@ def totals(table, **where) -> list[dict[str, str]]:
 def test_the_published_tables_and_what_the_readme_says_of_them():
     module = load()
     molecules, introns = published("molecules.tsv"), published("introns.tsv")
+    spanning = published("spanning.tsv")
     assert tuple(molecules[0]) == module.MOLECULE_COLUMNS
     assert tuple(introns[0]) == module.INTRON_COLUMNS
+    assert tuple(spanning[0]) == module.SPANNING_COLUMNS
     assert {row["scenario"] for row in introns} == set(module.SCENARIOS)
-    # the total of a line is the sum of its seeds
-    by_seed, by_total = Counter(), Counter()
-    for row in molecules:
-        key = (row["scenario"], row["form"], row["origin"], row["class"])
-        (by_total if row["seed"] == "total" else by_seed)[key] += int(row["molecules"])
-    assert by_seed == by_total
-    assert {row["seed"] for row in molecules} == {"11", "12", "13", "14", "15", "total"}
+    # the total of a line is the sum of its seeds, in each of the three tables
+    for table, keys, counts in (
+        (molecules, ("scenario", "form", "origin", "class"), ("molecules",)),
+        (introns, ("scenario", "form", "copies"), module.INTRON_COUNTS),
+        (spanning, ("scenario", "form", "copy"), module.SPANNING_COUNTS),
+    ):
+        by_seed, by_total = Counter(), Counter()
+        for row in table:
+            for name in counts:
+                key = (*(row[key] for key in keys), name)
+                (by_total if row["seed"] == "total" else by_seed)[key] += int(row[name])
+        assert by_seed == by_total, keys
+        assert {row["seed"] for row in table} == {"11", "12", "13", "14", "15", "total"}
     readme = (FOLDER / "README.md").read_text()
 
     def calls(scenario: str, forms: tuple[str, ...]) -> list[int]:
         rows = [r for r in totals(introns, scenario=scenario, copies="exact") if r["form"] in forms]
         assert len(rows) == len(forms)
-        return [sum(int(row[name]) for row in rows) for name in CALLS]
+        return [sum(int(row[name]) for row in rows) for name in ("introns", *CALLS)]
 
     # exact copies, at their own boundary and at a boundary that no copy has
-    assert calls("exact_copies", ("annotated",)) == [135, 135, 135, 135, 135, 0]
-    assert calls("exact_copies_noisy_reads", ("annotated",)) == [130, 130, 130, 130, 129, 0]
-    assert calls("exact_copies", OFF) == [160, 160, 82, 27, 1, 30]
-    assert calls("exact_copies_noisy_reads", OFF) == [152, 152, 78, 26, 1, 29]
+    assert calls("exact_copies", ("annotated",)) == [137, 135, 135, 135, 135, 135, 0]
+    assert calls("exact_copies_noisy_reads", ("annotated",)) == [137, 130, 130, 130, 130, 129, 0]
+    assert calls("exact_copies", OFF) == [160, 160, 160, 82, 27, 1, 30]
+    assert calls("exact_copies_noisy_reads", OFF) == [160, 152, 152, 78, 26, 1, 29]
     for line in (
-        "| The boundary of the copy | 0.2% changed | 135 of 135 | 135 | 135 | 135 |",
-        "| The boundary of the copy | 3% changed | 130 of 130 | 130 | 130 | 129 |",
-        "| A boundary 4 or 8 bases off | 0.2% changed | 160 of 160 | 82 | 27 | 1 |",
-        "| A boundary 4 or 8 bases off | 3% changed | 152 of 152 | 78 | 26 | 1 |",
+        "| 0.2% changed | Of the copy | 135 of 137 | 135 | 135 | 135 | 135 |",
+        "| 0.2% changed | 4 or 8 bases off | 160 of 160 | 160 | 82 | 27 | 1 |",
+        "| 3% changed | Of the copy | 130 of 137 | 130 | 130 | 130 | 129 |",
+        "| 3% changed | 4 or 8 bases off | 152 of 160 | 152 | 78 | 26 | 1 |",
     ):
         assert line in readme, line
-    # every form with fewer bases than the copy is called under the nominated condition
-    assert calls("exact_copies", OFF[:2])[:3] == [80, 80, 80] and "All 80 such introns" in readme
-    assert calls("exact_copies", ("start_minus_4",))[4] == 1
+    # the columns are counts of their own, and the texts say so
+    assert "**The columns are counted apart:**" in readme
+    assert "**Each column is a count of its own.**" in SCRIPT.read_text()
+    # the direction decides: forms with fewer bases than the copy, and forms with more
+    fewer, more = calls("exact_copies", OFF[:2]), calls("exact_copies", OFF[2:])
+    assert fewer[1:6] == [80, 80, 80, 25, 1] and more[1:6] == [80, 80, 2, 2, 0]
+    assert "calls 80 of the 80 forms that have fewer bases than the copy, and 2 of the 80" in readme
+    assert "`junction_held` calls 25 of the 80 forms with fewer bases and 2 of the 80" in readme
+    assert "calls 1 and 0.** The 27 of `junction_held` include that 1." in readme
+    assert calls("exact_copies", ("start_minus_4",))[5] == 1
+    assert "four forms each of 40 pairs of a gene and a seed" in readme
     # the class for a possible shift is at one of the four forms
-    assert calls("exact_copies", ("start_plus_4",))[5] == 30
+    assert calls("exact_copies", ("start_plus_4",))[6] == 30
     assert "at 30 of the 40 introns" in readme and "none of the other 120" in readme
 
-    def share(scenario: str) -> tuple[int, int, float, float, float]:
-        rows = totals(molecules, scenario=scenario, form="annotated", origin="exact")
-        count = Counter({row["class"]: int(row["molecules"]) for row in rows})
-        every = sum(count.values())
-        held = count["gapless"] + count["held"]
-        shares = (count["gapless"], held, held + count["inserted"])
-        return (count["gapless"], every, *(round(100 * n / every, 1) for n in shares))
+    def pairs(scenario: str, form: str = "annotated", copy: str = "exact") -> list[int]:
+        (row,) = totals(spanning, scenario=scenario, form=form, copy=copy)
+        return [int(row[name]) for name in module.SPANNING_COUNTS]
 
-    assert share("exact_copies") == (3582, 3624, 98.8, 99.7, 99.9)
-    assert "3,582 of 3,624 reads of an exact copy are gapless there (98.8%)" in readme
-    assert share("exact_copies_noisy_reads") == (3044, 3647, 83.5, 97.2, 98.2)
-    assert "3,044 of 3,647 are (83.5%)" in readme
-    assert "`junction_held` keeps 97.2% and `boundary_aligned` 98.2%" in readme
-    # diverged copies at their own boundary
+    def with_a_row(scenario: str) -> Counter:
+        rows = totals(molecules, scenario=scenario, form="annotated", origin="exact")
+        return Counter({row["class"]: int(row["molecules"]) for row in rows})
+
+    # every pair of a read of an exact copy and a junction that it holds has a row, so
+    # the pairs with a row are all the pairs, and the two tables agree
+    for scenario, every, passing in (
+        ("exact_copies", 3624, [3621, 3614, 3582]),
+        ("exact_copies_noisy_reads", 3647, [3580, 3544, 3044]),
+    ):
+        assert pairs(scenario) == [every, every, every, *passing]
+        count = with_a_row(scenario)
+        held = count["gapless"] + count["held"]
+        assert [held + count["inserted"], held, count["gapless"]] == passing
+        assert sum(count.values()) == every and count["left_out"] == 0
+        assert f"{every:,} of {every:,}" in readme
+    without_a_row = [
+        pairs(scenario, form)[0] - pairs(scenario, form)[1]
+        for scenario in ("exact_copies", "exact_copies_noisy_reads")
+        for form in OFF
+    ]
+    assert max(without_a_row) == 7 and "up to 7 of about a thousand pairs have no row" in readme
+    # a pair never passes a rule without a row, and each rule is narrower than the last
+    for row in spanning:
+        counts = [int(row[name]) for name in module.SPANNING_COUNTS]
+        assert counts == sorted(counts, reverse=True), row
+
+    def shares(scenario: str) -> list[float]:
+        every, *_rest, boundary, held, gapless = pairs(scenario)
+        return [round(100 * count / every, 1) for count in (gapless, held, boundary)]
+
+    assert shares("exact_copies") == [98.8, 99.7, 99.9]
+    assert "3,582 of 3,624 (98.8%) pass `gapless` with 0.2% of the bases changed" in readme
+    assert shares("exact_copies_noisy_reads") == [83.5, 97.2, 98.2]
+    assert "3,044 of 3,647 (83.5%) pass, against 97.2% for `junction_held` and 98.2%" in readme
+    assert "Among the pairs at annotated junctions where the read holds ten bases" in readme
+    # diverged copies at their own boundary: what was kept, and no cause given
     kept = {
         row["copies"]: tuple(int(row[name]) for name in CALLS[1:5])
         for row in totals(introns, scenario="diverged_copies", form="annotated")
         if row["copies"] in ("0.9", "0.95", "0.99")
     }
     assert kept == {"0.9": (10, 10, 10, 9), "0.95": (14, 14, 14, 10), "0.99": (14, 14, 14, 14)}
-    assert "9 of 10 keep their call at an identity of 0.9, 10 of 14 at 0.95, and 14 of 14" in readme
-    assert "The two looser conditions keep all 38." in readme
-    # no read without a copy of the junction counts anywhere
+    assert "`gapless` kept 33 of the 38 calls at junctions of diverged copies" in readme
+    assert "9 of 10 at a target identity of 0.9, 10 of 14 at 0.95, and 14 of 14 at 0.99" in readme
+    assert "The two looser conditions kept all 38." in readme
+    assert "is one possible cause of a loss. The benchmark does not test that" in readme
+    for text in (readme, (REPO / "docs/dev/PLAN.md").read_text()):
+        assert "loses that junction under" not in text
+    # the copy that loses its only call
+    lost = [
+        row
+        for row in introns
+        if (row["scenario"], row["seed"], row["copies"]) == ("diverged_copies", "14", "0.95")
+    ]
+    assert len(lost) == 5 and all(row["introns"] == "1" for row in lost)
+    assert [row["called_gapless"] for row in lost] == ["0"] * 5
+    (here,) = [row for row in lost if row["form"] == "annotated"]
+    assert (here["called_as_now"], here["called_junction_held"]) == ("1", "1")
+    of_it = [
+        (row["class"], row["molecules"])
+        for row in molecules
+        if (row["scenario"], row["seed"], row["form"], row["origin"])
+        == ("diverged_copies", "14", "annotated", "0.95")
+    ]
+    assert of_it == [("held", "31")]
+    assert (
+        "has one junction, with 31 pairs of the class `held` and none that is `gapless`" in readme
+    )
+    # what is left over was left out by the genome stage wherever it has a row
     without = [row for row in molecules if row["origin"] == module.NO_COPY]
     assert without and {row["class"] for row in without} == {"left_out"}
-    # no condition can call an intron that is not called now, and each is narrower
+    left = {
+        row["scenario"]: row["molecules"]
+        for row in totals(molecules, form="annotated", origin=module.NO_COPY)
+    }
+    assert (left["exact_copies"], left["exact_copies_noisy_reads"]) == ("78", "99")
+    assert "(78 at annotated junctions with 0.2% changed, 99 with 3%)" in readme
+    # the gene that lost an intron is a control of its own
+    (control,) = totals(introns, scenario="exact_copies", form="annotated", copies=module.CONTROL)
+    assert [control[name] for name in ("introns", *CALLS[1:5])] == ["5", "3", "3", "3", "3"]
+    assert "3 of its 5 introns are called at the annotated form under every rule" in readme
+    # each rule is narrower than the last
     for row in introns:
         counts = [int(row[name]) for name in CALLS[1:5]]
         assert counts == sorted(counts, reverse=True), row
@@ -202,7 +279,7 @@ def test_the_published_tables_and_what_the_readme_says_of_them():
 def test_one_sample_is_the_published_one(tmp_path):
     pytest.importorskip("mappy", reason="needs minimap2's Python module")
     module = load()
-    molecules, introns = module.one_sample(tmp_path, 11, {})
+    molecules, introns, pairs = module.one_sample(tmp_path, 11, {})
     said = {
         (row["form"], row["origin"], row["class"]): int(row["molecules"])
         for row in published("molecules.tsv")
@@ -213,3 +290,7 @@ def test_one_sample_is_the_published_one(tmp_path):
         if (row["scenario"], row["seed"]) == ("exact_copies", "11"):
             for name in module.INTRON_COUNTS:
                 assert introns[(row["form"], row["copies"], name)] == int(row[name]), (row, name)
+    for row in published("spanning.tsv"):
+        if (row["scenario"], row["seed"]) == ("exact_copies", "11"):
+            for name in module.SPANNING_COUNTS:
+                assert pairs[(row["form"], row["copy"], name)] == int(row[name]), (row, name)

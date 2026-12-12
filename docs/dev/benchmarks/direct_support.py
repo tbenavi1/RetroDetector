@@ -31,10 +31,14 @@ with ``map-ont`` and every chain kept, as the workflow does, and to the genome w
 
 **Three scenarios.** ``exact_copies`` is the panel of the simulator, with reads in
 which 0.2% of the bases are changed: a third of the changes substitute a base, a
-third insert one after it, and a third delete it. ``exact_copies_noisy_reads`` is the
-same sample with 3% of the bases changed in that way, so about 2% of the bases of a
-read have an insertion or a deletion. ``diverged_copies`` adds three copies that
-differ from their transcript, at identities of 0.99, 0.95, and 0.9.
+third insert one after it, and a third delete it. ``exact_copies_noisy_reads`` has
+the same genome and the same copies with 3% of the bases changed in that way, so
+about 2% of the bases of a read have an insertion or a deletion. **Its reads are other
+reads:** the places of the fragments and the errors come from one stream of random
+numbers, so the two scenarios are no pair of the same fragments. Compare the
+conditions within a scenario. ``diverged_copies`` adds three copies that differ from
+their transcript, at target identities of 0.99, 0.95, and 0.9. The tables do not say
+where in a copy its differences lie.
 
 **The class of a row,** from what its record does at the junction of its transcript
 (the measurements of ``aligned_at_junction.py``) and what the genome stage says of it:
@@ -76,13 +80,23 @@ junction of the annotated transcript that the intron is, or is another form of:
 ``copy_under_10_on_a_side``
     the read is of a copy and holds fewer than ten of its bases on one side.
 ``no_copy_of_this_junction``
-    anything else, such as a read of the gene itself.
+    anything else. It is what is left over, and is no statement that the read is of
+    the gene itself.
 
-It writes two tables, each with one line for a seed and a ``total`` over the seeds.
+It writes three tables, each with one line for a seed and a ``total`` over the seeds.
+**The unit of the first and the third is a pair of a read and an intron.** A read
+that holds three junctions is three pairs.
 
 ``molecules.tsv``
     for a scenario, a form of the intron (``annotated`` or one of the four), an
-    origin, and a class: the pairs of a read and an intron.
+    origin, and a class: the pairs **that have a row** of the genome stage at the
+    intron. A read that holds a junction and has no row there is in no line of this
+    table.
+``spanning.tsv``
+    for a scenario, a form, and a kind of copy: every pair of a read of such a copy
+    and an intron where the read holds ten bases on each side of the junction
+    (``spanning_pairs``), whether it has a row or not, then those with a row, those
+    that count now, and those that pass each of the three conditions.
 ``introns.tsv``
     for a scenario, a form, and the copies whose junction the intron is (``no_copy``
     when no event keeps it): the introns, those with ten reads of a copy that hold the
@@ -91,16 +105,18 @@ It writes two tables, each with one line for a seed and a ``total`` over the see
     ``aligned_5_and_boundary_aligned`` (``gapless``, ``held``, or ``inserted``), under
     ``aligned_5_and_junction_held`` (``gapless`` or ``held``), and when it must be
     ``gapless``. ``with_10_possible_shift`` counts the introns with ten molecules of
-    that class. **A call at another form is a call at a boundary that no copy of the
-    sample has.**
+    that class. **Each column is a count of its own.** The table does not say that a
+    called intron is one of those with ten reads of a copy. **A call at another form
+    is a call at a boundary that no copy of the sample has.**
 
 The script stops when its count of the molecules that count now at an intron is not
 that of the intron table of the genome stage.
 
-**What this does not measure.** The genome is random sequence, so a read of the gene
-itself rarely passes the junction stage here, and an aligner has no repeat or
-microhomology at a junction to slide a gap along. Real reads have both (runs 006 and
-012). Pairs of short reads, a paralog next to its gene, and the reach of a read into
+**What this does not measure.** The genome is random sequence, so an aligner has no
+repeat or microhomology at a junction to slide a gap along, and the tables do not show
+how many reads of a gene itself reach the junction stage. Real reads have both (runs
+006 and 012). Each of the other forms moves the **start** of an intron in the genome,
+and not its end. Pairs of short reads, a paralog next to its gene, and the reach of a read into
 the intron in the genome are not here.
 """
 
@@ -152,6 +168,12 @@ INTRON_COUNTS = (
     "with_10_possible_shift",
 )
 INTRON_COLUMNS = ("scenario", "seed", "form", "copies", *INTRON_COUNTS)
+# the pairs of a read of a copy and an intron where it holds the junction, and the
+# last class that passes each count
+PASSES = (("counting", "other"), ("boundary_aligned", "inserted"))
+PASSES += (("junction_held", "held"), ("gapless", "gapless"))
+SPANNING_COUNTS = ("spanning_pairs", "with_a_row", *(name for name, _last in PASSES))
+SPANNING_COLUMNS = ("scenario", "seed", "form", "copy", *SPANNING_COUNTS)
 
 
 def aligned_at_junction():
@@ -259,7 +281,7 @@ def kinds_by_event(base) -> dict[str, str]:
     return found
 
 
-def one_sample(root: Path, seed: int, options: dict) -> tuple[Counter, Counter]:
+def one_sample(root: Path, seed: int, options: dict) -> tuple[Counter, Counter, Counter]:
     import mappy
 
     aligned = aligned_at_junction()
@@ -326,10 +348,20 @@ def one_sample(root: Path, seed: int, options: dict) -> tuple[Counter, Counter]:
             retained[(event.transcript_id, junction.index)].add(kinds[event.event_id])
     molecules: Counter = Counter()
     introns: Counter = Counter()
+    pairs: Counter = Counter()
     for intron, (form, where) in about.items():
         of_copies = holds.get(where, {})
         spanning = sum(bases >= conftest.OVERHANG for _origin, bases in of_copies.values())
         found = classes.get(intron, {})
+        # every read of a copy that holds the junction, with a row here or without
+        for name, (origin, bases) in of_copies.items():
+            if bases < conftest.OVERHANG:
+                continue
+            pairs[(form, kinds[origin], "spanning_pairs")] += 1
+            if name in found:
+                pairs[(form, kinds[origin], "with_a_row")] += 1
+                for column, last in PASSES:
+                    pairs[(form, kinds[origin], column)] += found[name] <= CLASSES.index(last)
         tally = Counter()
         for name, rank in found.items():
             origin, bases = of_copies.get(name, ("", 0))
@@ -362,7 +394,7 @@ def one_sample(root: Path, seed: int, options: dict) -> tuple[Counter, Counter]:
         ):
             introns[(form, copies, name)] += informative and count >= SUPPORT
         introns[(form, copies, "with_10_possible_shift")] += tally["possible_shift"] >= SUPPORT
-    return molecules, introns
+    return molecules, introns, pairs
 
 
 def write(path: Path, head: list[str], columns: tuple[str, ...], rows: list[tuple]) -> None:
@@ -382,18 +414,22 @@ def main() -> int:
         f"# mappy {mappy.__version__}, reads to transcripts with map-ont and every chain kept",
     ]
     forms = (ANNOTATED, *map(form_of, SHIFTS))
-    molecule_rows, intron_rows = [], []
+    molecule_rows, intron_rows, pair_rows = [], [], []
     for scenario, changes in SCENARIOS.items():
-        totals = (Counter(), Counter())
+        totals = (Counter(), Counter(), Counter())
         for seed in (*options.seeds, "total"):
             if seed == "total":
-                molecules, introns = totals
+                molecules, introns, pairs = totals
             else:
                 with tempfile.TemporaryDirectory() as root:
-                    molecules, introns = one_sample(Path(root), seed, changes)
-                totals[0].update(molecules)
-                totals[1].update(introns)
+                    molecules, introns, pairs = one_sample(Path(root), seed, changes)
+                for total, counts in zip(totals, (molecules, introns, pairs), strict=True):
+                    total.update(counts)
                 print(scenario, seed, file=sys.stderr, flush=True)
+            groups = sorted({key[:2] for key in pairs}, key=lambda k: (forms.index(k[0]), k[1]))
+            for form, copy in groups:
+                counts = [pairs[(form, copy, name)] for name in SPANNING_COUNTS]
+                pair_rows.append((scenario, seed, form, copy, *counts))
             for form, origin, kind in sorted(
                 molecules, key=lambda key: (forms.index(key[0]), key[1], CLASSES.index(key[2]))
             ):
@@ -407,6 +443,7 @@ def main() -> int:
     outdir.mkdir(parents=True, exist_ok=True)
     write(outdir / "molecules.tsv", head, MOLECULE_COLUMNS, molecule_rows)
     write(outdir / "introns.tsv", head, INTRON_COLUMNS, intron_rows)
+    write(outdir / "spanning.tsv", head, SPANNING_COLUMNS, pair_rows)
     return 0
 
 

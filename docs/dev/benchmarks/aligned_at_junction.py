@@ -172,13 +172,15 @@ Padding (``P``) is no gap and ends no stretch.
 ``--lost RULE:gapless_K ...`` (review agent, 12 December 2026) counts the molecules
 that a flank takes away, **one molecule once at an intron.** For each pair of a rule
 to start from and a ``gapless_K``, and each intron that is called under the first: a
-molecule is lost when it counts under the first and not under the second. The second
-must be the stricter rule at every intron, so that the lost molecules are the support
-under the first less the support under the second, and the step stops at a molecule
-that counts under the second alone. ``gapless_5`` is stricter than ``gapless_1``
-(``junction_held``) and than ``aligned_5_and_boundary_aligned``. ``gapless_3`` is
-stricter than the first of those and not than the second, which asks for five aligned
-bases. For a lost molecule,
+molecule is lost when it counts under the first and not under the second. **The second
+must be the stricter rule by what the two ask for,** so that the lost molecules are the
+support under the first less the support under the second. A pair where a row could
+pass the second rule and not the first is refused before the rows are read, whether or
+not the rows of the run have such a row (review agent). ``gapless_5`` is stricter than
+``gapless_1`` (``junction_held``) and than ``aligned_5_and_boundary_aligned``.
+``gapless_3`` is stricter than the first of those and not than the second, which asks
+for five aligned bases. As a second check the step stops at a molecule that counts
+under the second rule alone, at any intron, called or not. For a lost molecule,
 every row of it that counts and passes the first rule fails the second, and each such
 row has one or more **breaks**: the sides of the junction where its run is under K,
 each with what ends the run, its length in full, and the run, and read bases inserted
@@ -193,7 +195,14 @@ of 0. The breaks of a molecule are those of all such rows of it, each once.
     the first of them by side, kind, length, and run, and the others are in the table
     of breaks. ``only_top`` are the lost molecules with that break and no other,
     ``top_and_others`` those with it and another, and ``without_top`` those without
-    it. The three add up to the molecules lost.
+    it. The three add up to the molecules lost. ``with_top`` is the first two
+    together, ``share_with_top`` is that over the molecules lost, and
+    ``share_class`` says where the share lies, by the counts and not by the rounded
+    share: ``90_or_more``, ``50_to_90`` (from 50% to under 90%), ``under_50``, or
+    ``no_loss`` for an intron without a lost molecule, whose share is ``.``. With a
+    tie, the share is that of every break that ties, and the molecules with one of
+    them alone can differ from break to break. **An intron that the first rule does
+    not call has no line.**
 ``.lost_breaks.tsv``
     one line for a pair of rules, an intron, and a break: the lost molecules that have
     it, those that have it and no other, and the rows with it. **The molecules of the
@@ -463,25 +472,67 @@ def breaks_of(at: Measured, flank: int) -> tuple[tuple[str, str, int, int], ...]
     return tuple(found)
 
 
+def flank_that_implies(name: str) -> int | None:
+    """The smallest K for which every row that passes ``gapless_K`` passes this
+    condition, by what the condition asks for, or ``None`` for a condition that this
+    cannot be said of. ``gapless_K`` has both bases at the junction aligned with
+    nothing inserted between them and K aligned bases on each side."""
+    least = 1
+    for part in name.split("_and_"):
+        kind, _, number = part.rpartition("_")
+        if kind in ("gapless", "aligned") and number.isdigit():
+            least = max(least, int(number))
+        elif part not in (AS_NOW, "not_crossed", "boundary_aligned", "junction_held"):
+            return None
+    return least
+
+
+SHARE_CLASSES = ("90_or_more", "50_to_90", "under_50", "no_loss")
+
+
+def share_class(with_top: int, gone: int) -> str:
+    """Where the share of the lost molecules with the top break lies, by the counts."""
+    if not gone:
+        return SHARE_CLASSES[3]
+    if 10 * with_top >= 9 * gone:
+        return SHARE_CLASSES[0]
+    return SHARE_CLASSES[1] if 2 * with_top >= gone else SHARE_CLASSES[2]
+
+
 SIDES = ("junction", "left", "right")
 INTRON = ("gene_id", "contig", "intron_start", "intron_end")
 LOST_COLUMNS = ("from", "to", *INTRON, "junction_informative", "supporting_from")
 LOST_COLUMNS += ("supporting_to", "lost", "called_from", "called_to", "breaks", "top_side")
 LOST_COLUMNS += ("top_ends_with", "top_length", "top_run", "tied", "only_top")
-LOST_COLUMNS += ("top_and_others", "without_top")
+LOST_COLUMNS += ("top_and_others", "without_top", "with_top", "share_with_top", "share_class")
 BREAK_COLUMNS = ("from", "to", *INTRON, "side", "ends_with", "length", "run", "molecules")
 BREAK_COLUMNS += ("molecules_with_only_it", "rows")
+
+
+def lost_pairs(said_pairs, conditions: dict) -> list[tuple[str, str, int]]:
+    """The pairs of ``--lost`` as the rule to start from, the ``gapless_K``, and K. A
+    pair is refused when a row could pass the second rule and not the first."""
+    pairs = []
+    for said in said_pairs:
+        start, _, end = said.partition(":")
+        if start not in conditions or end not in conditions or not end.startswith("gapless_"):
+            raise SystemExit(f"--lost {said}: give RULE:gapless_K, both conditions of this run")
+        flank = int(end.split("_")[1])
+        needed = flank_that_implies(start)
+        if needed is None or flank < needed:
+            raise SystemExit(
+                f"--lost {said}: {end} is not the stricter rule. A row can pass it and "
+                f"not {start}."
+                + ("" if needed is None else f" From a flank of {needed} it could not.")
+            )
+        pairs.append((start, end, flank))
+    return pairs
 
 
 def lost(options, rows: list[dict[str, str]], measured: dict, conditions: dict, found) -> None:
     """The molecules that count under a rule and not under ``gapless_K``, by intron and
     by what their rows have beside the junction: ``.lost.tsv`` and ``.lost_breaks.tsv``."""
-    pairs = []
-    for said in options.lost:
-        start, _, end = said.partition(":")
-        if start not in conditions or end not in conditions or not end.startswith("gapless_"):
-            raise SystemExit(f"--lost {said}: give RULE:gapless_K, both conditions of this run")
-        pairs.append((start, end, int(end.split("_")[1])))
+    pairs = lost_pairs(options.lost, conditions)
     starts = list(dict.fromkeys(start for start, _end, _flank in pairs))
     needed = (*INTRON, "junction_informative")
     informative = {
@@ -503,17 +554,20 @@ def lost(options, rows: list[dict[str, str]], measured: dict, conditions: dict, 
                 passing[name][intron].setdefault(molecule, []).append(at)
     lines, break_lines = [], []
     for start, end, flank in pairs:
+        # at every intron with a molecule under either rule, called or not, and before
+        # any is left out: no molecule counts under the second rule alone
+        for intron in sorted(set(passing[start]) | set(found.counting[end])):
+            if not found.counting[end].get(intron, set()) <= set(passing[start].get(intron, ())):
+                raise SystemExit(
+                    f"{' '.join(intron)}: a molecule counts under {end} and not under "
+                    f"{start}, so {end} is not a stricter rule than {start}"
+                )
         introns = sorted(passing[start], key=lambda key: (key[0], key[1], int(key[2]), int(key[3])))
         for intron in introns:
             of_start = passing[start][intron]
             kept = found.counting[end].get(intron, set())
             if set(of_start) != found.counting[start].get(intron, set()):
                 raise SystemExit(f"{' '.join(intron)}: {start} counted in two ways")
-            if not kept <= set(of_start):
-                raise SystemExit(
-                    f"{' '.join(intron)}: a molecule counts under {end} and not under "
-                    f"{start}, so {end} is not a stricter rule than {start}"
-                )
             called = len(of_start) >= options.min_support and informative[intron] != "no"
             if not called:
                 continue
@@ -541,7 +595,9 @@ def lost(options, rows: list[dict[str, str]], measured: dict, conditions: dict, 
             calls = [yes(called), yes(len(kept) >= options.min_support)]
             values = [start, end, *intron, informative[intron], len(of_start), len(kept)]
             values += [len(gone), *calls, len(order), *top, tied, alone[top]]
-            values += [with_top - alone[top], len(gone) - with_top]
+            values += [with_top - alone[top], len(gone) - with_top, with_top]
+            values += [f"{with_top / len(gone):.4f}" if gone else "."]
+            values += [share_class(with_top, len(gone))]
             lines.append(values)
             for item in order:
                 counts = (molecules[item], alone[item], of_rows[item])
@@ -1075,6 +1131,8 @@ def compare(options) -> int:
     if not flanks and options.gap_introns:
         raise SystemExit("--gap-introns needs --gapless")
     conditions = conditions_for(tuple(options.aligned), overhang, flanks)
+    # a pair of --lost that cannot be counted stops the step here, before the rows
+    lost_pairs(options.lost or (), conditions)
     needed = ("record_number", "read_group", "read_name", "mate", "gene_id", "transcript_id")
     needed += ("junction_index", "contig", "intron_start", "intron_end", "category")
     rows = columns_of(options.rows, needed)[1]

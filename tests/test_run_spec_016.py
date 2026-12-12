@@ -134,8 +134,26 @@ def test_the_specification_names_what_exists():
 def test_the_numbers_that_the_specification_gives_beforehand():
     text = SPEC.read_text()
     expected = {
-        "long/aligned": ([(307, 78, 9301), (307, 100, 14695), (308, 101, 14028)], 109, 92, 316),
-        "short/aligned.run013": ([(173, 5, 8616), (173, 11, 9477), (173, 11, 9208)], 16, 6, 178),
+        "long/aligned": (
+            [
+                (307, 78, 9301, 8002, 1299, 103),
+                (307, 100, 14695, 11162, 3533, 49),
+                (308, 101, 14028, 11281, 2747, 45),
+            ],
+            109,
+            92,
+            316,
+        ),
+        "short/aligned.run013": (
+            [
+                (173, 5, 8616, 469, 8147, 158),
+                (173, 11, 9477, 9225, 252, 155),
+                (173, 11, 9208, 8983, 225, 154),
+            ],
+            16,
+            6,
+            178,
+        ),
     }
     for out, (of_pairs, either, both, starting) in expected.items():
         rows = table(REPORTS / "015" / f"{out}.introns.tsv")
@@ -145,15 +163,21 @@ def test_the_numbers_that_the_specification_gives_beforehand():
             called = [row for row in rows if row[f"called_{start}"] == "yes"]
             gone = [row for row in called if row[f"called_{end}"] == "no"]
             lose[pair] = {tuple(row[name] for name in WHERE) for row in gone}
-            molecules = sum(
-                int(row[f"supporting_{start}"]) - int(row[f"supporting_{end}"]) for row in called
-            )
-            assert (len(called), len(gone), molecules) == numbers, (out, pair)
+
+            def less(row, start=start, end=end) -> int:
+                return int(row[f"supporting_{start}"]) - int(row[f"supporting_{end}"])
+
+            kept = [row for row in called if row[f"called_{end}"] == "yes"]
+            found = (len(called), len(gone), sum(map(less, called)), sum(map(less, gone)))
+            found += (sum(map(less, kept)), sum(less(row) == 0 for row in kept))
+            assert found == numbers, (out, pair)
+            # every intron that loses the call loses a molecule
+            assert all(less(row) > 0 for row in gone)
             # the second rule is the stricter one at every intron of the table
             assert all(
                 int(row[f"supporting_{end}"]) <= int(row[f"supporting_{start}"]) for row in rows
             )
-            said = f"| `{start}` to `{end}` | {numbers[0]} | {numbers[1]} | {numbers[2]:,} |"
+            said = f"| `{start}` to `{end}` | " + " | ".join(f"{n:,}" for n in numbers) + " |"
             assert said in text, said
         at_five = (lose[PAIRS[1]], lose[PAIRS[2]])
         assert (len(at_five[0] | at_five[1]), len(at_five[0] & at_five[1])) == (either, both)
@@ -178,7 +202,32 @@ def test_the_numbers_that_the_specification_gives_beforehand():
         if tuple(row[name] for name in WHERE) == tuple(line["661"][name] for name in WHERE)
     ]
     assert (drawn["supporting_gapless_1"], drawn["supporting_gapless_5"]) == ("351", "18")
-    assert "long-read line 661 (CG32580, 351 molecules to 18)" in text and "603 for 333" in text
+    assert drawn[f"supporting_{NOMINATED}"] == "265"
+    assert (drawn["intron_start"], drawn["intron_end"]) == ("16048677", "16049412")
+    said = "Line 661 (CG32580, the intron from 16,048,677 to 16,049,412): 351 molecules under "
+    said += "`gapless_1`, 265 under the nominated condition, and 18 under `gapless_5`, so 333 are "
+    assert said + "lost from the first and 247 from the second." in text and "603 for 333" in text
+    # the introns of the draw under the two rules to start from
+    long_introns = {
+        tuple(row[name] for name in WHERE): row
+        for row in table(REPORTS / "015/long/aligned.introns.tsv")
+    }
+    of_draw = [long_introns[tuple(row[name] for name in WHERE)] for row in line.values()]
+    under_first = [row for row in of_draw if row["called_gapless_1"] == "yes"]
+    under_both = [row for row in under_first if row[f"called_{NOMINATED}"] == "yes"]
+    neither = [
+        row for row in of_draw if "yes" not in (row["called_gapless_1"], row[f"called_{NOMINATED}"])
+    ]
+    assert (len(of_draw), len(under_first), len(under_both), len(neither)) == (15, 7, 3, 8)
+    assert all(
+        row["called_gapless_1"] == "yes" for row in of_draw if row[f"called_{NOMINATED}"] == "yes"
+    )
+    assert "Of the fifteen, seven are called under `gapless_1` and three of those under" in text
+    assert {"CG2033", "CG3019"} <= {row["gene_id"] for row in neither}
+    for number in ("648", "693"):
+        of_line = long_introns[tuple(line[number][name] for name in WHERE)]
+        assert (of_line["called_gapless_1"], of_line[f"called_{NOMINATED}"]) == ("yes", "no")
+        assert line[number]["stratum"] == "flank"
     most = max(
         table(REPORTS / "015/short/aligned.run013.introns.tsv"),
         key=lambda row: (
@@ -187,7 +236,23 @@ def test_the_numbers_that_the_specification_gives_beforehand():
     )
     assert (most["gene_id"], most["contig"]) == ("Dmel_CR45851", "NW_007931121.1")
     lost = int(most["supporting_aligned_5_and_junction_held"]) - int(most["supporting_gapless_5"])
-    assert lost == 7340 and "**One intron has 7,340 of the molecules" in text
+    assert lost == 7340 and (most["intron_start"], most["intron_end"]) == ("36404", "37482")
+    numbers = [most[f"supporting_{name}"] for name in ("gapless_1", NOMINATED, "gapless_5")]
+    assert numbers == ["7340", "7348", "0"]
+    assert "**`Dmel_CR45851` on `NW_007931121.1`, from 36,404 to 37,482,**" in text
+    assert "7,340 under `gapless_1`, 7,348 under the nominated condition, and none under" in text
+    (other,) = [
+        row
+        for row in table(REPORTS / "015/short/aligned.run013.introns.tsv")
+        if row["gene_id"] == "Dmel_CR46483" and row[f"supporting_{NOMINATED}"] == "249"
+    ]
+    assert (other["contig"], other["intron_start"], other["intron_end"]) == (
+        "NT_037436.4",
+        "24965097",
+        "24972537",
+    )
+    assert (other["supporting_gapless_1"], other["supporting_gapless_5"]) == ("0", "0")
+    assert "**`Dmel_CR46483` on `NT_037436.4`, from 24,965,097 to 24,972,537:** 249" in text
     # a flank of three is not stricter than the nominated condition on these reads either
     rows = table(REPORTS / "015/long/aligned.introns.tsv")
     assert any(
@@ -210,7 +275,14 @@ def test_the_specification_keeps_off_the_held_out_reads_and_chooses_nothing():
         "**Name no boundary that a break would amount to,**",
         "**A break that recurs at an intron has more than one possible cause**",
         "Name no form as the copied one",
-        "treat the two cut-offs as a way to count and no more",
+        "The cut-offs of 90% and 50% are a way to count and define no kind of intron.",
+        "**The three pairs are counted apart and are never added:**",
+        "**Each pair of rules apart, and each sample apart.**",
+        "**An intron that loses no molecule has no share**",
+        "**An intron that the rule to start from does not call has no line.**",
+        "Count the tied introns apart wherever top breaks are tallied by kind",
+        "by what the two rules ask for, before it reads a row",
+        "**The document stays short, and the tables carry the rest**",
         "Do not add them.",
         "**A molecule is a pair here,**",
         "are not compared with each other",
@@ -236,18 +308,31 @@ def test_the_check_holds_on_tables_of_one_run_and_stops_on_others(tmp_path):
     done = check("--now", now, "--before", before, "--lost", *PAIRS)
     assert done.returncode == 0, done.stderr
     said = done.stdout.splitlines()
-    assert [line.split(":")[0] for line in said] == ["holds"] * 5 + ["counted"] * 3
+    assert [line.split(":")[0] for line in said] == ["holds"] * 5 + ["counted"] * 9
     assert "the 9 tables of" in said[0] and "byte for byte" in said[0]
     assert said[1] == "holds: the table of lost molecules has the 3 pairs of rules of the run"
     assert "on each of the 6 lines the support, the loss, and the calls add up" in said[3]
     assert "the 12 lines of breaks are those of the 5 lines with lost molecules" in said[4]
-    assert said[5:] == [
-        "counted: gapless_1:gapless_3: 2 introns, 1 lose the call, 10 molecules lost",
-        "counted: gapless_1:gapless_5: 2 introns, 1 lose the call, 22 molecules lost",
-        f"counted: {NOMINATED}:gapless_5: 2 introns, 1 lose the call, 23 molecules lost",
+    assert "no intron has more molecules under the second rule" in said[2]
+    tail = "at introns that lose the call and {} at introns that keep it"
+    assert said[5::3] == [
+        "counted: gapless_1:gapless_3: 2 introns, 1 lose the call, 10 molecules lost, 10 "
+        + tail.format(0),
+        "counted: gapless_1:gapless_5: 2 introns, 1 lose the call, 22 molecules lost, 10 "
+        + tail.format(12),
+        f"counted: {NOMINATED}:gapless_5: 2 introns, 1 lose the call, 23 molecules lost, 10 "
+        + tail.format(13),
     ]
+    lose = "the 1 introns that lose the call: 1 90_or_more (1 tied), 0 50_to_90, 0 under_50, "
+    lose += "0 no_loss"
+    assert said[6] == "counted: gapless_1:gapless_3, " + lose
+    assert said[9] == "counted: gapless_1:gapless_5, " + lose
+    keep = "the 1 introns that keep the call: 0 90_or_more, {} 50_to_90, 0 under_50, {} no_loss"
+    assert said[7] == "counted: gapless_1:gapless_3, " + keep.format(0, 1)
+    assert said[10] == "counted: gapless_1:gapless_5, " + keep.format(1, 0)
+    assert said[13] == f"counted: {NOMINATED}:gapless_5, " + keep.format(1, 0)
     # without the run before, and with other pairs than those of the run
-    assert len(check("--now", now).stdout.splitlines()) == 7
+    assert len(check("--now", now).stdout.splitlines()) == 13
     done = check("--now", now, "--lost", *PAIRS[:2])
     assert done.returncode != 0 and "and not gapless_1:gapless_3 gapless_1:gapless_5" in done.stderr
     done = check("--now", before)
@@ -268,7 +353,7 @@ def test_the_check_holds_on_tables_of_one_run_and_stops_on_others(tmp_path):
     changed(before, "intron_gaps.tsv", "\t", "\t ", "intron_gaps.tsv is not")
     lines = Path(f"{now}.lost.tsv").read_text().splitlines()
     of_g = "gapless_1\tgapless_5\tg\tchr1\t1101\t1600\tyes\t25\t13\t12\tyes\tyes\t3\t"
-    of_g += "left\tI\t2\t3\t1\t6\t4\t2"
+    of_g += "left\tI\t2\t3\t1\t6\t4\t2\t10\t0.8333\t50_to_90"
     assert of_g in lines
     intron = "gapless_1\tgapless_5\tg\tchr1\t1101\t1600\t"
 
@@ -284,11 +369,16 @@ def test_the_check_holds_on_tables_of_one_run_and_stops_on_others(tmp_path):
         ({"lost": "11"}, "11 molecules lost of 25 and 13"),
         ({"called_to": "no"}, "called yes and no, with 25 and 13 molecules"),
         ({"only_top": "7"}, "[7, 4, 2] molecules by the top break, and 12 lost"),
+        ({"only_top": "5", "without_top": "3"}, "the share with the top break is not 9 0.7500"),
         (
-            {"only_top": "5", "without_top": "3"},
+            {"only_top": "5", "without_top": "3", "with_top": "9", "share_with_top": "0.7500"},
             "10 molecules have the top break, and the line says otherwise",
         ),
         ({"only_top": "5", "top_and_others": "5"}, "with the top break alone differ"),
+        ({"with_top": "11"}, "the share with the top break is not 10 0.8333 50_to_90"),
+        ({"share_with_top": "0.83"}, "the share with the top break is not 10 0.8333 50_to_90"),
+        ({"share_class": "90_or_more"}, "the share with the top break is not 10 0.8333 50_to_90"),
+        ({"junction_informative": "no"}, "junction_informative is not that of the intron table"),
         ({"breaks": "2"}, "3 lines of breaks, and the line says 2"),
         ({"tied": "2"}, "1 breaks have 10 molecules, and tied is 2"),
         (
@@ -302,7 +392,9 @@ def test_the_check_holds_on_tables_of_one_run_and_stops_on_others(tmp_path):
     changed(now, "lost.tsv", of_g + "\n", "", "1 lines of 1 introns, and 2 introns are called")
     changed(now, "lost.tsv", of_g + "\n", of_g + "\n" + of_g + "\n", "3 lines of 2 introns")
     none_lost = "gapless_1\tgapless_3\tg\tchr1\t1101\t1600\tyes\t25\t25\t0\tyes\tyes\t"
-    none_lost += "0\t.\t.\t.\t.\t0\t0\t0\t0"
+    none_lost += "0\t.\t.\t.\t.\t0\t0\t0\t0\t0\t.\tno_loss"
+    wrong = none_lost.replace("\t.\tno_loss", "\t0.0000\tunder_50")
+    changed(now, "lost.tsv", none_lost, wrong, "the share with the top break is not 0 . no_loss")
     assert none_lost in lines
     changed(
         now, "lost.tsv", none_lost, none_lost.replace("\t0\t.\t.", "\t1\t.\t."), "a break is named"
@@ -314,6 +406,8 @@ def test_the_check_holds_on_tables_of_one_run_and_stops_on_others(tmp_path):
         (intron + "left\tI\t2\t3\t10\t6\t9", "6 molecules with it alone, 10 with it, 9 rows"),
         (intron + "left\tI\t2\t3\t10\t11\t10", "11 molecules with it alone, 10 with it"),
         (intron + "left\tI\t2\t5\t10\t6\t10", "a run of 5, for a flank of 5"),
+        # a run of 0 on a side, of rows with both bases at the junction aligned
+        (intron + "left\tI\t2\t0\t10\t6\t10", "a run of 0 on a side, of rows that pass gapless_1"),
         (intron + "left\tS\t2\t3\t10\t6\t10", "a break on the side left ended by S"),
         (intron + "left\tend\t2\t3\t10\t6\t10", "ended by end"),
         (intron + "middle\tI\t2\t3\t10\t6\t10", "a break on the side middle"),
@@ -329,6 +423,71 @@ def test_the_check_holds_on_tables_of_one_run_and_stops_on_others(tmp_path):
     )
     done = check("--now", now, "--before", before, "--lost", *PAIRS)
     assert done.returncode == 0, done.stderr
+
+
+def test_the_check_stops_on_what_the_review_changed_in_a_copy(tmp_path):
+    """The review agent, 12 December 2026: two lost molecules, each with the same two
+    breaks, an inserted base two bases before the junction and a deleted one two bases
+    after it. Three changes of one cell each went through the first version of the
+    check, and a table where a rule to start from has no molecule and the second rule
+    has one was taken for whole."""
+    reads = [aligned.a_read(f"both{n}", "98M1I4M1D97M") for n in range(2)]
+    reads += [aligned.a_read(f"held{n}", "200M") for n in range(2)]
+    made_ = aligned.stages(tmp_path, reads, min_support=2)
+    records = tmp_path / "records.tsv"
+    text = made_["sam"].read_text()
+    done = aligned.run("records", "--evidence", made_["evidence"], "--out", records, stdin=text)
+    assert done.returncode == 0, done.stderr
+    now = tmp_path / "compare/aligned"
+    arguments = ["compare", "--records", records, "--rows", made_["rows"], "--introns"]
+    arguments += [made_["introns"], "--out", now, "--min-support", 2, "--gapless", 1, 3, 5]
+    done = aligned.run(*arguments, "--lost", "gapless_1:gapless_5")
+    assert done.returncode == 0, done.stderr
+    intron = "gapless_1\tgapless_5\tg\tchr1\t1101\t1600\t"
+    line = intron + "yes\t4\t2\t2\tyes\tyes\t2\tleft\tI\t1\t2\t2\t0\t2\t0\t2\t1.0000\t90_or_more"
+    assert Path(f"{now}.lost.tsv").read_text().splitlines()[1:] == [line]
+    breaks = [intron + "left\tI\t1\t2\t2\t0\t2", intron + "right\tD\t1\t2\t2\t0\t2"]
+    assert Path(f"{now}.lost_breaks.tsv").read_text().splitlines()[1:] == breaks
+    assert check("--now", now).returncode == 0
+
+    def changed(suffix: str, old: str, new: str, expected: str) -> None:
+        path = Path(f"{now}.{suffix}")
+        text = path.read_text()
+        assert text.count(old) == 1, (suffix, old)
+        path.write_text(text.replace(old, new))
+        done = check("--now", now)
+        assert done.returncode != 0 and expected in done.stderr, done.stderr
+        path.write_text(text)
+
+    # one molecule with the second break alone, where both have the first break too
+    said = "1 lost molecules have more than one break, and the breaks are beside another on [2, 1]"
+    changed("lost_breaks.tsv", breaks[1], intron + "right\tD\t1\t2\t2\t1\t2", said)
+    # and with each break alone on one molecule, neither is beside another on both
+    both = "\n".join(breaks)
+    alone = "\n".join(item[: -len("0\t2")] + "1\t2" for item in breaks)
+    assert alone != both
+    lost_line = line.replace("\t2\t0\t2\t0\t2\t1.0000", "\t2\t1\t1\t0\t2\t1.0000")
+    path = Path(f"{now}.lost.tsv")
+    kept = path.read_text()
+    path.write_text(kept.replace(line, lost_line))
+    changed("lost_breaks.tsv", both, alone, "0 lost molecules have more than one break")
+    path.write_text(kept)
+    # a run of 0 on a side: the rows pass a rule that has both bases at the junction
+    said = "a run of 0 on a side, of rows that pass gapless_1"
+    changed("lost_breaks.tsv", breaks[1], intron + "right\tD\t1\t0\t2\t0\t2", said)
+    # the junction is informative in the intron table
+    said = "junction_informative is not that of the intron table"
+    changed("lost.tsv", intron + "yes\t4\t2", intron + "no\t4\t2", said)
+    # more molecules under the second rule than under the first, at any intron
+    names = Path(f"{now}.introns.tsv").read_text().splitlines()[0].split("\t")
+    (of_g,) = [row for row in table(f"{now}.introns.tsv") if row["gene_id"] == "g"]
+    assert (of_g["supporting_gapless_1"], of_g["supporting_gapless_5"]) == ("4", "2")
+    fields = [of_g[name] for name in names]
+    more = list(fields)
+    more[names.index("supporting_gapless_1")] = "1"
+    more[names.index("called_gapless_1")] = "no"
+    said = "g chr1 1101 1600: 1 more molecules under gapless_5 than under gapless_1"
+    changed("introns.tsv", "\t".join(fields), "\t".join(more), said)
 
 
 def test_the_steps_run_as_written(tmp_path):
@@ -383,7 +542,7 @@ def test_the_steps_run_as_written(tmp_path):
         text=True,
     )
     assert done.returncode == 0, done.stderr[-3000:]
-    assert done.stdout.count("holds: ") == 10 and done.stdout.count("counted: ") == 6
+    assert done.stdout.count("holds: ") == 10 and done.stdout.count("counted: ") == 18
     assert done.stdout.count("the 9 tables of") == 2
     for out in ("long/aligned", "short/aligned.run013"):
         lost = table(work / f"{out}.lost.tsv")

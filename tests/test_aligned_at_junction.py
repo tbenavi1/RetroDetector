@@ -1244,6 +1244,12 @@ def test_the_molecules_that_a_flank_takes_away(tmp_path):
     assert of(line, *counts) == ["25", "13", "12", "yes", "yes"]
     assert of(line, *top) == ["3", "left", "I", "2", "3", "1"]
     assert of(line, *split) == ["6", "4", "2"]
+    # ten of the twelve have the top break, which is under nine in ten
+    share = ("with_top", "share_with_top", "share_class")
+    assert of(line, *share) == ["10", "0.8333", "50_to_90"]
+    assert of(found[("gapless_1", "gapless_3", "g")], *share) == ["0", ".", "no_loss"]
+    assert of(found[(nominated, "gapless_5", "g")], *share) == ["10", "0.7692", "50_to_90"]
+    assert of(found[("gapless_1", "gapless_5", "k")], *share) == ["10", "1.0000", "90_or_more"]
     # from the nominated condition: the reads with bases inserted at the junction are
     # there, and those with four aligned bases on a side are not
     line = found[(nominated, "gapless_5", "g")]
@@ -1303,29 +1309,148 @@ def test_the_molecules_that_a_flank_takes_away(tmp_path):
     assert "lost" not in json.loads(Path(f"{plain}.summary.json").read_text())
 
 
-def test_a_rule_that_is_not_the_stricter_one_stops_the_count(tmp_path):
+def test_a_rule_that_is_not_the_stricter_one_is_refused(tmp_path):
     """A flank of three is not stricter than the nominated condition: a read with four
-    aligned bases on a side passes the first and not the second."""
-    made = stages(tmp_path, lost_reads())
-    records = tmp_path / "records.tsv"
+    aligned bases on a side passes the first and not the second. The pair is refused
+    by what the two rules ask for, before the rows are read (review agent, 12 December
+    2026: with one such row at an intron that the nominated condition does not call,
+    the count went through and both tables had their headers alone)."""
+    nominated = "aligned_5_and_boundary_aligned"
+    module = load()
+    implied = {
+        "as_now": 1,
+        "not_crossed": 1,
+        "boundary_aligned": 1,
+        "junction_held": 1,
+        "gapless_1": 1,
+        "gapless_3": 3,
+        "gapless_5": 5,
+        "aligned_1": 1,
+        "aligned_5": 5,
+        "aligned_10": 10,
+        "aligned_1_and_not_crossed": 1,
+        "aligned_5_and_not_crossed": 5,
+        nominated: 5,
+        "aligned_5_and_junction_held": 5,
+        "something_else": None,
+        "aligned_5_and_something": None,
+    }
+    for name, flank in implied.items():
+        assert module.flank_that_implies(name) == flank, name
+    conditions = module.conditions_for((1, 5, 10), 10, (1, 3, 5))
+    assert set(CONDITIONS) <= set(conditions) and set(conditions) <= set(implied)
+    # by the rules themselves, on every kind of row of this file and at every flank
+    for name, test in conditions.items():
+        for flank in (1, 3, 5):
+            if flank >= implied[name]:
+                for cigar, _expected in KINDS.values():
+                    at = module.measure(cigar, 1, 100, 10)
+                    assert test(at) or not conditions[f"gapless_{flank}"](at), (name, flank, cigar)
+    assert module.lost_pairs(["gapless_1:gapless_5", f"{nominated}:gapless_5"], conditions) == [
+        ("gapless_1", "gapless_5", 5),
+        (nominated, "gapless_5", 5),
+    ]
+    # the review's row: four aligned bases before the junction, alone at its intron
+    one_row = [a_read("alone", "90M6D104M")]
+    at = module.measure("90M6D104M", 1, 100, 10)
+    assert conditions["gapless_3"](at) and not conditions[nominated](at)
+    for name, reads in (("many", lost_reads()), ("one", one_row)):
+        made = stages(tmp_path / name, reads, min_support=1)
+        records = tmp_path / name / "records.tsv"
+        text = made["sam"].read_text()
+        assert (
+            run("records", "--evidence", made["evidence"], "--out", records, stdin=text).returncode
+            == 0
+        )
+        out = tmp_path / name / "compare/aligned"
+        arguments = ["compare", "--records", records, "--rows", made["rows"], "--introns"]
+        arguments += [made["introns"], "--out", out, "--aligned", 5, "--min-support", 1]
+
+        def stops(*more, arguments=arguments) -> str:
+            done = run(*arguments, *more)
+            assert done.returncode != 0
+            return done.stderr
+
+        said = stops("--gapless", 1, 3, 5, "--lost", f"{nominated}:gapless_3")
+        assert f"--lost {nominated}:gapless_3: gapless_3 is not the stricter rule." in said
+        assert f"A row can pass it and not {nominated}. From a flank of 5 it could not." in said
+        # nothing is written: the step stops before the rows
+        assert not out.parent.exists() or not list(out.parent.glob("aligned.lost*"))
+        assert not Path(f"{out}.introns.tsv").exists()
+        said = stops("--gapless", 1, 3, 5, "--lost", "gapless_5:gapless_3")
+        assert "gapless_3 is not the stricter rule" in said and "From a flank of 5" in said
+        for pair in ("gapless_1", "gapless_1:aligned_5", "gapless_1:gapless_4", "held:gapless_5"):
+            said = stops("--gapless", 1, 3, 5, "--lost", pair)
+            assert f"--lost {pair}: give RULE:gapless_K, both conditions of this run" in said
+        said = stops("--lost", "gapless_1:gapless_5")
+        assert "--lost gapless_1:gapless_5: give RULE:gapless_K" in said
+    # a pair that is stricter by its rules goes through for the one row, which is lost
+    # at a flank of five and has its one break
     done = run(
-        "records", "--evidence", made["evidence"], "--out", records, stdin=made["sam"].read_text()
+        *arguments[:-2], "--min-support", 1, "--gapless", 1, 3, 5, "--lost", "gapless_3:gapless_5"
     )
     assert done.returncode == 0, done.stderr
-    arguments = ["compare", "--records", records, "--rows", made["rows"], "--introns"]
-    arguments += [made["introns"], "--out", tmp_path / "compare/aligned", "--aligned", 5]
-
-    def stops(*more) -> str:
-        done = run(*arguments, *more)
-        assert done.returncode != 0
-        return done.stderr
-
-    said = stops("--gapless", 1, 3, 5, "--lost", "aligned_5_and_boundary_aligned:gapless_3")
-    assert "g chr1 1101 1600: a molecule counts under gapless_3 and not under" in said
-    assert "so gapless_3 is not a stricter rule than aligned_5_and_boundary_aligned" in said
-    for pair in ("gapless_1", "gapless_1:aligned_5", "gapless_1:gapless_4", "held:gapless_5"):
-        said = stops("--gapless", 1, 3, 5, "--lost", pair)
-        assert f"--lost {pair}: give RULE:gapless_K, both conditions of this run" in said
-    assert "--lost gapless_1:gapless_5: give RULE:gapless_K" in stops(
-        "--lost", "gapless_1:gapless_5"
+    (line,) = read(f"{out}.lost.tsv")
+    assert (line["supporting_from"], line["supporting_to"], line["lost"]) == ("1", "0", "1")
+    assert (line["called_from"], line["called_to"], line["share_class"]) == (
+        "yes",
+        "no",
+        "90_or_more",
     )
+    (of_break,) = read(f"{out}.lost_breaks.tsv")
+    assert [of_break[name] for name in ("side", "ends_with", "length", "run")] == [
+        "left",
+        "D",
+        "6",
+        "4",
+    ]
+
+
+def test_a_molecule_under_the_second_rule_alone_stops_the_count_at_any_intron(tmp_path):
+    """The second check, behind the one on the rules: were a rule to pass a row that the
+    rule to start from does not, the count stops, also at an intron that the first rule
+    does not call and that would have no line."""
+    from types import SimpleNamespace
+
+    module = load()
+    made = stages(tmp_path, [a_read("alone", "90M6D104M")])
+    records = tmp_path / "records.tsv"
+    text = made["sam"].read_text()
+    assert (
+        run("records", "--evidence", made["evidence"], "--out", records, stdin=text).returncode == 0
+    )
+    measured = module.load_records(str(records))
+    real = module.conditions_for((5,), 10, (1, 3, 5))
+    # the nominated condition under the name of a rule that a flank of three implies
+    conditions = {**real, "gapless_1": real["aligned_5_and_boundary_aligned"]}
+    rows = read(made["rows"])
+    found = module.regroup(rows, measured, conditions)
+    intron = ("g", "chr1", "1101", "1600")
+    assert (
+        not found.counting["gapless_1"].get(intron)
+        and len(found.counting["gapless_3"][intron]) == 1
+    )
+    options = SimpleNamespace(lost=["gapless_1:gapless_3"], introns=str(made["introns"]))
+    options.min_support, options.out = 10, tmp_path / "aligned"
+    with pytest.raises(
+        SystemExit, match="a molecule counts under gapless_3 and not under gapless_1"
+    ):
+        module.lost(options, rows, measured, conditions, found)
+    assert not Path(f"{options.out}.lost.tsv").exists()
+
+
+def test_where_the_share_with_the_top_break_lies():
+    module = load()
+    assert module.SHARE_CLASSES == ("90_or_more", "50_to_90", "under_50", "no_loss")
+    for with_top, gone, expected in (
+        (0, 0, "no_loss"),
+        (10, 10, "90_or_more"),
+        (9, 10, "90_or_more"),
+        (89, 100, "50_to_90"),
+        (899, 1000, "50_to_90"),
+        (5, 10, "50_to_90"),
+        (1, 2, "50_to_90"),
+        (49, 100, "under_50"),
+        (1, 3, "under_50"),
+    ):
+        assert module.share_class(with_top, gone) == expected, (with_top, gone)

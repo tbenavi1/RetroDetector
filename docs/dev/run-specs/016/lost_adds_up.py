@@ -20,27 +20,38 @@ Of the new tables themselves:
 
 2. the pairs of rules of ``.lost.tsv`` are those of the summary, and those of
    ``--lost`` when that is given.
-3. for each pair, the introns of ``.lost.tsv`` are the introns of ``.introns.tsv``
-   that are called under the rule to start from, each once.
-4. on every line: the support under both rules is that of ``.introns.tsv``, the
-   molecules lost are the first less the second, the intron is called under the
-   second rule when that support reaches the minimum of the run, and the molecules
-   with the top break alone, with it and others, and without it add up to the
-   molecules lost. A line without a lost molecule has no break.
+3. for each pair, **no intron of ``.introns.tsv`` has more molecules under the second
+   rule than under the first,** called or not, and the introns of ``.lost.tsv`` are
+   the introns that are called under the rule to start from, each once. The counts
+   cannot show that the molecules under the second rule are among those under the
+   first. The step that made the tables checks that.
+4. on every line: the support under both rules and whether the junction is
+   informative are those of ``.introns.tsv``, the molecules lost are the first less
+   the second, the intron is called under the second rule when that support reaches
+   the minimum of the run, and the molecules with the top break alone, with it and
+   others, and without it add up to the molecules lost. ``with_top`` is the first two
+   together, and the share and its class follow from the counts. A line without a
+   lost molecule has no break and no share.
 5. for each line with lost molecules, ``.lost_breaks.tsv`` has as many breaks as the
    line says, each once. The break with the most molecules is the top one of the
    line, with the molecules that have it alone and with others, and as many breaks
    have that number as ``tied`` says. No break has more molecules than are lost, more
-   with it alone than with it, or more molecules than rows. The molecules with one
-   break alone are not more than those lost, and every lost molecule has a break.
+   with it alone than with it, or more molecules than rows. **The molecules with more
+   than one break are those lost less those with one break alone, M.** No break is
+   on more than M of them, and the breaks are on them at least 2 M times in all.
 6. every break is on a side that the run knows, is ended by an insertion, a deletion,
-   or a skip, and has a run under the K of its rule. Bases inserted at the junction
-   have a run of 0, and are not there when the rule to start from is a ``gapless_K``.
-   A run that ends at clipped bases or at the end of an alignment would mean that the
-   tables are not what they are taken to be.
+   or a skip, and has a run under the K of its rule. **A run on a side is not shorter
+   than the rule to start from allows:** its flank for a ``gapless_K``, and 1 for a
+   rule that asks for a read base at each of the two bases at the junction. Bases
+   inserted at the junction have a run of 0, and are not there when the rule to start
+   from leaves out rows with such bases. A run that ends at clipped bases or at the
+   end of an alignment would mean that the tables are not what they are taken to be.
 
-It then prints, for each pair, the introns, those that lose the call, and the
-molecules lost, so that they can be set beside what was known beforehand.
+It then prints lines that begin with ``counted:``, for each pair: the introns, those
+that lose the call, and the molecules lost at each of the two, and then, for the
+introns that lose the call and for those that keep it, how many have the top break on
+90% or more of the lost molecules, on 50% to under 90%, and on fewer, how many of each
+are ties, and how many lose no molecule and have no share.
 """
 
 from __future__ import annotations
@@ -57,6 +68,34 @@ SAME += ("intron_breakdown", "intron_gaps")
 WHERE = ("gene_id", "contig", "intron_start", "intron_end")
 SIDES = ("junction", "left", "right")
 TOP = ("top_side", "top_ends_with", "top_length", "top_run")
+SHARE_CLASSES = ("90_or_more", "50_to_90", "under_50", "no_loss")
+
+
+def share_class(with_top: int, gone: int) -> str:
+    if not gone:
+        return SHARE_CLASSES[3]
+    if 10 * with_top >= 9 * gone:
+        return SHARE_CLASSES[0]
+    return SHARE_CLASSES[1] if 2 * with_top >= gone else SHARE_CLASSES[2]
+
+
+def least_run(rule: str) -> int:
+    """The shortest run on a side that a row passing this rule can have."""
+    least = 0
+    for part in rule.split("_and_"):
+        kind, _, number = part.rpartition("_")
+        if kind == "gapless" and number.isdigit():
+            least = max(least, int(number))
+        elif part in ("boundary_aligned", "junction_held"):
+            least = max(least, 1)
+    return least
+
+
+def no_insertion_at_the_junction(rule: str) -> bool:
+    """Whether a row with read bases inserted at the junction fails this rule."""
+    return any(
+        part == "junction_held" or part.startswith("gapless_") for part in rule.split("_and_")
+    )
 
 
 def table(path: str) -> tuple[list[str], list[dict[str, str]]]:
@@ -110,6 +149,13 @@ def of_itself(now: str, planned: list[str] | None) -> None:
         for rule in (start, end):
             if column(rule, "supporting") not in names:
                 stop(f"{now}.introns.tsv has no column of {rule}")
+        for intron, line in by_intron.items():
+            more = int(line[column(end, "supporting")]) - int(line[column(start, "supporting")])
+            if more > 0:
+                stop(
+                    f"{' '.join(intron)}: {more} more molecules under {end} than under "
+                    f"{start}, which is then not the stricter rule"
+                )
         wanted = {
             intron for intron, line in by_intron.items() if line[column(start, "called")] == "yes"
         }
@@ -119,7 +165,10 @@ def of_itself(now: str, planned: list[str] | None) -> None:
                 f"{pair}: {len(of_rules)} lines of {len(found)} introns, and {len(wanted)} "
                 f"introns are called under {start}"
             )
-    holds("for each pair, its introns are those called under the rule to start from, each once")
+    holds(
+        "for each pair, no intron has more molecules under the second rule, and the lines "
+        "are the introns called under the first, each once"
+    )
     flank_of = {pair: int(pair.split("_")[-1]) for pair in pairs}
     with_lost = {}
     for number, line in enumerate(lines, start=2):
@@ -136,6 +185,8 @@ def of_itself(now: str, planned: list[str] | None) -> None:
         gone = int(line["lost"])
         if gone != first - second or gone < 0:
             stop(f"{at}: {gone} molecules lost of {first} and {second}")
+        if line["junction_informative"] != other["junction_informative"]:
+            stop(f"{at}: junction_informative is not that of the intron table")
         informative = other["junction_informative"] != "no"
         calls = ("yes" if first >= minimum and informative else "no",)
         calls += ("yes" if second >= minimum and informative else "no",)
@@ -149,6 +200,11 @@ def of_itself(now: str, planned: list[str] | None) -> None:
         parts = [int(line[name]) for name in ("only_top", "top_and_others", "without_top")]
         if sum(parts) != gone or min(parts) < 0:
             stop(f"{at}: {parts} molecules by the top break, and {gone} lost")
+        with_top = parts[0] + parts[1]
+        share = f"{with_top / gone:.4f}" if gone else "."
+        expected = (str(with_top), share, share_class(with_top, gone))
+        if (line["with_top"], line["share_with_top"], line["share_class"]) != expected:
+            stop(f"{at}: the share with the top break is not {' '.join(expected)}")
         breaks, tied = int(line["breaks"]), int(line["tied"])
         if gone == 0:
             if (breaks, tied) != (0, 0) or {line[name] for name in TOP} != {"."}:
@@ -172,10 +228,11 @@ def of_itself(now: str, planned: list[str] | None) -> None:
             stop(f"{at}: a break on the side {line['side']} ended by {line['ends_with']}")
         if length < 1 or not 0 <= run < flank:
             stop(f"{at}: a length of {length} and a run of {run}, for a flank of {flank}")
-        if line["side"] == "junction" and (
-            (line["ends_with"], run) != ("I", 0) or line["from"].startswith("gapless_")
-        ):
-            stop(f"{at}: bases inserted at the junction where there can be none")
+        if line["side"] == "junction":
+            if (line["ends_with"], run) != ("I", 0) or no_insertion_at_the_junction(line["from"]):
+                stop(f"{at}: bases inserted at the junction where there can be none")
+        elif run < least_run(line["from"]):
+            stop(f"{at}: a run of {run} on a side, of rows that pass {line['from']}")
         molecules, alone = int(line["molecules"]), int(line["molecules_with_only_it"])
         if not 0 <= alone <= molecules <= int(line["rows"]) or molecules < 1:
             stop(f"{at}: {alone} molecules with it alone, {molecules} with it, {line['rows']} rows")
@@ -207,6 +264,15 @@ def of_itself(now: str, planned: list[str] | None) -> None:
         if of_top["molecules_with_only_it"] != line["only_top"]:
             stop(f"{said}: the molecules with the top break alone differ in the two tables")
         alone = sum(int(item["molecules_with_only_it"]) for item in of_intron)
+        several = gone - alone  # the lost molecules with more than one break
+        beside = [
+            int(item["molecules"]) - int(item["molecules_with_only_it"]) for item in of_intron
+        ]
+        if several < 0 or max(beside) > several or sum(beside) < 2 * several:
+            stop(
+                f"{said}: {several} lost molecules have more than one break, and the breaks "
+                f"are beside another on {beside} of them"
+            )
         if most > gone or alone > gone or sum(counts) < gone:
             stop(
                 f"{said}: {gone} molecules lost, {sum(counts)} on the lines of breaks, "
@@ -217,11 +283,25 @@ def of_itself(now: str, planned: list[str] | None) -> None:
         "lost molecules, and no run ends at a clip"
     )
     for pair, of_rules in of_pair.items():
-        lose = sum(line["called_to"] == "no" for line in of_rules)
-        gone = sum(int(line["lost"]) for line in of_rules)
+        by_call = {"no": [], "yes": []}
+        for line in of_rules:
+            by_call[line["called_to"]].append(line)
+        gone = {name: sum(int(line["lost"]) for line in found) for name, found in by_call.items()}
         print(
-            f"counted: {pair}: {len(of_rules)} introns, {lose} lose the call, {gone} molecules lost"
+            f"counted: {pair}: {len(of_rules)} introns, {len(by_call['no'])} lose the call, "
+            f"{gone['no'] + gone['yes']} molecules lost, {gone['no']} at introns that lose "
+            f"the call and {gone['yes']} at introns that keep it"
         )
+        for name, said in (("no", "lose"), ("yes", "keep")):
+            classes = Counter(line["share_class"] for line in by_call[name])
+            ties = Counter(line["share_class"] for line in by_call[name] if int(line["tied"]) > 1)
+            shares = ", ".join(
+                f"{classes[key]} {key}" + (f" ({ties[key]} tied)" if ties[key] else "")
+                for key in SHARE_CLASSES
+            )
+            print(
+                f"counted: {pair}, the {len(by_call[name])} introns that {said} the call: {shares}"
+            )
 
 
 def main() -> int:

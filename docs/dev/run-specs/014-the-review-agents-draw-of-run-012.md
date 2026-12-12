@@ -80,8 +80,11 @@ set -euo pipefail
 S=$C/docs/dev/run-specs/014
 REP12=$C/docs/dev/run-reports/012
 DRAW_SUM=c3820b1dcbd5b1fcc90eb2f8ca823e285c5439acc2053e0aa617d03cdaa6b384
+CHANGED=$C/docs/dev/run-reports/013/compare/rule.changed_rows.tsv
 mkdir -p long short
 ```
+
+`CHANGED` is the table of the rows that run 013 changed. Steps C and D read it if it is in the checkout, and each works in a job script of its own.
 
 ### A. Part L: the molecules of the fifteen introns
 
@@ -125,7 +128,7 @@ The script checks the third and fourth number itself. The last is the molecules 
 Put `long/inspect.sites.tsv`, `long/inspect.candidates.tsv`, `long/inspect.patterns.tsv`, `long/inspect.kinds.tsv`, `long/inspect.placement.tsv`, `long/inspect.row_pairs.tsv`, and `long/inspect.summary.json` in the report, whole. **`long/inspect.molecules.tsv` stays on scratch.** State for each of the fifteen introns, in the three groups of the draw:
 
 - the molecules of each class, with those that are left out apart from those that count
-- **what the records do at the junction, by molecule** (`long/inspect.patterns.tsv`): which base lacks a read base, what crosses, the gap, the inserted bases, and the smaller flank. A molecule whose rows of its class have more than one pattern is `mixed`, and is counted apart. Give the rows too (`long/inspect.kinds.tsv`, which also has what the genome stage says of each kind of row). Say whether one pattern holds most molecules of the intron, and which. The base that is missing is named on the transcript, and the gap is the longest deletion or skip that touches either base. **One pattern in nearly every molecule is a recurring alignment pattern that is consistent with a possible shift. It names no junction, and neither does the report.**
+- **what the records do at the junction, by molecule** (`long/inspect.patterns.tsv`): which base lacks a read base, what crosses, the gap, the inserted bases, and the smaller flank. A molecule whose rows of its class have more than one pattern is `mixed`, and is counted apart. Give the rows too (`long/inspect.kinds.tsv`, which also has what the genome stage says of each kind of row). Say whether one pattern holds most molecules of the intron, and which. The base that is missing is named on the transcript, and the gap is the longest deletion or skip that touches either base. **Where nearly every molecule has one pattern of the class `possible_shift`, that is a recurring alignment pattern that is consistent with a possible shift. It names no junction, and neither does the report.** A common pattern of another class, crossed or direct, is no sign of a shift.
 - **where the two read bases lie, by molecule** (`long/inspect.placement.tsv`): both on the contig of the gene, both on another contig, one of each, no place, or rows that do not agree. The placement is taken from every row of the molecule's class. A row that is shown beside a molecule anywhere is an example and no more.
 - for the two targeted introns, **each other site, by its relation** (`long/inspect.sites.tsv`): where it lies against the drawn intron, its molecules by class, and `shared_with_drawn`, `direct_at_both`, and `direct_here_and_not_at_drawn`, with how many of the last are direct without an inserted base. Then, from `long/inspect.candidates.tsv`, **the distinct molecules** that are not direct at the drawn intron and also meet the direct criterion at a candidate, at a candidate without an inserted base, at more than one candidate, and at a context site only. **A molecule that is direct at two candidates is a tie. The script does not break it, and neither does the report:** say how many there are, and choose no "best" site for them. Report a context site as context.
 
@@ -167,7 +170,6 @@ Known beforehand, from the committed tables: 7 sites in all, 2 drawn introns wit
 Report as in steps A and B, and set each of the three introns beside itself in part L: the same pattern or not, and for the two targeted ones the same candidates or not. **Compare molecules across the candidates within a sample only.** The two samples have no molecule in common.
 
 ```sh
-CHANGED=$C/docs/dev/run-reports/013/compare/rule.changed_rows.tsv
 if [ -f $CHANGED ]; then
     python $S/inspect_draw.py changed --draw $S/draw.tsv --draw-sha256 $DRAW_SUM \
         --shared-only --changed-rows $CHANGED --out short/inspect
@@ -204,7 +206,7 @@ Wall time and peak memory of each step, and the bytes written.
 
 ## Known limits of this run
 
-- No truth. A molecule that is not direct at the drawn intron and also meets the direct criterion at a candidate has a record that holds that other annotated junction. That says nothing about where the molecule came from, and nothing yet about a copy.
+- No truth. A molecule that is not direct at the drawn intron and also meets the direct criterion at a candidate has a record that meets the direct criterion at that other annotated junction. That says nothing about where the molecule came from, and nothing yet about a copy.
 - Fifteen introns, of which two were chosen. Three from a stratum of 22 give no rate.
 - The classes go by the transcript record at the junction. Two transcripts of a gene, or the two mates of a pair, can give one molecule two classes at one intron, and the first in the order of the script counts. Direct evidence comes first.
 - A site is an annotated intron of the gene **that has rows**. An annotated intron without a supporting record is not in the tables, and an intron that is not annotated cannot be a site at all. The 50 bases are for finding sites, and are no claim about how far a junction can shift.

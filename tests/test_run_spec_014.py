@@ -265,7 +265,9 @@ def test_the_specification_names_what_exists():
     }
     for path in re.findall(r"`(docs/dev/[^`\s]+)`", text):
         assert (REPO / path).exists() or path in later, path
-    assert "CHANGED=$C/docs/dev/run-reports/013/compare/rule.changed_rows.tsv\n" in found["C"]
+    # set in the shared setup, so that step D can run in a job script of its own
+    assert "CHANGED=$C/docs/dev/run-reports/013/compare/rule.changed_rows.tsv\n" in found["start"]
+    assert "CHANGED=" not in found["C"] + found["D"]
     assert (
         found["C"].count("if [ -f $CHANGED ]; then") == found["D"].count("if [ -f $CHANGED ]") == 1
     )
@@ -434,5 +436,14 @@ def test_the_steps_run_as_written(made, tmp_path):  # noqa: F811
     assert (of_joint["long_table_line"], of_joint["changed_rows"]) == ("7", "3")
     assert of_joint["changed_molecules"] == "2"
     assert of_joint["rows_by_category_before_and_after"] == "parent_with_intron>unclear:3"
+    # step D in a job script of its own, with the shared setup and nothing of step C
+    # (review agent: the script runs under ``set -u``)
+    alone = tmp_path / "alone"
+    alone.mkdir()
+    only = "".join(f"{name}={value}\n" for name, value in settings.items())
+    only += start + found["D"].replace("--lines 669", "--lines 7")
+    done = subprocess.run(["bash", "-c", only], cwd=alone, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-3000:]
+    assert table(alone / "short/joint.changed_rows.tsv") == [of_joint]
     shown = table(work / "long/inspect.transcript_records.tsv")
     assert len(shown) == len(table(work / "long/inspect.examples.tsv"))

@@ -94,7 +94,9 @@ from retrodetector.simulate import diverged_label  # noqa: E402
 
 DIVERGED = (0.95, 0.9, 0.85)
 INDEL_SHARE = 0.2
-ANNOTATIONS = ("as_simulated", "with_alternates")
+ANNOTATIONS = ("as_simulated", "with_alternates", "with_shifted_forms")
+# what ``stage.map_reads`` takes as ``alternates`` for each
+ALTERNATES = dict(zip(ANNOTATIONS, (False, True, stage.SHIFTED), strict=True))
 SPANNED = ("ten", "fewer", "none")
 COUNTS = ("introns", "called", "rows", "counting_rows", "molecules", "spanning_molecules")
 KEYS = ("read_length", "seed", "annotation", "intron", "copy", "spanned", "condition")
@@ -164,8 +166,9 @@ def groups_of(mapped) -> tuple[dict, dict]:
     return group, spanning
 
 
-def measure(mapped) -> dict[tuple, Counter]:
-    """Counts by group and condition for one mapped sample."""
+def measure(mapped, flanks: tuple[int, ...] = ()) -> dict[tuple, Counter]:
+    """Counts by group and condition for one mapped sample. ``flanks`` adds the
+    conditions ``gapless_K``."""
     work = mapped.work
     aligned = script("aligned_at_junction")
     group, spanning = groups_of(mapped)
@@ -183,7 +186,9 @@ def measure(mapped) -> dict[tuple, Counter]:
     write_genome_evidence(sam("genome", False), junctions, evidence, out, "g", probe=PROBE)
     aligned.write_records(transcripts, evidence, out / "records.tsv")
     measured = aligned.load_records(str(out / "records.tsv"))
-    conditions = aligned.conditions_for(aligned.DEFAULT_ALIGNED, aligned.DEFAULT_OVERHANG)
+    conditions = aligned.conditions_for(
+        aligned.DEFAULT_ALIGNED, aligned.DEFAULT_OVERHANG, tuple(flanks)
+    )
     rows = table(out / "g/g.genome_evidence.tsv")
     found = aligned.regroup(rows, measured, conditions)
 
@@ -222,6 +227,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seeds", type=int, nargs="+", required=True)
     parser.add_argument("--read-lengths", type=int, nargs="+", default=[76])
+    parser.add_argument("--annotations", nargs="+", choices=ANNOTATIONS, default=ANNOTATIONS[:2])
+    parser.add_argument("--gapless", type=int, nargs="+", default=[])
     parser.add_argument("--out", required=True)
     options = parser.parse_args()
     missing = stage.missing_tools()
@@ -229,19 +236,19 @@ def main() -> int:
         raise SystemExit(f"needs {' and '.join(missing)} on the PATH")
     lines = []
     for length in options.read_lengths:
-        for annotation in ANNOTATIONS:
+        for annotation in options.annotations:
             totals: dict[tuple, Counter] = defaultdict(Counter)
             for seed in options.seeds:
                 with tempfile.TemporaryDirectory() as folder:
                     mapped = stage.map_reads(
                         Path(folder) / "sample",
                         seed,
-                        alternates=annotation == ANNOTATIONS[1],
+                        alternates=ALTERNATES[annotation],
                         short_read_length=length,
                         diverged_copies=DIVERGED,
                         diverged_indels=INDEL_SHARE,
                     )
-                    found = measure(mapped)
+                    found = measure(mapped, tuple(options.gapless))
                 order = {
                     name: index for index, name in enumerate(dict.fromkeys(k[3] for k in found))
                 }
@@ -265,6 +272,12 @@ def main() -> int:
             + " ".join(map(str, options.seeds))
             + " --read-lengths "
             + " ".join(map(str, options.read_lengths))
+            + (
+                " --annotations " + " ".join(options.annotations)
+                if tuple(options.annotations) != ANNOTATIONS[:2]
+                else ""
+            )
+            + (" --gapless " + " ".join(map(str, options.gapless)) if options.gapless else "")
             + "\n"
         )
         out.write(f"# bwa {tools['bwa']}. {tools['samtools']}. {tools['htslib']}.\n")

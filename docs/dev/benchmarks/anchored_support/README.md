@@ -120,3 +120,64 @@ With the other forms in the annotation, the molecules of copies that count under
 - The diverged copies have few insertions or deletions at a junction: the cost of `boundary_aligned` rests on 76 molecules in all.
 - No negative control here has a read through an intact short intron, and none has a paralog. Those are in the plan, and `docs/dev/benchmarks/paralog_places/` has the second.
 - **Controls that the review asked for before a rule is frozen, and that are not here yet:** a copy that was made from another form of the gene while the first form is in the annotation too, more genuine insertions and deletions at the two bases of a junction, intact introns of the parent, a paralog nearby, and for a default of the package long reads of known origin.
+
+## One stretch without a gap, and forms 1 to 8 bases off (12 December 2026)
+
+`shifted_forms_150.tsv`, `shifted_forms_76.tsv`, and `shifted_forms_45.tsv` are made by the same script with `--annotations as_simulated with_shifted_forms --gapless 1 3 4 5 6 8 10`, on the same ten seeds. The reads of a seed are the reads of the tables above, so the lines of `as_simulated` under the eleven conditions are those of `controls_*.tsv`, and a test compares them.
+
+**Two things are new.** The conditions `gapless_K` (`docs/dev/benchmarks/aligned_at_junction.py`): the two bases that meet at the junction lie in one stretch of the alignment without an insertion, a deletion, or a skip, with K transcript bases of that stretch on each side. And a third annotation, `with_shifted_forms` (`tests/short_read_stage.py`, `add_shifted_forms`): sixteen more transcripts for every gene of two or more exons, each with the first intron of the gene and one of its ends moved by 1, 2, 4, or 8 bases, earlier or later. No copy was made from such a form, so **a call at one of those introns is a call at a boundary that no copy of the sample has.** It is the control of `docs/dev/benchmarks/direct_support/` on pairs, at both ends of an intron and with shifts of 1 and 2.
+
+**One row of one mate must pass the whole condition** (review agent, 12 December 2026). An intron is eligible as above: a copy holds it, and ten pairs span it by one mate.
+
+### What the rules cost: right calls, with the annotation as simulated
+
+| Pairs of | Eligible | `as_now` | `aligned_5_and_boundary_aligned` | `aligned_5_and_junction_held` | `gapless_3` | `gapless_4` | `gapless_5` | `gapless_6` | `gapless_8` | `gapless_10` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 150 | 339 | 338 | 336 | 335 | 332 | 327 | 325 | 322 | 317 | 312 |
+| 76 | 324 | 313 | 313 | 312 | 310 | 304 | 303 | 300 | 296 | 292 |
+| 45 | 277 | 239 | 239 | 239 | 238 | 236 | 234 | 233 | 232 | 231 |
+
+No intron outside the eligible set is called under any rule, in any of the 30 samples.
+
+- **`gapless_5` costs 13, 10, and 5 right calls, nearly all of diverged copies.** Of identical copies it keeps 253 of 254, 237 of 239, and 192 of 193 calls, and 5,639 of 5,673, 4,689 of 4,711, and 3,307 of 3,329 molecules (99.3% to 99.5%).
+- With pairs of 150 bases the right calls of diverged copies under `as_now`, `aligned_5_and_junction_held`, and `gapless_5` are 33, 33, and 31 at 95% identity, 30, 30, and 24 at 90%, and 21, 18, and 17 at 85%. Why a call is lost was not tested: the tables do not say where the differences of a copy lie.
+- `gapless_5` leaves the right calls that `aligned_10` leaves, to one or two: 325, 303, and 234 against 325, 303, and 233.
+
+### What they remove: calls at a boundary that no copy has
+
+Each sample has 384 such introns, 3,840 for a read length. Of those, the introns made from one that an identical copy holds with ten spanning pairs are 1,056, 1,024, and 800, with 96, 128, and 352 more from one with fewer spanning pairs, and 480 are made from one of a diverged copy. 2,208 are of genes without a copy, and none of them is called under any rule.
+
+Calls at the introns made from one of an **identical** copy:
+
+| Pairs of | Introns | `as_now` | `aligned_5_and_boundary_aligned` | `aligned_5_and_junction_held` | `gapless_3` | `gapless_5` | `gapless_10` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 150 | 1,056 | 1,050 | 577 | 195 | 14 | 1 | 0 |
+| 76 | 1,024 | 1,007 | 547 | 183 | 13 | 1 | 0 |
+| 45 | 800 | 654 | 307 | 107 | 8 | 0 | 0 |
+
+Calls at all 3,840, by whether the form has fewer bases than the gene's transcript or more:
+
+| Pairs of | Form has | `as_now` | `aligned_5_and_boundary_aligned` | `aligned_5_and_junction_held` | `gapless_3` | `gapless_5` | `gapless_10` |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 150 | fewer bases | 730 | 730 | 215 | 31 | 9 | 6 |
+| 150 | more bases | 742 | 96 | 96 | 20 | 8 | 4 |
+| 76 | fewer bases | 630 | 630 | 175 | 20 | 4 | 2 |
+| 76 | more bases | 661 | 80 | 80 | 13 | 4 | 4 |
+| 45 | fewer bases | 282 | 282 | 71 | 5 | 0 | 0 |
+| 45 | more bases | 428 | 44 | 44 | 3 | 0 | 0 |
+
+- **On pairs too, the nominated condition keeps every call at a form with fewer bases than the copy** (730 of 730, 630 of 630, and 282 of 282), and leaving out inserted bases still keeps 215, 175, and 71 of them.
+- **`gapless_5` leaves 17, 8, and 0 calls of 3,840, and all but one of the 17 and of the 8 are at forms of a diverged copy.** Under `gapless_5`, by the shift: 10, 5, 2, and 0 with pairs of 150 bases for shifts of 1, 2, 4, and 8, and 6, 1, 1, and 0 with pairs of 76.
+- **Inferred, not tested:** a diverged copy can have its own insertion or deletion of one or two bases at a junction, and then a form one or two bases off is the transcript that its reads fit without a gap. Such a call is at a boundary that the annotation of the sample does not have for that copy, and it is also what the copy's sequence is. The tables do not say where the differences of a copy lie.
+- **A longer stretch than five removes little more here** (17, 15, 11, and 10 calls at 5, 6, 8, and 10 with pairs of 150 bases) and costs right calls (325, 322, 317, and 312).
+
+### What mapping to seventeen forms does before any rule
+
+With the shifted forms in the annotation the right calls under `as_now` are 338, 313, and 232, against 338, 313, and 239 with the annotation as simulated. With mates of 45 bases seven right calls are lost before any rule, as with the other forms above.
+
+### What this part does not show
+
+- What `gapless_K` costs on real pairs. Run specification 015 measures that on the pairs of ISO1.
+- Pairs with insertions and deletions as errors: the reads have substitutions only, at 0.1%.
+- A copy whose own differences are known by place, a paralog next to its gene, coverage near the threshold, and the end of the story for diverged copies. Those are the next controls.
+- The forms move one end of the first intron of a gene. A form that differs at both ends, or in another intron, is not here.

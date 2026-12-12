@@ -2,8 +2,12 @@
 the edits that the simulator keeps, and which transcript its sequence fits."""
 
 import functools
+import os
+import subprocess
+import sys
 from types import SimpleNamespace
 
+import pytest
 import test_anchored_support as controls
 import test_anchored_support_shifted as shifted
 
@@ -255,7 +259,63 @@ def test_why_a_diverged_copy_loses_a_call_and_what_is_left_at_the_forms():
         if length == 150:
             without = [row for row in rows if not near(row) and row["run_left"] == row["run_right"]]
             assert {row["form_differences"] for row in without} == {"3"} and len(without) == 2
-    assert "**Half of the calls at forms of diverged copies (8 of 16, and 4 of 7)" in section
+    assert "**8 of the 16 calls at forms of diverged copies, and 4 of the 7, are at" in section
+    assert "At the other two, which are two forms of one junction," in section
+    assert len({(row["seed"], row["gene_id"]) for row in without}) == 1
+    assert "### Where the calls of diverged copies are lost" in section
+    assert "Why one alignment passed and another did not was not looked at." in section
+    assert "tested now" not in section and "**Half" not in section
+    # the three read lengths are the same copies: the junctions that lose the call
+    # with shorter pairs are among those with pairs of 150 bases
+    gone, at_forms = {}, {}
+    for length in LENGTHS:
+        gone[length] = {
+            (row["seed"], row["gene_id"], row["intron_start"])
+            for row in own_of(length, diverged)
+            if number(row, "spanning_pairs") >= 10
+            and called(row, "as_now")
+            and not called(row, "gapless_5")
+        }
+        at_forms[length] = {
+            (row["seed"], row["gene_id"], row["intron"])
+            for row in forms_of(length)
+            if called(row, "gapless_5")
+        }
+    assert [len(gone[length]) for length in LENGTHS] == [12, 8, 4]
+    assert gone[76] <= gone[150] and gone[45] <= gone[150]
+    assert "so these are 12 junctions and not 24" in section
+    sources = [len({key[:2] for key in at_forms[length]}) for length in (150, 76)]
+    assert sources == [9, 4] and at_forms[76] <= at_forms[150]
+    assert "The 17 and 8 calls are at forms of 9 and 4 junctions, and all 8" in section
+    # the junction where the ten bases and the pairs disagree
+    for length, at_the_forms in ((150, ["31", "31"]), (76, ["20", "19"])):
+        of_one = [
+            row
+            for row in rows_of(length)
+            if (row["seed"], row["gene_id"], row["annotation"])
+            == ("18", "gene012", "with_shifted_forms")
+        ]
+        beside = [row for row in of_one if row["intron"] in ("end_minus_1", "start_plus_1")]
+        runs = ("run_left", "left_gap", "run_right", "right_gap")
+        # the junction that the forms were made from has what they have beside it
+        (itself,) = [
+            row
+            for row in of_one
+            if row["intron"] == "simulated"
+            and [row[name] for name in runs] == [beside[0][name] for name in runs]
+        ]
+        assert [itself[name] for name in runs] == ["10", ".", "4", "I1"]
+        assert (itself["copy"], itself["own_differences"]) == ("diverged_90", "1")
+        assert itself["molecules_gapless_5"] == "0"
+        assert [row["form_differences"] for row in beside] == ["4", "4"]
+        assert [row["molecules_gapless_5"] for row in beside] == at_the_forms
+    assert "and 31 pass at each of the two forms with pairs of 150 bases, and 20 and 19" in section
+    # the event of a line is one of those that hold the intron
+    for length in LENGTHS:
+        shared = [row for row in rows_of(length) if row["event"].startswith("two_copies")]
+        assert {row["event"] for row in shared} == {"two_copies_ref"} and len(shared) == 218
+    assert "and 218 lines of each table are of such a parent" in section
+    assert "so a `tie` does not say that the copy has both sequences at one place" in section
     assert "At six of the eight, and at all four, the copy has six or fewer bases" in section
     for said in (
         "**This looks at ten bases.**",
@@ -265,3 +325,35 @@ def test_why_a_diverged_copy_loses_a_call_and_what_is_left_at_the_forms():
         "is the share of no real genome",
     ):
         assert said in section, said
+
+
+def test_the_two_tables_are_two_files(tmp_path):
+    """The review agent, 12 December 2026: with one name for both, the table of copies
+    was written and then written over, and a folder for it alone was not made."""
+    module = controls.load()
+    out = tmp_path / "tables/groups.tsv"
+    module.prepare_outputs(str(out), None)
+    assert out.parent.is_dir() and not out.exists()
+    copies = tmp_path / "apart/of/copies.tsv"
+    module.prepare_outputs(str(out), str(copies))
+    assert copies.parent.is_dir() and not copies.exists()
+    out.write_text("kept\n")
+    link, hard = tmp_path / "link.tsv", tmp_path / "hard.tsv"
+    link.symlink_to(out)
+    hard.hardlink_to(out)
+    for other in (out, tmp_path / "tables/../tables/groups.tsv", link, hard):
+        with pytest.raises(SystemExit, match="are one file. Give two."):
+            module.prepare_outputs(str(out), str(other))
+        with pytest.raises(SystemExit, match="are one file. Give two."):
+            module.prepare_outputs(str(other), str(out))
+    # the script stops there, before it looks for the aligners or maps anything
+    arguments = ["--seeds", "11", "--read-lengths", "76", "--out", str(out)]
+    done = subprocess.run(
+        [sys.executable, str(controls.SCRIPT), *arguments, "--copies", str(hard)],
+        capture_output=True,
+        text=True,
+        env={**os.environ, "PATH": ""},
+    )
+    assert done.returncode != 0 and "are one file. Give two." in done.stderr
+    assert "needs" not in done.stderr and "read length" not in done.stderr
+    assert out.read_text() == "kept\n"

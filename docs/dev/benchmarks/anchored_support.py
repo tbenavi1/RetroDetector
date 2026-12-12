@@ -90,6 +90,29 @@ The columns of counts:
     form this is of that intron itself,** which no copy holds, so it is 0 there, while
     ``spanned`` is of the intron that the form was made from. A 0 does not say where
     the pairs came from.
+
+``--copies TABLE`` writes a second table, with one line for every intron that a
+retrocopy holds and every form made from one, in each annotation. It must be another
+file than ``--out``. Its columns beyond the groups:
+
+``event``
+    the label of **one** event that holds the intron, the first of the simulation.
+    Two copies of one parent hold the same introns and are identical here, so the
+    comparison of sequences is that of both. It is no list of the events.
+``spanning_pairs``
+    the pairs that span the junction by the simulator, **of every event that holds
+    it**, as ``spanned`` counts them. For a form, of the intron that it was made from.
+``run_left``, ``left_gap``, ``run_right``, ``right_gap``
+    see ``runs_beside``: what the copy itself has beside the junction, by the edits
+    that the simulator keeps.
+``own_differences``, ``form_differences``, ``fits``
+    see ``differences``: the ten bases around the junction of the gene's own
+    transcript and of the form, each set against the copy without a gap, and which of
+    the two has fewer differing bases. **Each is the fewest over the places that are
+    tried, and the two can be at different places,** so a ``tie`` does not say that
+    the copy has both at one place. It is a local sign and no attribution.
+``molecules_...``
+    the molecules that count at the intron under each rule of ``COPY_RULES``.
 """
 
 from __future__ import annotations
@@ -334,6 +357,21 @@ def copies_of(mapped, group: dict, spanning: dict) -> dict[tuple, dict]:
     return found
 
 
+def prepare_outputs(out: str, copies: str | None) -> None:
+    """Make the folders of the two tables, and refuse two names of one file: the table
+    of copies is written first, and the other table would be written over it."""
+    paths = [Path(out)] + ([Path(copies)] if copies else [])
+    if copies:
+        first, second = paths
+        same = first.resolve() == second.resolve()
+        if not same and first.exists() and second.exists():
+            same = first.samefile(second)
+        if same:
+            raise SystemExit(f"--out {out} and --copies {copies} are one file. Give two.")
+    for path in paths:
+        path.parent.mkdir(parents=True, exist_ok=True)
+
+
 def measure(
     mapped, flanks: tuple[int, ...] = (), apart: bool = False, copies: list | None = None
 ) -> dict[tuple, Counter]:
@@ -424,6 +462,8 @@ def main() -> int:
     )
     parser.add_argument("--out", required=True)
     options = parser.parse_args()
+    # before anything is mapped, so that a run does not end without its tables
+    prepare_outputs(options.out, options.copies)
     missing = stage.missing_tools()
     if missing:
         raise SystemExit(f"needs {' and '.join(missing)} on the PATH")
@@ -465,7 +505,6 @@ def main() -> int:
                 values = [totals[key][column] for column in COUNTS]
                 lines.append([length, "total", annotation, *key, *values])
     tools = stage.versions()
-    Path(options.out).parent.mkdir(parents=True, exist_ok=True)
     if options.copies:
         with open(options.copies, "w") as out:
             out.write(

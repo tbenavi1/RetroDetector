@@ -1,0 +1,1 @@
+-rw-r--r-- 1 rranallo-benavidez domain users 19568625 Dec 11 20:00 /scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv

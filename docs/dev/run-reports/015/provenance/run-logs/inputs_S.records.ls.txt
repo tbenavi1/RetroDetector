@@ -1,0 +1,2 @@
+-rw-r--r-- 1 rranallo-benavidez domain users 6444706932 Dec 11 11:52 /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam
+-rw-r--r-- 1 rranallo-benavidez domain users 15726350 Dec 11 13:29 /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv

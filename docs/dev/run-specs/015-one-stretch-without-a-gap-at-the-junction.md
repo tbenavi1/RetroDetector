@@ -95,7 +95,8 @@ python $B/aligned_at_junction.py compare --records long/records.tsv --rows $ROWS
     --introns $REP9/genome/cli.w10/cli.w10.genome_intron_support.tsv \
     --junction-support $REP9/genome/cli.w10/cli.w10.genome_support.tsv \
     --gapless $K --gap-introns $DRAW --out long/aligned
-python $S/same_as_run_012.py --now long/aligned --before $REP12/long/aligned
+python $S/same_as_run_012.py --now long/aligned --before $REP12/long/aligned \
+    --gapless $K --listed $DRAW
 ```
 
 `--aligned` is left at its default, so the eleven conditions of run 012 are all there, with the seven of `--gapless` after them. The second command reads tables only. It stops at the first thing that does not hold, and prints a line for each that does. **Known beforehand, and checked by it:**
@@ -108,6 +109,7 @@ python $S/same_as_run_012.py --now long/aligned --before $REP12/long/aligned
 - The table of genes adds up to the introns and the genes of every condition.
 - At every intron a longer stretch leaves no more molecules.
 - The table of gaps has the rows that count of its two classes, and **no run in it ends at clipped bases or at the end of an alignment.** A row of the evidence stage covers the whole window of ten bases on each side.
+- **The tables are whole** (review agent, 12 December 2026). The conditions of `gapless_K` are the seven K of `--gapless`, each on one line. `aligned.breakdown.tsv` has each of the nine classes once. `aligned.intron_breakdown.tsv` has the fifteen introns of the draw and no other, each with the nine classes once, on 135 lines, and `aligned.intron_gaps.tsv` has the same fifteen.
 - For each of the fifteen introns of the draw, the classes of `aligned.intron_breakdown.tsv` add up to its molecules, those without `left_out` to the molecules that count now, and `gapless` is what `gapless_5` leaves there.
 
 If the check stops, report its message and stop. **For `gapless_K` above 1 I have no number to offer.**
@@ -143,10 +145,11 @@ python $B/aligned_at_junction.py compare --records short/records.tsv \
     --introns $REP10/genome/iso1/iso1.genome_intron_support.tsv \
     --junction-support $REP10/genome/iso1/iso1.genome_support.tsv \
     --gapless $K --gap-introns $S/introns_of_part_s.tsv --out short/aligned
-python $S/same_as_run_012.py --now short/aligned --before $REP12/short/aligned
+python $S/same_as_run_012.py --now short/aligned --before $REP12/short/aligned \
+    --gapless $K --listed $S/introns_of_part_s.tsv
 ```
 
-`introns_of_part_s.tsv` has the four lines of the draw that have rows on the pairs: the three of step C of run 014 and the joint intron of its step D. Known beforehand, and checked by the second command: `as_now` calls 184 introns of 134 genes, `aligned_5_and_boundary_aligned` leaves 173 of 131 and 49,856 of 54,425 molecules, `aligned_5_and_junction_held` leaves 168 of 128 and 49,001, and `gapless_1` is `junction_held` (173 of 130 and 50,127). The breakdown has all 100,269 rows.
+`introns_of_part_s.tsv` has the four lines of the draw that have rows on the pairs: the three of step C of run 014 and the joint intron of its step D. So the breakdown by intron of this step, and that of step E, has those four introns and no other, each with the nine classes once, on 36 lines. Known beforehand, and checked by the second command: `as_now` calls 184 introns of 134 genes, `aligned_5_and_boundary_aligned` leaves 173 of 131 and 49,856 of 54,425 molecules, `aligned_5_and_junction_held` leaves 168 of 128 and 49,001, and `gapless_1` is `junction_held` (173 of 130 and 50,127). The breakdown has all 100,269 rows.
 
 **This step reproduces run 012.** Give its ten rules in one table, and the rest of what step B asks for from step E. **The two samples are two technologies and are not compared with each other,** and a molecule of one is never paired with a molecule of the other.
 
@@ -157,13 +160,20 @@ python $B/aligned_at_junction.py compare --records short/records.tsv --rows $ROW
     --introns $REP13/genome/iso1/iso1.genome_intron_support.tsv \
     --junction-support $REP13/genome/iso1/iso1.genome_support.tsv \
     --gapless $K --gap-introns $S/introns_of_part_s.tsv --out short/aligned.run013
-python $S/same_as_run_012.py --now short/aligned.run013 --before $REP13/short/aligned
-python $S/same_as_run_012.py --now short/aligned.run013 --gapless-as short/aligned
+python $S/same_as_run_012.py --now short/aligned.run013 --before $REP13/short/aligned \
+    --gapless $K --listed $S/introns_of_part_s.tsv
+python $S/same_as_run_012.py --now short/aligned.run013 --gapless-as short/aligned --gapless $K
 ```
 
 Run 013 made the rows of the genome stage again from the same alignments after the short-probe change, so the records are those of step C. It changed 37 rows from `parent_with_intron` to `unclear`, of 27 molecules, and no call. Its report has the eleven conditions on those rows, and the second command checks the new tables against them. The report of run 013 has no intron table of the comparison, and the script says that it did not compare one. Known beforehand: `as_now` calls 184 introns of 134 genes, with 54,447 molecules at an intron, which is 22 more than in step D. Under the two conditions of run 012 the molecules, introns, and genes are those of step D, since all 37 changed rows fail them: 49,856, 173, and 131 under `aligned_5_and_boundary_aligned`, and 49,001, 168, and 128 under `aligned_5_and_junction_held`.
 
-**The third command checks a prediction, which is inferred and not known** (review agent, 12 December 2026). Runs 012 and 013 both have 83,798 rows that count and pass `junction_held`, so none of the 37 rows that run 013 newly counts passes it, and every `gapless_K` asks for it. Each `gapless_K` should then leave the same rows that count, molecules, introns, and genes in steps D and E, and lose 22 more molecules in step E, as many as count now more. If the command stops, report its message. The tables of step E stand either way.
+**The third command checks a prediction, which is inferred and not known** (review agent, 12 December 2026). Runs 012 and 013 both have 83,798 rows that count and pass `junction_held`, so none of the 37 rows that run 013 newly counts passes it, and every `gapless_K` asks for it. Each `gapless_K` should then leave the same rows that count, molecules, introns, and genes in steps D and E, and lose 22 more molecules in step E, as many as count now more. The command also stops when the two steps do not have the same seven `gapless_K`.
+
+**The third command stays a command that fails** (review agent, 12 December 2026). It is the last of the job, so the tables of step E and the lines of the second command are written when it runs. Put no `|| true` behind it, which would hide a missing file or an error of the script as well.
+
+- **It needs `short/aligned.conditions.tsv` of step D.** Start step E after step D has ended without an error (with Slurm, `--dependency=afterok`), or run the third command as a job of its own after both.
+- **If it stops:** keep the tables of step E and its message, and put both in the report. Report what the second command printed and the comparison that failed apart from each other. **Call the difference between steps D and E unresolved until it is explained,** and do not explain it by a guess. The tables of step E stand either way.
+- **If step D was left out by the rule under Inputs** (the rows of run 010 are gone or differ, and the files of step C are there): run the first two commands of step E, leave the third out, and write `D/E comparison unavailable` in the report, with the reason. In any other case a missing table of step D is an error, and the job ends on it.
 
 **This step is the main result for the pairs, and the one that goes with the package as it is.** Report from it everything that step B asks for, with the sites of `docs/dev/run-reports/014/short/inspect.sites.tsv` and the joint intron. Then set it beside step D: for each of the ten rules, step E less step D in what is left and in what is lost. **Say which numbers are counts that a rule leaves and which are losses from the `as_now` of the same step:** the two steps have two baselines.
 

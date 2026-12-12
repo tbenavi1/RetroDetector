@@ -84,9 +84,17 @@ def test_the_specification_names_what_exists():
     for step in "BDE":
         assert "--gapless $K" in found[step] and "--aligned" not in found[step], step
         assert found[step].count("same_as_run_012.py --now") == (2 if step == "E" else 1)
-    assert found["E"].endswith("--now short/aligned.run013 --gapless-as short/aligned\n")
+    last = "--now short/aligned.run013 --gapless-as short/aligned --gapless $K\n"
+    assert found["E"].endswith(last)
+    assert "|| true" not in text.split("## Steps")[1].replace("Put no `|| true` behind it", "")
     assert "--gap-introns $DRAW" in found["B"]
-    assert found["D"].count("$S/introns_of_part_s.tsv") == found["E"].count("_part_s.tsv") == 1
+    # every check is told the K that were planned, and the list of introns of its step
+    for step, listed in (("B", "$DRAW"), ("D", "$S/introns_of_part_s.tsv"), ("E", "$S/introns_")):
+        (first, *more) = found[step].replace("\\\n", " ").split("same_as_run_012.py --now")[1:]
+        assert "--gapless $K" in first and f"--listed {listed}" in first, step
+        assert all("--gapless $K" in command for command in more), step
+        assert found[step].count(f"--gap-introns {listed}") == 1, step
+    assert found["D"].count("$S/introns_of_part_s.tsv") == found["E"].count("_part_s.tsv") == 2
     commands = "".join(found.values()).replace("\\\n", " ")
     options = set(re.findall(r"(--[a-z][a-z0-9-]+)", commands))
     assert options == {
@@ -101,6 +109,7 @@ def test_the_specification_names_what_exists():
         "--now",
         "--before",
         "--gapless-as",
+        "--listed",
     }
     sources = aligned.SCRIPT.read_text() + CHECK.read_text()
     for option in options:
@@ -200,6 +209,13 @@ def test_the_numbers_that_the_specification_gives_beforehand():
     assert "Runs 012 and 013 both have 83,798 rows that count and pass `junction_held`" in text
     assert "lose 22 more molecules in step E" in text
     assert "The report of run 013 has no intron table of the comparison" in text
+    # the lines that the breakdown by intron must have: nine classes for each listed intron
+    classes = aligned.load().BREAKDOWN
+    assert len(classes) == 9
+    draw = table(REPO / "docs/dev/run-specs/014/draw.tsv")
+    assert len(draw) * len(classes) == 135 and "on 135 lines" in text
+    assert len(table(FOLDER / "introns_of_part_s.tsv")) * len(classes) == 36
+    assert "each with the nine classes once, on 36 lines" in text
     # of the benchmark that the purpose names
     assert "calls 1 of 160 there" in text
     readme = (REPO / "docs/dev/benchmarks/direct_support/README.md").read_text()
@@ -255,6 +271,12 @@ def test_the_specification_keeps_off_the_held_out_reads_and_chooses_nothing():
         "**the molecules by class, from `aligned.intron_breakdown.tsv`.**",
         "**A molecule that is `left_out` did not lose support under a rule: it has none now.**",
         "**The third command checks a prediction, which is inferred and not known**",
+        "**The third command stays a command that fails**",
+        "Put no `|| true` behind it",
+        "**Call the difference between steps D and E unresolved until it is explained,**",
+        "write `D/E comparison unavailable` in the report, with the reason",
+        "In any other case a missing table of step D is an error, and the job ends on it.",
+        "**The tables are whole**",
         "the two steps have two baselines",
         "The condition of run 012 to set beside `gapless_5` is `aligned_5_and_junction_held`",
         "The flanks of one mate and the boundary bases of the other do not add up",
@@ -284,7 +306,8 @@ def test_the_check_holds_on_tables_of_one_run_and_stops_on_others(tmp_path):
     assert "the table of genes has the introns and the genes of all 18 conditions" in said[7]
     assert "at each of the 2 introns a longer stretch leaves no more molecules" in said[8]
     assert "no run ends at a clip" in said[9]
-    assert said[10] == "holds: the classes of the 1 listed introns add up to their molecules"
+    last = "holds: each of the 1 listed introns has the 9 classes once, on 9 lines, and they "
+    assert said[10] == last + "add up to its molecules"
     # without an earlier run, the new tables against themselves
     done = check("--now", now)
     assert done.returncode == 0 and len(done.stdout.splitlines()) == 8
@@ -364,6 +387,118 @@ def test_the_check_holds_on_tables_of_one_run_and_stops_on_others(tmp_path):
     done = check("--now", now, "--gapless-as", bare)
     assert done.returncode != 0 and "gapless_3: counting_rows_left is" in done.stderr
     assert made["rows"].exists()
+
+
+def test_the_check_stops_on_a_table_that_is_not_whole(tmp_path):
+    """What the review agent took out of a copy and saw pass (12 December 2026): a whole
+    intron of the breakdown by intron, all of its lines but the header, and one K of one
+    of the two runs that are compared."""
+    listed = tmp_path / "listed.tsv"
+    head = "gene_id\tcontig\tintron_start\tintron_end\n"
+    listed.write_text(head + "g\tchr1\t1101\t1600\nk\tchr3\t2001\t2400\n")
+    more = ("--gapless", *K, "--gap-introns", listed)
+    *_rest, now = aligned.both_steps(tmp_path / "new", reads(), *more)
+    *_rest, other = aligned.both_steps(tmp_path / "other", reads(), "--gapless", *K)
+    planned = ("--gapless", *K)
+    assert CHECK.read_text().count('CLASSES += ("inserted_at_boundary"') == 1
+    module = aligned.load()
+    classes = module.BREAKDOWN
+    for name in classes:
+        assert f'"{name}"' in CHECK.read_text()
+    done = check("--now", now, *planned, "--listed", listed)
+    assert done.returncode == 0, done.stderr
+    last = "holds: each of the 2 listed introns has the 9 classes once, on 18 lines, and they "
+    assert done.stdout.splitlines()[-1] == last + "add up to its molecules"
+    # without --listed the list is the one that the summary of the run names
+    assert check("--now", now, *planned).stdout == done.stdout
+
+    def stops(suffix: str, change, expected: str, *arguments) -> None:
+        path = Path(f"{now}.{suffix}")
+        text = path.read_text()
+        new = change(text.splitlines(True))
+        assert new != text.splitlines(True), suffix
+        path.write_text("".join(new))
+        done = check("--now", now, *(arguments or (*planned, "--listed", listed)))
+        assert done.returncode != 0 and "does not hold: " in done.stderr, (expected, done.stdout)
+        assert expected in done.stderr, done.stderr
+        path.write_text(text)
+
+    of_k = "k\tchr3\t2001\t2400\t"
+    lines = Path(f"{now}.intron_breakdown.tsv").read_text().splitlines(True)
+    assert len(lines) == 1 + 2 * len(classes)
+    assert [line.split("\t")[4] for line in lines[1:10]] == list(classes)
+    # one whole intron gone, and the header alone
+    said = "intron_breakdown.tsv does not have k chr3 2001 2400 of"
+    stops("intron_breakdown.tsv", lambda old: [line for line in old if of_k not in line], said)
+    said = "intron_breakdown.tsv does not have g chr1 1101 1600 of"
+    stops("intron_breakdown.tsv", lambda old: old[:1], said)
+    stops("intron_breakdown.tsv", lambda old: old[:1], f"{listed}, nor 1 more")
+    # and a run that was given no list has no such table
+    done = check("--now", other, *planned, "--listed", listed)
+    assert done.returncode != 0 and "intron_breakdown.tsv is not there" in done.stderr
+    # a class gone that no molecule of the intron has, a class twice, and an intron more
+    (empty,) = [line for line in lines if line.startswith(of_k) and "\tno_boundary_base\t" in line]
+    assert empty.endswith("\t0\n")
+    said = "k chr3 2001 2400 does not have each of the 9 classes once"
+    stops("intron_breakdown.tsv", lambda old: [line for line in old if line != empty], said)
+    stops("intron_breakdown.tsv", lambda old: [*old, empty], said)
+    stops(
+        "intron_breakdown.tsv",
+        lambda old: [*old, *(line.replace("2001", "2002") for line in old if of_k in line)],
+        "has k chr3 2002 2400, which",
+    )
+    said = "intron_gaps.tsv does not have k chr3 2001 2400 of"
+    stops("intron_gaps.tsv", lambda old: [line for line in old if of_k not in line], said)
+    # the breakdown of all rows without one of its classes
+    said = "breakdown.tsv does not have each of the 9 classes once"
+    stops("breakdown.tsv", lambda old: [x for x in old if not x.startswith("no_boundary")], said)
+    # a list with an intron that the run was not given, and no list where the summary says
+    longer = tmp_path / "longer.tsv"
+    longer.write_text(listed.read_text() + "g\tchr1\t1\t2\n")
+    done = check("--now", now, *planned, "--listed", longer)
+    assert done.returncode != 0 and "does not have g chr1 1 2 of" in done.stderr
+    listed.rename(tmp_path / "moved.tsv")
+    done = check("--now", now, *planned)
+    assert done.returncode != 0 and "is not there: give it with --listed" in done.stderr
+    assert check("--now", now, *planned, "--listed", tmp_path / "moved.tsv").returncode == 0
+    (tmp_path / "moved.tsv").rename(listed)
+    # a genome with a prefix on its genes, which the list does not have
+    with_prefix = tmp_path / "prefix.tsv"
+    with_prefix.write_text(head + "G_g\tchr1\t1101\t1600\nG_k\tchr3\t2001\t2400\n")
+    done = check("--now", now, *planned, "--listed", with_prefix)
+    assert done.returncode != 0 and "does not have G_g chr1 1101 1600" in done.stderr
+    done = check("--now", now, *planned, "--listed", with_prefix, "--gene-prefix", "G_")
+    assert done.returncode == 0, done.stderr
+    # the K: other values planned than the tables have, and a line of one K gone
+    done = check("--now", now, "--gapless", "1", "3", "5", "--listed", listed)
+    assert done.returncode != 0 and "and those planned are [1, 3, 5]" in done.stderr
+
+    def without_ten(old: list[str]) -> list[str]:
+        return [line for line in old if not line.startswith("gapless_10\t")]
+
+    said = "the K that were planned are 1, 3, 4, 5, 6, 8, 10"
+    stops("conditions.tsv", without_ten, said)
+    stops("conditions.tsv", without_ten, "of its summary", "--listed", listed)
+    stops("conditions.tsv", lambda old: [*old, old[-1]], "a condition on more than one line")
+    # two runs: six K in one and seven in the other, in either direction
+    compare = ("--gapless-as", other)
+    assert check("--now", now, *compare, *planned).returncode == 0
+    stops("conditions.tsv", without_ten, "do not have the same gapless conditions", *compare)
+    stops("conditions.tsv", without_ten, said, *compare, *planned)
+    path = Path(f"{other}.conditions.tsv")
+    text = path.read_text()
+    path.write_text("".join(without_ten(text.splitlines(True))))
+    done = check("--now", now, *compare)
+    assert done.returncode != 0 and "do not have the same gapless conditions" in done.stderr
+    done = check("--now", now, *compare, *planned)
+    assert done.returncode != 0 and said in done.stderr
+    # both without it are the same six, and not the seven that were planned
+    stops("conditions.tsv", without_ten, said, *compare, *planned)
+    path.write_text(text)
+    # a run that is not there
+    done = check("--now", now, "--gapless-as", tmp_path / "nowhere/aligned", *planned)
+    assert done.returncode != 0 and "is not there, and both runs have to be finished" in done.stderr
+    assert check("--now", now, *compare, *planned).returncode == 0
 
 
 @pytest.mark.skipif(bool(stage.missing_tools()), reason="needs bwa and samtools on the PATH")
@@ -479,3 +614,17 @@ def test_the_steps_run_as_written(tmp_path):
         text=True,
     )
     assert done.returncode == 0, done.stderr[-3000:]
+    # without the tables of step D the third command ends the job, after the tables of
+    # step E and the lines of its own checks
+    for path in (alone / "short").glob("aligned.*"):
+        path.unlink()
+    done = subprocess.run(
+        ["bash", "-c", text + start + found["E"]],
+        cwd=alone,
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode != 0 and "short/aligned.conditions.tsv is not there" in done.stderr
+    assert done.stdout.count("holds: ") == 10 and done.stdout.count("not compared: ") == 1
+    for ending in (*endings, "junctions"):
+        assert len(table(alone / f"short/aligned.run013.{ending}.tsv")) > 0, ending

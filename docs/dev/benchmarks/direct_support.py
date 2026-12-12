@@ -194,13 +194,16 @@ def gapless(cigar: str, position: int, junction: int) -> tuple[int, int]:
     """The transcript bases before and after a junction in the one stretch of an
     alignment without an insertion, a deletion, or a skip that holds both bases that
     meet there. ``junction`` is the last base before the junction. 0 and 0 when no such
-    stretch holds both. ``60M`` from base 1 at a junction after base 20 gives 20 and 40."""
+    stretch holds both. ``60M`` from base 1 at a junction after base 20 gives 20 and 40.
+    Padding (``P``) is no gap."""
     start = None
     last = position - 1  # last reference base consumed so far
     for length, code in (*parse_cigar(cigar), (0, "S")):
         if code in ALIGNED:
             start = last + 1 if start is None else start
             last += length
+            continue
+        if code == "P":  # padding is no gap, as in aligned_at_junction.py
             continue
         if start is not None and start <= junction < last:
             return junction - start + 1, last - junction

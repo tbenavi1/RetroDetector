@@ -799,6 +799,14 @@ def test_the_runs_on_each_side_of_a_junction():
     assert runs("7S60M", 30) == (0, "S", 7, 0, "S", 7)
     assert runs("10M2H") == (0, "H", 2, 0, "H", 2)
     assert runs("20M") == (20, "end", 0, 0, "end", 0)
+    # padding is no gap and ends no stretch, here and in the direct-support benchmark
+    assert runs("20M1P20M") == (20, "end", 0, 20, "end", 0)
+    assert runs("15M2P5M3P4M2D16M") == (20, "end", 0, 4, "D", 2)
+    spec = importlib.util.spec_from_file_location("direct", SCRIPT.parent / "direct_support.py")
+    direct = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(direct)
+    assert direct.gapless("20M1P20M", 1, 20) == (20, 20)
+    assert direct.gapless("15M2P5M3P4M2D16M", 1, 20) == (20, 4)
 
 
 def test_gapless_is_one_stretch_with_enough_bases_on_each_side():
@@ -838,6 +846,7 @@ def test_gapless_is_one_stretch_with_enough_bases_on_each_side():
         assert (name in ("gapless", "gap_beside")) == held, cigar
         if name in ("inadequate_flank", "gap_beside"):
             assert joined and module.limiting(at)[3] < 5, cigar
+            assert (module.short_side(at, 5) == ".") == (name == "gap_beside"), cigar
     assert set(seen) == {"gapless", *module.FAILURES}
     conditions = module.conditions_for((5,), 10, (1, 5, 5, 12))
     assert tuple(conditions)[-3:] == ("gapless_1", "gapless_5", "gapless_12")
@@ -870,11 +879,21 @@ def test_the_classes_of_what_fails_gapless():
     for cigar, name in expected.items():
         position = 98 if cigar.startswith("197S") else 1
         assert module.failure(module.measure(cigar, position, 100, 10), 5) == name, cigar
-    # the side with the shorter run, and the left on a tie
-    at = module.measure("97M2I6M2D95M", 1, 100, 10)
+    # the side with the shorter run. On a tie the row is counted once, with what ends
+    # each of the two runs (review agent, 12 December 2026, at a junction after base 20)
+    at = module.measure("17M1I6M2D15M", 1, 20, 10)
     assert (at.run_left, at.run_right) == (3, 3)
-    assert module.limiting(at) == ("left", "I", 2, 3)
-    assert module.limiting(module.measure("100M4M96S", 1, 100, 10)) == ("right", "S", 96, 4)
+    assert module.limiting(at) == ("tie", "I/D", "1/2", 3)
+    assert module.limiting(module.measure("100M4M96S", 1, 100, 10)) == ("right", "S", ".", 4)
+    assert module.limiting(module.measure("40M", 1, 20, 10)) == ("tie", "end/end", "./.", 20)
+    # the side with the shorter run is not always the side with too few aligned bases
+    at = module.measure("17M1I7M6D10M", 1, 20, 10)
+    assert (at.run_left, at.run_right, at.aligned_left, at.aligned_right) == (3, 4, 10, 4)
+    assert module.limiting(at) == ("left", "I", "1", 3)
+    assert (module.short_side(at, 5), module.failure(at, 5)) == ("right", "inadequate_flank")
+    sides = {"40M": ".", "12M6D22M": "left", "22M7D11M": "right", "12M6D4M7D11M": "both"}
+    for cigar, side in sides.items():
+        assert module.short_side(module.measure(cigar, 1, 20, 10), 5) == side, cigar
     assert [module.length_said(*pair) for pair in (("I", 10), ("D", 11), ("S", 3), ("end", 0))] == [
         "10",
         "11+",
@@ -999,15 +1018,15 @@ def test_compare_with_gapless_conditions_and_what_fails_them(tmp_path):
     }
     assert sum(int(row["molecule_introns"]) for row in by_class.values()) == 39 + 10
     gaps = {
-        (row["class"], row["side"], row["ends_with"], row["length"], row["run"]): row[
-            "counting_rows"
-        ]
+        tuple(
+            row[name] for name in ("class", "side", "ends_with", "length", "run", "short_side")
+        ): (row["counting_rows"])
         for row in read(f"{out}.gaps.tsv")
     }
     assert gaps == {
-        ("gap_beside", "left", "I", "2", "3"): "11",
-        ("gap_beside", "right", "D", "3", "2"): "10",
-        ("inadequate_flank", "left", "D", "6", "4"): "10",
+        ("gap_beside", "left", "I", "2", "3", "."): "11",
+        ("gap_beside", "right", "D", "3", "2", "."): "10",
+        ("inadequate_flank", "left", "D", "6", "4", "left"): "10",
     }
     of_g = read(f"{out}.intron_gaps.tsv")
     assert {row["gene_id"] for row in of_g} == {"g"}  # as the rows name it, without a prefix
@@ -1015,24 +1034,37 @@ def test_compare_with_gapless_conditions_and_what_fails_them(tmp_path):
         (row["class"], row["counts"], row["side"], row["ends_with"], row["length"]): (
             row["run_left"],
             row["run_right"],
+            row["short_side"],
             row["rows"],
-            row["molecules"],
+            row["molecules_with_such_a_row"],
         )
         for row in of_g
     }
     assert found == {
-        ("gapless", "yes", "left", "end", "."): ("5+", "5+", "12", "12"),
-        ("gapless", "no", "left", "end", "."): ("5+", "5+", "1", "1"),
-        ("gap_beside", "yes", "left", "I", "2"): ("3", "5+", "11", "11"),
-        ("inadequate_flank", "yes", "left", "D", "6"): ("4", "5+", "10", "10"),
-        ("inserted_at_boundary", "yes", "right", "end", "."): ("5+", "5+", "3", "3"),
-        ("crossed", "yes", "left", "D", "2"): ("0", "0", "2", "2"),
+        ("gapless", "yes", "tie", "end/end", "./."): ("5+", "5+", ".", "12", "12"),
+        ("gapless", "no", "tie", "end/end", "./."): ("5+", "5+", ".", "1", "1"),
+        ("gap_beside", "yes", "left", "I", "2"): ("3", "5+", ".", "11", "11"),
+        ("inadequate_flank", "yes", "left", "D", "6"): ("4", "5+", "left", "10", "10"),
+        ("inserted_at_boundary", "yes", "right", "end", "."): ("5+", "5+", ".", "3", "3"),
+        ("crossed", "yes", "tie", "D/D", "2/2"): ("0", "0", ".", "2", "2"),
     }
+    # the molecules of the listed intron by class, one class for each
+    of_g = read(f"{out}.intron_breakdown.tsv")
+    assert [row["class"] for row in of_g] == list(load().BREAKDOWN)
+    assert {row["class"]: row["molecules"] for row in of_g if row["molecules"] != "0"} == {
+        "gapless": "12",
+        "crossed": "2",
+        "inserted_at_boundary": "3",
+        "inadequate_flank": "10",
+        "gap_beside": "11",
+        "left_out": "1",
+    }
+    assert sum(int(row["molecules"]) for row in of_g) == int(introns[G]["molecules"])
     summary = json.loads(Path(f"{out}.summary.json").read_text())
     assert (summary["gapless"], summary["breakdown_flank"]) == ([1, 3, 5, 12], 5)
     # without --gapless there is none of this, and the summary is as it was
     _made, _records, _introns, _conditions, plain = both_steps(tmp_path / "plain", reads)
-    for name in ("genes", "breakdown", "gaps", "intron_gaps"):
+    for name in ("genes", "breakdown", "gaps", "intron_gaps", "intron_breakdown"):
         assert not Path(f"{plain}.{name}.tsv").exists()
     assert "gapless" not in json.loads(Path(f"{plain}.summary.json").read_text())
     # an intron of the list without a row, and the list without the conditions
@@ -1051,3 +1083,74 @@ def test_compare_with_gapless_conditions_and_what_fails_them(tmp_path):
     assert run(*arguments).returncode == 0
     done = run(*arguments, "--gapless", 5)
     assert done.returncode != 0 and "the records table has no runs" in done.stderr
+
+
+def test_a_molecule_has_one_class_at_an_intron(tmp_path):
+    """The two groupings of the review agent (12 December 2026): three rows at each of
+    two introns, of two molecules each, at a junction after base 20. The rows are the
+    same in both groupings. Which rows share a molecule is not."""
+    from types import SimpleNamespace
+
+    module = load()
+    crossed_2, crossed_3, one_base, passes = "19M2D19M", "18M3D20M", "19M1D19M", "40M"
+    for cigar, name in ((crossed_2, "crossed"), (crossed_3, "crossed"), (passes, "gapless")):
+        assert module.failure(module.measure(cigar, 1, 20, 10), 5) == name
+    assert module.failure(module.measure(one_base, 1, 20, 10), 5) == "one_boundary_base"
+    listed = tmp_path / "listed.tsv"
+    listed.write_text(
+        "gene_id\tcontig\tintron_start\tintron_end\n"
+        "a\tchr1\t101\t200\nb\tchr1\t301\t400\nc\tchr1\t501\t600\n"
+    )
+
+    def tables(sharing: dict[str, tuple], name: str) -> tuple[dict, bytes]:
+        """``sharing`` gives, for each gene, the molecule and category of each row."""
+        rows, measured = [], {}
+        cigars = {"a": (crossed_2, crossed_3, one_base), "b": (crossed_2, crossed_3, one_base)}
+        cigars["c"] = (passes, crossed_2, passes, one_base, passes)
+        starts = {"a": "101", "b": "301", "c": "501"}
+        for gene, of_rows in sharing.items():
+            for cigar, (molecule, category) in zip(cigars[gene], of_rows, strict=True):
+                number = len(rows) + 1
+                key = (number, f"t{gene}", "1")
+                measured[key] = module.measure(cigar, 1, 20, 10)._replace(read=("", molecule, "0"))
+                rows.append(
+                    {
+                        "record_number": str(number),
+                        "transcript_id": f"t{gene}",
+                        "junction_index": "1",
+                        "read_group": "",
+                        "read_name": molecule,
+                        "category": category,
+                        "gene_id": f"Dmel_{gene}",
+                        "contig": "chr1",
+                        "intron_start": starts[gene],
+                        "intron_end": str(int(starts[gene]) + 99),
+                    }
+                )
+        out = tmp_path / name / "aligned"
+        out.parent.mkdir()
+        options = SimpleNamespace(breakdown_flank=5, out=out, gap_introns=str(listed))
+        options.gene_prefix, options.rows = "Dmel_", "rows"
+        module.breakdown(options, rows, measured)
+        found: dict[str, dict[str, int]] = {}
+        for row in read(f"{out}.intron_breakdown.tsv"):
+            if row["molecules"] != "0":
+                found.setdefault(row["gene_id"], {})[row["class"]] = int(row["molecules"])
+        return found, Path(f"{out}.intron_gaps.tsv").read_bytes()
+
+    kept, excluded = "elsewhere", "parent_with_intron"
+    first_and_second = ((("m1", kept), ("m1", kept), ("m2", kept)),)
+    first_and_third = ((("m1", kept), ("m2", kept), ("m1", kept)),)
+    # at c: one molecule with a passing row and a failing one, one whose only passing
+    # row is left out, and one with nothing but a row that is left out
+    of_c = (("p", kept), ("p", kept), ("q", excluded), ("q", kept), ("r", excluded))
+    one, gaps_one = tables({"a": first_and_second[0], "b": first_and_third[0], "c": of_c}, "one")
+    two, gaps_two = tables({"a": first_and_third[0], "b": first_and_second[0], "c": of_c}, "two")
+    together = {"crossed": 1, "one_boundary_base": 1}
+    apart = {"mixed": 1, "crossed": 1}
+    assert (one["Dmel_a"], one["Dmel_b"]) == (together, apart)
+    assert (two["Dmel_a"], two["Dmel_b"]) == (apart, together)
+    # the table of rows by gap cannot tell the two apart, which is why it is not the
+    # table of molecules by class
+    assert gaps_one == gaps_two
+    assert one["Dmel_c"] == two["Dmel_c"] == {"gapless": 1, "one_boundary_base": 1, "left_out": 1}

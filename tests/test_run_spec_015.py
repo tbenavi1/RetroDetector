@@ -3,6 +3,7 @@ tables of runs 012 and 013, the script that checks the new tables, and its steps
 written."""
 
 import csv
+import hashlib
 import re
 import shutil
 import subprocess
@@ -82,7 +83,8 @@ def test_the_specification_names_what_exists():
     assert f'K="{" ".join(K)}"\n' in found["start"]
     for step in "BDE":
         assert "--gapless $K" in found[step] and "--aligned" not in found[step], step
-        assert found[step].count("same_as_run_012.py --now") == 1
+        assert found[step].count("same_as_run_012.py --now") == (2 if step == "E" else 1)
+    assert found["E"].endswith("--now short/aligned.run013 --gapless-as short/aligned\n")
     assert "--gap-introns $DRAW" in found["B"]
     assert found["D"].count("$S/introns_of_part_s.tsv") == found["E"].count("_part_s.tsv") == 1
     commands = "".join(found.values()).replace("\\\n", " ")
@@ -98,6 +100,7 @@ def test_the_specification_names_what_exists():
         "--gap-introns",
         "--now",
         "--before",
+        "--gapless-as",
     }
     sources = aligned.SCRIPT.read_text() + CHECK.read_text()
     for option in options:
@@ -126,9 +129,15 @@ def test_the_specification_names_what_exists():
         row["path"].rsplit("/work/", 1)[1]: row["sha256"]
         for row in table(REPORTS / "012/left-on-cluster.tsv")
     }
-    for step, name in (("A", "long/records.tsv"), ("C", "short/records.tsv")):
-        assert f"cut -f1-14 {name} | sha256sum\n" in found[step]
-        assert f"`{left[name]}`" in text
+    # the job ends by itself when the first fourteen columns are not those of run 012
+    for step, name, variable in (
+        ("A", "long/records.tsv", "RECORDS_L_SUM"),
+        ("C", "short/records.tsv", "RECORDS_S_SUM"),
+    ):
+        check_line = f'test "$(cut -f1-14 {name} | sha256sum | cut -c1-64)" = ${variable}\n'
+        assert found[step].endswith(check_line)
+        assert f"{variable}={left[name]}\n" in found["start"]
+    assert "set -euo pipefail\n" in found["start"]
     module = aligned.load()
     assert len(module.RECORD_COLUMNS) == 14 and len(module.RUN_COLUMNS) == 6
     again = {
@@ -185,6 +194,11 @@ def test_the_numbers_that_the_specification_gives_beforehand():
     assert "49,856, 173, and 131 under `aligned_5_and_boundary_aligned`" in text
     assert "49,001, 168, and 128 under `aligned_5_and_junction_held`" in text
     assert not (REPORTS / "013/short/aligned.introns.tsv").exists()
+    # the prediction of the review agent for steps D and E rests on this
+    assert short["junction_held"]["counting_rows_left"] == "83798"
+    assert after["junction_held"]["counting_rows_left"] == "83798"
+    assert "Runs 012 and 013 both have 83,798 rows that count and pass `junction_held`" in text
+    assert "lose 22 more molecules in step E" in text
     assert "The report of run 013 has no intron table of the comparison" in text
     # of the benchmark that the purpose names
     assert "calls 1 of 160 there" in text
@@ -236,6 +250,13 @@ def test_the_specification_keeps_off_the_held_out_reads_and_chooses_nothing():
         "are not compared with each other",
         # one row of one mate, as the review agent set it
         "when **one row** of it passes the whole condition",
+        "**Step E, on the rows of run 013, is the main result for the pairs.**",
+        "**Its column `molecules_with_such_a_row` does not add up:**",
+        "**the molecules by class, from `aligned.intron_breakdown.tsv`.**",
+        "**A molecule that is `left_out` did not lose support under a rule: it has none now.**",
+        "**The third command checks a prediction, which is inferred and not known**",
+        "the two steps have two baselines",
+        "The condition of run 012 to set beside `gapless_5` is `aligned_5_and_junction_held`",
         "The flanks of one mate and the boundary bases of the other do not add up",
         "**A row whose category does not count (`counts` is `no`) supplies nothing:**",
     ):
@@ -246,33 +267,39 @@ def test_the_specification_keeps_off_the_held_out_reads_and_chooses_nothing():
 
 
 def test_the_check_holds_on_tables_of_one_run_and_stops_on_others(tmp_path):
-    more = ("--gapless", *K)
+    listed = tmp_path / "listed.tsv"
+    listed.write_text("gene_id\tcontig\tintron_start\tintron_end\ng\tchr1\t1101\t1600\n")
+    more = ("--gapless", *K, "--gap-introns", listed)
     _made, _records, _introns, _conditions, before = aligned.both_steps(tmp_path / "old", reads())
-    _made, _records, _introns, conditions, now = aligned.both_steps(
-        tmp_path / "new", reads(), *more
-    )
+    made, _records, introns, conditions, now = aligned.both_steps(tmp_path / "new", reads(), *more)
     assert conditions["gapless_5"]["introns_called_left"] == "1"
     done = check("--now", now, "--before", before)
     assert done.returncode == 0, done.stderr
     said = done.stdout.splitlines()
-    assert len(said) == 8 and all(line.startswith("holds: ") for line in said)
+    assert len(said) == 11 and all(line.startswith("holds: ") for line in said)
     assert "the 11 conditions of" in said[0] and "the 2 introns of" in said[1]
     assert "byte for byte" in said[2]
     assert said[3] == "holds: the line of gapless_1 is that of junction_held"
     assert "gapless_5 leaves no more than aligned_5_and_junction_held" in said[5]
     assert "the table of genes has the introns and the genes of all 18 conditions" in said[7]
+    assert "at each of the 2 introns a longer stretch leaves no more molecules" in said[8]
+    assert "no run ends at a clip" in said[9]
+    assert said[10] == "holds: the classes of the 1 listed introns add up to their molecules"
     # without an earlier run, the new tables against themselves
     done = check("--now", now)
-    assert done.returncode == 0 and len(done.stdout.splitlines()) == 5
+    assert done.returncode == 0 and len(done.stdout.splitlines()) == 8
     # an earlier report without an intron table
     Path(f"{before}.introns.tsv").rename(tmp_path / "kept.tsv")
     done = check("--now", now, "--before", before)
     assert done.returncode == 0 and "not compared: " in done.stdout
     assert "has no intron table" in done.stdout
     (tmp_path / "kept.tsv").rename(f"{before}.introns.tsv")
-    # tables without the gapless conditions
+    # tables without the gapless conditions, and with them and no listed introns
     done = check("--now", before)
     assert done.returncode != 0 and "has no gapless conditions" in done.stderr
+    *_rest, bare = aligned.both_steps(tmp_path / "bare", reads(), "--gapless", *K)
+    done = check("--now", bare)
+    assert done.returncode == 0 and "has no listed introns" in done.stdout.splitlines()[-1]
 
     def changed(prefix, suffix: str, old: str, new: str, expected: str) -> None:
         path = Path(f"{prefix}.{suffix}")
@@ -295,7 +322,48 @@ def test_the_check_holds_on_tables_of_one_run_and_stops_on_others(tmp_path):
     changed(now, "breakdown.tsv", "gap_beside\t21\t", "gap_beside\t20\t", "rows of the breakdown")
     changed(now, "breakdown.tsv", "gapless\t12\t12\t12", "gapless\t12\t12\t11", "gapless molecules")
     changed(now, "genes.tsv", "k\t1\t1\t", "k\t1\t0\t", "in the table of genes")
+    # what the review agent changed in a copy, and saw pass: the support of one rule at
+    # one intron, and the molecules of one line of rows by gap
+    of_k = introns[("k", "chr3", "2001", "2400")]
+    names = list(of_k)
+    column = names.index("supporting_gapless_5")
+    fields = [of_k[name] for name in names]
+    assert fields[column] == "0"
+    raised = [*fields[:column], "3", *fields[column + 1 :]]
+    said = "a longer stretch leaves more molecules"
+    changed(now, "introns.tsv", "\t".join(fields), "\t".join(raised), said)
+    fields = [introns[aligned.G][name] for name in names]
+    assert fields[column : column + 4] == ["12"] * 4
+    # one molecule fewer under every stretch of five or more, so that the order holds
+    lowered = [*fields[:column], *["11"] * 4, *fields[column + 4 :]]
+    said = "molecules, that count, and gapless by class"
+    changed(now, "introns.tsv", "\t".join(fields), "\t".join(lowered), said)
+    changed(now, "intron_breakdown.tsv", "\tcrossed\t2\n", "\tcrossed\t3\n", said)
+    changed(now, "intron_gaps.tsv", "\t2\t2\n", "\t2\t3\n", "more molecules than rows")
+    changed(now, "gaps.tsv", "\tI\t2\t3\t.\t11\n", "\tI\t2\t3\t.\t10\n", "in the table of gaps")
+    changed(now, "gaps.tsv", "left\tI\t2\t", "left\tS\t.\t", "ends with S, within the window")
     assert check("--now", now, "--before", before).returncode == 0
+    # two runs of the same records: what the gapless conditions leave is the same
+    done = check("--now", now, "--gapless-as", bare)
+    assert done.returncode == 0 and "loses 0 more molecules" in done.stdout
+    assert len(done.stdout.splitlines()) == 1
+    path = Path(f"{bare}.conditions.tsv")
+    text = path.read_text()
+    names = text.splitlines()[0].split("\t")
+    (line,) = [line for line in text.splitlines() if line.startswith("gapless_3\t")]
+
+    def with_one_more(column: str) -> str:
+        fields = line.split("\t")
+        fields[names.index(column)] = str(int(fields[names.index(column)]) + 1)
+        return text.replace(line, "\t".join(fields))
+
+    path.write_text(with_one_more("molecule_introns_lost"))
+    done = check("--now", now, "--gapless-as", bare)
+    assert done.returncode != 0 and "more molecules lost than in" in done.stderr
+    path.write_text(with_one_more("counting_rows_left"))
+    done = check("--now", now, "--gapless-as", bare)
+    assert done.returncode != 0 and "gapless_3: counting_rows_left is" in done.stderr
+    assert made["rows"].exists()
 
 
 @pytest.mark.skipif(bool(stage.missing_tools()), reason="needs bwa and samtools on the PATH")
@@ -359,23 +427,37 @@ def test_the_steps_run_as_written(tmp_path):
     text = "".join(f"{name}={value}\n" for name, value in settings.items())
     work = tmp_path / "work"
     work.mkdir()
+    # with the checksums of run 012, the made-up records end the job before step B
     done = subprocess.run(
-        ["bash", "-c", text + found["start"] + "".join(found[step] for step in "ABCDE")],
+        ["bash", "-c", text + found["start"] + found["A"] + found["B"]],
+        cwd=work,
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode != 0 and not (work / "long/aligned.conditions.tsv").exists()
+    old = (tmp_path / "run/records.tsv").read_text()
+    first = "".join("\t".join(line.split("\t")[:14]) + "\n" for line in old.splitlines())
+    digest = hashlib.sha256(first.encode()).hexdigest()
+    start = re.sub(r"(RECORDS_[LS]_SUM)=\w{64}", rf"\1={digest}", found["start"])
+    assert start.count(digest) == 2
+    done = subprocess.run(
+        ["bash", "-c", text + start + "".join(found[step] for step in "ABCDE")],
         cwd=work,
         capture_output=True,
         text=True,
     )
     assert done.returncode == 0, done.stderr[-3000:]
     # the first fourteen columns of the new records are the records of before
-    old = (tmp_path / "run/records.tsv").read_text().splitlines()
+    old = old.splitlines()
     for part in ("long", "short"):
         new = (work / part / "records.tsv").read_text().splitlines()
         assert [line.split("\t")[:14] for line in new] == [line.split("\t")[:14] for line in old]
         assert len(new[0].split("\t")) == 20
-    assert done.stdout.count("  -\n") == 2  # the two checksums that are to be compared
-    assert done.stdout.count("holds: ") == 8 + 8 + 7
+    assert done.stdout.count("holds: ") == 11 + 11 + 10 + 1
     assert done.stdout.count("not compared: ") == 1
-    endings = ("conditions", "breakdown", "gaps", "intron_gaps", "genes", "kinds", "introns")
+    assert "loses 0 more molecules, as many as count now more" in done.stdout
+    endings = ("conditions", "breakdown", "gaps", "intron_breakdown", "intron_gaps", "genes")
+    endings += ("kinds", "introns")
     for out in ("long/aligned", "short/aligned", "short/aligned.run013"):
         for ending in (*endings, "junctions"):
             assert len(table(work / f"{out}.{ending}.tsv")) > 0, (out, ending)
@@ -388,9 +470,10 @@ def test_the_steps_run_as_written(tmp_path):
     # each step in a job script of its own, with the shared setup
     alone = tmp_path / "alone"
     alone.mkdir()
-    shutil.copytree(work / "short", alone / "short", ignore=shutil.ignore_patterns("aligned*"))
+    left_out = shutil.ignore_patterns("aligned.run013*")
+    shutil.copytree(work / "short", alone / "short", ignore=left_out)
     done = subprocess.run(
-        ["bash", "-c", text + found["start"] + found["E"]],
+        ["bash", "-c", text + start + found["E"]],
         cwd=alone,
         capture_output=True,
         text=True,

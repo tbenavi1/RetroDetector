@@ -268,7 +268,14 @@ def main() -> int:
     parser.add_argument("--read-lengths", type=int, nargs="+", default=[76])
     parser.add_argument("--annotations", nargs="+", choices=ANNOTATIONS, default=ANNOTATIONS[:2])
     parser.add_argument("--gapless", type=int, nargs="+", default=[])
-    parser.add_argument("--events", choices=EVENTS, default=EVENTS[0])
+    parser.add_argument(
+        "--events",
+        choices=EVENTS,
+        default=EVENTS[0],
+        help="pooled (the default, as on 11 December 2026): the intron that the panel "
+        "deletes from a parent is with the identical copies. apart: it is a group of its "
+        "own. Use apart for anything that is said about retrocopies",
+    )
     parser.add_argument("--out", required=True)
     options = parser.parse_args()
     missing = stage.missing_tools()

@@ -21,7 +21,7 @@ A read of a copy shows on such a transcript as follows. On the longer exon it la
 
 **In these tables the set includes one intron that is no retrocopy** (review agent, 12 December 2026). The panel of the simulator deletes one intron from a parent on one haplotype in every sample, as a control. Pairs of that haplotype hold the junction, the script of 11 December counted it with the identical copies, and 9, 8, and 5 of the right calls below are of it. So `controls_*.tsv` measure whether a junction that the sample has is found, with the deletion in a parent among them. They are kept as they were made. The tables of 12 December at the end tell the two apart.
 
-With the annotation as simulated, no intron outside that set is called in any of the 30 samples, under any condition. No gene without a copy has a single row. Of the molecules that count, 1 of 7,934, 0 of 6,537, and 3 of 4,811 do not span the junction by the simulator.
+With the annotation as simulated, no intron outside that set is called in any of the 30 samples, under any condition. The introns that no event holds (the group `none` of these tables) have no row. Of the molecules that count, 1 of 7,934, 0 of 6,537, and 3 of 4,811 do not span the junction by the simulator.
 
 ## The conditions
 
@@ -168,6 +168,8 @@ Each sample has 384 such introns, sixteen for each of its 24 genes, and a read l
 
 **None of the 2,208 of the last two lines is called under any rule.** The 288 are of genes with a truncated copy that does not hold the first intron by position, and of the parent whose deleted intron is another one. The 1,920 are of the twelve genes of a sample where no event holds a junction, of which one has the duplication of the whole gene with its introns.
 
+**The genes without a retrocopy have 2,080 of the forms** (review agent, 12 December 2026): the 1,920, and the 160 of the parents with the deletion. Of those 160, the 64 are made from the deleted intron itself (called 64, 39, and 0 times under `as_now`, and never under `gapless_5`), and the other 96 are among the 288.
+
 Calls at the introns made from one of an **identical** copy with ten spanning pairs:
 
 | Pairs of | Introns | `as_now` | `aligned_5_and_boundary_aligned` | `aligned_5_and_junction_held` | `gapless_3` | `gapless_5` | `gapless_10` |
@@ -202,7 +204,7 @@ Calls at all 3,840, by whether the form has fewer bases than the gene's transcri
 | 45 | fewer bases | 282 | 282 | 71 | 5 | 0 | 0 |
 | 45 | more bases | 428 | 44 | 44 | 3 | 0 | 0 |
 
-- **On pairs too, the nominated condition keeps every call at a form with fewer bases than the copy** (730 of 730, 630 of 630, and 282 of 282), and leaving out inserted bases still keeps 215, 175, and 71 of them. Of the forms of the deletion in a parent it keeps 32 of 32 and 16 of 16.
+- **On pairs too, the nominated condition keeps every call at a form with fewer bases than the gene's transcript** (730 of 730, 630 of 630, and 282 of 282), and leaving out inserted bases still keeps 215, 175, and 71 of them. Of the forms of the deletion in a parent it keeps 32 of 32 and 16 of 16.
 - **`gapless_5` leaves 17, 8, and 0 calls of 3,840.** One of the 17 and one of the 8 are at a form of an identical copy, both 4 bases off. The other 16 and 7 are at forms of a diverged copy: 2, 5, and 9 where 95%, 90%, and 85% were asked for with pairs of 150 bases, and 2, 2, and 3 with pairs of 76. None is at a form of the deletion in a parent. By the shift: 10, 5, 2, and 0 with pairs of 150 bases for shifts of 1, 2, 4, and 8, and 6, 1, 1, and 0 with pairs of 76.
 - **Every one of them is counted as a call that disagrees with the transcript that the copy was made from** (review agent). Whether the sequence of a diverged copy fits a shifted form as well as its own is another question, and these tables cannot answer it.
 - **What the tables cannot tell apart:** a difference that the copy itself has near the junction, an error of a read, and where the aligner placed a gap. A remaining call can come from any of the three. The simulator does not yet keep where the differences of a copy lie, and that is the next step.

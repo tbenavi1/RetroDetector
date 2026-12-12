@@ -1,0 +1,15 @@
+gene_id	contig	intron_start	intron_end	class	counts	side	ends_with	length	run_left	run_right	short_side	rows	molecules_with_such_a_row
+Dmel_CG40196	NT_033778.4	1516662	1521331	one_boundary_base	yes	left	D	5	0	5+	.	656	120
+Dmel_CG32602	NC_004354.4	14282191	14282248	crossed	no	tie	D/D	11+/11+	0	0	right	13	13
+Dmel_CG32602	NC_004354.4	14282191	14282248	crossed	no	tie	D/D	6/6	0	0	.	1	1
+Dmel_CG32602	NC_004354.4	14282191	14282248	crossed	yes	tie	D/D	11+/11+	0	0	both	214	182
+Dmel_CG32602	NC_004354.4	14282191	14282248	crossed	yes	tie	D/D	11+/11+	0	0	left	48	44
+Dmel_CG32602	NC_004354.4	14282191	14282248	crossed	yes	tie	D/D	11+/11+	0	0	right	247	220
+Dmel_CG32602	NC_004354.4	14282191	14282248	crossed	yes	tie	D/D	6/6	0	0	right	1	1
+Dmel_CG32602	NC_004354.4	14282191	14282248	inadequate_flank	no	left	D	11+	3	5+	left	6	6
+Dmel_CG32602	NC_004354.4	14282191	14282248	inadequate_flank	yes	left	D	11+	3	5+	left	173	160
+Dmel_CG32602	NC_004354.4	14282191	14282248	inadequate_flank	yes	left	D	9	2	4	both	1	1
+Dmel_CG32602	NC_004354.4	14282191	14282248	one_boundary_base	yes	left	D	11+	0	5+	left	53	51
+Dmel_CG2033	NC_004354.4	13337540	13337602	gap_beside	yes	left	D	4	1	5+	.	1	1
+Dmel_CG2033	NC_004354.4	13337540	13337602	one_boundary_base	yes	left	D	4	0	5+	.	83	58
+Dmel_CG3019	NC_004354.4	1033408	1040986	one_boundary_base	yes	left	D	1	0	5+	.	124	46

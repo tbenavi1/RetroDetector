@@ -1,0 +1,1 @@
+holds: each of the 7 gapless conditions leaves in short/aligned.run013 what it leaves in short/aligned, and loses 22 more molecules, as many as count now more

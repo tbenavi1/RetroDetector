@@ -1,0 +1,197 @@
+smaller_flank	boundary	crossed_by	inserted_at_junction	category	rows
+0	neither	D	0	elsewhere	201410
+0	neither	D	0	not_aligned	8662
+0	neither	D	0	unclear	11144
+0	neither	D	0	parent_with_intron	3335
+0	one		0	unclear	956
+0	one		0	elsewhere	9147
+0	one		0	parent_with_intron	240
+0	one		0	not_aligned	554
+1	both		0	elsewhere	1450
+1	both		0	unclear	14
+1	both		0	not_aligned	78
+1	both		0	parent_with_intron	108
+1	neither	D	0	unclear	8
+1	neither	D	0	elsewhere	429
+1	neither	D	0	parent_with_intron	2
+1	neither	D	0	not_aligned	4
+1	one		0	elsewhere	965
+1	one		0	parent_with_intron	266
+1	one		0	not_aligned	7
+1	one		0	unclear	17
+2	both		0	parent_with_intron	42
+2	both		0	unclear	62
+2	both		0	elsewhere	1786
+2	both		0	not_aligned	90
+2	both		1	unclear	4
+2	both		1	elsewhere	13
+2	both		1	not_aligned	1
+2	neither	D	0	elsewhere	261
+2	neither	D	0	parent_with_intron	20
+2	neither	D	0	unclear	1
+2	neither	D	0	not_aligned	22
+2	one		0	elsewhere	893
+2	one		0	unclear	21
+2	one		0	not_aligned	245
+2	one		0	parent_with_intron	5
+3	both		0	parent_with_intron	2695
+3	both		0	elsewhere	50086
+3	both		0	not_aligned	4812
+3	both		0	unclear	2143
+3	both		1	unclear	1
+3	neither	D	0	elsewhere	7247
+3	neither	D	0	unclear	712
+3	neither	D	0	not_aligned	561
+3	neither	D	0	parent_with_intron	390
+3	one		0	elsewhere	525
+3	one		0	unclear	51
+3	one		0	parent_with_intron	189
+3	one		0	not_aligned	41
+4	both		0	parent_with_intron	552
+4	both		0	elsewhere	63823
+4	both		0	unclear	1844
+4	both		0	not_aligned	2305
+4	both		1	elsewhere	7
+4	both		1	unclear	6
+4	both		1	not_aligned	3
+4	both		2	unclear	67
+4	both		3	unclear	4
+4	neither	D	0	elsewhere	871
+4	neither	D	0	unclear	42
+4	neither	D	0	not_aligned	30
+4	neither	D	0	parent_with_intron	10
+4	one		0	parent_with_intron	26
+4	one		0	unclear	1417
+4	one		0	elsewhere	4060
+4	one		0	not_aligned	524
+5	both		0	parent_with_intron	221
+5	both		0	elsewhere	2660
+5	both		0	not_aligned	70
+5	both		0	unclear	1322
+5	both		4	parent_with_intron	2
+5	neither	D	0	elsewhere	23374
+5	neither	D	0	unclear	3223
+5	neither	D	0	parent_with_intron	250
+5	neither	D	0	not_aligned	2176
+5	neither	D	0	parent_without_intron	12
+5	one		0	parent_with_intron	112
+5	one		0	elsewhere	299
+5	one		0	not_aligned	301
+5	one		0	unclear	64
+5	one		0	parent_without_intron	2264
+6	both		0	parent_with_intron	2821
+6	both		0	elsewhere	2434
+6	both		0	unclear	13
+6	both		0	not_aligned	95
+6	both		1	parent_with_intron	3
+6	both		2	elsewhere	3
+6	both		3	elsewhere	2
+6	neither	D	0	elsewhere	376
+6	neither	D	0	unclear	81
+6	neither	D	0	not_aligned	15
+6	neither	D	0	parent_with_intron	5
+6	one		0	elsewhere	427
+6	one		0	unclear	20
+6	one		0	not_aligned	18
+6	one		0	parent_with_intron	241
+7	both		0	elsewhere	2277
+7	both		0	parent_with_intron	4684
+7	both		0	not_aligned	45
+7	both		0	unclear	143
+7	both		1	elsewhere	40
+7	both		1	parent_with_intron	192
+7	both		2	parent_with_intron	1
+7	both		2	elsewhere	1
+7	both		3	elsewhere	144
+7	both		6	elsewhere	4
+7	both		7	elsewhere	16
+7	both		8	elsewhere	248
+7	neither	D	0	unclear	20
+7	neither	D	0	elsewhere	501
+7	neither	D	0	not_aligned	11
+7	neither	D	0	parent_with_intron	11
+7	one		0	parent_with_intron	1621
+7	one		0	elsewhere	430
+7	one		0	not_aligned	49
+7	one		0	parent_without_intron	4
+8	both		0	parent_with_intron	8831
+8	both		0	not_aligned	107
+8	both		0	elsewhere	7281
+8	both		0	unclear	248
+8	both		0	parent_without_intron	4
+8	both		1	parent_with_intron	5
+8	both		1	elsewhere	16
+8	both		2	parent_with_intron	24
+8	both		2	elsewhere	13
+8	both		3	elsewhere	5
+8	both		3	parent_with_intron	1
+8	both		4	elsewhere	2
+8	both		4	parent_with_intron	49
+8	both		5	parent_with_intron	1
+8	neither	D	0	parent_with_intron	106
+8	neither	D	0	elsewhere	30
+8	neither	D	0	not_aligned	1
+8	neither	D	0	unclear	1
+8	neither	D	0	parent_without_intron	12
+8	one		0	parent_without_intron	164
+8	one		0	not_aligned	24
+8	one		0	parent_with_intron	1629
+8	one		0	elsewhere	403
+8	one		0	unclear	4
+9	both		0	elsewhere	12669
+9	both		0	parent_with_intron	16977
+9	both		0	parent_without_intron	219
+9	both		0	not_aligned	356
+9	both		0	unclear	814
+9	both		1	elsewhere	306
+9	both		1	unclear	26
+9	both		1	not_aligned	35
+9	both		1	parent_with_intron	26
+9	both		1	parent_without_intron	8
+9	both		2	elsewhere	129
+9	both		2	unclear	21
+9	both		2	parent_with_intron	551
+9	both		2	not_aligned	6
+9	both		3	elsewhere	117
+9	both		3	not_aligned	2
+9	both		3	parent_with_intron	2
+9	both		4	elsewhere	19
+9	both		5	unclear	12
+9	both		5	elsewhere	1
+9	both		5	parent_with_intron	9
+9	both		6	elsewhere	1
+9	neither	D	0	parent_with_intron	2
+9	neither	D	0	elsewhere	3
+9	one		0	parent_without_intron	270
+9	one		0	not_aligned	28
+9	one		0	elsewhere	2368
+9	one		0	parent_with_intron	1800
+9	one		0	unclear	14
+10	both		0	parent_with_intron	33441
+10	both		0	elsewhere	101655
+10	both		0	parent_without_intron	1012
+10	both		0	not_aligned	4144
+10	both		0	unclear	16239
+10	both		1	parent_without_intron	365
+10	both		1	elsewhere	9596
+10	both		1	parent_with_intron	556
+10	both		1	not_aligned	1151
+10	both		1	unclear	1563
+10	both		2	parent_with_intron	752
+10	both		2	elsewhere	643
+10	both		2	unclear	9
+10	both		2	not_aligned	3
+10	both		2	parent_without_intron	1
+10	both		3	parent_with_intron	185
+10	both		3	elsewhere	152
+10	both		3	unclear	1447
+10	both		3	not_aligned	5
+10	both		4	parent_with_intron	2998
+10	both		4	elsewhere	167
+10	both		4	unclear	24
+10	both		5	unclear	139
+10	both		5	not_aligned	8
+10	both		5	parent_with_intron	598
+10	both		5	elsewhere	4
+10	both		6	unclear	5
+10	both		6	parent_with_intron	6

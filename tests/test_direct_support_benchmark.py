@@ -183,6 +183,17 @@ def test_the_published_tables_and_what_the_readme_says_of_them():
     # the class for a possible shift is at one of the four forms
     assert calls("exact_copies", ("start_plus_4",))[6] == 30
     assert "at 30 of the 40 introns" in readme and "none of the other 120" in readme
+    # one pair at a form with eight bases more has the class, below ten molecules
+    (one,) = totals(
+        molecules,
+        scenario="exact_copies",
+        form="start_plus_8",
+        origin="exact",
+        **{"class": "possible_shift"},
+    )
+    assert one["molecules"] == "1"
+    plan = (REPO / "docs/dev/PLAN.md").read_text()
+    assert "(30 of 40 introns), and one pair at a form with eight more has it" in plan
 
     def pairs(scenario: str, form: str = "annotated", copy: str = "exact") -> list[int]:
         (row,) = totals(spanning, scenario=scenario, form=form, copy=copy)

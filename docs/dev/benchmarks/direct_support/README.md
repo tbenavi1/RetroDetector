@@ -25,7 +25,7 @@ The motive is CG2033 in runs 012 and 014, where the annotation has three forms o
 
 The two scenarios have the same genome and copies, and other reads. Compare the rules within a line, and not one line of reads with the other.
 
-1. **The nominated condition still calls half of the boundaries that no copy has, and the direction decides.** With 0.2% of the bases changed it calls 80 of the 80 forms that have fewer bases than the copy, and 2 of the 80 that have more. At a form with fewer bases the read has an insertion at the junction and a read base at both boundary bases.
+1. **The nominated condition still calls half of the boundaries that no copy has, and the direction decides.** With 0.2% of the bases changed it calls 80 of the 80 forms that have fewer bases than the copy, and 2 of the 80 that have more. At a form with fewer bases the read can have an insertion at the junction and a read base at both boundary bases. Not every such read does: some are `held` or `gapless` there.
 2. **Leaving out inserted bases is not enough.** `junction_held` calls 25 of the 80 forms with fewer bases and 2 of the 80 with more. In the records of the class `held` an insertion or a deletion lies within five bases of the junction and not at it. Inferred: the aligner can place the same difference beside the junction where the sequence allows it.
 3. **Asking for one stretch without an insertion, a deletion, or a skip, with five bases on each side (`gapless`), calls 1 and 0.** The 27 of `junction_held` include that 1.
 4. **The 160 are not 160 independent cases.** They are four forms each of 40 pairs of a gene and a seed.

@@ -32,6 +32,15 @@ record and a junction, with the read group, the read name, and the mate of the r
     reference bases of the longest deletion or skip that covers either of them.
 ``inserted_at_junction``
     read bases inserted between the two.
+``run_left``, ``run_right``
+    the transcript bases next to the junction, on each side, that the record aligns
+    in one stretch without an insertion, a deletion, or a skip: 0 when the base at
+    the junction on that side has no read base, and otherwise counted from that base
+    outward to the first gap or to the end of the alignment. A substitution is no gap.
+``left_break``, ``left_break_length``, ``right_break``, ``right_break_length``
+    what ends that stretch on the far side, and its length: ``I``, ``D``, or ``N``,
+    ``S`` or ``H`` for clipped read bases, or ``end`` with 0 where the alignment ends
+    with nothing clipped. With a run of 0 it is what lies at the base itself.
 
 Record numbers count every line that is neither a header nor blank, from 1, as
 ``retrodetector junction-evidence`` counts them. The step stops when a record is not
@@ -73,6 +82,17 @@ Two more conditions are measured beside them and do not:
 ``aligned_K_and_junction_held``
     both, for each K between 1 and the overhang.
 
+``--gapless K ...`` adds, for each K,
+
+``gapless_K``
+    ``junction_held``, and each of the two runs is at least K: the two bases that meet
+    at the junction lie in one stretch of the alignment without an insertion, a
+    deletion, or a skip, with K transcript bases of that stretch on each side. The
+    read has the 2K bases around the junction next to each other, as the transcript
+    has them. ``gapless_1`` is ``junction_held``. K is not limited by the overhang.
+    It needs a records table with the runs, which tables written before 12 December
+    2026 do not have.
+
 **Tables.** ``.conditions.tsv`` has one row for a condition: the rows left and
 rejected, those of them whose category counts, the pairs of a molecule and an intron
 that count now and under the condition (``molecule_introns``; the difference is the
@@ -81,6 +101,73 @@ called now and under the condition. ``.introns.tsv`` has one row for each row of
 intron table, with the molecules that count and the call under each condition.
 ``.kinds.tsv`` counts the rows by what their record does at the junction and by their
 category. ``.summary.json`` repeats the conditions table with the parameters.
+
+With ``--gapless`` the step also writes three tables of what fails, for the K of
+``--breakdown-flank`` (5). **The class of a row** is the first of these that holds:
+
+``crossed``
+    one deletion or skip covers both bases at the junction.
+``one_boundary_base``, ``no_boundary_base``
+    one of the two bases, or neither, has a read base, and the row is not crossed.
+``inserted_at_boundary``
+    both have one, and read bases are inserted between them.
+``gapless``
+    the row passes ``gapless_K``.
+``inadequate_flank``
+    the two bases are in one stretch, and fewer than K read bases are aligned on a
+    side, of the bases of the window there. The row fails ``aligned_K`` as well.
+``gap_beside``
+    the two bases are in one stretch with K aligned bases on each side of the window,
+    and an insertion, a deletion, or a skip lies within K bases of the junction. The
+    row passes ``aligned_K_and_junction_held`` and fails ``gapless_K``.
+
+K is at most the overhang. A row of the evidence stage covers the whole window on
+each side, so its alignment cannot end within K bases of the junction.
+
+``.genes.tsv`` has, for each gene with an intron in the table, its introns, those
+called now, and those called under each condition. A gene whose count under a
+condition is 0 where it is above 0 now has lost its last call. ``.breakdown.tsv`` has
+the rows of each class, those of them whose category counts, and the pairs of a
+molecule and an intron: a molecule is ``gapless`` when one of its rows that count is,
+has otherwise the class that all its rows that count share, is ``mixed`` when they
+differ, and is ``left_out`` when none of its rows counts. A row that does not count
+never gives a molecule a class. ``.gaps.tsv`` has the rows that count of the classes
+``inadequate_flank`` and ``gap_beside``, each row once, by
+
+``side``
+    the side with the shorter run, ``left`` or ``right`` on the transcript, or ``tie``
+    when the two runs are the same.
+``ends_with``, ``length``
+    what ends the run there, and its length (in full to 10, then ``11+``, and ``.``
+    for clipped bases and ends). On a tie both, the left one first, as ``I/D`` and
+    ``1/2``.
+``run``
+    the run on that side.
+``short_side``
+    the side with fewer than K aligned bases in the window: ``left``, ``right``,
+    ``both``, or ``.`` for neither. It need not be the side with the shorter run: a
+    run of three ended by an insertion can have ten aligned bases in its window, while
+    the other side has a run of four and four aligned bases.
+
+``--gap-introns TABLE`` (with ``--gapless``) takes a table with ``gene_id``,
+``contig``, ``intron_start``, and ``intron_end``, such as a draw, and writes two
+tables for those introns. A gene is found with or without ``--gene-prefix``, and is
+written as the rows have it. An intron of the table without a row is an error.
+
+``.intron_breakdown.tsv``
+    for each listed intron and each class, the molecules, **by the rule of
+    ``.breakdown.tsv``: one class for a molecule at an intron.** For an intron its
+    classes add up to the molecules there, those without ``left_out`` to the molecules
+    that count now, and ``gapless`` is the molecules that ``gapless_K`` leaves.
+``.intron_gaps.tsv``
+    for each listed intron, the rows by class, by whether the category counts, and by
+    the five columns of ``.gaps.tsv`` with the two runs in place of the one, each to
+    K. ``molecules_with_such_a_row`` counts the molecules that have a row of the
+    line. **Those do not add up:** a molecule with rows in two lines is in both, and
+    the table cannot say which molecules have rows of two kinds. For molecules by
+    class, read ``.intron_breakdown.tsv``.
+
+Padding (``P``) is no gap and ends no stretch.
 
 ``--junction-support`` takes the support table of the same run of the genome stage
 (``genome_support.tsv``) and adds ``.junctions.tsv``: the same for each junction of a
@@ -131,7 +218,13 @@ from typing import NamedTuple
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "src"))
 
-from retrodetector.cigar import junction_boundary, junction_window, parse_cigar  # noqa: E402
+from retrodetector.cigar import (  # noqa: E402
+    ALIGNED,
+    REFERENCE_CONSUMING,
+    junction_boundary,
+    junction_window,
+    parse_cigar,
+)
 
 NOT_COUNTED = "parent_with_intron"
 CATEGORIES = ("elsewhere", "parent_without_intron", "unclear", "not_aligned", "parent_with_intron")
@@ -154,9 +247,18 @@ RECORD_COLUMNS = (
     "gap_length",
     "inserted_at_junction",
 )
+# the stretch without a gap on each side of the junction, which tables written before
+# 12 December 2026 do not have
+RUN_COLUMNS = ("run_left", "left_break", "left_break_length")
+RUN_COLUMNS += ("run_right", "right_break", "right_break_length")
+END = "end"
 DEFAULT_OVERHANG = 10
 DEFAULT_ALIGNED = (1, 5, 10)
+DEFAULT_FLANK = 5
 AS_NOW = "as_now"
+FAILURES = ("crossed", "one_boundary_base", "no_boundary_base", "inserted_at_boundary")
+FAILURES += ("inadequate_flank", "gap_beside")
+BREAKDOWN = ("gapless", *FAILURES, "mixed", "left_out")
 
 
 class Measured(NamedTuple):
@@ -173,6 +275,14 @@ class Measured(NamedTuple):
     # whose record it is, as the records table says: read group, read name, and mate.
     # Empty when not known, and then not compared.
     read: tuple[str, str, str] = ("", "", "")
+    # the stretch without a gap on each side of the junction, and what ends it. A run
+    # of -1 is a records table without these columns.
+    run_left: int = -1
+    left_break: str = ""
+    left_break_length: int = 0
+    run_right: int = -1
+    right_break: str = ""
+    right_break_length: int = 0
 
 
 def columns_of(path: str, needed: tuple[str, ...]) -> tuple[list[str], list[dict[str, str]]]:
@@ -190,6 +300,53 @@ def yes(flag: bool) -> str:
     return "yes" if flag else "no"
 
 
+def runs(operations, position: int, junction: int) -> tuple[int, str, int, int, str, int]:
+    """On each side of a junction, the transcript bases next to it that a record aligns
+    in one stretch without an insertion, a deletion, or a skip, and what ends that
+    stretch on the far side with its length: the six values of ``RUN_COLUMNS``.
+    ``junction`` is the last base before the junction. ``60M`` from base 1 at a junction
+    after base 20 gives 20 bases that ``end`` ends and 40 that ``end`` ends."""
+    # the stretches: first base, last base, what is before, and what is after
+    blocks: list[list] = []
+    gaps: list[tuple[int, int, str]] = []  # deleted or skipped: first base, last, which
+    at = position - 1  # last reference base consumed so far
+    before = (END, 0)
+    open_block = None
+    for length, code in operations:
+        if code in ALIGNED:
+            if open_block is None:
+                open_block = [at + 1, at + length, before, (END, 0)]
+                blocks.append(open_block)
+            else:
+                open_block[1] = at + length
+            at += length
+            continue
+        if code == "P":
+            continue
+        if open_block is not None:
+            open_block[3] = (code, length)
+            open_block = None
+        before = (code, length)
+        if code in REFERENCE_CONSUMING:
+            gaps.append((at + 1, at + length, code))
+            at += length
+
+    def side(base: int, left: bool) -> tuple[int, str, int]:
+        for start, end, ahead, behind in blocks:
+            if start <= base <= end:
+                return (base - start + 1, *ahead) if left else (end - base + 1, *behind)
+        for start, end, code in gaps:
+            if start <= base <= end:
+                return (0, code, end - start + 1)
+        if blocks and base < blocks[0][0]:
+            return (0, *blocks[0][2])
+        if blocks and base > blocks[-1][1]:
+            return (0, *blocks[-1][3])
+        return (0, END, 0)
+
+    return (*side(junction, True), *side(junction + 1, False))
+
+
 def measure(cigar: str, position: int, junction: int, overhang: int) -> Measured:
     operations = parse_cigar(cigar)
     window = junction_window(operations, position, junction, overhang)
@@ -203,7 +360,61 @@ def measure(cigar: str, position: int, junction: int, overhang: int) -> Measured
         boundary.crossed_by,
         boundary.gap_length,
         boundary.inserted,
+        ("", "", ""),
+        *runs(operations, position, junction),
     )
+
+
+def gapless(at: Measured, flank: int) -> bool:
+    """Whether the two bases at the junction lie in one stretch without a gap that has
+    ``flank`` transcript bases on each side."""
+    if at.run_left < 0:
+        raise SystemExit(
+            "the records table has no runs (run_left and the columns after it). Write "
+            "it again with the records step of this version."
+        )
+    joined = at.before_aligned and at.after_aligned and not at.inserted
+    return joined and min(at.run_left, at.run_right) >= flank
+
+
+def limiting(at: Measured) -> tuple[str, str, str, int]:
+    """The side with the shorter run (``tie`` when they are the same), what ends the
+    run there, its length as the tables give it, and the run. On a tie, what ends each
+    of the two runs, the left one first."""
+    left = (at.left_break, length_said(at.left_break, at.left_break_length))
+    right = (at.right_break, length_said(at.right_break, at.right_break_length))
+    if at.run_left == at.run_right:
+        return ("tie", f"{left[0]}/{right[0]}", f"{left[1]}/{right[1]}", at.run_left)
+    if at.run_left < at.run_right:
+        return ("left", *left, at.run_left)
+    return ("right", *right, at.run_right)
+
+
+def short_side(at: Measured, flank: int) -> str:
+    """The side with fewer than ``flank`` aligned bases in the window, or ``.``."""
+    left, right = at.aligned_left < flank, at.aligned_right < flank
+    return "both" if left and right else "left" if left else "right" if right else "."
+
+
+def failure(at: Measured, flank: int) -> str:
+    """The class of a row for the breakdown: ``gapless``, or the first of the ways to
+    fail it that holds."""
+    if at.crossed_by:
+        return "crossed"
+    if not (at.before_aligned and at.after_aligned):
+        return "one_boundary_base" if at.before_aligned or at.after_aligned else "no_boundary_base"
+    if at.inserted:
+        return "inserted_at_boundary"
+    if gapless(at, flank):
+        return "gapless"
+    return "inadequate_flank" if min(at.aligned_left, at.aligned_right) < flank else "gap_beside"
+
+
+def length_said(kind: str, length: int) -> str:
+    """The length of what ends a run, as the tables give it."""
+    if kind not in ("I", "D", "N"):
+        return "."
+    return str(length) if length <= 10 else "11+"
 
 
 def write_records(lines, evidence, out_path, overhang: int = DEFAULT_OVERHANG) -> int:
@@ -228,7 +439,7 @@ def write_records(lines, evidence, out_path, overhang: int = DEFAULT_OVERHANG) -
     found = written = number = 0
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w") as out:
-        out.write("\t".join(RECORD_COLUMNS) + "\n")
+        out.write("\t".join((*RECORD_COLUMNS, *RUN_COLUMNS)) + "\n")
         for line in lines:
             if line.startswith("@") or not line.strip():
                 continue
@@ -275,6 +486,8 @@ def write_records(lines, evidence, out_path, overhang: int = DEFAULT_OVERHANG) -
                 values += [overhang, at.aligned_left, at.aligned_right]
                 values += [yes(at.before_aligned), yes(at.after_aligned), at.crossed_by]
                 values += [at.gap_length, at.inserted]
+                values += [at.run_left, at.left_break, at.left_break_length]
+                values += [at.run_right, at.right_break, at.right_break_length]
                 out.write("\t".join(map(str, values)) + "\n")
                 written += 1
     if found != len(wanted):
@@ -294,10 +507,16 @@ def records(options) -> int:
 def load_records(path: str) -> dict[tuple[int, str, str], Measured]:
     """The records table, by record number, transcript, and junction."""
     measured: dict[tuple[int, str, str], Measured] = {}
-    for row in columns_of(path, RECORD_COLUMNS)[1]:
+    names, rows = columns_of(path, RECORD_COLUMNS)
+    with_runs = all(name in names for name in RUN_COLUMNS)
+    for row in rows:
         key = (int(row["record_number"]), row["transcript_id"], row["junction_index"])
         if key in measured:
             raise SystemExit(f"{path}: record {key[0]} is there twice for one junction")
+        run = ()
+        if with_runs:
+            run = (int(row["run_left"]), row["left_break"], int(row["left_break_length"]))
+            run += (int(row["run_right"]), row["right_break"], int(row["right_break_length"]))
         measured[key] = Measured(
             int(row["overhang"]),
             int(row["aligned_left"]),
@@ -308,14 +527,17 @@ def load_records(path: str) -> dict[tuple[int, str, str], Measured]:
             int(row["gap_length"]),
             int(row["inserted_at_junction"]),
             (row["read_group"], row["read_name"], row["mate"]),
+            *run,
         )
     return measured
 
 
-def conditions_for(aligned: tuple[int, ...], overhang: int) -> dict:
+def conditions_for(aligned: tuple[int, ...], overhang: int, flanks: tuple[int, ...] = ()) -> dict:
     """The conditions, by name, each a test of what a record does at a junction."""
     if any(count < 1 or count > overhang for count in aligned):
         raise SystemExit(f"--aligned must be from 1 to the overhang of the records, {overhang}")
+    if any(flank < 1 for flank in flanks):
+        raise SystemExit("--gapless must be at least 1")
 
     def at_least(count: int):
         return lambda at: min(at.aligned_left, at.aligned_right) >= count
@@ -346,6 +568,8 @@ def conditions_for(aligned: tuple[int, ...], overhang: int) -> dict:
             if count == overhang or (count == 1 and name != "not_crossed"):
                 continue
             found[f"aligned_{count}_and_{name}"] = both(at_least(count), test)
+    for flank in sorted(set(flanks)):
+        found[f"gapless_{flank}"] = lambda at, flank=flank: gapless(at, flank)
     return found
 
 
@@ -578,6 +802,102 @@ def junctions_and_classes(options, found: Regrouped, conditions: dict) -> None:
                 handle.write("\t".join(map(str, values)) + "\n")
 
 
+def breakdown(options, rows: list[dict[str, str]], measured: dict) -> None:
+    """The tables of what fails ``gapless``. See the head."""
+    flank = options.breakdown_flank
+    overhang = next(iter(measured.values())).overhang if measured else DEFAULT_OVERHANG
+    if not 1 <= flank <= overhang:
+        raise SystemExit(f"--breakdown-flank must be from 1 to the overhang, {overhang}")
+    out = str(options.out)
+    by_class = {name: Counter() for name in BREAKDOWN}
+    gaps: Counter = Counter()
+    # the classes of the rows that count, for each molecule at each intron
+    of_molecule: dict[tuple, set[str]] = defaultdict(set)
+    prefix = options.gene_prefix
+
+    def plain(intron: tuple) -> tuple:
+        """An intron with its gene as a list names it, without the prefix."""
+        gene = intron[0]
+        return (gene[len(prefix) :] if prefix and gene.startswith(prefix) else gene, *intron[1:])
+
+    # the listed introns, each with the intron of the rows that it is once that is seen
+    wanted: dict[tuple, tuple | None] = {}
+    if options.gap_introns:
+        needed = ("gene_id", "contig", "intron_start", "intron_end")
+        for line in columns_of(options.gap_introns, needed)[1]:
+            wanted[plain(tuple(line[name] for name in needed))] = None
+    of_intron: dict[tuple, dict[tuple, list]] = {intron: {} for intron in wanted}
+    for row in rows:
+        key = (int(row["record_number"]), row["transcript_id"], row["junction_index"])
+        at = measured[key]
+        name = failure(at, flank)
+        counts = row["category"] != NOT_COUNTED
+        intron = (row["gene_id"], row["contig"], row["intron_start"], row["intron_end"])
+        molecule = (row["read_group"], row["read_name"])
+        by_class[name]["rows"] += 1
+        by_class[name]["counting_rows"] += counts
+        seen = of_molecule[(intron, molecule)]
+        if counts:
+            seen.add(name)
+        side, kind, length, run = limiting(at)
+        short = short_side(at, flank)
+        if counts and name in ("inadequate_flank", "gap_beside"):
+            gaps[(name, side, kind, length, run, short)] += 1
+        if wanted and plain(intron) in of_intron:
+            wanted[plain(intron)] = intron
+            group = (name, yes(counts), side, kind, length)
+            group += (min(at.run_left, flank), min(at.run_right, flank), short)
+            here = of_intron[plain(intron)].setdefault(group, [0, set()])
+            here[0] += 1
+            here[1].add(molecule)
+    by_intron: dict[tuple, Counter] = defaultdict(Counter)
+    for (intron, _molecule), seen in of_molecule.items():
+        if not seen:
+            name = "left_out"
+        elif "gapless" in seen:
+            name = "gapless"
+        else:
+            name = next(iter(seen)) if len(seen) == 1 else "mixed"
+        by_class[name]["molecule_introns"] += 1
+        if wanted and plain(intron) in of_intron:
+            by_intron[plain(intron)][name] += 1
+    with open(out + ".breakdown.tsv", "w") as handle:
+        handle.write("class\trows\tcounting_rows\tmolecule_introns\n")
+        for name in BREAKDOWN:
+            here = by_class[name]
+            values = (name, here["rows"], here["counting_rows"], here["molecule_introns"])
+            handle.write("\t".join(map(str, values)) + "\n")
+    with open(out + ".gaps.tsv", "w") as handle:
+        handle.write("class\tside\tends_with\tlength\trun\tshort_side\tcounting_rows\n")
+        for group in sorted(gaps):
+            handle.write("\t".join(map(str, (*group, gaps[group]))) + "\n")
+    if not wanted:
+        return
+    absent = [intron for intron, found in of_intron.items() if not found]
+    if absent:
+        raise SystemExit(
+            f"{options.gap_introns}: no row of {options.rows} at {' '.join(absent[0])}"
+            + (f" and {len(absent) - 1} more" if len(absent) > 1 else "")
+        )
+    where = ["gene_id", "contig", "intron_start", "intron_end"]
+    with open(out + ".intron_breakdown.tsv", "w") as handle:
+        handle.write("\t".join([*where, "class", "molecules"]) + "\n")
+        for listed, intron in wanted.items():
+            for name in BREAKDOWN:
+                values = (*intron, name, by_intron[listed][name])
+                handle.write("\t".join(map(str, values)) + "\n")
+    with open(out + ".intron_gaps.tsv", "w") as handle:
+        head = [*where, "class", "counts", "side", "ends_with", "length", "run_left"]
+        head += ["run_right", "short_side", "rows", "molecules_with_such_a_row"]
+        handle.write("\t".join(head) + "\n")
+        for listed, intron in wanted.items():
+            for group in sorted(of_intron[listed]):
+                count, molecules = of_intron[listed][group]
+                said = [f"{run}+" if run == flank else run for run in group[5:7]]
+                values = (*intron, *group[:5], *said, group[7], count, len(molecules))
+                handle.write("\t".join(map(str, values)) + "\n")
+
+
 CONDITION_COLUMNS = (
     "condition",
     "rows",
@@ -605,11 +925,16 @@ def compare(options) -> int:
     if len(overhangs) > 1:
         raise SystemExit(f"{options.records}: more than one overhang")
     overhang = overhangs.pop() if overhangs else DEFAULT_OVERHANG
-    conditions = conditions_for(tuple(options.aligned), overhang)
+    flanks = tuple(options.gapless or ())
+    if not flanks and options.gap_introns:
+        raise SystemExit("--gap-introns needs --gapless")
+    conditions = conditions_for(tuple(options.aligned), overhang, flanks)
     needed = ("record_number", "read_group", "read_name", "mate", "gene_id", "transcript_id")
     needed += ("junction_index", "contig", "intron_start", "intron_end", "category")
     rows = columns_of(options.rows, needed)[1]
     found = regroup(rows, measured, conditions, options.rows)
+    if flanks:
+        breakdown(options, rows, measured)
     if options.row_classes:
         by_row_class(options, rows, measured, conditions)
     elif options.row_class_columns:
@@ -620,6 +945,7 @@ def compare(options) -> int:
     needed += ("molecules", "supporting_molecules", "meets_min_support")
     totals = {name: Counter() for name in conditions}
     genes = {name: set() for name in conditions}
+    per_gene: dict[str, Counter] = defaultdict(Counter)
     others = [name for name in conditions if name != AS_NOW]
     intron_columns = ["gene_id", "contig", "intron_start", "intron_end", "junction_informative"]
     intron_columns += ["molecules", "supporting", "called"]
@@ -654,7 +980,9 @@ def compare(options) -> int:
                 )
             left = {name: len(found.counting[name].get(intron, ())) for name in conditions}
             calls = {name: left[name] >= minimum and informative for name in conditions}
+            per_gene[row["gene_id"]]["introns"] += 1
             for name in conditions:
+                per_gene[row["gene_id"]][name] += calls[name]
                 here = totals[name]
                 here["molecule_introns"] += now
                 here["molecule_introns_left"] += left[name]
@@ -673,6 +1001,15 @@ def compare(options) -> int:
             f"{len(not_in_table)} introns of {options.rows} have no row in {options.introns}. "
             "The tables are not of one run."
         )
+
+    if flanks:
+        with open(str(options.out) + ".genes.tsv", "w") as handle:
+            head = ["gene_id", "introns", "called", *(f"called_{name}" for name in others)]
+            handle.write("\t".join(head) + "\n")
+            for gene in sorted(per_gene):
+                here = per_gene[gene]
+                values = [gene, here["introns"], here[AS_NOW], *(here[name] for name in others)]
+                handle.write("\t".join(map(str, values)) + "\n")
 
     if options.junction_support:
         junctions_and_classes(options, found, conditions)
@@ -739,6 +1076,10 @@ def compare(options) -> int:
         ),
         "conditions": lines,
     }
+    if flanks:
+        summary["gapless"] = sorted(set(flanks))
+        summary["breakdown_flank"] = options.breakdown_flank
+        summary["gap_introns"] = options.gap_introns
     with open(str(options.out) + ".summary.json", "w") as handle:
         json.dump(summary, handle, indent=2)
         handle.write("\n")
@@ -766,6 +1107,10 @@ def main() -> int:
     step.add_argument("--rows", required=True)
     step.add_argument("--introns", required=True)
     step.add_argument("--aligned", type=int, nargs="+", default=list(DEFAULT_ALIGNED))
+    step.add_argument("--gapless", type=int, nargs="+")
+    step.add_argument("--breakdown-flank", type=int, default=DEFAULT_FLANK)
+    step.add_argument("--gap-introns")
+    step.add_argument("--gene-prefix", default="Dmel_")
     step.add_argument("--min-support", type=int, default=10)
     step.add_argument("--junction-support")
     step.add_argument("--classes")

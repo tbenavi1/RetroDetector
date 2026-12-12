@@ -1,0 +1,5 @@
+selection	stratum	long_table_line	gene_id	contig	intron_start	intron_end	as_now	not_crossed	boundary_aligned	aligned_5	aligned_5_and_not_crossed	aligned_5_and_boundary_aligned	short_line_if_shared_boundary_loss
+draw	boundary	842	CG40196	NT_033778.4	1516662	1521331	376	374	0	376	374	0	560
+singleton	joint	669	CG32602	NC_004354.4	14282191	14282248	162	162	157	21	5	4	.
+targeted	boundary	480	CG2033	NC_004354.4	13337540	13337602	166	165	1	166	165	1	315
+targeted	boundary	533	CG3019	NC_004354.4	1033408	1040986	142	142	0	142	142	0	353

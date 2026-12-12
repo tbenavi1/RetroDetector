@@ -84,8 +84,8 @@ junction of the annotated transcript that the intron is, or is another form of:
     the gene itself.
 
 It writes three tables, each with one line for a seed and a ``total`` over the seeds.
-**The unit of the first and the third is a pair of a read and an intron.** A read
-that holds three junctions is three pairs.
+**``molecules.tsv`` and ``spanning.tsv`` count pairs of a read and an intron, and
+``introns.tsv`` counts introns.** A read that holds three junctions is three pairs.
 
 ``molecules.tsv``
     for a scenario, a form of the intron (``annotated`` or one of the four), an
@@ -112,8 +112,9 @@ that holds three junctions is three pairs.
 The script stops when its count of the molecules that count now at an intron is not
 that of the intron table of the genome stage.
 
-**What this does not measure.** The genome is random sequence, so an aligner has no
-repeat or microhomology at a junction to slide a gap along, and the tables do not show
+**What this does not measure.** The genome is random sequence. The benchmark puts no
+repeat and no microhomology at a junction on purpose, and a short match can still be
+there by chance, for an aligner to slide a gap along. The tables do not show
 how many reads of a gene itself reach the junction stage. Real reads have both (runs
 006 and 012). Each of the other forms moves the **start** of an intron in the genome,
 and not its end. Pairs of short reads, a paralog next to its gene, and the reach of a read into
@@ -193,13 +194,16 @@ def gapless(cigar: str, position: int, junction: int) -> tuple[int, int]:
     """The transcript bases before and after a junction in the one stretch of an
     alignment without an insertion, a deletion, or a skip that holds both bases that
     meet there. ``junction`` is the last base before the junction. 0 and 0 when no such
-    stretch holds both. ``60M`` from base 1 at a junction after base 20 gives 20 and 40."""
+    stretch holds both. ``60M`` from base 1 at a junction after base 20 gives 20 and 40.
+    Padding (``P``) is no gap."""
     start = None
     last = position - 1  # last reference base consumed so far
     for length, code in (*parse_cigar(cigar), (0, "S")):
         if code in ALIGNED:
             start = last + 1 if start is None else start
             last += length
+            continue
+        if code == "P":  # padding is no gap, as in aligned_at_junction.py
             continue
         if start is not None and start <= junction < last:
             return junction - start + 1, last - junction

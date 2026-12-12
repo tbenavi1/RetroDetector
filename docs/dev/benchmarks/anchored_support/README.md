@@ -231,3 +231,51 @@ Calls under `as_now` and under `gapless_5`, with the shifted forms in the annota
 - A copy whose own differences are known by place and kind, a paralog next to its gene, coverage near the threshold, and the end of the story for diverged copies. Those are the next controls, in that order.
 - The forms move one end of the first intron of a gene. A form that differs at both ends, or in another intron, is not here.
 - Which mate supports an intron, and which pairs span it by the simulator, as lists. The tables have counts.
+
+## The copies, by what they have beside a junction (12 December 2026)
+
+`copies_150.tsv`, `copies_76.tsv`, and `copies_45.tsv` are made with the tables above, by `--copies`. The tables above come out byte for byte as they were. **What is new is in the simulator:** it keeps every difference of a diverged copy from its transcript, by place and kind (`CopyEdit` in `src/retrodetector/simulate.py`, and `truth.copy_edits.tsv` of a simulation). Keeping them draws nothing, so the genome, the events, and the reads of a seed are those of before, and a test compares them with the commit before.
+
+One line for every intron that a retrocopy holds, and for every shifted form made from one, in each annotation. The columns that are new:
+
+- `run_left`, `run_right`: how many transcript bases next to the junction the copy has on each side before an inserted or a deleted base **of its own**, up to ten. `left_gap` and `right_gap` say what that is (`I2`, `D1`). Substitutions end nothing. This is the truth of the copy, and not what an alignment shows.
+- `own_differences`, `form_differences`, `fits`: the ten bases around the junction of the gene's own transcript, and around the junction of the form, each set against the copy without a gap, within twelve bases of where the junction lies in the copy. The fewest differing bases of each, and `form`, `tie`, or `own` for the one that the copy fits better. **This looks at ten bases.** It does not say what a whole read fits.
+- `molecules_...`: the molecules that count at the intron under the package as it is, the nominated condition, `aligned_5_and_junction_held`, and `gapless_5`.
+
+### Why a diverged copy loses a right call under `gapless_5` (tested now)
+
+The junctions of diverged copies with ten spanning pairs, with the annotation as simulated, by whether the copy itself has an inserted or deleted base within five bases of the junction:
+
+| Pairs of | The copy has one within five bases | Junctions | Called now | Under `aligned_5_and_junction_held` | Under `gapless_5` | Molecules now | Under `gapless_5` |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 150 | yes | 14 | 13 | 10 | 1 | 302 | 15 |
+| 150 | no | 71 | 71 | 71 | 71 | 1,815 | 1,803 |
+| 76 | yes | 14 | 8 | 8 | 0 | 152 | 6 |
+| 76 | no | 71 | 66 | 66 | 66 | 1,435 | 1,420 |
+| 45 | yes | 14 | 4 | 4 | 0 | 89 | 1 |
+| 45 | no | 70 | 42 | 42 | 42 | 827 | 821 |
+
+- **Every right call of a diverged copy that `gapless_5` loses (12, 8, and 4) is at a junction where the copy itself has an inserted or deleted base within five bases.** What was inferred on 12 December and not tested is now counted.
+- **Where the copy has none within five bases, `gapless_5` loses no call** and keeps 1,803 of 1,815, 1,420 of 1,435, and 821 of 827 molecules (99.3%, 99.0%, and 99.3%), which is what it keeps of identical copies.
+- 14 of the 85 junctions of diverged copies have such a base within five. That share is of this simulator, with a fifth of the changes insertions or deletions of one to three bases, and is the share of no real genome.
+- One of the 14 keeps its call with pairs of 150 bases, with all 14 of its molecules: the copy has two inserted bases one base after the junction, and set against its transcript without a gap it differs in 3 of the ten bases. Inferred, not looked at: its pairs are aligned with differing bases and no gap.
+
+### The calls that `gapless_5` leaves at shifted forms, by what the copy fits
+
+Of the 480 forms made from an intron of a diverged copy, by the ten bases around the junction the copy fits the form better at 17, ties at 23, and fits the gene's own transcript better at 440. Of the 1,088 forms of identical copies, 2 tie without any difference, and the rest fit the own transcript.
+
+| Pairs of | Calls under `gapless_5` at forms | Of an identical copy, a tie | Of a diverged copy that fits the form better | A tie | That fits its own transcript better |
+|---|---:|---:|---:|---:|---:|
+| 150 | 17 | 1 | 5 | 3 | 8 |
+| 76 | 8 | 1 | 1 | 2 | 4 |
+| 45 | 0 | 0 | 0 | 0 | 0 |
+
+- **The one call at a form of an identical copy is at a form whose ten bases around the junction are in the copy without a difference.** The other such form is never called under `gapless_5`, so those ten bases do not decide it.
+- **Half of the calls at forms of diverged copies (8 of 16, and 4 of 7) are at forms that the copy fits less well than its own transcript.** At six of the eight, and at all four, the copy has six or fewer bases beside the junction before an inserted or deleted base of its own. At the other two it has none within ten, and the form differs from the copy in 3 of the ten bases. Inferred, not looked at: there the pairs pass with differing bases and no gap. `gapless_K` asks nothing of the bases, and a count of differing bases beside the junction is not measured here.
+- Every call at a form stays a call that disagrees with the transcript that the copy was made from. The columns say which of them a sequence could excuse, over ten bases.
+
+### What this part does not show
+
+- What a whole read fits. The comparison is of ten bases, and a tie in it is no proof that two sequences are the same.
+- Whether a rule on differing bases would remove the calls at forms that the copy fits less well, and what it would cost.
+- Real copies. How often an old copy has an inserted or deleted base within five bases of a junction is not known from this.

@@ -557,7 +557,8 @@ def test_one_sample_comes_out_as_published():
             diverged_copies=module.DIVERGED,
             diverged_indels=module.INDEL_SHARE,
         )
-        found = module.measure(mapped, K, apart=True)
+        copies: list[dict] = []
+        found = module.measure(mapped, K, apart=True, copies=copies)
     published = {
         tuple(row[name] for name in KEYS[3:]): controls.numbers(row)
         for row in rows_of(76)
@@ -566,3 +567,14 @@ def test_one_sample_comes_out_as_published():
     assert set(found) == set(published)
     for key, counts in found.items():
         assert {name: counts[name] for name in module.COUNTS} == published[key], key
+    # and its lines of the table of copies
+    text = (FOLDER / "copies_76.tsv").read_text().splitlines()
+    wanted = [line for line in text if line.startswith("76\t11\twith_shifted_forms\t")]
+    made = [
+        "\t".join(
+            str({"read_length": 76, "seed": 11, **line}.get(name, "with_shifted_forms"))
+            for name in module.COPY_COLUMNS
+        )
+        for line in copies
+    ]
+    assert made == wanted and len(made) > 100

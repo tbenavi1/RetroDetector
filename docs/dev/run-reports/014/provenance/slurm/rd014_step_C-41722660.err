@@ -1,0 +1,35 @@
+host=g-c-1-7-22 job=41722660 threads=2 start=2026-12-11T22:13:41-07:00
++ [22:13:41] need_S
+++ [22:13:41] cat logs/part_S.inputs.txt
++ [22:13:41] '[' ok '!=' ok ']'
+++ [22:13:41] date -Is
++ [22:13:41] echo '===== step C starts 2026-12-11T22:13:41-07:00 ====='
++ [22:13:41] SECONDS=0
++ [22:13:41] code=0
++ [22:13:41] /usr/bin/time -v -o logs/C.molecules.time python /scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-specs/014/inspect_draw.py molecules --draw /scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-specs/014/draw.tsv --draw-sha256 c3820b1dcbd5b1fcc90eb2f8ca823e285c5439acc2053e0aa617d03cdaa6b384 --shared-only --records /scratch/rranallo-benavidez/retrodetector-work/run012/work/short/records.tsv --rows /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv --introns /scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-reports/012/short/aligned.introns.tsv --out short/inspect
++ [22:13:42] said 0 logs/C.molecules.txt
++ [22:13:42] local code=0 file=logs/C.molecules.txt
++ [22:13:42] cat logs/C.molecules.txt
+3 drawn introns, 7 sites, 2 drawn introns with a candidate, 1 with a context site
++ [22:13:42] '[' 0 -ne 0 ']'
++ [22:13:42] code=0
++ [22:13:42] /usr/bin/time -v -o logs/C.samtools_view.time samtools view /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam
++ [22:13:42] /usr/bin/time -v -o logs/C.records.time python /scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-specs/014/inspect_draw.py records --examples short/inspect.examples.tsv --genome-sam /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/supporting.sam --out short/inspect
++ [22:17:00] said 0 logs/C.records.txt
++ [22:17:00] local code=0 file=logs/C.records.txt
++ [22:17:00] cat logs/C.records.txt
+118 transcript records and 42 genome records of 15 molecules
++ [22:17:00] '[' 0 -ne 0 ']'
++ [22:17:00] '[' -f /scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-reports/013/compare/rule.changed_rows.tsv ']'
++ [22:17:00] tee logs/C.changed.is_there.txt
++ [22:17:00] echo 'the table of changed rows is in the checkout'
++ [22:17:00] code=0
++ [22:17:00] /usr/bin/time -v -o logs/C.changed.time python /scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-specs/014/inspect_draw.py changed --draw /scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-specs/014/draw.tsv --draw-sha256 c3820b1dcbd5b1fcc90eb2f8ca823e285c5439acc2053e0aa617d03cdaa6b384 --shared-only --changed-rows /scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-reports/013/compare/rule.changed_rows.tsv --out short/inspect
++ [22:17:00] said 0 logs/C.changed.txt
++ [22:17:00] local code=0 file=logs/C.changed.txt
++ [22:17:00] cat logs/C.changed.txt
+0 changed rows at 3 drawn introns
++ [22:17:00] '[' 0 -ne 0 ']'
++ [22:17:00] echo 'step C: 199 seconds'
++ [22:17:00] tee -a logs/step_C.seconds.41722660.txt
++ [22:17:00] set +x

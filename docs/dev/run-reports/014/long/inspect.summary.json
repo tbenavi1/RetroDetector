@@ -1,0 +1,594 @@
+{
+  "draw": "/scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-specs/014/draw.tsv",
+  "draw_sha256": "c3820b1dcbd5b1fcc90eb2f8ca823e285c5439acc2053e0aa617d03cdaa6b384",
+  "records": "/scratch/rranallo-benavidez/retrodetector-work/run012/work/long/records.tsv",
+  "rows": "/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv",
+  "introns": "/scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-reports/012/long/aligned.introns.tsv",
+  "near": 50,
+  "flank": 5,
+  "shared_only": false,
+  "lines": [],
+  "drawn_introns": 15,
+  "sites": 19,
+  "drawn_introns_with_a_candidate": 2,
+  "drawn_introns_with_a_context_site": 1,
+  "by_drawn_intron": [
+    {
+      "long_table_line": 732,
+      "selection": "draw",
+      "stratum": "cross",
+      "gene_id": "CG33236",
+      "candidates": 0,
+      "context_sites": 0,
+      "molecules": 15,
+      "molecules_that_count": 15,
+      "direct": 1,
+      "possible_shift": 6,
+      "crossed": 8,
+      "other": 0,
+      "left_out": 0,
+      "not_direct_here_and_direct_at_a_candidate": 0,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "direct": {
+          "gene_contig": 0,
+          "another_contig": 1,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        },
+        "possible_shift": {
+          "gene_contig": 0,
+          "another_contig": 4,
+          "split": 0,
+          "unplaced": 1,
+          "conflicting": 1
+        },
+        "crossed": {
+          "gene_contig": 0,
+          "another_contig": 3,
+          "split": 0,
+          "unplaced": 2,
+          "conflicting": 3
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 7,
+      "molecules_with_both_boundary_bases_on_a_row": 1,
+      "molecules_with_each_on_another_row_and_both_on_none": 0,
+      "aligned_5_and_not_crossed_in_the_table": 7
+    },
+    {
+      "long_table_line": 184,
+      "selection": "draw",
+      "stratum": "cross",
+      "gene_id": "CG12819",
+      "candidates": 0,
+      "context_sites": 0,
+      "molecules": 155,
+      "molecules_that_count": 155,
+      "direct": 0,
+      "possible_shift": 0,
+      "crossed": 155,
+      "other": 0,
+      "left_out": 0,
+      "not_direct_here_and_direct_at_a_candidate": 0,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "crossed": {
+          "gene_contig": 155,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 0,
+      "molecules_with_both_boundary_bases_on_a_row": 0,
+      "molecules_with_each_on_another_row_and_both_on_none": 0,
+      "aligned_5_and_not_crossed_in_the_table": 0
+    },
+    {
+      "long_table_line": 1345,
+      "selection": "draw",
+      "stratum": "cross",
+      "gene_id": "CG8799",
+      "candidates": 0,
+      "context_sites": 0,
+      "molecules": 58,
+      "molecules_that_count": 58,
+      "direct": 0,
+      "possible_shift": 0,
+      "crossed": 58,
+      "other": 0,
+      "left_out": 0,
+      "not_direct_here_and_direct_at_a_candidate": 0,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "crossed": {
+          "gene_contig": 3,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 55,
+          "conflicting": 0
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 0,
+      "molecules_with_both_boundary_bases_on_a_row": 0,
+      "molecules_with_each_on_another_row_and_both_on_none": 0,
+      "aligned_5_and_not_crossed_in_the_table": 0
+    },
+    {
+      "long_table_line": 842,
+      "selection": "draw",
+      "stratum": "boundary",
+      "gene_id": "CG40196",
+      "candidates": 0,
+      "context_sites": 0,
+      "molecules": 376,
+      "molecules_that_count": 376,
+      "direct": 0,
+      "possible_shift": 374,
+      "crossed": 2,
+      "other": 0,
+      "left_out": 0,
+      "not_direct_here_and_direct_at_a_candidate": 0,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "possible_shift": {
+          "gene_contig": 328,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 38,
+          "conflicting": 8
+        },
+        "crossed": {
+          "gene_contig": 2,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 376,
+      "molecules_with_both_boundary_bases_on_a_row": 0,
+      "molecules_with_each_on_another_row_and_both_on_none": 0,
+      "aligned_5_and_not_crossed_in_the_table": 374
+    },
+    {
+      "long_table_line": 848,
+      "selection": "draw",
+      "stratum": "boundary",
+      "gene_id": "CG4021",
+      "candidates": 0,
+      "context_sites": 0,
+      "molecules": 107,
+      "molecules_that_count": 107,
+      "direct": 0,
+      "possible_shift": 107,
+      "crossed": 0,
+      "other": 0,
+      "left_out": 0,
+      "not_direct_here_and_direct_at_a_candidate": 0,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "possible_shift": {
+          "gene_contig": 0,
+          "another_contig": 107,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 107,
+      "molecules_with_both_boundary_bases_on_a_row": 0,
+      "molecules_with_each_on_another_row_and_both_on_none": 0,
+      "aligned_5_and_not_crossed_in_the_table": 107
+    },
+    {
+      "long_table_line": 603,
+      "selection": "draw",
+      "stratum": "boundary",
+      "gene_id": "CG31668",
+      "candidates": 0,
+      "context_sites": 0,
+      "molecules": 148,
+      "molecules_that_count": 148,
+      "direct": 1,
+      "possible_shift": 147,
+      "crossed": 0,
+      "other": 0,
+      "left_out": 0,
+      "not_direct_here_and_direct_at_a_candidate": 0,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "direct": {
+          "gene_contig": 1,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        },
+        "possible_shift": {
+          "gene_contig": 147,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 148,
+      "molecules_with_both_boundary_bases_on_a_row": 1,
+      "molecules_with_each_on_another_row_and_both_on_none": 0,
+      "aligned_5_and_not_crossed_in_the_table": 148
+    },
+    {
+      "long_table_line": 648,
+      "selection": "draw",
+      "stratum": "flank",
+      "gene_id": "CG32506",
+      "candidates": 0,
+      "context_sites": 0,
+      "molecules": 190,
+      "molecules_that_count": 190,
+      "direct": 0,
+      "possible_shift": 0,
+      "crossed": 0,
+      "other": 190,
+      "left_out": 0,
+      "not_direct_here_and_direct_at_a_candidate": 0,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "other": {
+          "gene_contig": 190,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 0,
+      "molecules_with_both_boundary_bases_on_a_row": 189,
+      "molecules_with_each_on_another_row_and_both_on_none": 0,
+      "aligned_5_and_not_crossed_in_the_table": 0
+    },
+    {
+      "long_table_line": 693,
+      "selection": "draw",
+      "stratum": "flank",
+      "gene_id": "CG32744",
+      "candidates": 0,
+      "context_sites": 0,
+      "molecules": 184,
+      "molecules_that_count": 173,
+      "direct": 0,
+      "possible_shift": 0,
+      "crossed": 4,
+      "other": 169,
+      "left_out": 11,
+      "not_direct_here_and_direct_at_a_candidate": 0,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "crossed": {
+          "gene_contig": 4,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        },
+        "other": {
+          "gene_contig": 169,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        },
+        "left_out": {
+          "gene_contig": 11,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 4,
+      "molecules_with_both_boundary_bases_on_a_row": 168,
+      "molecules_with_each_on_another_row_and_both_on_none": 0,
+      "aligned_5_and_not_crossed_in_the_table": 0
+    },
+    {
+      "long_table_line": 159,
+      "selection": "draw",
+      "stratum": "flank",
+      "gene_id": "CG12359",
+      "candidates": 0,
+      "context_sites": 0,
+      "molecules": 179,
+      "molecules_that_count": 179,
+      "direct": 0,
+      "possible_shift": 0,
+      "crossed": 167,
+      "other": 12,
+      "left_out": 0,
+      "not_direct_here_and_direct_at_a_candidate": 0,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "crossed": {
+          "gene_contig": 0,
+          "another_contig": 167,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        },
+        "other": {
+          "gene_contig": 0,
+          "another_contig": 12,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 0,
+      "molecules_with_both_boundary_bases_on_a_row": 12,
+      "molecules_with_each_on_another_row_and_both_on_none": 0,
+      "aligned_5_and_not_crossed_in_the_table": 0
+    },
+    {
+      "long_table_line": 661,
+      "selection": "draw",
+      "stratum": "underhalf",
+      "gene_id": "CG32580",
+      "candidates": 0,
+      "context_sites": 0,
+      "molecules": 616,
+      "molecules_that_count": 616,
+      "direct": 265,
+      "possible_shift": 0,
+      "crossed": 351,
+      "other": 0,
+      "left_out": 0,
+      "not_direct_here_and_direct_at_a_candidate": 0,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "direct": {
+          "gene_contig": 245,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 13,
+          "conflicting": 7
+        },
+        "crossed": {
+          "gene_contig": 293,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 58
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 265,
+      "molecules_with_both_boundary_bases_on_a_row": 375,
+      "molecules_with_each_on_another_row_and_both_on_none": 0,
+      "aligned_5_and_not_crossed_in_the_table": 265
+    },
+    {
+      "long_table_line": 335,
+      "selection": "draw",
+      "stratum": "underhalf",
+      "gene_id": "CG1651",
+      "candidates": 0,
+      "context_sites": 0,
+      "molecules": 492,
+      "molecules_that_count": 492,
+      "direct": 224,
+      "possible_shift": 0,
+      "crossed": 155,
+      "other": 113,
+      "left_out": 0,
+      "not_direct_here_and_direct_at_a_candidate": 0,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "direct": {
+          "gene_contig": 0,
+          "another_contig": 221,
+          "split": 0,
+          "unplaced": 3,
+          "conflicting": 0
+        },
+        "crossed": {
+          "gene_contig": 0,
+          "another_contig": 155,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        },
+        "other": {
+          "gene_contig": 0,
+          "another_contig": 113,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 224,
+      "molecules_with_both_boundary_bases_on_a_row": 337,
+      "molecules_with_each_on_another_row_and_both_on_none": 0,
+      "aligned_5_and_not_crossed_in_the_table": 224
+    },
+    {
+      "long_table_line": 148,
+      "selection": "draw",
+      "stratum": "underhalf",
+      "gene_id": "CG12101",
+      "candidates": 0,
+      "context_sites": 0,
+      "molecules": 335,
+      "molecules_that_count": 335,
+      "direct": 139,
+      "possible_shift": 196,
+      "crossed": 0,
+      "other": 0,
+      "left_out": 0,
+      "not_direct_here_and_direct_at_a_candidate": 0,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "direct": {
+          "gene_contig": 0,
+          "another_contig": 139,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        },
+        "possible_shift": {
+          "gene_contig": 0,
+          "another_contig": 196,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 335,
+      "molecules_with_both_boundary_bases_on_a_row": 139,
+      "molecules_with_each_on_another_row_and_both_on_none": 0,
+      "aligned_5_and_not_crossed_in_the_table": 335
+    },
+    {
+      "long_table_line": 669,
+      "selection": "singleton",
+      "stratum": "joint",
+      "gene_id": "CG32602",
+      "candidates": 0,
+      "context_sites": 0,
+      "molecules": 162,
+      "molecules_that_count": 162,
+      "direct": 4,
+      "possible_shift": 1,
+      "crossed": 151,
+      "other": 6,
+      "left_out": 0,
+      "not_direct_here_and_direct_at_a_candidate": 0,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "direct": {
+          "gene_contig": 4,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        },
+        "possible_shift": {
+          "gene_contig": 1,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        },
+        "crossed": {
+          "gene_contig": 71,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 80
+        },
+        "other": {
+          "gene_contig": 4,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 2,
+          "conflicting": 0
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 21,
+      "molecules_with_both_boundary_bases_on_a_row": 157,
+      "molecules_with_each_on_another_row_and_both_on_none": 17,
+      "aligned_5_and_not_crossed_in_the_table": 5
+    },
+    {
+      "long_table_line": 480,
+      "selection": "targeted",
+      "stratum": "boundary",
+      "gene_id": "CG2033",
+      "candidates": 2,
+      "context_sites": 1,
+      "molecules": 166,
+      "molecules_that_count": 166,
+      "direct": 1,
+      "possible_shift": 164,
+      "crossed": 1,
+      "other": 0,
+      "left_out": 0,
+      "not_direct_here_and_direct_at_a_candidate": 165,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "direct": {
+          "gene_contig": 0,
+          "another_contig": 1,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        },
+        "possible_shift": {
+          "gene_contig": 0,
+          "another_contig": 164,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        },
+        "crossed": {
+          "gene_contig": 0,
+          "another_contig": 1,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 166,
+      "molecules_with_both_boundary_bases_on_a_row": 1,
+      "molecules_with_each_on_another_row_and_both_on_none": 0,
+      "aligned_5_and_not_crossed_in_the_table": 165
+    },
+    {
+      "long_table_line": 533,
+      "selection": "targeted",
+      "stratum": "boundary",
+      "gene_id": "CG3019",
+      "candidates": 1,
+      "context_sites": 0,
+      "molecules": 142,
+      "molecules_that_count": 142,
+      "direct": 0,
+      "possible_shift": 142,
+      "crossed": 0,
+      "other": 0,
+      "left_out": 0,
+      "not_direct_here_and_direct_at_a_candidate": 77,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "possible_shift": {
+          "gene_contig": 138,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 4,
+          "conflicting": 0
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 142,
+      "molecules_with_both_boundary_bases_on_a_row": 0,
+      "molecules_with_each_on_another_row_and_both_on_none": 0,
+      "aligned_5_and_not_crossed_in_the_table": 142
+    }
+  ]
+}

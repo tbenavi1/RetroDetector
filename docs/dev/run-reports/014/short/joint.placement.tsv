@@ -1,0 +1,4 @@
+selection	stratum	long_table_line	gene_id	class	placement	molecules
+singleton	joint	669	CG32602	crossed	gene_contig	426
+singleton	joint	669	CG32602	left_out	gene_contig	14
+singleton	joint	669	CG32602	other	gene_contig	159

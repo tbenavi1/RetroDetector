@@ -1,0 +1,10 @@
+selection	stratum	long_table_line	gene_id	class	placement	molecules
+draw	boundary	842	CG40196	possible_shift	conflicting	11
+draw	boundary	842	CG40196	possible_shift	gene_contig	86
+draw	boundary	842	CG40196	possible_shift	unplaced	23
+targeted	boundary	480	CG2033	direct	another_contig	1
+targeted	boundary	480	CG2033	possible_shift	another_contig	54
+targeted	boundary	480	CG2033	possible_shift	conflicting	3
+targeted	boundary	533	CG3019	possible_shift	conflicting	9
+targeted	boundary	533	CG3019	possible_shift	gene_contig	23
+targeted	boundary	533	CG3019	possible_shift	unplaced	14

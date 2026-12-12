@@ -1,0 +1,2 @@
+selection	stratum	long_table_line	gene_id	contig	drawn_start	drawn_end	site_start	site_end	relation	start_offset	end_offset	molecules	direct	possible_shift	crossed	other	left_out	direct_without_insertion	shared_with_drawn	direct_at_both	direct_here_and_not_at_drawn	direct_here_and_not_at_drawn_without_insertion	direct_here_and_not_at_drawn_by_a_mate_with_a_row_at_drawn
+singleton	joint	669	CG32602	NC_004354.4	14282191	14282248	14282191	14282248	drawn	0	0	599	0	0	426	159	14	0	599	0	0	0	0

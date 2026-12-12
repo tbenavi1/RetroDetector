@@ -1,0 +1,7 @@
+selection	stratum	long_table_line	gene_id	read_group	read_name	class_at_the_drawn_intron	site_start	site_end	relation	record_number	mate	transcript_id	junction_index	junction_position	class_of_the_row
+singleton	joint	669	CG32602	SRR10728584	SRR10728584.11282674	crossed	14282191	14282248	drawn	24007145	1	NM_001382061.1	2	4341	crossed
+singleton	joint	669	CG32602	SRR10728584	SRR10728584.11282674	crossed	14282191	14282248	drawn	24007188	2	NM_001382061.1	2	4341	crossed
+singleton	joint	669	CG32602	SRR10728584	SRR10728584.7884587	other	14282191	14282248	drawn	16761070	2	NM_001382061.1	2	4341	other
+singleton	joint	669	CG32602	SRR10728584	SRR10728584.23050073	crossed	14282191	14282248	drawn	49036893	2	NM_001382061.1	2	4341	crossed
+singleton	joint	669	CG32602	SRR10728584	SRR10728584.466855	other	14282191	14282248	drawn	978885	2	NM_001382061.1	2	4341	other
+singleton	joint	669	CG32602	SRR10728584	SRR10728584.2679201	other	14282191	14282248	drawn	5672463	1	NM_001382061.1	2	4341	other

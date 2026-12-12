@@ -1,0 +1,4 @@
+selection	stratum	long_table_line	gene_id	flank_row_boundary_base_missing	flank_row_crossed_by	flank_row_gap_length	flank_row_inserted_at_junction	flank_row_smaller_flank	boundary_row_boundary_base_missing	boundary_row_crossed_by	boundary_row_gap_length	boundary_row_inserted_at_junction	boundary_row_smaller_flank	molecules
+singleton	joint	669	CG32602	after	.	1	0	5+	none	.	0	0	3	1
+singleton	joint	669	CG32602	both	D	6	0	5+	mixed	mixed	mixed	mixed	mixed	5
+singleton	joint	669	CG32602	both	D	6	0	5+	none	.	0	0	3	11

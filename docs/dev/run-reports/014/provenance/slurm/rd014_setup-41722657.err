@@ -1,0 +1,76 @@
++ conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run014/env --override-channels -c conda-forge python=3.12
++ local cmd=create
++ case "$cmd" in
++ __conda_exe create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run014/env --override-channels -c conda-forge python=3.12
++ '[' -n '' ']'
++ /tgen_labs/barthel/software/miniforge3_new/bin/conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run014/env --override-channels -c conda-forge python=3.12
++ conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run014/tools --override-channels -c conda-forge -c bioconda samtools=1.16.1
++ local cmd=create
++ case "$cmd" in
++ __conda_exe create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run014/tools --override-channels -c conda-forge -c bioconda samtools=1.16.1
++ '[' -n '' ']'
++ /tgen_labs/barthel/software/miniforge3_new/bin/conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run014/tools --override-channels -c conda-forge -c bioconda samtools=1.16.1
++ conda activate /scratch/rranallo-benavidez/retrodetector-work/run014/env
++ local cmd=activate
++ case "$cmd" in
++ __conda_activate activate /scratch/rranallo-benavidez/retrodetector-work/run014/env
++ '[' -n '' ']'
++ local ask_conda
+++ PS1=
+++ __conda_exe shell.posix activate /scratch/rranallo-benavidez/retrodetector-work/run014/env
+++ '[' -n '' ']'
+++ /tgen_labs/barthel/software/miniforge3_new/bin/conda shell.posix activate /scratch/rranallo-benavidez/retrodetector-work/run014/env
++ ask_conda='export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(/scratch/rranallo-benavidez/retrodetector-work/run014/env) '\''
+export PATH='\''/scratch/rranallo-benavidez/retrodetector-work/run014/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin'\''
+export CONDA_PREFIX='\''/scratch/rranallo-benavidez/retrodetector-work/run014/env'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''/scratch/rranallo-benavidez/retrodetector-work/run014/env'\''
+export CONDA_PROMPT_MODIFIER='\''(/scratch/rranallo-benavidez/retrodetector-work/run014/env) '\''
+export CONDA_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/conda'\''
+export _CONDA_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/python'\''
+export _CONDA_ROOT='\''/tgen_labs/barthel/software/miniforge3_new'\'''
++ eval 'export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(/scratch/rranallo-benavidez/retrodetector-work/run014/env) '\''
+export PATH='\''/scratch/rranallo-benavidez/retrodetector-work/run014/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin'\''
+export CONDA_PREFIX='\''/scratch/rranallo-benavidez/retrodetector-work/run014/env'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''/scratch/rranallo-benavidez/retrodetector-work/run014/env'\''
+export CONDA_PROMPT_MODIFIER='\''(/scratch/rranallo-benavidez/retrodetector-work/run014/env) '\''
+export CONDA_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/conda'\''
+export _CONDA_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/tgen_labs/barthel/software/miniforge3_new/bin/python'\''
+export _CONDA_ROOT='\''/tgen_labs/barthel/software/miniforge3_new'\'''
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ PS1='(/scratch/rranallo-benavidez/retrodetector-work/run014/env) '
+++ export PATH=/scratch/rranallo-benavidez/retrodetector-work/run014/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
+++ PATH=/scratch/rranallo-benavidez/retrodetector-work/run014/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
+++ export CONDA_PREFIX=/scratch/rranallo-benavidez/retrodetector-work/run014/env
+++ CONDA_PREFIX=/scratch/rranallo-benavidez/retrodetector-work/run014/env
+++ export CONDA_SHLVL=1
+++ CONDA_SHLVL=1
+++ export CONDA_DEFAULT_ENV=/scratch/rranallo-benavidez/retrodetector-work/run014/env
+++ CONDA_DEFAULT_ENV=/scratch/rranallo-benavidez/retrodetector-work/run014/env
+++ export 'CONDA_PROMPT_MODIFIER=(/scratch/rranallo-benavidez/retrodetector-work/run014/env) '
+++ CONDA_PROMPT_MODIFIER='(/scratch/rranallo-benavidez/retrodetector-work/run014/env) '
+++ export CONDA_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/conda
+++ CONDA_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/conda
+++ export _CONDA_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/conda
+++ _CONDA_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/conda
+++ export CONDA_PYTHON_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/python
+++ CONDA_PYTHON_EXE=/tgen_labs/barthel/software/miniforge3_new/bin/python
+++ export _CONDA_ROOT=/tgen_labs/barthel/software/miniforge3_new
+++ _CONDA_ROOT=/tgen_labs/barthel/software/miniforge3_new
++ __conda_hashr
++ '[' -n '' ']'
++ '[' -n '' ']'
++ hash -r
++ export PATH=/scratch/rranallo-benavidez/retrodetector-work/run014/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/scratch/rranallo-benavidez/retrodetector-work/run014/tools/bin
++ PATH=/scratch/rranallo-benavidez/retrodetector-work/run014/env/bin:/tgen_labs/barthel/software/miniforge3_new/condabin:/tgen_labs/barthel/software/miniforge3_new/condabin:/opt/tgen/slurm/current/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/scratch/rranallo-benavidez/retrodetector-work/run014/tools/bin
++ set +x

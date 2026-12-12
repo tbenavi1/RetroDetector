@@ -236,10 +236,9 @@ def test_what_may_be_aligned_or_skipped_goes_by_the_length_of_the_intron():
 
 
 def test_the_intron_must_be_held_where_the_junction_is():
-    # the two read bases right at the junction: one base of the intron is all there is
-    assert (
-        one_record((200, 201), 0, found(1600, 1601, aligned=1), *INTRON)[0] == "parent_with_intron"
-    )
+    # the two read bases right at the junction: one base of the intron is all there is,
+    # and that shows nothing (since the dev code review of 11 December 2026)
+    assert one_record((200, 201), 0, found(1600, 1601, aligned=1), *INTRON)[0] == "unclear"
     # 50 bases out, about 50 bases of the intron lie between the two, or all of a short one
     assert (
         one_record((150, 251), 50, found(1561, 1662, aligned=40), *INTRON)[0]
@@ -432,9 +431,13 @@ def test_one_record_that_inserts_the_junction_shows_no_read_without_the_intron()
     # the intron skipped, and the junction of the read in an insertion beside the skip
     record = found(1050, 1651, skipped=500, covered=((150, 160), (240, 251)))
     assert one_record((150, 251), 50, record, *INTRON) == ("unclear", 500)
-    # a read that holds the intron holds it, whatever else it inserts
-    record = found(1550, 1651, aligned=45, covered=((150, 180), (211, 251)))
+    # A read that holds the intron holds it with ten bases inserted, which is the slack.
+    # With thirty inserted, most of what lies between the two bases is not aligned, and
+    # the record shows the intron no more than it shows its absence.
+    record = found(1550, 1651, aligned=45, covered=((150, 190), (201, 251)))
     assert one_record((150, 251), 50, record, *INTRON)[0] == "parent_with_intron"
+    record = found(1550, 1651, aligned=45, covered=((150, 180), (211, 251)))
+    assert one_record((150, 251), 50, record, *INTRON)[0] == "unclear"
 
 
 def test_a_record_with_both_bases_is_preferred_and_disagreement_is_unclear():
@@ -713,11 +716,15 @@ def test_a_smaller_probe_reaches_into_short_reads(tmp_path):
     assert [(row["probe_before"], row["probe_after"], row["category"]) for row in rows] == [
         ("10", "51", "elsewhere")
     ]
-    # right at the junction, this read of the gene still runs straight on
+    # right at the junction, this read of the gene runs straight on, and so would a
+    # read of a copy: a probe of zero shows neither
     rows, _support, _summary = stage(tmp_path / "gene", ["parent"], probe=0)
     assert [(row["probe_before"], row["probe_after"], row["category"]) for row in rows] == [
-        ("400", "401", "parent_with_intron")
+        ("400", "401", "unclear")
     ]
+    # five bases out it is shown to hold the intron
+    rows, _support, _summary = stage(tmp_path / "gene5", ["parent"], probe=5)
+    assert [row["category"] for row in rows] == ["parent_with_intron"]
 
 
 def test_a_probe_base_that_is_not_aligned_is_tried_further_out(tmp_path):

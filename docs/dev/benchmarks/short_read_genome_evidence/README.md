@@ -25,8 +25,7 @@ Both are made by `docs/dev/benchmarks/short_read_genome_evidence.py` with bwa 0.
 | Junctions with 10 pairs that span by a mate | 69 | 57 | 45 |
 | Those pairs | 1,234 | 995 | 834 |
 | **`junction-evidence`:** junctions called, pairs counted | 69, 1,234 | 57, 995 | 45, 834 |
-| **`genome-evidence`, probe of 50, 20, 10, or 5:** the same | 69, 1,234 | 57, 995 | 45, 834 |
-| `genome-evidence`, probe of 0 | 42, 839 | 32, 717 | 37, 720 |
+| **`genome-evidence`, probe of 50, 20, 10, 5, or 0:** the same | 69, 1,234 | 57, 995 | 45, 834 |
 | Resolved at a probe of 50: junctions with 10 resolved, pairs | 11, 443 | 0, 0 | 0, 0 |
 | Resolved at a probe of 20, 10, or 5 | 39, 848 | 1, 292 | 0, 0 |
 | Legacy stage with its parent filter: junctions called | 0 | 0 | 0 |
@@ -38,7 +37,7 @@ Both are made by `docs/dev/benchmarks/short_read_genome_evidence.py` with bwa 0.
 
 - **The legacy parent filter prevented every call of such a junction, at all three read lengths.** At 150 and 76 bases it left no pair of such a copy. At 45 bases 116 got through, which were too few for a call.
 - **Without a parent filter, the junction stage kept the true support and added nothing.** It counts every pair that spans by a mate, apart from one pair of 2,158 at 45 bases (a copy in the reference), and at no read length does it count a pair that spans by no mate or does not span. That holds in all five groups of junctions, the 285 junctions without a copy among them.
-- **`genome-evidence` leaves out no pair of a copy at a probe of 5 bases or more.** At a probe of 0 it leaves out 395 of 1,234 at 150 bases (32%), 278 of 995 at 76 (28%), and 114 of 834 at 45 (14%). bwa aligns a mate of the copy to the exon of the gene and a few bases on into the intron, as minimap2 does with long reads, and two read bases right at the junction then look like a held intron.
+- **`genome-evidence` leaves out no pair of a copy at any of the five probes.** Until 11 December 2026 a probe of 0 left out 395 of 1,234 at 150 bases (32%), 278 of 995 at 76 (28%), and 114 of 834 at 45 (14%): bwa aligns a mate of the copy to the exon of the gene and a few bases on into the intron, as minimap2 does with long reads, and two read bases right at the junction then passed for a held intron. The stage now takes read bases nearer to the junction than five bases to show nothing of the intron (`intron_bases_needed` in `genome_evidence.py`), so at a probe of 0 it leaves out no pair at all, and it would leave out no pair of a gene either. The tables at probes of 5, 10, 20, and 50 are the same before and after that change, number for number (`docs/dev/benchmarks/short_probe/`).
 - **What this comparison cannot say.** No pair of an intact gene passed the junction stage in this panel. So the tables measure how much true support of a copy is kept and how much of it is resolved. They do not measure how well a probe of 5 to 20 bases removes false support from a gene, and whether pairs of a gene pass the junction stage on real short reads is not known.
 - **Asking for resolved support costs most of the calls.** With ten resolved molecules asked for, 39, 1, and 0 of the 74 junctions are called at 150, 76, and 45 bases (probes of 5, 10, and 20 alike). A mate of a copy that the reference lacks mostly aligns to one exon of the gene and is clipped at the junction, which shows neither the intron nor its absence. Resolved support stays a count of its own.
 - **The probe distance from 5 to 20 changes what is resolved, and not what counts.** For copies in the reference the resolved pairs fall as the probe grows: at 76 bases 959 of 959 at a probe of 5, 922 at 10, and 582 at 20.

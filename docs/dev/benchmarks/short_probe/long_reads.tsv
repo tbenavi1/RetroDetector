@@ -1,0 +1,25 @@
+# docs/dev/benchmarks/short_probe.py long --seeds 11 12 13 14 15 16 17 18 19 20
+reads	read_length	annotation	probe	spans	category_before	category_after	rows
+long	.	as_simulated	0	does_not_span	parent_with_intron	unclear	120
+long	.	as_simulated	0	spans	elsewhere	elsewhere	3477
+long	.	as_simulated	0	spans	not_aligned	not_aligned	2310
+long	.	as_simulated	0	spans	parent_with_intron	unclear	409
+long	.	as_simulated	0	spans	parent_without_intron	parent_without_intron	516
+long	.	as_simulated	0	spans	unclear	unclear	1
+long	.	as_simulated	5	does_not_span	parent_with_intron	parent_with_intron	120
+long	.	as_simulated	5	spans	elsewhere	elsewhere	3477
+long	.	as_simulated	5	spans	not_aligned	not_aligned	2497
+long	.	as_simulated	5	spans	parent_with_intron	parent_with_intron	4
+long	.	as_simulated	5	spans	parent_without_intron	parent_without_intron	735
+long	.	as_simulated	10	does_not_span	parent_with_intron	parent_with_intron	120
+long	.	as_simulated	10	spans	elsewhere	elsewhere	3472
+long	.	as_simulated	10	spans	not_aligned	not_aligned	2506
+long	.	as_simulated	10	spans	parent_without_intron	parent_without_intron	735
+long	.	as_simulated	20	does_not_span	parent_with_intron	parent_with_intron	120
+long	.	as_simulated	20	spans	elsewhere	elsewhere	3440
+long	.	as_simulated	20	spans	not_aligned	not_aligned	2538
+long	.	as_simulated	20	spans	parent_without_intron	parent_without_intron	735
+long	.	as_simulated	50	does_not_span	parent_with_intron	parent_with_intron	120
+long	.	as_simulated	50	spans	elsewhere	elsewhere	3374
+long	.	as_simulated	50	spans	not_aligned	not_aligned	2607
+long	.	as_simulated	50	spans	parent_without_intron	parent_without_intron	732

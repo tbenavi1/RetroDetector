@@ -1,0 +1,64 @@
+{
+  "draw": "/scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-specs/014/draw.tsv",
+  "draw_sha256": "c3820b1dcbd5b1fcc90eb2f8ca823e285c5439acc2053e0aa617d03cdaa6b384",
+  "records": "/scratch/rranallo-benavidez/retrodetector-work/run012/work/short/records.tsv",
+  "rows": "/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv",
+  "introns": "/scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-reports/012/short/aligned.introns.tsv",
+  "near": 50,
+  "flank": 5,
+  "shared_only": false,
+  "lines": [
+    "669"
+  ],
+  "drawn_introns": 1,
+  "sites": 1,
+  "drawn_introns_with_a_candidate": 0,
+  "drawn_introns_with_a_context_site": 0,
+  "by_drawn_intron": [
+    {
+      "long_table_line": 669,
+      "selection": "singleton",
+      "stratum": "joint",
+      "gene_id": "CG32602",
+      "candidates": 0,
+      "context_sites": 0,
+      "molecules": 599,
+      "molecules_that_count": 585,
+      "direct": 0,
+      "possible_shift": 0,
+      "crossed": 426,
+      "other": 159,
+      "left_out": 14,
+      "not_direct_here_and_direct_at_a_candidate": 0,
+      "not_direct_here_and_direct_at_a_context_site_only": 0,
+      "placement_by_class": {
+        "crossed": {
+          "gene_contig": 426,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        },
+        "other": {
+          "gene_contig": 159,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        },
+        "left_out": {
+          "gene_contig": 14,
+          "another_contig": 0,
+          "split": 0,
+          "unplaced": 0,
+          "conflicting": 0
+        }
+      },
+      "examples": 5,
+      "molecules_with_five_aligned_bases_on_each_side_on_a_row": 0,
+      "molecules_with_both_boundary_bases_on_a_row": 161,
+      "molecules_with_each_on_another_row_and_both_on_none": 0,
+      "aligned_5_and_not_crossed_in_the_table": 0
+    }
+  ]
+}

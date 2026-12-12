@@ -1,0 +1,4 @@
+/scratch/rranallo-benavidez/retrodetector-work/run012/work/long/records.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam: OK
+/scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam: OK

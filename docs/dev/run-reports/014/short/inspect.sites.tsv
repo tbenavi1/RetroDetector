@@ -1,0 +1,8 @@
+selection	stratum	long_table_line	gene_id	contig	drawn_start	drawn_end	site_start	site_end	relation	start_offset	end_offset	molecules	direct	possible_shift	crossed	other	left_out	direct_without_insertion	shared_with_drawn	direct_at_both	direct_here_and_not_at_drawn	direct_here_and_not_at_drawn_without_insertion	direct_here_and_not_at_drawn_by_a_mate_with_a_row_at_drawn
+draw	boundary	842	CG40196	NT_033778.4	1516662	1521331	1516662	1521331	drawn	0	0	120	0	120	0	0	0	0	120	0	0	0	0
+targeted	boundary	480	CG2033	NC_004354.4	13337540	13337602	13336380	13337504	context	-1160	-98	56	56	0	0	0	0	56	48	1	47	47	45
+targeted	boundary	480	CG2033	NC_004354.4	13337540	13337602	13337540	13337602	drawn	0	0	58	1	57	0	0	0	1	58	1	0	0	0
+targeted	boundary	480	CG2033	NC_004354.4	13337540	13337602	13337540	13337606	candidate	0	4	59	59	0	0	0	0	59	58	1	57	57	57
+targeted	boundary	480	CG2033	NC_004354.4	13337540	13337602	13337540	13337610	candidate	0	8	38	38	0	0	0	0	1	38	0	38	1	38
+targeted	boundary	533	CG3019	NC_004354.4	1033408	1040986	1033402	1040981	candidate	-6	-5	46	46	0	0	0	0	46	44	0	44	44	44
+targeted	boundary	533	CG3019	NC_004354.4	1033408	1040986	1033408	1040986	drawn	0	0	46	0	46	0	0	0	0	46	0	0	0	0

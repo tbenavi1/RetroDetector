@@ -1,0 +1,4 @@
+selection	stratum	long_table_line	gene_id	contig	drawn_start	drawn_end	changed_rows	changed_molecules	rows_by_category_before_and_after
+draw	boundary	842	CG40196	NT_033778.4	1516662	1521331	0	0	.
+targeted	boundary	480	CG2033	NC_004354.4	13337540	13337602	0	0	.
+targeted	boundary	533	CG3019	NC_004354.4	1033408	1040986	0	0	.

@@ -1,0 +1,12 @@
+selection	stratum	long_table_line	gene_id	class	boundary_base_missing	crossed_by	gap_length	inserted_at_junction	smaller_flank	category	rows
+singleton	joint	669	CG32602	crossed	both	D	18	0	0	elsewhere	1
+singleton	joint	669	CG32602	crossed	both	D	21	0	0	elsewhere	508
+singleton	joint	669	CG32602	crossed	both	D	6	0	4	elsewhere	1
+singleton	joint	669	CG32602	left_out	both	D	21	0	0	parent_with_intron	13
+singleton	joint	669	CG32602	left_out	both	D	6	0	5+	parent_with_intron	1
+singleton	joint	669	CG32602	left_out	none	.	0	0	3	parent_with_intron	6
+singleton	joint	669	CG32602	other	before	.	14	0	0	elsewhere	49
+singleton	joint	669	CG32602	other	before	.	20	0	0	elsewhere	1
+singleton	joint	669	CG32602	other	before	.	21	0	0	elsewhere	3
+singleton	joint	669	CG32602	other	none	.	0	0	2	elsewhere	1
+singleton	joint	669	CG32602	other	none	.	0	0	3	elsewhere	173

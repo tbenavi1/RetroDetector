@@ -1,0 +1,23 @@
+/scratch/rranallo-benavidez/retrodetector-work/run014/env/bin/python
+/scratch/rranallo-benavidez/retrodetector-work/run014/tools/bin/samtools
+Python 3.12.16
+samtools 1.16.1
+Using htslib 1.21
+===== step C starts 2026-12-11T22:13:41-07:00 =====
+the table of changed rows is in the checkout
+step C: 199 seconds
+path	bytes	lines	sha256
+/scratch/rranallo-benavidez/retrodetector-work/run014/work/short/inspect.candidates.tsv	416	4	436c28da472e7270f2b5c532d7552e1057228c88dba85cd1ccd517de0c08ca0a
+/scratch/rranallo-benavidez/retrodetector-work/run014/work/short/inspect.changed_rows.tsv	324	4	d09395389aecf5fcd1ce337edc0a6d84b6f3290b822a58ac1f1f91c21df9b124
+/scratch/rranallo-benavidez/retrodetector-work/run014/work/short/inspect.examples.tsv	16845	119	4e2da7fb43234b80969ac8a345fa239c796d081bf655c8e04b209e9a64e65513
+/scratch/rranallo-benavidez/retrodetector-work/run014/work/short/inspect.genome_records.tsv	5808	43	a0580c7c4a91a3ba71b2624f166ede1d7973aab6aa01582cdae93d292163a2f4
+/scratch/rranallo-benavidez/retrodetector-work/run014/work/short/inspect.kinds.tsv	666	8	078ff85298efe1038af3550afc129c71810c89d18d619bb6f7c6909cbfe005a0
+/scratch/rranallo-benavidez/retrodetector-work/run014/work/short/inspect.molecules.tsv	54991	225	a732fa3fd924436a9ebaaaf9a3d9868b1454fa84e4035862f1dc0e2f2d772858
+/scratch/rranallo-benavidez/retrodetector-work/run014/work/short/inspect.patterns.tsv	376	5	266579bc8b9110faaefc5776333511f6a8ba48f8dd95ac0e7c598928f86a64f9
+/scratch/rranallo-benavidez/retrodetector-work/run014/work/short/inspect.placement.tsv	579	10	aa29f4ee6f5aee2a12a4182a41cf8b7f2ed4b4f83fd3dfed12c2ed20e1737622
+/scratch/rranallo-benavidez/retrodetector-work/run014/work/short/inspect.row_pairs.tsv	325	1	09e47fc348503230c198312528fff854335cfa9f6cc6dc732e5285e08fbf89b6
+/scratch/rranallo-benavidez/retrodetector-work/run014/work/short/inspect.sites.tsv	1194	8	d3c7f22168c99be28603289a39723176940f22bb6a79b05e9e849e2b55db2e43
+/scratch/rranallo-benavidez/retrodetector-work/run014/work/short/inspect.summary.json	3709	117	731dfca95a89d682a9a896ba1139d47882c6eaab0745639a6bbfebe0b7da160a
+/scratch/rranallo-benavidez/retrodetector-work/run014/work/short/inspect.transcript_records.tsv	22206	119	2db0d6f03343a54968d36a99d32b525c7e93a5e5b88d771a089cbd97029721fa
+2026-12-11T22:17:01-07:00
+DONE step_C

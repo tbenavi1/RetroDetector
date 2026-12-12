@@ -1,0 +1,27 @@
+host=g-c-1-7-22 job=41722659 threads=2 start=2026-12-11T22:13:41-07:00
+++ [22:13:41] date -Is
++ [22:13:41] echo '===== step A starts 2026-12-11T22:13:41-07:00 ====='
++ [22:13:41] SECONDS=0
++ [22:13:41] code=0
++ [22:13:41] /usr/bin/time -v -o logs/A.molecules.time python /scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-specs/014/inspect_draw.py molecules --draw /scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-specs/014/draw.tsv --draw-sha256 c3820b1dcbd5b1fcc90eb2f8ca823e285c5439acc2053e0aa617d03cdaa6b384 --records /scratch/rranallo-benavidez/retrodetector-work/run012/work/long/records.tsv --rows /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv --introns /scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-reports/012/long/aligned.introns.tsv --out long/inspect
++ [22:13:49] said 0 logs/A.molecules.txt
++ [22:13:49] local code=0 file=logs/A.molecules.txt
++ [22:13:49] cat logs/A.molecules.txt
+15 drawn introns, 19 sites, 2 drawn introns with a candidate, 1 with a context site
++ [22:13:49] '[' 0 -ne 0 ']'
++ [22:13:49] echo 'step A: 8 seconds'
++ [22:13:49] tee -a logs/part_L.seconds.41722659.txt
+++ [22:13:49] date -Is
++ [22:13:49] echo '===== step B starts 2026-12-11T22:13:49-07:00 ====='
++ [22:13:49] SECONDS=0
++ [22:13:49] code=0
++ [22:13:49] /usr/bin/time -v -o logs/B.samtools_view.time samtools view /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
++ [22:13:49] /usr/bin/time -v -o logs/B.records.time python /scratch/rranallo-benavidez/retrodetector-work/run014/RetroDetector/docs/dev/run-specs/014/inspect_draw.py records --examples long/inspect.examples.tsv --genome-sam /scratch/rranallo-benavidez/retrodetector-work/run006/work/genome/supporting.sam --out long/inspect
++ [22:14:15] said 0 logs/B.records.txt
++ [22:14:15] local code=0 file=logs/B.records.txt
++ [22:14:15] cat logs/B.records.txt
+759 transcript records and 155 genome records of 75 molecules
++ [22:14:15] '[' 0 -ne 0 ']'
++ [22:14:15] echo 'step B: 26 seconds'
++ [22:14:15] tee -a logs/part_L.seconds.41722659.txt
++ [22:14:15] set +x

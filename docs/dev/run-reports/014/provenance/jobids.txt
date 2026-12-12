@@ -1,0 +1,5 @@
+setup=41722657
+checks=41722658 (every input is verified)
+part_L=41722659 (steps A and B)
+step_C=41722660
+step_D=41722661

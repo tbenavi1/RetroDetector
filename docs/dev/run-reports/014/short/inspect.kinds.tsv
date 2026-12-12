@@ -1,0 +1,8 @@
+selection	stratum	long_table_line	gene_id	class	boundary_base_missing	crossed_by	gap_length	inserted_at_junction	smaller_flank	category	rows
+draw	boundary	842	CG40196	possible_shift	before	.	5	0	5+	not_aligned	140
+draw	boundary	842	CG40196	possible_shift	before	.	5	0	5+	parent_without_intron	516
+targeted	boundary	480	CG2033	direct	none	.	0	0	5+	elsewhere	1
+targeted	boundary	480	CG2033	possible_shift	before	.	4	0	5+	elsewhere	80
+targeted	boundary	480	CG2033	possible_shift	before	.	4	0	5+	not_aligned	3
+targeted	boundary	533	CG3019	possible_shift	before	.	1	0	5+	not_aligned	50
+targeted	boundary	533	CG3019	possible_shift	before	.	1	0	5+	parent_without_intron	74

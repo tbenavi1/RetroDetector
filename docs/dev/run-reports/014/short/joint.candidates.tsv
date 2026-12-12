@@ -1,0 +1,2 @@
+selection	stratum	long_table_line	gene_id	candidates	context_sites	molecules	not_direct_at_drawn	of_those_direct_at_a_candidate	of_those_direct_without_insertion_at_a_candidate	of_those_direct_at_more_than_one_candidate	of_those_direct_at_a_context_site_and_no_candidate
+singleton	joint	669	CG32602	0	0	599	599	0	0	0	0

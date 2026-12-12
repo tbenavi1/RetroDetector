@@ -1,0 +1,2 @@
+step A: 8 seconds
+step B: 26 seconds

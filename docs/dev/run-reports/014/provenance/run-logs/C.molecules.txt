@@ -1,0 +1,1 @@
+3 drawn introns, 7 sites, 2 drawn introns with a candidate, 1 with a context site

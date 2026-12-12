@@ -1,0 +1,2 @@
+selection	stratum	long_table_line	gene_id	contig	drawn_start	drawn_end	changed_rows	changed_molecules	rows_by_category_before_and_after
+singleton	joint	669	CG32602	NC_004354.4	14282191	14282248	13	13	parent_with_intron>unclear:13

@@ -6,6 +6,7 @@ import importlib.util
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import test_anchored_support as controls
@@ -74,6 +75,109 @@ def test_the_bases_that_differ_beside_a_junction():
     assert count("40M", read, flank=3) == 0
 
 
+def changed_at(read: str, *places: int) -> str:
+    """The read with another base at each of the places, counted from 1."""
+    bases = list(read)
+    for place in places:
+        bases[place - 1] = "A" if bases[place - 1] != "A" else "C"
+    return "".join(bases)
+
+
+def test_a_molecule_has_the_fewest_of_its_rows(tmp_path):
+    """Eight invented rows at one junction (review agent, 12 December 2026). Four
+    molecules pass ``gapless_5``, and 1, 2, and 3 of them are within an allowance of 0,
+    1, and 2."""
+    module = load()
+    base = controls.load()
+    aligned = base.script("aligned_at_junction")
+    transcript = "ACGTACGTACGTACGTACGTTGCATGCATGCATGCATGCA"
+    (tmp_path / "ref/annotation").mkdir(parents=True)
+    (tmp_path / "transcripts.fa").write_text(f">T1\n{transcript}\n")
+    (tmp_path / "ref/annotation/annotation.junctions.tsv").write_text(
+        "transcript_id\tjunction_index\tjunction_position\nT1\t1\t20\n"
+    )
+    intron = ("G1", "chr1", "101", "200")
+    elsewhere = ("G2", "chr1", "301", "400")
+    inserted = transcript[:18] + "GG" + transcript[18:]
+    # read group, read name, CIGAR, read bases, and the category of the genome stage
+    said = (
+        # every one of the ten bases is that of the transcript
+        ("one", "r1", "40M", transcript, "parent_without_intron"),
+        # the same name in another read group is another molecule. One record of it has
+        # no read bases, and its mate has one base that differs
+        ("two", "r1", "40M", "*", "elsewhere"),
+        ("two", "r1", "40M", changed_at(transcript, 18), "elsewhere"),
+        # two mates, each with one flank as the transcript has it and two differing
+        # bases in the other. No row has both flanks clean, and the fewest of a row is 2
+        ("one", "r2", "40M", changed_at(transcript, 22, 24), "unclear"),
+        ("one", "r2", "40M", changed_at(transcript, 17, 19), "unclear"),
+        # a molecule whose one row that passes has no read bases. Its row that does not
+        # count, and its row with bases inserted among the ten, have every base right
+        # and do not stand in for it
+        ("one", "r3", "40M", "*", "elsewhere"),
+        ("one", "r3", "40M", transcript, aligned.NOT_COUNTED),
+        ("one", "r3", "18M2I22M", inserted, "elsewhere"),
+    )
+    assert len(said) == 8
+    lines, rows, measured = ["@SQ\tSN:T1\tLN:40\n"], [], {}
+    for number, (group, name, cigar, bases, category) in enumerate(said, 1):
+        lines.append(f"{name}\t0\tT1\t1\t60\t{cigar}\t*\t0\t0\t{bases}\t*\n")
+        row = dict(zip(("gene_id", "contig", "intron_start", "intron_end"), intron, strict=True))
+        row |= {"record_number": str(number), "transcript_id": "T1", "junction_index": "1"}
+        rows.append(row | {"read_group": group, "read_name": name, "category": category})
+        measured[(number, "T1", "1")] = aligned.measure(cigar, 1, 20, aligned.DEFAULT_OVERHANG)
+    conditions = aligned.conditions_for(aligned.DEFAULT_ALIGNED, aligned.DEFAULT_OVERHANG, (5,))
+
+    def collected(informative: dict, alignments: list[str] = lines) -> list[dict]:
+        found = SimpleNamespace(
+            base=base,
+            aligned=aligned,
+            mapped=SimpleNamespace(work=tmp_path, root=tmp_path),
+            # an intron that no event holds has no line
+            group={
+                intron: ("simulated", "identical", "ten"),
+                elsewhere: ("simulated", base.NONE, "ten"),
+            },
+            transcripts=alignments,
+            rows=rows,
+            measured=measured,
+            conditions=conditions,
+            found=aligned.regroup(rows, measured, conditions),
+            informative=informative,
+        )
+        made: list[dict] = []
+        module.collect(found, made)
+        return made
+
+    (line,) = collected({})
+    assert line == {
+        "gene_id": "G1",
+        "contig": "chr1",
+        "intron_start": "101",
+        "intron_end": "200",
+        "intron": "simulated",
+        "copy": "identical",
+        "spanned": "ten",
+        "junction_informative": "yes",
+        "molecules_as_now": 4,
+        "molecules_gapless_5": 4,
+        "at_most_0": 1,
+        "at_most_1": 2,
+        "at_most_2": 3,
+        "at_most_3": 3,
+        "at_most_4": 3,
+        "unavailable_rows": 2,
+        "rows_gapless_5": 6,
+    }
+    # the flag of the genome stage goes with the counts, and a call needs it
+    (line,) = collected({intron: False})
+    assert line["junction_informative"] == "no" and line["molecules_gapless_5"] == 4
+    assert not called({name: str(value) for name, value in line.items()}, "molecules_gapless_5")
+    # a record that is not the record of the row
+    with pytest.raises(SystemExit, match="record 4 is not the record of the row"):
+        collected({}, [*lines[:4], lines[4].replace("r2", "r9"), *lines[5:]])
+
+
 @functools.cache
 def rows_of(length: int) -> tuple[dict[str, str], ...]:
     text = (FOLDER / f"differing_{length}.tsv").read_text()
@@ -87,7 +191,8 @@ def number(row: dict[str, str], name: str) -> int:
 
 
 def called(row: dict[str, str], name: str) -> bool:
-    return number(row, name) >= 10
+    """Ten molecules at an informative junction, as the package calls."""
+    return row["junction_informative"] == "yes" and number(row, name) >= 10
 
 
 RULES = ("molecules_gapless_5", "at_most_4", "at_most_3", "at_most_2", "at_most_1", "at_most_0")
@@ -222,10 +327,12 @@ def test_what_an_allowance_costs_and_what_it_removes():
     for said in (
         "**It is a diagnostic that the review agent asked for (12 December 2026). No rule is",
         "No row lacked its read bases.",
-        "**An allowance of 3 costs no call here,**",
+        "**Three allowed differences removed no additional right call in this panel,**",
+        "34 of diverged copies and 1 of an identical one, which is the 35 of the table side",
+        "every junction in them is informative",
         "**The one call at a form of an identical copy stays under every allowance.**",
         "an allowance of 3 leaves 11 and 3, and one of 2 leaves 6 and 2",
-        "one of 3 is free and removes 5 of 17 and 4 of 8 calls at shifted forms",
+        "three allowed differences removed no additional right call, and removed 5 of 17 and",
         "so the columns of two read lengths are no two trials",
         "Real reads. Nothing of this was counted on the cluster.",
     ):
@@ -239,6 +346,61 @@ def test_what_an_allowance_costs_and_what_it_removes():
         ]
         assert (form["seed"], form["intron"]) == ("15", "start_minus_4")
         assert called(form, "at_most_0")
+
+
+def test_the_two_annotations_are_two_effects():
+    """What an allowance costs is counted with the annotation as simulated and what it
+    leaves with the shifted forms. Adding the forms is an effect of its own (review
+    agent, 12 December 2026)."""
+    section = controls.README.read_text().split("## The bases that differ beside a junction")[1]
+
+    def right(length: int, annotation: str, rule: str) -> dict[tuple, str]:
+        return {
+            (row["seed"], row["gene_id"], row["contig"], row["intron_start"]): row["copy"]
+            for row in rows_of(length)
+            if (row["annotation"], row["intron"], row["spanned"])
+            == (annotation, "simulated", "ten")
+            and row["copy"] != "parent_deletion"
+            and called(row, rule)
+        }
+
+    for length in (150, 76):
+        for rule in RULES:
+            assert right(length, "as_simulated", rule) == right(length, "with_shifted_forms", rule)
+    plain = right(45, "as_simulated", "molecules_gapless_5")
+    forms = right(45, "with_shifted_forms", "molecules_gapless_5")
+    assert (len(plain), len(forms)) == (229, 224) and forms.items() <= plain.items()
+    gone = sorted(plain[key] for key in plain.keys() - forms.keys())
+    assert gone == ["diverged_90"] * 4 + ["diverged_95"]
+    for annotation, kept in (("as_simulated", plain), ("with_shifted_forms", forms)):
+        assert right(45, annotation, "at_most_3") == kept
+        assert right(45, annotation, "at_most_4") == kept
+    assert len(right(45, "as_simulated", "at_most_0")) == 213
+    assert len(right(45, "with_shifted_forms", "at_most_0")) == 212
+    for said in (
+        "**The two columns of a read length are of two annotations** (review agent).",
+        "adding the shifted forms itself takes the right calls under `gapless_5` from 229 to",
+        "four of copies at 90% and one of a copy at 95%",
+        "An allowance of 3 keeps all 224",
+        "leaves 213 with the annotation as simulated and 212 with the forms",
+    ):
+        assert said in section, said
+    # where an allowance of 3 takes a molecule of gapless_5 away from a junction that an
+    # event holds with ten spanning pairs
+    fewer = [
+        (length, row["copy"], row["molecules_gapless_5"], row["at_most_4"])
+        for length in LENGTHS
+        for row in rows_of(length)
+        if (row["annotation"], row["intron"], row["spanned"])
+        == ("as_simulated", "simulated", "ten")
+        and row["copy"] != "parent_deletion"
+        and number(row, "at_most_3") < number(row, "molecules_gapless_5")
+    ]
+    assert fewer == [(150, "diverged_90", "1", "0")]
+    assert "the one molecule left under `gapless_5` has more than four differing bases" in section
+    # every junction of the tables is informative, so no count of calls leans on the flag
+    for length in LENGTHS:
+        assert {row["junction_informative"] for row in rows_of(length)} == {"yes"}
 
 
 def test_one_sample_comes_out_as_published():

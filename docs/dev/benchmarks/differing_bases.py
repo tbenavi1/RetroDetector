@@ -32,6 +32,8 @@ or a form made from one. The columns:
 ``intron``, ``copy``, ``spanned``
     the groups of ``anchored_support.py``. For a form, ``copy`` and ``spanned`` are of
     the intron that it was made from.
+``junction_informative``
+    as the genome stage has it for the intron, and ``yes`` for an intron without a row.
 ``molecules_as_now``, ``molecules_gapless_5``
     the molecules that count at the intron under the package as it is, and under
     ``gapless_5``.
@@ -47,7 +49,9 @@ or a form made from one. The columns:
 ``rows_gapless_5``
     the rows that count and pass ``gapless_5``, with the unavailable ones.
 
-An intron is called under an allowance when ten molecules or more are in its column.
+An intron is called under an allowance when its junction is informative and ten
+molecules or more are in its column, which is the rule of the package for a call with
+another count in it (review agent, 12 December 2026).
 """
 
 from __future__ import annotations
@@ -65,7 +69,8 @@ FLANK = 5
 ALLOWANCES = (0, 1, 2, 3, 4)
 ANNOTATIONS = ("as_simulated", "with_shifted_forms")
 KEYS = ("read_length", "seed", "annotation", "gene_id", "contig", "intron_start", "intron_end")
-COLUMNS = (*KEYS, "intron", "copy", "spanned", "molecules_as_now", "molecules_gapless_5")
+COLUMNS = (*KEYS, "intron", "copy", "spanned", "junction_informative", "molecules_as_now")
+COLUMNS += ("molecules_gapless_5",)
 COLUMNS += tuple(f"at_most_{allowance}" for allowance in ALLOWANCES)
 COLUMNS += ("unavailable_rows", "rows_gapless_5")
 
@@ -154,6 +159,7 @@ def collect(found, lines: list[dict]) -> None:
             raise SystemExit(f"{intron}: a molecule with a row that passes does not count")
         line = {"gene_id": intron[0], "contig": intron[1], "intron_start": intron[2]}
         line |= {"intron_end": intron[3], "intron": kind, "copy": copy, "spanned": spanned}
+        line["junction_informative"] = "yes" if found.informative.get(intron, True) else "no"
         line["molecules_as_now"] = len(counting[aligned.AS_NOW].get(intron, ()))
         line["molecules_gapless_5"] = len(kept)
         for allowance in ALLOWANCES:

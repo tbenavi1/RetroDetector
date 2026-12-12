@@ -467,6 +467,9 @@ def measure(
                 measured=measured,
                 conditions=conditions,
                 found=found,
+                # by intron, for the introns of the support table of the genome stage.
+                # A call is ten molecules at an informative junction
+                informative=informative,
             )
         )
     if copies is not None:

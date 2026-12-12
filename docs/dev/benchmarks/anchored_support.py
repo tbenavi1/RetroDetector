@@ -36,8 +36,22 @@ a condition. **The groups** are set for each sample before anything is tallied:
     only another form has: its kind and size, as ``extra_exon_20``.
 ``copy``
     the copy that holds the intron: ``identical``, ``diverged_95``, ``diverged_90``,
-    ``diverged_85``, or ``none``. For an intron of another form, the copy that holds
-    the intron of the first transcript that it was made from.
+    ``diverged_85``, or ``none``. The number is the identity that was asked for, and
+    the one that a copy came out with is another. For an intron of another form, the
+    copy that holds the intron of the first transcript that it was made from.
+
+    **Without ``--events apart`` two things are pooled, as on 11 December 2026**
+    (review agent, 12 December 2026). ``identical`` is then also the intron that the
+    panel deletes from a parent on one haplotype (``control_intron_deletion``). Pairs
+    of that haplotype hold the junction, and no retrocopy is there. And ``none`` is
+    then every intron that no event holds, whether or not a truncated copy of the gene
+    holds another of its introns. ``controls_*.tsv`` were made that way, and stay.
+
+    With ``--events apart`` they are told apart before anything is counted:
+    ``parent_deletion`` for the intron of the deletion control, ``other_intron`` for an
+    intron that no event holds in a gene where an event holds another (a truncated
+    copy, or the deletion), and ``none`` for an intron of a gene without any event
+    that holds a junction. ``identical`` is then an intron of a retrocopy only.
 ``spanned``
     how many pairs of a copy span that junction by one mate, with ten bases of the
     copy on each side, by the simulator: ``ten`` or more, ``fewer``, or ``none``. For
@@ -45,7 +59,10 @@ a condition. **The groups** are set for each sample before anything is tallied:
 
 **A right call** is a called intron of ``simulated`` with ``ten``. A call of
 ``simulated`` with ``none`` has no copy behind it. A call of an intron of another form
-is for a junction that no copy holds, whatever is beside it.
+is for a boundary that the transcript that the copy was made from does not have,
+whatever is beside it. With ``--events apart`` a right call of ``identical`` or of a
+diverged copy is a call of a retrocopy, and one of ``parent_deletion`` is a junction
+that is found in a parent, which is no retrocopy.
 
 **The conditions** are those of ``aligned_at_junction.py``: ``as_now``, a minimum of
 1, 5, or 10 aligned read bases on each side of the junction, no deletion over both
@@ -69,7 +86,10 @@ The columns of counts:
     from ``as_now`` are the molecules that lost their last row that qualifies there.
 ``spanning_molecules``
     of those, the pairs that span a junction of the intron by the simulator. The
-    others count for a junction that they do not hold.
+    others count for a junction that they do not hold. **For an intron of another
+    form this is of that intron itself,** which no copy holds, so it is 0 there, while
+    ``spanned`` is of the intron that the form was made from. A 0 does not say where
+    the pairs came from.
 """
 
 from __future__ import annotations
@@ -98,6 +118,8 @@ ANNOTATIONS = ("as_simulated", "with_alternates", "with_shifted_forms")
 # what ``stage.map_reads`` takes as ``alternates`` for each
 ALTERNATES = dict(zip(ANNOTATIONS, (False, True, stage.SHIFTED), strict=True))
 SPANNED = ("ten", "fewer", "none")
+EVENTS = ("pooled", "apart")
+IDENTICAL, DELETION, OTHER_INTRON, NONE = "identical", "parent_deletion", "other_intron", "none"
 COUNTS = ("introns", "called", "rows", "counting_rows", "molecules", "spanning_molecules")
 KEYS = ("read_length", "seed", "annotation", "intron", "copy", "spanned", "condition")
 COLUMNS = (*KEYS, *COUNTS)
@@ -118,8 +140,16 @@ def table(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 
-def groups_of(mapped) -> tuple[dict, dict]:
-    """The group of every intron of the annotation, and the pairs that span it."""
+def pooled(copy: str) -> str:
+    """The value of ``copy`` without ``--events apart`` for one with it."""
+    return {DELETION: IDENTICAL, OTHER_INTRON: NONE}.get(copy, copy)
+
+
+def groups_of(mapped, apart: bool = False) -> tuple[dict, dict]:
+    """The group of every intron of the annotation, and the pairs that span it.
+
+    With ``apart`` the deletion of an intron from a parent is a kind of its own, and so
+    is an intron that no event holds in a gene where an event holds another."""
     junctions = mapped.root / "ref/annotation/annotation.junctions.tsv"
     simulation = mapped.simulation
     first = {transcript.transcript_id for transcript in simulation.transcripts}
@@ -131,12 +161,20 @@ def groups_of(mapped) -> tuple[dict, dict]:
     labels = {diverged_label(value): f"diverged_{value * 100:g}" for value in DIVERGED}
     copy_of: dict[tuple, str] = {}
     for event in simulation.events:
+        if not event.retained_junctions:
+            continue
+        if event.kind == "retrocopy":
+            kind = labels.get(event.label, IDENTICAL)
+        elif event.kind == "intron_deletion":
+            kind = DELETION if apart else IDENTICAL
+        else:
+            raise SystemExit(f"an event of the kind {event.kind!r} has junctions")
         for junction in event.retained_junctions:
             intron = intron_of[(event.transcript_id, str(junction.index))]
-            kind = labels.get(event.label, "identical")
-            # a parent with an identical copy and a diverged one does not occur
+            # a parent with two kinds of event at one intron does not occur
             if copy_of.setdefault(intron, kind) != kind:
-                raise SystemExit(f"{intron}: held by an identical copy and a diverged one")
+                raise SystemExit(f"{intron}: held by events of two kinds")
+    with_event = {intron[0] for intron in copy_of}
     spanning = {}
     for intron, at in junctions_at.items():
         names = set()
@@ -151,7 +189,8 @@ def groups_of(mapped) -> tuple[dict, dict]:
     group = {}
     for intron, at in junctions_at.items():
         if any(transcript in first for transcript, _index in at):
-            group[intron] = ("simulated", copy_of.get(intron, "none"), spanned(intron))
+            elsewhere = OTHER_INTRON if apart and intron[0] in with_event else NONE
+            group[intron] = ("simulated", copy_of.get(intron, elsewhere), spanned(intron))
     for added in mapped.alternates:
         contig, start, end = added["intron"]
         intron = (added["gene_id"], contig, str(start), str(end))
@@ -166,12 +205,12 @@ def groups_of(mapped) -> tuple[dict, dict]:
     return group, spanning
 
 
-def measure(mapped, flanks: tuple[int, ...] = ()) -> dict[tuple, Counter]:
+def measure(mapped, flanks: tuple[int, ...] = (), apart: bool = False) -> dict[tuple, Counter]:
     """Counts by group and condition for one mapped sample. ``flanks`` adds the
-    conditions ``gapless_K``."""
+    conditions ``gapless_K``, and ``apart`` is that of ``groups_of``."""
     work = mapped.work
     aligned = script("aligned_at_junction")
-    group, spanning = groups_of(mapped)
+    group, spanning = groups_of(mapped, apart)
     junctions = mapped.root / "ref/annotation/annotation.junctions.tsv"
 
     def sam(name: str, header: bool) -> list[str]:
@@ -229,6 +268,7 @@ def main() -> int:
     parser.add_argument("--read-lengths", type=int, nargs="+", default=[76])
     parser.add_argument("--annotations", nargs="+", choices=ANNOTATIONS, default=ANNOTATIONS[:2])
     parser.add_argument("--gapless", type=int, nargs="+", default=[])
+    parser.add_argument("--events", choices=EVENTS, default=EVENTS[0])
     parser.add_argument("--out", required=True)
     options = parser.parse_args()
     missing = stage.missing_tools()
@@ -248,7 +288,7 @@ def main() -> int:
                         diverged_copies=DIVERGED,
                         diverged_indels=INDEL_SHARE,
                     )
-                    found = measure(mapped, tuple(options.gapless))
+                    found = measure(mapped, tuple(options.gapless), options.events == EVENTS[1])
                 order = {
                     name: index for index, name in enumerate(dict.fromkeys(k[3] for k in found))
                 }
@@ -278,6 +318,7 @@ def main() -> int:
                 else ""
             )
             + (" --gapless " + " ".join(map(str, options.gapless)) if options.gapless else "")
+            + (f" --events {options.events}" if options.events != EVENTS[0] else "")
             + "\n"
         )
         out.write(f"# bwa {tools['bwa']}. {tools['samtools']}. {tools['htslib']}.\n")

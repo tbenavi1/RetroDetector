@@ -120,10 +120,11 @@ def a_read(name: str, cigar: str, transcript: str = "t1", position: int = 1, fla
 
 def stages(folder: Path, reads, **options) -> dict[str, Path]:
     """Both stages of the package on made-up reads, and the lines of the transcript
-    alignments. ``reads`` are pairs of transcript lines and genome lines."""
+    alignments. ``reads`` are pairs of transcript lines and genome lines. ``junctions``
+    is another table of junctions than ``JUNCTIONS``."""
     folder.mkdir(parents=True, exist_ok=True)
     table = folder / "junctions.tsv"
-    table.write_text(JUNCTIONS)
+    table.write_text(options.pop("junctions", JUNCTIONS))
     transcript = [line for on_transcript, _genome in reads for line in on_transcript]
     genome = [line for _transcript, on_genome in reads for line in on_genome]
     write_junction_evidence(transcript, table, folder, "tx")

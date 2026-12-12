@@ -5,6 +5,7 @@ import functools
 import os
 import subprocess
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -346,6 +347,36 @@ def test_the_two_tables_are_two_files(tmp_path):
             module.prepare_outputs(str(out), str(other))
         with pytest.raises(SystemExit, match="are one file. Give two."):
             module.prepare_outputs(str(other), str(out))
+    # two names that are both new, on a file system that takes them for one file: the
+    # other name is there as soon as the first is made (review agent, 12 December
+    # 2026, with data.tsv and Data.tsv). Modelled here by a link that appears then.
+    lower, upper = tmp_path / "new/data.tsv", tmp_path / "new/Data.tsv"
+
+    def touch_both(path: Path) -> None:
+        path.write_text("")
+        other = lower if path == upper else upper
+        other.hardlink_to(path)
+
+    with pytest.raises(SystemExit, match="are one file. Give two."):
+        module.prepare_outputs(str(lower), str(upper), touch=touch_both)
+    # the name that was tried is taken away again, and on a file system that tells the
+    # two apart both are accepted and nothing is left
+    assert not upper.exists()
+    lower.unlink()
+    module.prepare_outputs(str(lower), str(upper))
+    assert lower.parent.is_dir() and not lower.exists() and not upper.exists()
+    # a table of copies that is there is not emptied or taken away by the look
+    upper.write_text("copies\n")
+    module.prepare_outputs(str(lower), str(upper))
+    assert upper.read_text() == "copies\n"
+    # and once the table of copies is written, the two names are looked at again
+    lower.hardlink_to(upper)
+    assert module.one_file(lower, upper) and not module.one_file(lower, out)
+    source = controls.SCRIPT.read_text()
+    written = source.index('out.write("\\t".join(str(line[name]) for name in COPY_COLUMNS)')
+    again = source.index("if one_file(Path(options.out), Path(options.copies)):")
+    opened = source.index('with open(options.out, "w") as out:')
+    assert written < again < opened
     # the script stops there, before it looks for the aligners or maps anything
     arguments = ["--seeds", "11", "--read-lengths", "76", "--out", str(out)]
     done = subprocess.run(

@@ -1,0 +1,51 @@
+/scratch/rranallo-benavidez/retrodetector-work/run015/env/bin/python
+/scratch/rranallo-benavidez/retrodetector-work/run015/tools/bin/samtools
+Python 3.12.16
+samtools 1.16.1
+Using htslib 1.21
+report 006: 128 files listed, 128 hold
+report 009: 121 files listed, 121 hold
+report 010: 113 files listed, 113 hold
+report 012: 80 files listed, 80 hold
+report 013: 146 files listed, 146 hold
+report 014: 141 files listed, 141 hold
+docs/dev/run-reports/001/provenance/counts/merged_bams.sha256
+6812005661447ece1b4d973fa024ca54192fd90a
+0
+f0dc4af35f0c00e60e27628051d7c4b0ae10a2038411dd0e31bca75ca0772fab  /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/015/same_as_run_012.py
+b05208a7d684aaaa27c110b43c967bec50e0086b6c7f34aa93092e2c078cd785  /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/015/introns_of_part_s.tsv
+df9d0c733f5f329860632fb66f1a0bd6ab3cec1118c6a5842f989b847be11076  /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py
+c3820b1dcbd5b1fcc90eb2f8ca823e285c5439acc2053e0aa617d03cdaa6b384  /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/014/draw.tsv
+   5 /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/015/introns_of_part_s.tsv
+  16 /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-specs/014/draw.tsv
+  21 total
+70224057baa8a1480151d89d7f5c279937a6ff76fcfa3d039e35b2b9dd46220c  /scratch/rranallo-benavidez/retrodetector-work/run012/work/long/records.tsv
+c9482b37ac68079e5f4d8d4f7d47ed9580b1c95a1ed177a24698f42668125763  /scratch/rranallo-benavidez/retrodetector-work/run012/work/short/records.tsv
+c9482b37ac68079e5f4d8d4f7d47ed9580b1c95a1ed177a24698f42668125763  /scratch/rranallo-benavidez/retrodetector-work/run013/work/short/records.tsv
+f7393ad535a7488c7ea5c1953cd96d22656c4605135c374cb97d17c2c022bc04  /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam
+3f36a76f3e7f015497bc0a12198e1e9566d7aaeed0dec8a480c63b707acd5eaa  /scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv
+1411a6b6f5599948fa864ed52dc792cad58ce14cc1149275836a0f43e3a4abb0  /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv
+/scratch/rranallo-benavidez/retrodetector-work/RetroDetector/results/BAMS/ncbi_dmel/A4xISO1_F1/transcriptome/long/ncbi_dmel.A4xISO1_F1.transcriptome.long.sorted.bam: OK
+/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run006/work/evidence/ont_run001/ont_run001.junction_evidence.tsv	673273	673273	673273
+/scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv	673273	673273	673273
++ [11:19:53] set +x
+977144d303c5b86daa47c6ab138b50288242d2fbdaa682adfa74aca7b4b43907  /scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam
+7d601f234a50624413426b57feb3e6a25d16df4cdaabe8d62ab67991e07bafb4  /scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv	100270	100270	100270
+ok
++ [11:20:04] set +x
+4418876260605c17432bca850d2f798b01eb5f408728b05338883e0ebabba843  /scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/genome/iso1/iso1.genome_evidence.tsv	100270	100270	100270
+ok
++ [11:20:05] set +x
+0088b6160729092597c6b7b758f684a3b5d96bc320f2bc929db8e78ef4dc9f0b  /scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv	100270	100270	100270
+ok
+2026-12-12T11:20:05-07:00
+DONE checks

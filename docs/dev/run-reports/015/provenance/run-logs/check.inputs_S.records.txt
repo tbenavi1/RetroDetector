@@ -1,0 +1,2 @@
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/bam/transcripts.bam: OK
+/scratch/rranallo-benavidez/retrodetector-work/run010/work/evidence/iso1/iso1.junction_evidence.tsv: OK

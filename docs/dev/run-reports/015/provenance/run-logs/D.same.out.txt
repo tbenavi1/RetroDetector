@@ -1,0 +1,11 @@
+holds: the 11 conditions of /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/012/short/aligned have the same line in short/aligned
+holds: the 1018 introns of /scratch/rranallo-benavidez/retrodetector-work/run015/RetroDetector/docs/dev/run-reports/012/short/aligned have the same 28 columns in short/aligned
+holds: the two tables of kinds are the same, byte for byte
+holds: the line of gapless_1 is that of junction_held
+holds: each of gapless_1, gapless_3, gapless_4, gapless_5, gapless_6, gapless_8, gapless_10 leaves no more than the one before it
+holds: gapless_5 leaves no more than aligned_5_and_junction_held
+holds: the breakdown has all 100269 rows and the molecules that count now, and its two classes that pass aligned_5_and_junction_held are the rows that it leaves
+holds: the table of genes has the introns and the genes of all 18 conditions
+holds: at each of the 1018 introns a longer stretch leaves no more molecules
+holds: the table of gaps has the rows that count of its two classes, and no run ends at a clip
+holds: each of the 4 listed introns has the 9 classes once, on 36 lines, and they add up to its molecules

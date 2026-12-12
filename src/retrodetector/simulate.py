@@ -18,7 +18,9 @@ names of the haplotype FASTA files.
 
 Copies that have diverged from their parent are an option (``Scenario.diverged_copies``).
 They differ from the transcript by substitutions and, with
-``Scenario.diverged_indels``, by short insertions and deletions.
+``Scenario.diverged_indels``, by short insertions and deletions. Every such difference
+is kept with its place (``Event.copy_edits``, ``truth.copy_edits.tsv``, and ``CopyEdit`` for
+what the positions mean next to a junction).
 
 Not simulated yet: repeat-flanked insertions, chimeric copies, and genes with several
 isoforms. A paralog is simulated (``Scenario.paralogs``): one second gene on a contig of
@@ -125,6 +127,35 @@ class RetainedJunction:
 
 
 @dataclass(frozen=True)
+class CopyEdit:
+    """One difference of a diverged copy from the part of the transcript that it copies.
+
+    ``transcript_position`` is on the spliced transcript, 1-based: the base that a
+    substitution replaces, the first base that a deletion removes, and the base that
+    inserted bases follow. ``copy_position`` is on the copy as the transcript reads,
+    before the poly-A tail and before a copy in the other orientation is turned over:
+    the new base of a substitution, the first inserted base, and for a deletion the
+    last base of the copy before the bases that are gone (0 at the start of the copy).
+
+    **Next to a junction.** A junction is named by ``RetainedJunction.position``, the
+    last transcript base before it, here p. Inserted bases with a ``transcript_position``
+    of p lie between the two bases that meet at the junction. A deletion removes the
+    base before the junction when ``transcript_position <= p < transcript_position +
+    length``, and the base after it when ``transcript_position <= p + 1 <
+    transcript_position + length``. One that begins at p + 1 begins right after the
+    junction. No edit is moved to another place that would give the same sequence: the
+    place is the one that was drawn.
+    """
+
+    operation: str  # substitution, insertion, or deletion
+    transcript_position: int
+    copy_position: int
+    length: int  # bases replaced, inserted, or deleted
+    transcript_bases: str  # the base replaced or the bases deleted. "." for an insertion
+    copy_bases: str  # the new base or the inserted bases. "." for a deletion
+
+
+@dataclass(frozen=True)
 class Event:
     """One simulated event and where to find it."""
 
@@ -153,6 +184,8 @@ class Event:
     substitutions: int = 0
     inserted_bases: int = 0
     deleted_bases: int = 0
+    # Each of those differences, in the order of the transcript. Empty unless diverged.
+    copy_edits: tuple[CopyEdit, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -412,24 +445,59 @@ def diverged_label(identity: float) -> str:
     return f"ref_diverged_{identity * 100:g}"
 
 
-def _substitute(sequence: bytes, identity: float, rng: random.Random) -> tuple[bytes, int]:
-    """Replace each base by another with probability 1 - identity. Returns the changes too."""
+def _substitute(
+    sequence: bytes, identity: float, rng: random.Random, edits: list[CopyEdit] | None = None
+) -> tuple[bytes, int]:
+    """Replace each base by another with probability 1 - identity. Returns the changes too.
+
+    With ``edits``, each change is added to that list, with positions that count from
+    the first base of ``sequence`` as 1.
+    """
     changed = bytearray(sequence)
     count = 0
     for index, base in enumerate(sequence):
         if rng.random() >= identity:
             changed[index] = rng.choice([other for other in b"ACGT" if other != base])
             count += 1
+            if edits is not None:
+                new = chr(changed[index])
+                edits.append(CopyEdit("substitution", index + 1, index + 1, 1, chr(base), new))
     return bytes(changed), count
+
+
+def apply_copy_edits(spliced: bytes, event: Event) -> bytes:
+    """The copy of an event as the transcript reads, without its poly-A tail: the copied
+    part of the spliced transcript with the edits of the event."""
+    copy = bytearray()
+    at = event.transcript_start - 1  # bases of the transcript that are used up
+    for edit in event.copy_edits:
+        first = edit.transcript_position
+        if edit.operation == "insertion":
+            copy += spliced[at:first]
+            at = first
+            copy += edit.copy_bases.encode()
+        else:
+            copy += spliced[at : first - 1]
+            at = first - 1 + edit.length
+            if edit.operation == "substitution":
+                copy += edit.copy_bases.encode()
+    return bytes(copy + spliced[at : event.transcript_end])
 
 
 _INDEL_LENGTHS = (1, 1, 1, 2, 2, 3)
 
 
 def _diverge(
-    sequence: bytes, identity: float, indel_share: float, rng: random.Random
+    sequence: bytes,
+    identity: float,
+    indel_share: float,
+    rng: random.Random,
+    edits: list[CopyEdit] | None = None,
 ) -> tuple[bytes, list[int], tuple[int, int, int]]:
     """Change a copy by substitutions, insertions, and deletions.
+
+    With ``edits``, each change is added to that list as it is drawn, with positions
+    that count from the first base of ``sequence`` as 1. Keeping them draws nothing.
 
     Returns the new sequence, a list that gives for each number of original bases the
     number of new bases they turned into, and (substitutions, inserted bases, deleted
@@ -461,6 +529,11 @@ def _diverge(
                 if rng.random() < 0.5:
                     length = min(length, len(sequence) - index)
                     deleted += length
+                    if edits is not None:
+                        gone = sequence[index : index + length].decode()
+                        edits.append(
+                            CopyEdit("deletion", index + 1, len(changed), length, gone, ".")
+                        )
                     for _ in range(length):
                         index += 1
                         produced[index] = len(changed)
@@ -468,9 +541,18 @@ def _diverge(
                 changed.append(base)
                 changed.extend(rng.choice(b"ACGT") for _ in range(length))
                 inserted += length
+                if edits is not None:
+                    new = changed[-length:].decode()
+                    first = len(changed) - length + 1
+                    edits.append(CopyEdit("insertion", index + 1, first, length, ".", new))
             else:
                 changed.append(rng.choice([other for other in b"ACGT" if other != base]))
                 substitutions += 1
+                if edits is not None:
+                    new = chr(changed[-1])
+                    edits.append(
+                        CopyEdit("substitution", index + 1, len(changed), 1, chr(base), new)
+                    )
         else:
             changed.append(base)
         index += 1
@@ -638,6 +720,7 @@ def build_simulation(scenario: Scenario) -> Simulation:
         identity = 1.0
         changes = (0, 0, 0)  # substitutions, inserted bases, deleted bases
         produced = None  # copy bases per number of copied transcript bases, with indels
+        copy_edits: list[CopyEdit] = []  # of a diverged copy, from its first base
         gene_index = choose_parent(label, part)
         parent_of[label] = gene_index
         transcript = transcripts[gene_index]
@@ -658,12 +741,12 @@ def build_simulation(scenario: Scenario) -> Simulation:
             if diverged is not None and scenario.diverged_indels:
                 original = len(copied)
                 copied, produced, changes = _diverge(
-                    copied, diverged, scenario.diverged_indels, rng
+                    copied, diverged, scenario.diverged_indels, rng, copy_edits
                 )
                 equal = original - changes[0] - changes[2]
                 identity = equal / (equal + sum(changes))
             elif diverged is not None:
-                copied, substitutions = _substitute(copied, diverged, rng)
+                copied, substitutions = _substitute(copied, diverged, rng, copy_edits)
                 changes = (substitutions, 0, 0)
                 identity = 1 - substitutions / len(copied)
             insert = copied + b"A" * poly_a
@@ -762,6 +845,11 @@ def build_simulation(scenario: Scenario) -> Simulation:
                 substitutions=changes[0],
                 inserted_bases=changes[1],
                 deleted_bases=changes[2],
+                # on the transcript, of which the copy begins at ``start``
+                copy_edits=tuple(
+                    replace(edit, transcript_position=edit.transcript_position + start - 1)
+                    for edit in copy_edits
+                ),
             )
         )
 
@@ -1134,6 +1222,9 @@ def _fastq(read: Read) -> bytes:
     return b"@%b\n%b\n+\n%b\n" % (read.name.encode(), read.sequence, b"I" * len(read.sequence))
 
 
+_EDIT_COLUMNS = tuple(CopyEdit.__dataclass_fields__)
+
+
 def event_rows(simulation: Simulation) -> list[dict]:
     """The truth manifest as plain dictionaries, one per event."""
     rows = []
@@ -1223,6 +1314,13 @@ def write_simulation(scenario: Scenario, outdir: Path) -> Simulation:
             "inserted_bases",
             "deleted_bases",
         )
+        with open(staging / "truth.copy_edits.tsv", "w") as handle:
+            handle.write("\t".join(("event_id", "label", "transcript_id", *_EDIT_COLUMNS)) + "\n")
+            for event in simulation.events:
+                for edit in event.copy_edits:
+                    values = (event.event_id, event.label, event.transcript_id)
+                    values += tuple(str(getattr(edit, name)) for name in _EDIT_COLUMNS)
+                    handle.write("\t".join(values) + "\n")
         with open(staging / "truth.events.tsv", "w") as handle:
             handle.write("\t".join(columns) + "\n")
             for event in simulation.events:

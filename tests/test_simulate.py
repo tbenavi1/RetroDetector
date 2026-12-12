@@ -5,9 +5,14 @@ from __future__ import annotations
 import csv
 import gzip
 import json
+import os
 import random
+import subprocess
+import sys
 from dataclasses import replace
+from pathlib import Path
 
+import conftest
 import pytest
 
 import retrodetector.simulate as simulate_module
@@ -17,6 +22,7 @@ from retrodetector.outputs import OutputError
 from retrodetector.simulate import (
     Scenario,
     SimulationError,
+    apply_copy_edits,
     build_simulation,
     diverged_label,
     reverse_complement,
@@ -26,6 +32,8 @@ from retrodetector.simulate import (
 )
 
 SMALL = Scenario(seed=7, long_depth=6, short_depth=4)
+# the head of dev before the edits of a diverged copy were kept
+BEFORE_THE_EDITS = "e829cf8e07652a1b24fecb873537ab7771920126"
 LABELS = {
     "ref_full_forward",
     "ref_full_reverse",
@@ -420,6 +428,7 @@ def test_equal_scenarios_give_identical_files(tmp_path):
         "reference.fa",
         "sample.haplotype1.fa",
         "sample.haplotype2.fa",
+        "truth.copy_edits.tsv",
         "truth.events.tsv",
         "truth.json",
         "truth.reads.long.tsv.gz",
@@ -636,6 +645,198 @@ def test_the_identity_asked_for_is_the_one_expected(identity, share):
         events = substitutions + (inserted + deleted) / (5 / 3)
         assert (inserted + deleted) / (5 / 3) / events == pytest.approx(share, abs=0.01)
         assert inserted == pytest.approx(deleted, rel=0.05)
+
+
+def rebuilt(source: bytes, edits) -> bytes:
+    """A copy from the part of the transcript that it copies and its edits, whose
+    positions count from the first base of ``source`` as 1."""
+    copy = bytearray()
+    at = 0  # bases of the source that are used up
+    for edit in edits:
+        first = edit.transcript_position
+        if edit.operation == "insertion":
+            copy += source[at:first]
+            at = first
+            assert len(copy) + 1 == edit.copy_position and edit.transcript_bases == "."
+            copy += edit.copy_bases.encode()
+        else:
+            copy += source[at : first - 1]
+            assert source[first - 1 : first - 1 + edit.length].decode() == edit.transcript_bases
+            at = first - 1 + edit.length
+            if edit.operation == "substitution":
+                assert len(copy) + 1 == edit.copy_position and edit.length == 1
+                assert edit.copy_bases != edit.transcript_bases
+                copy += edit.copy_bases.encode()
+            else:
+                assert edit.operation == "deletion" and edit.copy_bases == "."
+                assert len(copy) == edit.copy_position
+        assert len(edit.copy_bases.strip(".") or edit.transcript_bases) == edit.length
+    return bytes(copy + source[at:])
+
+
+@pytest.mark.parametrize("share", [0.0, 0.2, 1.0])
+@pytest.mark.parametrize("seed", [7, 11])
+def test_the_edits_of_a_diverged_copy_rebuild_it(seed, share):
+    """Asked for by the review agent, 12 December 2026: where the differences of a copy
+    lie, by place and kind. The record is whole when the copy can be made again from
+    the transcript and the edits, and it is in the reference that the reads come from."""
+    scenario = replace(
+        SMALL, seed=seed, long_depth=0, short_depth=0, diverged_copies=(0.95, 0.9, 0.85)
+    )
+    simulation = build_simulation(replace(scenario, diverged_indels=share))
+    transcripts = {transcript.transcript_id: transcript for transcript in simulation.transcripts}
+    diverged = [event for event in simulation.events if event.label.startswith("ref_diverged")]
+    assert len(diverged) == 3
+    for event in simulation.events:
+        transcript = transcripts[event.transcript_id]
+        if event not in diverged:
+            assert event.copy_edits == () and event.identity == 1.0
+            if event.kind == "retrocopy":
+                whole = transcript.spliced_sequence(bytes(simulation.reference[transcript.contig]))
+                part = whole[event.transcript_start - 1 : event.transcript_end]
+                assert apply_copy_edits(whole, event) == part
+            continue
+        contig = bytes(simulation.reference[event.contig])
+        spliced = transcript.spliced_sequence(bytes(simulation.reference[transcript.contig]))
+        source = spliced[event.transcript_start - 1 : event.transcript_end]
+        edits = event.copy_edits
+        # in the order of the transcript, and no two at one base but for an insertion
+        # after a base that is itself kept
+        places = [edit.transcript_position for edit in edits]
+        assert places == sorted(places) and len(edits) > 10
+        assert all(event.transcript_start <= place <= event.transcript_end for place in places)
+        by_kind = {
+            kind: sum(edit.length for edit in edits if edit.operation == kind)
+            for kind in ("substitution", "insertion", "deletion")
+        }
+        changes = (event.substitutions, event.inserted_bases, event.deleted_bases)
+        assert tuple(by_kind.values()) == changes
+        if share == 0:
+            assert by_kind["insertion"] == by_kind["deletion"] == 0
+        elif share == 1:
+            assert by_kind["substitution"] == 0 and by_kind["insertion"] > 0
+        # the copy, made again, is the copy of the reference
+        shifted = [
+            replace(edit, transcript_position=edit.transcript_position - event.transcript_start + 1)
+            for edit in edits
+        ]
+        copy = rebuilt(source, shifted)
+        assert copy == apply_copy_edits(spliced, event)
+        copy += b"A" * event.poly_a
+        assert len(copy) == event.length
+        if event.orientation == "-":
+            copy = reverse_complement(copy)
+        assert contig[event.position - 1 : event.reference_end] == copy
+        # next to a junction: the bases of the copy before it are the copied bases up to
+        # its last base, less those deleted there, with those inserted up to and after
+        # that base. Inserted bases that follow the last base before a junction lie
+        # between the two bases that meet at it, and count with the left side.
+        for junction in event.retained_junctions:
+            before = junction.position
+            left = before - event.transcript_start + 1
+            for edit in edits:
+                if edit.operation == "insertion" and edit.transcript_position <= before:
+                    left += edit.length
+                elif edit.operation == "deletion":
+                    last = edit.transcript_position + edit.length - 1
+                    left -= max(0, min(last, before) - edit.transcript_position + 1)
+            assert left == junction.left_flank
+            assert junction.left_flank + junction.right_flank == event.length - event.poly_a
+
+
+def test_the_edits_are_written_and_the_other_files_are_as_they_were(tmp_path):
+    scenario = replace(SMALL, long_depth=1, short_depth=1)
+    plain = write_simulation(scenario, tmp_path / "plain")
+    assert all(event.copy_edits == () for event in plain.events)
+    head = "event_id\tlabel\ttranscript_id\toperation\ttranscript_position\tcopy_position\t"
+    head += "length\ttranscript_bases\tcopy_bases\n"
+    assert (tmp_path / "plain/truth.copy_edits.tsv").read_text() == head
+    diverged = replace(scenario, diverged_copies=(0.9,), diverged_indels=0.3)
+    simulation = write_simulation(diverged, tmp_path / "diverged")
+    rows = read_table(tmp_path / "diverged/truth.copy_edits.tsv")
+    (event,) = [event for event in simulation.events if event.copy_edits]
+    assert len(rows) == len(event.copy_edits) > 20
+    assert {(row["event_id"], row["label"]) for row in rows} == {(event.event_id, event.label)}
+    assert {row["transcript_id"] for row in rows} == {event.transcript_id}
+    for row, edit in zip(rows, event.copy_edits, strict=True):
+        assert row["operation"] == edit.operation
+        assert int(row["transcript_position"]) == edit.transcript_position
+        assert int(row["copy_position"]) == edit.copy_position
+        assert (int(row["length"]), row["transcript_bases"], row["copy_bases"]) == (
+            edit.length,
+            edit.transcript_bases,
+            edit.copy_bases,
+        )
+    assert {row["operation"] for row in rows} == {"substitution", "insertion", "deletion"}
+    manifest = json.loads((tmp_path / "diverged/truth.json").read_text())
+    (written,) = [item for item in manifest["events"] if item["copy_edits"]]
+    assert written["event_id"] == event.event_id
+    assert written["copy_edits"][0] == {
+        name: getattr(event.copy_edits[0], name)
+        for name in ("operation", "transcript_position", "copy_position", "length")
+    } | {
+        "transcript_bases": event.copy_edits[0].transcript_bases,
+        "copy_bases": event.copy_edits[0].copy_bases,
+    }
+    # the diverged copy comes last and draws from a stream of its own, so the genome
+    # before it and the events of the panel are those of the sample without it
+    for before, after in zip(plain.events, simulation.events, strict=False):
+        assert before == after
+
+
+def test_keeping_the_edits_draws_nothing(tmp_path):
+    """The genome, the events, and the reads are those of the commit before the edits
+    were kept, when the clone has it."""
+    conftest.needs_commit(BEFORE_THE_EDITS)
+    repo = Path(__file__).resolve().parents[1]
+    archive = subprocess.run(
+        ["git", "archive", BEFORE_THE_EDITS, "src/retrodetector"],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(["tar", "-x", "-C", str(tmp_path)], input=archive.stdout, check=True)
+    program = """
+import hashlib, sys
+from dataclasses import replace
+from retrodetector.simulate import Scenario, build_simulation, simulate_long_reads
+from retrodetector.simulate import simulate_short_reads
+for share in (0.0, 0.2):
+    scenario = Scenario(seed=11, long_depth=1, short_depth=2, diverged_copies=(0.95, 0.9, 0.85))
+    simulation = build_simulation(replace(scenario, diverged_indels=share))
+    digest = hashlib.sha256()
+    for name in sorted(simulation.reference):
+        digest.update(name.encode() + bytes(simulation.reference[name]))
+    for haplotype in (1, 2):
+        for name in sorted(simulation.haplotypes[haplotype]):
+            digest.update(bytes(simulation.haplotypes[haplotype][name]))
+    for event in simulation.events:
+        fields = (event.event_id, event.label, event.contig, event.position, event.reference_end)
+        fields += (event.identity, event.substitutions, event.inserted_bases, event.deleted_bases)
+        fields += tuple((j.index, j.left_flank, j.right_flank) for j in event.retained_junctions)
+        digest.update(repr(fields).encode())
+    for read in simulate_long_reads(simulation):
+        digest.update(read.name.encode() + read.sequence)
+    for pair in simulate_short_reads(simulation):
+        for read in pair:
+            digest.update(read.name.encode() + read.sequence)
+    print(share, len(simulation.events), digest.hexdigest())
+"""
+
+    def run(source: Path) -> str:
+        done = subprocess.run(
+            [sys.executable, "-c", program],
+            env={**os.environ, "PYTHONPATH": str(source)},
+            capture_output=True,
+            text=True,
+        )
+        assert done.returncode == 0, done.stderr
+        return done.stdout
+
+    before, now = run(tmp_path / "src"), run(repo / "src")
+    assert before == now and len(before.splitlines()) == 2
+    assert before.splitlines()[0] != before.splitlines()[1]
+    assert "copy_edits" not in (tmp_path / "src/retrodetector/simulate.py").read_text()
 
 
 def test_the_share_of_insertions_and_deletions_is_checked():

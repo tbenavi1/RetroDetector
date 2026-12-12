@@ -167,7 +167,10 @@ slack".
        one of the two to the other are aligned there, all but ``--slack``.
      - What a read of a copy at another place of the reference looks like. It
        says where the read aligned, away from this intron. By itself it does
-       not establish a copy.
+       not establish a copy. The place is that of the stretch between the two
+       read bases only. It can be another contig, and it can be the exon of
+       the gene itself beside the intron, when both read bases lie in that
+       exon while the record runs on into the intron further along.
    * - ``parent_without_intron``
      - The two bases lie on either side of the intron, at the gene. One record
        skips the intron (all of it but the allowance), or two records that can
@@ -205,9 +208,12 @@ slack".
        straight on from one to the other. An insertion that holds the
        junction of the read does not by itself prevent this: a record with
        eight of ten intron bases aligned beyond an insertion of ten read bases
-       still holds the intron. The distance must be five bases or more. With
-       ``--probe 0`` or ``1`` no read is in this category, and with 2 to 4
-       only a read whose bases were found at five or more.
+       still holds the intron. A distance below five bases cannot establish
+       a held intron. With ``--probe 0`` or ``1`` no read is in this category,
+       and with 2 to 4 only a read whose bases were found at five or more.
+       Such a row is ``unclear``, unless it is ``elsewhere`` or
+       ``parent_without_intron`` in its own right. The floor leaves those two
+       alone.
      - A read of the gene itself. Its support for the junction comes from the
        alignment.
 

@@ -11,6 +11,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import conftest
 import pytest
 import short_read_stage as stage
 
@@ -347,8 +348,7 @@ def laid_out(tmp_path_factory):
     """One simulated sample, laid out as the work directories of the runs before, with a
     clean checkout of the commit before and a clean checkout of the code of this
     working tree, committed in a clone so that it has a commit of its own."""
-    if git("cat-file", "-e", f"{BEFORE}^{{commit}}").returncode:
-        pytest.skip(f"this clone does not hold commit {BEFORE}")
+    conftest.needs_commit(BEFORE)
     root = tmp_path_factory.mktemp("run013")
     before, after = root / "before", root / "after"
     for checkout, commit in ((before, BEFORE), (after, "HEAD")):

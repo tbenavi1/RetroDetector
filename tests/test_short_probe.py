@@ -296,3 +296,27 @@ def test_an_insertion_that_holds_the_junction_does_not_by_itself_make_a_row_uncl
     # eleven inserted, with the record moved so that eight intron bases stay aligned
     more = category(tmp_path / "eleven", "52M11I13M", 49)
     assert (more["category"], more["aligned"]) == ("unclear", "8")
+
+
+def test_the_floor_leaves_the_two_resolved_categories_alone(tmp_path):
+    """The review agent, 11 December 2026: no floor for ``elsewhere`` and
+    ``parent_without_intron``. Its four records, as the stage decides them."""
+    # four read bases inserted before the junction: at a probe of 1 the stage goes on to
+    # read bases 58 and 63, which lie beside each other in the exon. Elsewhere says
+    # where the stretch between the two read bases lies, and that can be the exon of
+    # the gene itself. At 5 and 10 the far base is in the intron, and the row is unclear.
+    near = category(tmp_path / "near", "58M4I14M", 41, probe=1, probes=("58", "63"))
+    assert near["category"] == "elsewhere"
+    for probe in (5, 10):
+        further = category(tmp_path / f"further{probe}", "58M4I14M", 41, probe=probe, probes=None)
+        assert further["category"] == "unclear", probe
+    # a record that skips the whole intron lacks it at any distance
+    skipped = category(tmp_path / "skipped", "60M100D16M", 41, probe=1, probes=("59", "62"))
+    assert skipped["category"] == "parent_without_intron"
+    # another contig says where the stretch lies at any distance
+    away = category(tmp_path / "away", "76M", 41, probe=1, probes=("59", "62"), on="chr2")
+    assert away["category"] == "elsewhere"
+    # both read bases in the exon at a probe of 10, while the record runs on five bases
+    # into the intron: the stretch is elsewhere, and no floor decides that
+    same_exon = category(tmp_path / "same_exon", "76M", 30)
+    assert (same_exon["category"], same_exon["aligned"]) == ("elsewhere", "0")

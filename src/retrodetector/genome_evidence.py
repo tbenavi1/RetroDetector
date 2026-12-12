@@ -57,7 +57,10 @@ both align them. Categories of an evidence row, and of a molecule for a junction
     touch the intron of the junction, and the read bases from one of the two to the
     other are aligned there, all but the slack. That is what a read of a copy at another place of
     the reference looks like. It says where the read aligned, away from this intron,
-    and by itself it does not establish a copy.
+    and by itself it does not establish a copy. The place is that of the stretch between
+    the two read bases and of nothing else: it can be on another contig, and it can be
+    the exon of the gene itself beside the intron, when both read bases lie in that exon
+    while the record runs on into the intron further along.
 ``parent_without_intron``
     The two bases lie on either side of the intron, at the gene, and the intron is not
     there: one record skips it (all of it but the allowance), or two records that can
@@ -86,9 +89,12 @@ both align them. Categories of an evidence row, and of a molecule for a junction
     50 at 50, with no more than the slack missing), and no more of the intron than the
     allowance may be skipped there. The distance is the one at which the two read
     bases were found, which is up to three bases more than ``probe`` when a read base
-    is not aligned. Below five bases it shows nothing of the intron: no row is in this
-    category with ``probe`` at 0 or 1, and with 2 to 4 only a row whose read bases were
-    found at five bases or more. That is a read of the gene itself, and
+    is not aligned. A distance below five bases cannot establish a held intron: no row
+    is in this category with ``probe`` at 0 or 1, and with 2 to 4 only a row whose read
+    bases were found at five bases or more. Such a row is ``unclear``, unless it is
+    ``elsewhere`` or ``parent_without_intron`` in its own right, which the floor leaves
+    alone: another contig says where the stretch lies at any distance, and a record
+    that skips the whole intron lacks it at any distance. That is a read of the gene itself, and
     its support for the junction comes from the alignment. One record must align the
     read from one of the two bases to the other, all but the slack. For two records,
     the read must also run straight on from one to the other.

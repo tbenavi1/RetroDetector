@@ -7,6 +7,7 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
+import conftest
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
@@ -102,11 +103,7 @@ def test_the_rule_before_must_be_the_rule_before():
 def test_one_sample_of_the_long_reads_made_again(tmp_path):
     """Seed 11 with the rule of the commit before the change, when the clone has it."""
     pytest.importorskip("mappy")
-    has = subprocess.run(
-        ["git", "cat-file", "-e", f"{BEFORE}^{{commit}}"], cwd=REPO, capture_output=True
-    )
-    if has.returncode:
-        pytest.skip(f"this clone does not hold commit {BEFORE}")
+    conftest.needs_commit(BEFORE)
     archive = subprocess.run(
         ["git", "archive", BEFORE, "src/retrodetector"], cwd=REPO, check=True, capture_output=True
     )
@@ -125,3 +122,19 @@ def test_one_sample_of_the_long_reads_made_again(tmp_path):
         by_probe[key[3]] += n
     assert set(by_probe) == set(module.LONG_PROBES) and len(set(by_probe.values())) == 1
     assert by_probe[0] > 0
+
+
+def test_a_missing_commit_is_skipped_and_fails_when_it_is_required(monkeypatch):
+    """The review agent, 11 December 2026: both jobs of continuous integration passed
+    while they skipped every test that runs the code of the commit before."""
+    monkeypatch.delenv(conftest.REQUIRE_BASELINE, raising=False)
+    with pytest.raises(pytest.skip.Exception, match="does not hold commit"):
+        conftest.needs_commit("0" * 40)
+    monkeypatch.setenv(conftest.REQUIRE_BASELINE, "1")
+    with pytest.raises(pytest.fail.Exception, match="is set, and this clone does not hold"):
+        conftest.needs_commit("0" * 40)
+    conftest.needs_commit("HEAD")
+    # continuous integration fetches the whole history and requires the commit
+    (workflow,) = (REPO / ".github/workflows").glob("*.yml")
+    text = workflow.read_text()
+    assert "fetch-depth: 0" in text and f'{conftest.REQUIRE_BASELINE}: "1"' in text

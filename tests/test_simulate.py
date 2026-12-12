@@ -784,6 +784,35 @@ def test_the_edits_are_written_and_the_other_files_are_as_they_were(tmp_path):
         assert before == after
 
 
+def test_a_deletion_at_the_first_copied_base_is_at_zero_on_the_copy(tmp_path):
+    """The one coordinate of the files that is 0, which ``simulation.rst`` names."""
+    found = None
+    for seed in range(200):
+        edits: list = []
+        source = b"ACGTACGTACGTACGTACGT"
+        copy, _produced, _changes = simulate_module._diverge(
+            source, 0.5, 1.0, random.Random(seed), edits
+        )
+        if edits and (edits[0].operation, edits[0].transcript_position) == ("deletion", 1):
+            found = (edits, copy, source)
+            break
+    assert found is not None
+    edits, copy, source = found
+    assert edits[0].copy_position == 0 and edits[0].copy_bases == "."
+    assert edits[0].transcript_bases == source[: edits[0].length].decode()
+    assert rebuilt(source, edits) == copy
+    guide = (Path(__file__).resolve().parents[1] / "docs/source/simulation.rst").read_text()
+    for said in (
+        "``truth.copy_edits.tsv``",
+        "differences of each copy as ``copy_edits``",
+        "**It is 0 for a deletion that\n  begins at the first copied base,**",
+        "Only its header\n       when no copy has diverged",
+        "the base that inserted bases follow",
+        "by ``event_id``",
+    ):
+        assert said in guide, said
+
+
 def test_keeping_the_edits_draws_nothing(tmp_path):
     """The genome, the events, and the reads are those of the commit before the edits
     were kept, when the clone has it."""

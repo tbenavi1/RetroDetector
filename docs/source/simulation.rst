@@ -120,9 +120,15 @@ Files
      - One row per event: parent, kind, the haplotypes that carry it, its
        interval on each haplotype, its location on the reference, the part of
        the transcript copied, and the indexes of the junctions it retains.
+   * - ``truth.copy_edits.tsv``
+     - One row per difference of a diverged copy from the part of the
+       transcript that it copies: the event, the operation, where it is on the
+       transcript and on the copy, its length, and the bases. Only its header
+       when no copy has diverged, which is the usual case.
    * - ``truth.json``
-     - The same events with the flanks of each retained junction, and the
-       options used.
+     - The same events with the flanks of each retained junction, the
+       differences of each copy as ``copy_edits`` (an empty list for a copy
+       that has not diverged), and the options used.
    * - ``truth.reads.long.tsv.gz``
      - One row per long read.
    * - ``truth.reads.short.tsv.gz``
@@ -142,6 +148,29 @@ Conventions shared by every file:
 * The haplotype interval of a copy is the copy itself, with its poly-A tail
   and without the target-site duplication. For the deleted intron it is the
   two bases on either side of the deletion.
+
+The differences of a diverged copy (``truth.copy_edits.tsv``, and
+``copy_edits`` in the JSON file) have positions in two coordinate systems of
+their own:
+
+* ``transcript_position`` is on the spliced transcript of the parent: the base
+  that a substitution replaces, the first base that a deletion removes, and
+  the base that inserted bases follow.
+* ``copy_position`` is on the copy as the transcript reads, before the poly-A
+  tail and before a copy in the other orientation is turned over: the new base
+  of a substitution, the first inserted base, and for a deletion the last base
+  of the copy before the bases that are gone. **It is 0 for a deletion that
+  begins at the first copied base,** which is the exception to the 1-based
+  coordinates above.
+* ``operation`` is ``substitution``, ``insertion``, or ``deletion``.
+  ``transcript_bases`` and ``copy_bases`` are the bases before and after, with
+  a dot where there are none.
+* A junction is named by the last transcript base before it. Inserted bases
+  whose ``transcript_position`` is that base lie between the two bases that
+  meet at the junction. No difference is moved to another place that would
+  give the same sequence: the place is the one that was drawn.
+* The parent, the kind of event, and its orientation are in
+  ``truth.events.tsv``, by ``event_id``.
 
 Columns of the read tables:
 

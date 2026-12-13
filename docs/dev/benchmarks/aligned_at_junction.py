@@ -509,21 +509,23 @@ BREAK_COLUMNS = ("from", "to", *INTRON, "side", "ends_with", "length", "run", "m
 BREAK_COLUMNS += ("molecules_with_only_it", "rows")
 
 
-def lost_pairs(said_pairs, conditions: dict) -> list[tuple[str, str, int]]:
+def lost_pairs(said_pairs, conditions: dict, option: str = "--lost") -> list[tuple[str, str, int]]:
     """The pairs of ``--lost`` as the rule to start from, the ``gapless_K``, and K. A
-    pair is refused when a row could pass the second rule and not the first."""
+    pair is refused when a row could pass the second rule and not the first. ``option``
+    is the name that a message gives the option, for another script that takes pairs
+    (``shared_loss.py``)."""
     pairs = []
     for said in said_pairs:
         if list(said_pairs).count(said) > 1:
-            raise SystemExit(f"--lost {said}: the pair is given more than once")
+            raise SystemExit(f"{option} {said}: the pair is given more than once")
         start, _, end = said.partition(":")
         if start not in conditions or end not in conditions or not end.startswith("gapless_"):
-            raise SystemExit(f"--lost {said}: give RULE:gapless_K, both conditions of this run")
+            raise SystemExit(f"{option} {said}: give RULE:gapless_K, both conditions of this run")
         flank = int(end.split("_")[1])
         needed = flank_that_implies(start)
         if needed is None or flank < needed:
             raise SystemExit(
-                f"--lost {said}: {end} is not the stricter rule. A row can pass it and "
+                f"{option} {said}: {end} is not the stricter rule. A row can pass it and "
                 f"not {start}."
                 + ("" if needed is None else f" From a flank of {needed} it could not.")
             )

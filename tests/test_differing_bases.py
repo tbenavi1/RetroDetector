@@ -173,6 +173,11 @@ def test_a_molecule_has_the_fewest_of_its_rows(tmp_path):
     (line,) = collected({intron: False})
     assert line["junction_informative"] == "no" and line["molecules_gapless_5"] == 4
     assert not called({name: str(value) for name, value in line.items()}, "molecules_gapless_5")
+    # ten molecules are a call at an informative junction, and none at another (the four
+    # above are under the minimum either way: review agent, 12 December 2026)
+    for flag, wanted in (("yes", True), ("no", False)):
+        ten = {"junction_informative": flag, "at_most_3": "10", "at_most_2": "9"}
+        assert called(ten, "at_most_3") is wanted and not called(ten, "at_most_2")
     # a record that is not the record of the row
     with pytest.raises(SystemExit, match="record 4 is not the record of the row"):
         collected({}, [*lines[:4], lines[4].replace("r2", "r9"), *lines[5:]])
@@ -188,6 +193,9 @@ def rows_of(length: int) -> tuple[dict[str, str], ...]:
 
 def number(row: dict[str, str], name: str) -> int:
     return int(row[name])
+
+
+INTRON = ("gene_id", "contig", "intron_start", "intron_end")
 
 
 def called(row: dict[str, str], name: str) -> bool:
@@ -356,7 +364,7 @@ def test_the_two_annotations_are_two_effects():
 
     def right(length: int, annotation: str, rule: str) -> dict[tuple, str]:
         return {
-            (row["seed"], row["gene_id"], row["contig"], row["intron_start"]): row["copy"]
+            (row["seed"], *(row[name] for name in INTRON)): row["copy"]
             for row in rows_of(length)
             if (row["annotation"], row["intron"], row["spanned"])
             == (annotation, "simulated", "ten")

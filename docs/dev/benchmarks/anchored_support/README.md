@@ -283,3 +283,73 @@ Of the 480 forms made from an intron of a diverged copy, by the ten bases around
 - What a whole read fits. The comparison is of ten bases, and a tie in it is no proof that two sequences are the same. For that the place of the best fit, the same bases around it, and the sequence of the mate that supports would have to be kept.
 - Whether a rule on differing bases would remove the calls at forms that the copy fits less well, and what it would cost.
 - Real copies. How often an old copy has an inserted or deleted base within five bases of a junction is not known from this.
+
+## The bases that differ beside a junction (12 December 2026)
+
+`differing_150.tsv`, `differing_76.tsv`, and `differing_45.tsv` are made by `docs/dev/benchmarks/differing_bases.py`, whose first lines explain the columns, on the same ten seeds and with the groups of `--events apart`. **It is a diagnostic that the review agent asked for (12 December 2026). No rule is proposed by it, and nothing in the package counts differing bases.**
+
+`gapless_5` asks nothing of the bases. For every row that counts and passes it, the script counts, of the ten transcript bases around the junction, how many the record of the mate aligns another base to, with the read bases of that record and the bases of the transcript that the row is of. Both flanks are of one row. A molecule has the fewest of its rows and is counted once at an intron. An intron is called under an allowance of M when its junction is informative and ten molecules have a row with M differing bases or fewer, which is the rule of the package for a call. The tables carry `junction_informative` for that, and every junction in them is informative. No row lacked its read bases.
+
+### What an allowance costs: right calls, with the annotation as simulated
+
+The junctions that an event holds with ten spanning pairs. "All ten bases the same" is an allowance of 0.
+
+| Pairs of | Group | Junctions | `gapless_5` | At most 4 differ | At most 3 | At most 2 | At most 1 | All ten bases the same |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 150 | identical retrocopies | 245 | 244 | 244 | 244 | 244 | 244 | 244 |
+| 150 | diverged retrocopies | 85 | 72 | 72 | 72 | 68 | 56 | 33 |
+| 150 | the deletion in a parent | 9 | 9 | 9 | 9 | 9 | 9 | 9 |
+| 76 | identical retrocopies | 231 | 229 | 229 | 229 | 229 | 229 | 228 |
+| 76 | diverged retrocopies | 85 | 66 | 66 | 66 | 64 | 52 | 32 |
+| 76 | the deletion in a parent | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
+| 45 | identical retrocopies | 188 | 187 | 187 | 187 | 187 | 187 | 187 |
+| 45 | diverged retrocopies | 84 | 42 | 42 | 42 | 41 | 38 | 26 |
+| 45 | the deletion in a parent | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+
+- **Three allowed differences removed no additional right call in this panel,** and four removed none either (wording of the review agent). "Additional" is beyond what `gapless_5` removes. A molecule is removed all the same: at one junction of a copy at 90%, with pairs of 150 bases, the one molecule left under `gapless_5` has more than four differing bases and is in no column of an allowance. That junction had no call to lose. At every other such junction, at the three read lengths, an allowance of 3 keeps every molecule of `gapless_5`.
+- **An allowance of 2 costs 4, 2, and 1 calls, all of diverged copies.** One of 1 costs 16, 14, and 4, and asking for all ten bases costs 39, 34, and 16 of the 72, 66, and 42 calls of diverged copies.
+- **Identical copies and the deletion in a parent lose one call at most,** a call of an identical copy with pairs of 76 bases and all ten bases asked for: the errors of these reads are few (0.1% of the bases). With it, asking for all ten bases costs 35 calls of retrocopies with pairs of 76 bases, 34 of diverged copies and 1 of an identical one, which is the 35 of the table side by side.
+- The cost falls on the copies that differ from their parent, as the cost of `gapless_5` itself does. How much a real copy differs within ten bases of a junction is not known from this.
+
+### What an allowance removes: calls at shifted forms
+
+The 1,632 forms made from an intron that an event holds, with the shifted forms in the annotation.
+
+| Pairs of | Forms of | Called under `as_now` | `gapless_5` | At most 4 differ | At most 3 | At most 2 | At most 1 | All ten bases the same |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 150 | identical retrocopies | 987 | 1 | 1 | 1 | 1 | 1 | 1 |
+| 150 | diverged retrocopies | 421 | 16 | 14 | 11 | 6 | 5 | 1 |
+| 150 | the deletion in a parent | 64 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 76 | identical retrocopies | 971 | 1 | 1 | 1 | 1 | 1 | 1 |
+| 76 | diverged retrocopies | 281 | 7 | 6 | 3 | 2 | 1 | 0 |
+| 76 | the deletion in a parent | 39 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 45 | all | 710 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+- **The one call at a form of an identical copy stays under every allowance.** Its ten bases are in the copy without a difference, as the section before found, and no count of differing bases can remove it.
+- **Of the 16 and 7 calls at forms of diverged copies, an allowance of 3 leaves 11 and 3, and one of 2 leaves 6 and 2.** Asking for all ten bases leaves 1 and 0.
+
+### Side by side
+
+The right calls of retrocopies that an allowance costs, of 316, 295, and 229 under `gapless_5`, and the calls at shifted forms that it leaves, of 17, 8, and 0:
+
+| Allowance | Costs at 150 | Leaves at 150 | Costs at 76 | Leaves at 76 | Costs at 45 | Leaves at 45 |
+|---|---:|---:|---:|---:|---:|---:|
+| 4 | 0 | 15 | 0 | 7 | 0 | 0 |
+| 3 | 0 | 12 | 0 | 4 | 0 | 0 |
+| 2 | 4 | 7 | 2 | 3 | 1 | 0 |
+| 1 | 16 | 6 | 14 | 2 | 4 | 0 |
+| 0 | 39 | 2 | 35 | 1 | 16 | 0 |
+
+**The three read lengths are the same copies with the same edits,** so the columns of two read lengths are no two trials.
+
+**The two columns of a read length are of two annotations** (review agent). What an allowance costs is counted with the annotation as simulated, and what it leaves is counted with the shifted forms in the annotation. The two are kept apart here, because adding the forms is an effect of its own:
+
+- With pairs of 150 and of 76 bases the right calls of retrocopies are the same junctions in both annotations, under `gapless_5` and under every allowance.
+- **With pairs of 45 bases, adding the shifted forms itself takes the right calls under `gapless_5` from 229 to 224.** All five are of diverged copies, four of copies at 90% and one of a copy at 95%. An allowance of 3 keeps all 224, so "no additional call" holds in both annotations. Asking for all ten bases leaves 213 with the annotation as simulated and 212 with the forms.
+
+### What this part does not show
+
+- **Whether a limit on differing bases is worth having.** In this panel three allowed differences removed no additional right call, and removed 5 of 17 and 4 of 8 calls at shifted forms. The copies here differ from their parents by 5%, 10%, and 15% as asked for, and the errors of the reads are 0.1%. With copies that differ more, or reads with more errors, the same allowance costs more, and this panel does not say how much.
+- Long reads, whose errors are many times those of these pairs.
+- Real reads. Nothing of this was counted on the cluster.
+- A window other than the ten bases of `gapless_5`.

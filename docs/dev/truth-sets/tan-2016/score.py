@@ -84,15 +84,33 @@ file, when:
   run, or one of the two steps ran with another revision of the code than the stages.
   A table that was swapped, cut off, or left from another run is refused so.
 
+``--shared``
+    A folder with, for each line, what ``docs/dev/benchmarks/between_genes.py`` wrote:
+    ``<shared>/<line>/<line>.between_genes.introns.tsv``, the summary beside it, and
+    ``<line>.distances.summary.json``.
+
+**The shared support of a line is checked like its conditions,** before anything is
+scored: every column of the script, the introns of the package's table and no other,
+each once, with the molecules, the supporting molecules, ``junction_informative``, and
+the call of the package's row, counts that add up, and the same chain of digests and
+one revision of the code. A table with its header and without its rows is refused.
+
+**A table is named by a SHA-256 or it is not named.** Two summaries that both say
+``null`` do not agree.
+
 **The four pins of the freeze record are not optional:** ``--events-sha256``,
 ``--lines-sha256``, ``--junctions-sha256``, and ``--revision``.
 
 A table with its header and no row is whole only when the summary of its run says
 that no row was written. Every intron of that line then has zero.
 
-It writes four files:
+**It writes five files, together or not at all.** ``--out`` is a folder that is not there
+yet. Every line is read and checked first. The files are then written into a folder
+beside it that only its owner can read, and that folder gets the name of ``--out`` in
+one step when all five are whole. An error before that step leaves no file, and a
+folder that is there already is never written into: a score is made once.
 
-``<out>.introns.tsv``
+``<out>/tan-2016.introns.tsv``
     For every candidate intron of every event, eligible or not: ``before`` (all
     molecules), ``supporting`` (all but ``parent_with_intron``, which is ``as_now``),
     ``resolved``, and the supporting molecules under each of the two other conditions.
@@ -100,7 +118,7 @@ It writes four files:
     ``resolved`` are counts of the package:** of all molecules that cover the window,
     and of the supporting ones among them. ``resolved`` can be more than the molecules
     under another condition, and is no part of them.
-``<out>.events.tsv``
+``<out>/tan-2016.events.tsv``
     The result of every event under each of the three conditions at the cutoffs of 10,
     5, and 2 supporting molecules (``<condition>_at_<cutoff>``): ``not_assessable`` (no
     eligible intron, or a line without a usable run), ``found`` (an eligible intron has
@@ -108,7 +126,7 @@ It writes four files:
     the most molecules that an eligible intron has under the condition
     (``most_<condition>``). ``primary_condition`` names the condition of the primary
     result, and ``primary_result`` is its result at 10.
-``<out>.genes.tsv``
+``<out>/tan-2016.genes.tsv``
     The weaker table, never added to the others: for every parent gene of an event,
     the most supporting molecules at an intron of the gene that the package can call,
     which is one that is not ``junction_informative`` ``no``. ``introns_with_support``
@@ -119,7 +137,17 @@ It writes four files:
     is of the package's count. The most molecules under each of the two other
     conditions at such an intron of the gene are given beside it
     (``most_<condition>_at_an_intron``), which need not be at the same intron.
-``<out>.summary.json``
+``<out>/tan-2016.shared.tsv``
+    The shared support of every candidate intron, beside the result and deciding
+    nothing: the counts of ``between_genes.py compare`` for the intron of the event's
+    parent gene. **Every count is of the molecules that the package counts**
+    (``counts_are_of`` says ``as_now`` in every row), so a count here can be more than
+    the molecules of the intron under another condition, and is no part of them. The
+    table of a line has the introns of the package's table and no other, which is
+    checked, so a candidate without a row there (``in_the_table`` ``no``) is absent
+    from both and has zero in every count. The other genes are counted and not named
+    (``other_genes_named``): their names stay in the table of the line.
+``<out>/tan-2016.summary.json``
     How many events are found under each condition at each cutoff, out of ten and out
     of those that are assessable, with the condition of the primary result, the version
     of the rule, how the runs were made, and the SHA-256 of every file read.
@@ -131,7 +159,11 @@ import argparse
 import csv
 import hashlib
 import json
+import os
+import re
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -211,6 +243,7 @@ SUPPORT_COLUMNS = (
     "intron_end",
     "intron_length",
     "junction_informative",
+    "meets_min_support",
     *COUNTS,
 )
 EVENTS_NEEDED = (
@@ -294,6 +327,57 @@ GENE_COLUMNS = (
 )
 USABLE = "ok"
 NOT_USABLE = "no_usable_run"
+# The table of introns of ``between_genes.py compare``, whole: the place, what the
+# package says of the intron, and the shared support by the two measures.
+SHARED_MEASURES = ("edit", "edit_and_clips")
+SHARED_CLASSES = ("here_better", "alike", "elsewhere_better", "mates_disagree")
+SHARED_MEETS = ("meets_without_elsewhere_better", "meets_on_here_best")
+SHARED_KEY = ("gene_id", "contig", "intron_start", "intron_end")
+SHARED_COLUMNS = (
+    *SHARED_KEY,
+    "junction_informative",
+    "molecules",
+    "supporting",
+    "called",
+    "at_another_gene",
+    "compared",
+    "only_here",
+    *(
+        f"{name}_by_{measure}"
+        for measure in SHARED_MEASURES
+        for name in (*SHARED_CLASSES, *SHARED_MEETS)
+    ),
+    "other_genes",
+)
+SHARED_COUNTS = ("molecules", "supporting", "at_another_gene", "compared", "only_here")
+SHARED_COUNTS += tuple(
+    f"{name}_by_{measure}" for measure in SHARED_MEASURES for name in SHARED_CLASSES
+)
+SHARED_ANSWERS = ("called",) + tuple(
+    f"{name}_by_{measure}" for measure in SHARED_MEASURES for name in SHARED_MEETS
+)
+# what the candidates' table of shared support has: the counts and the answers, and how
+# many other genes are named for the intron. The names stay in the table of the line.
+SHARED_OUT = (
+    "event",
+    "line",
+    "gene_id",
+    "intron",
+    "eligible",
+    "counts_are_of",
+    "in_the_table",
+    *(name for name in SHARED_COLUMNS[4:] if name != "other_genes"),
+    "other_genes_named",
+)
+# the files of a score, which are written together or not at all
+STEM = "tan-2016"
+FILES = ("introns.tsv", "events.tsv", "genes.tsv", "shared.tsv", "summary.json")
+DIGEST = re.compile(r"[0-9a-f]{64}")
+
+
+def is_digest(value) -> bool:
+    """A SHA-256 as a tool writes it. Two summaries that both say nothing do not agree."""
+    return isinstance(value, str) and DIGEST.fullmatch(value) is not None
 
 
 def table(path: Path, needed: tuple[str, ...]) -> list[dict[str, str]]:
@@ -340,6 +424,16 @@ def support_table(path: Path) -> list[dict[str, str]]:
             raise SystemExit(f"{where}: the counts of the row do not add up")
         if row["junction_informative"] not in ("yes", "no", "unknown"):
             raise SystemExit(f"{where}: junction_informative is {row['junction_informative']!r}")
+        called = (
+            counts["supporting_molecules"] >= RULE_SETTINGS["min_support"]
+            and row["junction_informative"] != "no"
+        )
+        if row["meets_min_support"] != ("yes" if called else "no"):
+            raise SystemExit(
+                f"{where}: meets_min_support is {row['meets_min_support']!r} with "
+                f"{counts['supporting_molecules']} supporting molecules and "
+                f"junction_informative {row['junction_informative']!r}"
+            )
     return rows
 
 
@@ -405,6 +499,13 @@ def conditions_table(
             "say which tables they read and wrote, by their digests. Run a version that "
             "does. Nothing is scored."
         ) from None
+    named = [written, *said_read.values(), *(of_the_run[name] for _, name, _ in CHAIN)]
+    if not all(map(is_digest, named)):
+        raise SystemExit(
+            f"{beside} and {records_step}, or the summary of genome-evidence: a table is "
+            "named by something that is no SHA-256. Two summaries that both name none do "
+            "not agree. Nothing is scored."
+        )
     if written != sha256(path):
         raise SystemExit(
             f"{path} has the SHA-256 {sha256(path)}, and the summary beside it says that it "
@@ -423,7 +524,11 @@ def conditions_table(
             f"{beside}: the conditions were counted from a records table that is not the one "
             f"that {records_step} says was written. Nothing is scored."
         )
-    wrong = sorted(step for step in steps if revisions[step] != of_the_run["code_revision"])
+    wrong = sorted(
+        step
+        for step in steps
+        if not revisions[step] or revisions[step] != of_the_run["code_revision"]
+    )
     if wrong:
         raise SystemExit(
             f"{beside}: the {' and the '.join(wrong)} step ran with the code revision "
@@ -493,6 +598,162 @@ def conditions_table(
                 f"{path} has {total} molecules at an intron under {condition}, and the "
                 f"summary beside it says {said[condition]}. Nothing is scored."
             )
+    return found
+
+
+SHARED_CHAIN = (
+    ("the table of introns of the package", "intron_support_table_sha256", "compare"),
+    ("the rows of genome-evidence", "rows_table_sha256", "compare"),
+    ("the evidence table", "evidence_table_sha256", "compare"),
+    ("the evidence table", "evidence_table_sha256", "distances"),
+)
+
+
+def shared_table(
+    path: Path,
+    beside: Path,
+    distances_step: Path,
+    support_rows: list[dict[str, str]],
+    of_the_run: dict,
+) -> dict[tuple[str, str], dict[str, str]]:
+    """The shared support of every intron of a line, from the table of
+    ``between_genes.py compare``, whole and checked against the rows of the package.
+    A table that has its header and lost its rows is no table of zeros."""
+    for needed in (path, beside, distances_step):
+        if not needed.exists():
+            raise SystemExit(
+                f"{needed} is missing: the shared support of a line with a usable run. "
+                "Nothing is scored."
+            )
+    try:
+        steps = {
+            "compare": json.loads(beside.read_text()),
+            "distances": json.loads(distances_step.read_text()),
+        }
+        said_read = {(step, name): steps[step][name] for _, name, step in SHARED_CHAIN}
+        for step in steps:
+            said_read[step, "distances_table_sha256"] = steps[step]["distances_table_sha256"]
+        written = steps["compare"]["introns_table_sha256"]
+        revisions = {step: steps[step]["code_revision"] for step in steps}
+        minimum = steps["compare"]["min_support"]
+        said = (steps["compare"]["introns"], steps["compare"]["introns_called"])
+    except (ValueError, KeyError, TypeError):
+        raise SystemExit(
+            f"{beside} and {distances_step}: the two steps of between_genes.py do not say "
+            "which tables they read and wrote, by their digests. Run a version that does. "
+            "Nothing is scored."
+        ) from None
+    named = [written, *said_read.values(), *(of_the_run[name] for _, name, _ in SHARED_CHAIN)]
+    if not all(map(is_digest, named)):
+        raise SystemExit(
+            f"{beside} and {distances_step}, or the summary of genome-evidence: a table is "
+            "named by something that is no SHA-256. Two summaries that both name none do "
+            "not agree. Nothing is scored."
+        )
+    if written != sha256(path):
+        raise SystemExit(
+            f"{path} has the SHA-256 {sha256(path)}, and the summary beside it says that it "
+            f"wrote a table with {written}. Nothing is scored."
+        )
+    for what, name, step in SHARED_CHAIN:
+        if said_read[step, name] != of_the_run[name]:
+            raise SystemExit(
+                f"{beside if step == 'compare' else distances_step}: the {step} step read "
+                f"{what} with the SHA-256 {said_read[step, name]}, and the run of "
+                f"genome-evidence for this line has {of_the_run[name]}. The tables are not "
+                "of one run. Nothing is scored."
+            )
+    if (
+        said_read["compare", "distances_table_sha256"]
+        != said_read["distances", "distances_table_sha256"]
+    ):
+        raise SystemExit(
+            f"{beside}: the shared support was counted from a table of distances that is "
+            f"not the one that {distances_step} says was written. Nothing is scored."
+        )
+    wrong = sorted(
+        step
+        for step in steps
+        if not revisions[step] or revisions[step] != of_the_run["code_revision"]
+    )
+    if wrong:
+        raise SystemExit(
+            f"{beside}: the {' and the '.join(wrong)} step of between_genes.py ran with the "
+            f"code revision {' and '.join(repr(revisions[step]) for step in wrong)}, and the "
+            f"stages with {of_the_run['code_revision']!r}. Nothing is scored."
+        )
+    if minimum != RULE_SETTINGS["min_support"]:
+        raise SystemExit(
+            f"{beside}: the shared support was counted with a minimum of {minimum!r}, and "
+            f"not {RULE_SETTINGS['min_support']}. Nothing is scored."
+        )
+    with open(path, newline="") as handle:
+        header = tuple(next(csv.reader(handle, delimiter="\t"), ()))
+    if header != SHARED_COLUMNS:
+        raise SystemExit(
+            f"{path}: not the columns of between_genes.py compare, all of them and in their "
+            "order. Nothing is scored."
+        )
+    found: dict[tuple[str, str], dict[str, str]] = {}
+    for number, row in enumerate(table(path, SHARED_COLUMNS), start=2):
+        where, place = f"{path}, line {number}", place_of(row)
+        if place in found:
+            raise SystemExit(f"{where}: {place[1]} of {place[0]} has two rows")
+        try:
+            counts = {name: int(row[name]) for name in SHARED_COUNTS}
+        except ValueError:
+            raise SystemExit(f"{where}: a count is not a whole number") from None
+        compared_by = [
+            sum(counts[f"{name}_by_{measure}"] for name in SHARED_CLASSES)
+            for measure in SHARED_MEASURES
+        ]
+        if (
+            min(counts.values()) < 0
+            or counts["supporting"] > counts["molecules"]
+            # a supporting molecule is compared within a mate or is only here, and one
+            # that is compared has a row at another gene
+            or counts["compared"] + counts["only_here"] != counts["supporting"]
+            or not counts["compared"] <= counts["at_another_gene"] <= counts["supporting"]
+            or any(total != counts["compared"] for total in compared_by)
+            or any(row[name] not in ("yes", "no") for name in SHARED_ANSWERS)
+        ):
+            raise SystemExit(f"{where}: the counts of the row do not add up")
+        found[place] = row
+    of_the_package = {place_of(row): row for row in support_rows}
+    if set(found) != set(of_the_package):
+        raise SystemExit(
+            f"{path} has {len(set(found) - set(of_the_package))} intron(s) that the support "
+            f"table of the line does not have, and lacks "
+            f"{len(set(of_the_package) - set(found))} of its introns. The two tables are not "
+            "of one run. Nothing is scored."
+        )
+    for place, row in of_the_package.items():
+        here = found[place]
+        if (
+            here["molecules"],
+            here["supporting"],
+            here["junction_informative"],
+            here["called"],
+        ) != (
+            row["molecules"],
+            row["supporting_molecules"],
+            row["junction_informative"],
+            row["meets_min_support"],
+        ):
+            raise SystemExit(
+                f"{path}: {place[1]} of {place[0]} has {here['molecules']} molecules, "
+                f"{here['supporting']} that count, junction_informative "
+                f"{here['junction_informative']!r}, and called {here['called']!r}, and the "
+                f"package's table has {row['molecules']}, {row['supporting_molecules']}, "
+                f"{row['junction_informative']!r}, and {row['meets_min_support']!r}. Nothing "
+                "is scored."
+            )
+    called = sum(row["called"] == "yes" for row in found.values())
+    if said != (len(found), called):
+        raise SystemExit(
+            f"{path} has {len(found)} introns, of which {called} are called, and the "
+            f"summary beside it says {said[0]} and {said[1]}. Nothing is scored."
+        )
     return found
 
 
@@ -601,11 +862,14 @@ def most_of(found: list[dict[str, str]]) -> dict[str, str] | None:
     )
 
 
-def line_of(support: Path, conditions: Path, line: str, runs_used: str) -> SimpleNamespace:
+def line_of(
+    support: Path, conditions: Path, shared: Path, line: str, runs_used: str
+) -> SimpleNamespace:
     """Everything that is read for one line, checked: how its run of ``genome-evidence``
     was made (``settings``), the rows of its table by intron (``by_place``) and by gene
-    (``by_gene``), the molecules of every intron under each condition (``under``), and
-    the SHA-256 of every file read (``read``). ``runs_used`` is what the lines table
+    (``by_gene``), the molecules of every intron under each condition (``under``), the
+    shared support of every intron (``shared``), and the SHA-256 of every file read
+    (``read``). ``runs_used`` is what the lines table
     gives for the line. It ends with an error when a table is not whole or the tables
     are not of one run."""
     path = support / line / f"{line}.genome_intron_support.tsv"
@@ -663,11 +927,53 @@ def line_of(support: Path, conditions: Path, line: str, runs_used: str) -> Simpl
     its_summary = conditions / line / f"{line}.aligned.summary.json"
     records_step = conditions / line / f"{line}.records.summary.json"
     under = conditions_table(compared, its_summary, rows, of_the_line | settings, records_step)
-    for found in (compared, its_summary, records_step):
+    between = shared / line / f"{line}.between_genes.introns.tsv"
+    of_between = shared / line / f"{line}.between_genes.summary.json"
+    distances_step = shared / line / f"{line}.distances.summary.json"
+    with_others = shared_table(between, of_between, distances_step, rows, of_the_line | settings)
+    for found in (compared, its_summary, records_step, between, of_between, distances_step):
         read[str(found)] = sha256(found)
     return SimpleNamespace(
-        settings=settings, by_place=by_place, by_gene=by_gene, under=under, read=read
+        settings=settings,
+        by_place=by_place,
+        by_gene=by_gene,
+        under=under,
+        shared=with_others,
+        read=read,
     )
+
+
+def tsv(columns, rows) -> str:
+    return "".join("\t".join(map(str, line)) + "\n" for line in (columns, *rows))
+
+
+def refuse_a_second_score(out: Path) -> None:
+    if out.exists() or out.is_symlink():
+        raise SystemExit(
+            f"{out} is there already. A score is written once, into a folder that this "
+            "script makes, and is never written again. Nothing is scored."
+        )
+    if not out.parent.is_dir():
+        raise SystemExit(f"{out.parent} is no folder. Nothing is scored.")
+
+
+def publish(out: Path, texts: dict[str, str]) -> None:
+    """All files of a score, or none. They are written into a folder beside ``out`` that
+    only its owner can read, and the folder gets its name in one step when every file
+    is whole. An error before that leaves nothing behind."""
+    staging = Path(tempfile.mkdtemp(prefix=f".{out.name}.not-published-", dir=out.parent))
+    try:
+        for name, text in texts.items():
+            with open(staging / name, "w") as handle:
+                handle.write(text)
+                handle.flush()
+                os.fsync(handle.fileno())
+        refuse_a_second_score(out)
+        os.chmod(staging, 0o755)
+        os.rename(staging, out)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
 
 
 def score(
@@ -675,12 +981,15 @@ def score(
     lines: Path,
     support: Path,
     conditions: Path,
-    out: str,
+    shared: Path,
+    out: Path,
     events_sha256: str,
     lines_sha256: str,
     junctions_sha256: str,
     revision: str,
 ) -> dict:
+    out = Path(out)
+    refuse_a_second_score(out)
     read = {str(events): sha256(events), str(lines): sha256(lines)}
     for path, wanted in ((events, events_sha256), (lines, lines_sha256)):
         if read[str(path)] != wanted.lower():
@@ -690,14 +999,15 @@ def score(
     # every usable line is read and checked before anything is scored
     of_line: dict[str, dict[tuple[str, str], dict[str, str]]] = {}
     under: dict[str, dict[tuple[str, str], dict[str, int]]] = {}
+    with_others: dict[str, dict[tuple[str, str], dict[str, str]]] = {}
     of_gene: dict[str, dict[str, list[dict[str, str]]]] = {}
     settings: dict[str, dict] = {}
     for line in sorted(state):
         if state[line]["state"] != USABLE:
             continue
-        found = line_of(support, conditions, line, state[line]["runs_used"])
+        found = line_of(support, conditions, shared, line, state[line]["runs_used"])
         settings[line], of_line[line], of_gene[line] = found.settings, found.by_place, found.by_gene
-        under[line] = found.under
+        under[line], with_others[line] = found.under, found.shared
         read.update(found.read)
     made = {json.dumps(found, sort_keys=True) for found in settings.values()}
     if len(made) > 1:
@@ -716,7 +1026,7 @@ def score(
             f"{support}: the runs were made with the code revision "
             f"{' and '.join(sorted(revisions))}, and not {revision}. Nothing is scored."
         )
-    intron_rows, event_rows, gene_rows = [], [], []
+    intron_rows, event_rows, gene_rows, shared_rows = [], [], [], []
     for event in all_events:
         line = event["line"]
         usable = state[line]["state"] == USABLE
@@ -744,10 +1054,26 @@ def score(
             if is_eligible:
                 for condition in CONDITIONS:
                     most[condition] = max(most[condition], here[condition])
-            intron_rows.append(
-                [event["event"], line, genes[0], intron, "yes" if is_eligible else "no"]
-                + [informative, *(counts if usable else ["."] * len(counts))]
-            )
+            first = [event["event"], line, genes[0], intron, "yes" if is_eligible else "no"]
+            intron_rows.append([*first, informative, *(counts if usable else ["."] * len(counts))])
+            # The shared support of the candidate, as the package counts its molecules.
+            # The table of the line has the introns of the package's table and no other,
+            # so a candidate without a row is absent from both, and has none.
+            with_other = with_others.get(line, {}).get((genes[0], intron))
+            copied = [name for name in SHARED_COLUMNS[4:] if name != "other_genes"]
+            if not usable:
+                shared_rows.append([*first, PACKAGE, ".", *("." for _ in copied), "."])
+            elif with_other is None:
+                nothing = [
+                    "." if name == "junction_informative" else "no" if name in SHARED_ANSWERS else 0
+                    for name in copied
+                ]
+                shared_rows.append([*first, PACKAGE, "no", *nothing, 0])
+            else:
+                shared_rows.append(
+                    [*first, PACKAGE, "yes", *(with_other[name] for name in copied)]
+                    + [len(listed(with_other["other_genes"]))]
+                )
         assessable = usable and bool(eligible)
         event_rows.append(
             [
@@ -822,16 +1148,18 @@ def score(
         "genome_evidence_was_run_with": json.loads(made.pop()) if made else None,
         "sha256_of_what_was_read": read,
     }
-    for name, columns, rows in (
-        ("introns", INTRON_COLUMNS, intron_rows),
-        ("events", EVENT_COLUMNS, event_rows),
-        ("genes", GENE_COLUMNS, gene_rows),
-    ):
-        with open(f"{out}.{name}.tsv", "w", newline="") as handle:
-            writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
-            writer.writerow(columns)
-            writer.writerows(rows)
-    Path(f"{out}.summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    texts = {
+        f"{STEM}.{name}.tsv": tsv(columns, rows)
+        for name, columns, rows in (
+            ("introns", INTRON_COLUMNS, intron_rows),
+            ("events", EVENT_COLUMNS, event_rows),
+            ("genes", GENE_COLUMNS, gene_rows),
+            ("shared", SHARED_OUT, shared_rows),
+        )
+    }
+    texts[f"{STEM}.summary.json"] = json.dumps(summary, indent=2) + "\n"
+    assert sorted(texts) == sorted(f"{STEM}.{name}" for name in FILES)
+    publish(out, texts)
     return summary
 
 
@@ -841,7 +1169,10 @@ def main() -> int:
     parser.add_argument("--lines", type=Path, required=True)
     parser.add_argument("--support", type=Path, required=True)
     parser.add_argument("--conditions", type=Path, required=True)
-    parser.add_argument("--out", required=True)
+    parser.add_argument("--shared", type=Path, required=True)
+    parser.add_argument(
+        "--out", type=Path, required=True, help="a folder that is not there yet, for the score"
+    )
     pinned = {"required": True}
     parser.add_argument(
         "--events-sha256", help="the checksum of --events in the freeze record", **pinned
@@ -867,6 +1198,7 @@ def main() -> int:
         options.lines,
         options.support,
         options.conditions,
+        options.shared,
         options.out,
         options.events_sha256,
         options.lines_sha256,

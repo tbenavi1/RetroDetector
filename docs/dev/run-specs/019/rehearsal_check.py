@@ -6,15 +6,15 @@ The scoring script scores the ten events of Tan et al. and nothing else, so it c
 be run on the rehearsal. This script calls the part of it that reads one line
 (``score.line_of``), with every check that the scored run will meet: the settings of
 the rule, the table of introns by the digest of its summary, both stages for the sample
-of the line, read groups that are runs of the line, the table of conditions with the
-rows and the counts of the package's table, and the chain of digests from the evidence
-table to the conditions. It then checks the two pins that the scored run gives for all
-lines, the junction table and the revision of the code, and that every run of the line
-has reads in the evidence.
+of the line, read groups that are runs of the line, the table of conditions and the
+table of shared support, each with the rows and the counts of the package's table, and
+the chain of digests from the evidence table to both. It then checks the two pins that
+the scored run gives for all lines, the junction table and the revision of the code, and
+that every run of the line has reads in the evidence.
 
     python rehearsal_check.py --lines rehearsal/tables/preflight.lines.tsv \\
-        --support genome --conditions junction --junctions-sha256 $J_SUM \\
-        --revision $REVISION --out rehearsal/check.json
+        --support genome --conditions junction --shared compare \\
+        --junctions-sha256 $J_SUM --revision $RUN_COMMIT --out rehearsal/check.json
 
 It ends with the error of the scoring script when a check fails. Otherwise it writes how
 many introns that can be judged reach 10, 5, and 2 molecules under each of the three
@@ -43,13 +43,15 @@ def scoring_script():
     return module
 
 
-def check(lines: Path, support: Path, conditions: Path, junctions: str, revision: str) -> dict:
+def check(
+    lines: Path, support: Path, conditions: Path, shared: Path, junctions: str, revision: str
+) -> dict:
     score = scoring_script()
     with open(lines, newline="") as handle:
         rows = [row for row in csv.DictReader(handle, delimiter="\t") if row["line"] == LINE]
     if len(rows) != 1 or rows[0]["state"] != score.USABLE:
         raise SystemExit(f"{lines}: the line {LINE} is not there once with a usable run")
-    found = score.line_of(support, conditions, LINE, rows[0]["runs_used"])
+    found = score.line_of(support, conditions, shared, LINE, rows[0]["runs_used"])
     if found.settings["junction_table_sha256"] != junctions.lower():
         raise SystemExit(
             f"the junction table of the rehearsal has the SHA-256 "
@@ -78,6 +80,9 @@ def check(lines: Path, support: Path, conditions: Path, junctions: str, revision
         "primary_condition": score.PRIMARY_CONDITION,
         "code_revision": found.settings["code_revision"],
         "introns_in_the_table": len(found.under),
+        "introns_with_a_molecule_at_another_gene": sum(
+            int(row["at_another_gene"]) > 0 for row in found.shared.values()
+        ),
         "introns_reaching": {
             condition: {
                 str(cutoff): sum(counts[condition] >= cutoff for counts in judged)
@@ -94,6 +99,7 @@ def main() -> int:
     parser.add_argument("--lines", type=Path, required=True)
     parser.add_argument("--support", type=Path, required=True)
     parser.add_argument("--conditions", type=Path, required=True)
+    parser.add_argument("--shared", type=Path, required=True)
     parser.add_argument("--junctions-sha256", required=True)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--out", type=Path, required=True)
@@ -102,6 +108,7 @@ def main() -> int:
         options.lines,
         options.support,
         options.conditions,
+        options.shared,
         options.junctions_sha256,
         options.revision,
     )

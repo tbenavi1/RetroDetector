@@ -98,9 +98,12 @@ def test_the_specification_names_what_exists():
     )
     for option in set(re.findall(r"(--[a-z][a-z0-9-]+)", python)):
         assert f'"{option}"' in known, option
-    # every pin of the freeze record is given to the scoring script
+    # every pin of the freeze record is given to the scoring script, and the revision is
+    # the commit that the message of the run names, not one read from the checkout
     for pin in ("--events-sha256", "--lines-sha256", "--junctions-sha256", "--revision"):
         assert pin in found["J"], pin
+    assert "--revision $RUN_COMMIT" in found["J"] and "rev-parse" not in found["J"]
+    assert "--shared compare --out score" in found["J"] and "mkdir" not in found["J"]
 
 
 def test_the_pins_of_the_specification_are_those_of_the_files():
@@ -142,9 +145,25 @@ def test_the_specification_holds_the_held_out_reads_back():
     found = blocks()
     assert "It is made once" in text and "Look no gene up" in text
     assert "bai_panel_match" not in text
-    # step A ends the job on a draft of the freeze record, before anything is read
-    assert "grep '^\\*\\*Status: frozen on ' $T/freeze-record.md" in found["A"]
-    assert found["A"].index("Status: frozen") < found["A"].index("sha256sum")
+    # step A ends the job on a record that is not signed for a reviewed commit, before
+    # anything is read
+    assert "python $T/freeze_files.py --signed" in found["A"]
+    assert found["A"].index("--signed") < found["A"].index("sha256sum")
+    # every job: no revision set by hand, a clean checkout at the commit of the message,
+    # and the tools of run 010 with their library
+    start = found["start"]
+    assert start.startswith("set -euo pipefail\nunset RETRODETECTOR_REVISION\n")
+    for line in (
+        'test "$(git -C $C rev-parse HEAD)" = "$RUN_COMMIT"',
+        'test -z "$(git -C $C status --porcelain --untracked-files=no)"',
+        'test "$(sed -n 1p provenance/versions/$JOB.txt)" = "samtools 1.16.1"',
+        'test "$(sed -n 2p provenance/versions/$JOB.txt)" = "Using htslib 1.21"',
+        "grep -q '^Version: 0.7.17-r1188$' provenance/versions/$JOB.txt",
+    ):
+        assert line + "\n" in start, line
+    assert "RETRODETECTOR_REVISION" not in "".join(found[step] for step in STEPS)
+    versions = (REPO / "docs/dev/run-reports/010/010-report.md").read_text()
+    assert "samtools 1.16.1 Using htslib 1.21" in versions and "Version: 0.7.17-r1188" in versions
     # the reads of the nine lines are named in the mapping step and nowhere before it
     for step in ("start", "B", "C"):
         assert "$READS" not in found[step].replace("READS=rehearsal/fastq", ""), step
@@ -153,8 +172,12 @@ def test_the_specification_holds_the_held_out_reads_back():
     assert (
         found["C"].rstrip().endswith("LINE=rehearsal\nREADS=rehearsal/fastq\nREP8=rehearsal/tables")
     )
-    # the score is made once
-    assert "mkdir score\n" in found["J"]
+    # the two files of ISO1 are named by checksums that the freeze binds
+    assert "$C/docs/dev/run-reports/001/provenance/inputs/downloads.sha256" in found["C"]
+    # the file of a line is counted run by run, by read group
+    assert "samtools view -@ $THREADS -u -r $RUN bam/$LINE/$TARGET.bam" in found["D"]
+    # the tables of every gene of a line are not committed
+    assert "are not committed, whatever their size" in text
 
 
 def test_the_expected_mates_over_a_junction_are_those_of_the_preflight():
@@ -177,9 +200,12 @@ def test_the_expected_mates_over_a_junction_are_those_of_the_preflight():
 # ---- its scripts, on made-up tables
 
 
-def flagstat(path: Path, first: int, second: int, mapped: int, more: int = 0) -> None:
-    """What ``samtools flagstat -O json`` writes, with ``more`` supplementary records."""
-    passed = {
+def counts(first: int, second: int, mapped_first: int, mapped_second: int, more: int = 0) -> dict:
+    """What ``samtools flagstat -O json`` counts for the records that ``bwa mem`` wrote
+    for a run: its mates, those of them that are mapped, and ``more`` supplementary
+    records."""
+    mapped = mapped_first + mapped_second
+    return {
         "total": first + second + more,
         "primary": first + second,
         "secondary": 0,
@@ -190,11 +216,21 @@ def flagstat(path: Path, first: int, second: int, mapped: int, more: int = 0) ->
         "read1": first,
         "read2": second,
     }
+
+
+def in_the_file(mapped_first: int, mapped_second: int, more: int = 0) -> dict:
+    """The same for the records of a run in the file of the line, which are mapped."""
+    return counts(mapped_first, mapped_second, mapped_first, mapped_second, more)
+
+
+def flagstat(path: Path, passed: dict) -> None:
     path.write_text(json.dumps({"QC-passed reads": passed, "QC-failed reads": {"total": 0}}))
 
 
 def mapped_line(folder: Path, **changes) -> tuple[Path, Path]:
-    """A line of two runs, mapped whole: the two tables and the flagstat files."""
+    """A line of two runs, mapped whole and put into one file: the two tables and the
+    flagstat files. Run RA has 100 pairs of which 80 and 70 mates are mapped, and run RB
+    has 60 pairs of which 50 and 40 are."""
     bam = folder / "bam"
     bam.mkdir(exist_ok=True)
     lines, runs = folder / "lines.tsv", folder / "runs.tsv"
@@ -204,15 +240,11 @@ def mapped_line(folder: Path, **changes) -> tuple[Path, Path]:
         "9\tRA\t100\t100\tyes\n9\tRB\t60\t60\tyes\n8\tRC\t5\t5\tyes\n"
     )
     for target, more in (("transcripts", 7), ("genome", 0)):
-        flagstat(bam / f"RA.{target}.all.flagstat.json", 100, 100, 150, more)
-        flagstat(bam / f"RB.{target}.all.flagstat.json", 60, 60, 90, more)
-        # the file of the line has the mapped records of both runs and no other
-        together = {"total": 240 + 2 * more, "primary": 240, "secondary": 0}
-        together |= {"supplementary": 2 * more, "mapped": 240 + 2 * more, "primary mapped": 240}
-        together |= {"paired in sequencing": 240, "read1": 120, "read2": 120}
-        (bam / f"{target}.flagstat.json").write_text(
-            json.dumps({"QC-passed reads": together, "QC-failed reads": {"total": 0}})
-        )
+        flagstat(bam / f"RA.{target}.all.flagstat.json", counts(100, 100, 80, 70, more))
+        flagstat(bam / f"RB.{target}.all.flagstat.json", counts(60, 60, 50, 40, more))
+        flagstat(bam / f"{target}.RA.flagstat.json", in_the_file(80, 70, more))
+        flagstat(bam / f"{target}.RB.flagstat.json", in_the_file(50, 40, more))
+        flagstat(bam / f"{target}.flagstat.json", in_the_file(130, 110, 2 * more))
     for name, value in changes.items():
         path = bam / name
         whole = json.loads(path.read_text())
@@ -241,10 +273,11 @@ def test_every_read_of_every_run_went_into_both_mappings(tmp_path):
         ("all", "transcripts"),
         ("all", "genome"),
     ]
-    assert (rows[0]["reads_1"], rows[0]["records"], rows[0]["mapped_records"]) == (
-        "100",
-        "207",
+    first = rows[0]
+    assert (first["reads_1"], first["records"], first["mapped_records"]) == ("100", "207", "157")
+    assert (first["records_in_the_file_of_the_line"], first["mapped_first_mates_there"]) == (
         "157",
+        "80",
     )
     assert (rows[4]["records"], rows[4]["primary_mapped"], rows[4]["supplementary"]) == (
         "254",
@@ -255,38 +288,45 @@ def test_every_read_of_every_run_went_into_both_mappings(tmp_path):
     def refused(words: str, **changes) -> bool:
         lines, runs = mapped_line(tmp_path, **changes)
         done = reads_in(tmp_path, lines, runs)
-        return (
-            done.returncode != 0
-            and words in done.stderr
-            and not (tmp_path / "reads_in.tsv").exists()
-        )
+        written = (tmp_path / "reads_in.tsv").exists()
+        return done.returncode != 0 and words in done.stderr and not written
 
     # a run that was cut off: fewer mates than the preflight counted
     short = {"read1": 99, "read2": 99, "primary": 198, "paired in sequencing": 198}
     assert refused("The run was not mapped whole", **{"RB.genome.all.flagstat.json": short})
     assert refused("not mapped whole", **{"RA.transcripts.all.flagstat.json": {"read2": 99}})
     assert refused("not of a pair", **{"RA.genome.all.flagstat.json": {"paired in sequencing": 0}})
-    # the file of the line without its second run, or with a run twice
-    for total in (150, 330):
-        changed = {"total": total, "mapped": total, "primary mapped": total}
-        assert refused("each once", **{"genome.flagstat.json": changed}), total
-    # a record that is not mapped in a file of mapped records
-    assert refused("each once", **{"transcripts.flagstat.json": {"mapped": 253}})
+    # The file of the line without its second run: nothing of RB is in it
+    assert refused(
+        "are not the mapped records of the run",
+        **{
+            "genome.RB.flagstat.json": in_the_file(0, 0),
+            "genome.flagstat.json": in_the_file(80, 70),
+        },
+    )
+    # A record of the file that is of none of the runs: without a read group, or with
+    # another. The runs are there whole, and the file has one record more
+    assert refused(
+        "A record is of none of the runs",
+        **{"transcripts.flagstat.json": in_the_file(131, 110, 14)},
+    )
+    # a record in a file of mapped records that is not mapped
+    assert refused("is not mapped", **{"genome.flagstat.json": {"mapped": 239}})
+    assert refused(
+        "are not the mapped records of the run", **{"genome.RA.flagstat.json": {"mapped": 149}}
+    )
     # a missing count, a count that failed a check, and a file that is no flagstat
-    lines, runs = mapped_line(tmp_path)
-    (tmp_path / "bam/RB.genome.all.flagstat.json").unlink()
-    done = reads_in(tmp_path, lines, runs)
-    assert done.returncode != 0 and "RB.genome.all.flagstat.json is missing" in done.stderr
-    (tmp_path / "bam/RB.genome.all.flagstat.json").write_text("{}")
-    done = reads_in(tmp_path, lines, runs)
-    assert done.returncode != 0 and "not the output of samtools flagstat" in done.stderr
+    for name in ("RB.genome.all.flagstat.json", "genome.RB.flagstat.json", "genome.flagstat.json"):
+        lines, runs = mapped_line(tmp_path)
+        (tmp_path / "bam" / name).unlink()
+        done = reads_in(tmp_path, lines, runs)
+        assert done.returncode != 0 and f"{name} is missing" in done.stderr
+        (tmp_path / "bam" / name).write_text("{}")
+        done = reads_in(tmp_path, lines, runs)
+        assert done.returncode != 0 and "not the output of samtools flagstat" in done.stderr
     lines, runs = mapped_line(tmp_path)
     path = tmp_path / "bam/RA.genome.all.flagstat.json"
-    path.write_text(
-        path.read_text().replace(
-            '"QC-failed reads": {"total": 0}', '"QC-failed reads": {"total": 2}'
-        )
-    )
+    path.write_text(path.read_text().replace('{"total": 0}', '{"total": 2}'))
     done = reads_in(tmp_path, lines, runs)
     assert done.returncode != 0 and "failed a check of quality" in done.stderr
     # a run that the runs table gives to another line, or does not use
@@ -298,66 +338,63 @@ def test_every_read_of_every_run_went_into_both_mappings(tmp_path):
     assert reads_in(tmp_path, lines, runs, line="7").returncode != 0
 
 
-SHARED = ("gene_id", "contig", "intron_start", "intron_end", "junction_informative", "molecules")
-SHARED += ("supporting", "called", "at_another_gene", "meets_on_here_best_by_edit", "other_genes")
-
-
-def test_the_shared_support_of_the_candidate_introns(tmp_path):
-    events = {row["event"]: row for row in read(TRUTH / "assay_events.tsv")}
-    lines = [row["line"] for row in read(REPORT_8 / "preflight.lines.tsv")]
-    states = tmp_path / "lines.tsv"
-    # line 306, of T07, has no usable run here
-    states.write_text(
-        "line\tstate\n"
-        + "".join(f"{line}\t{'no_usable_run' if line == '306' else 'ok'}\n" for line in lines)
+def small_line(folder: Path, there: dict[str, dict], whole: dict) -> subprocess.CompletedProcess:
+    """The review agent's line of 13 December 2026: run RA with two pairs and run RB with
+    three, each with three mapped primary records, and the file of the line as given."""
+    bam = folder / "bam"
+    bam.mkdir(exist_ok=True)
+    lines, runs = folder / "lines.tsv", folder / "runs.tsv"
+    lines.write_text("line\truns_used\tstate\n9\tRA;RB\tok\n")
+    runs.write_text(
+        "line\trun_accession\trecords_1\trecords_2\tused\n9\tRA\t2\t2\tyes\n9\tRB\t3\t3\tyes\n"
     )
-    second = events["T02"]
-    contig, place = second["eligible_introns"].split(";")[1].split(":")
-    start, end = place.split("-")
-    for line in lines:
-        if line == "306":
-            continue
-        path = tmp_path / "compare" / line / f"{line}.between_genes.introns.tsv"
-        path.parent.mkdir(parents=True)
-        rows = [("Dmel_other", contig, start, end, "yes", 30, 30, "yes", 4, "yes", "Dmel_x:4")]
-        if line == second["line"]:
-            # the second eligible intron of T02, and the same place under another gene
-            rows.append(
-                (second["gene_ids"], contig, start, end, "yes", 12, 11, "yes", 3, "no", "Dmel_y:3")
-            )
-        path.write_text(
-            "\t".join(SHARED) + "\n" + "".join("\t".join(map(str, row)) + "\n" for row in rows)
-        )
-    out = tmp_path / "shared.tsv"
-    arguments = ("--events", TRUTH / "assay_events.tsv", "--lines", states)
-    arguments += ("--shared", tmp_path / "compare", "--out", out)
-    done = run("shared_at_candidates.py", *arguments)
+    for target in ("transcripts", "genome"):
+        flagstat(bam / f"RA.{target}.all.flagstat.json", counts(2, 2, 2, 1))
+        flagstat(bam / f"RB.{target}.all.flagstat.json", counts(3, 3, 1, 2))
+        for name in ("RA", "RB"):
+            flagstat(bam / f"{target}.{name}.flagstat.json", there[name])
+        flagstat(bam / f"{target}.flagstat.json", whole)
+    return reads_in(folder, lines, runs)
+
+
+def test_totals_that_agree_do_not_stand_in_for_the_runs(tmp_path):
+    """The file of a line is counted by run. Six mapped records in all can be the two
+    runs, or one run twice, or first mates that never went in."""
+    done = small_line(
+        tmp_path, {"RA": in_the_file(2, 1), "RB": in_the_file(1, 2)}, in_the_file(3, 3)
+    )
     assert done.returncode == 0, done.stderr
-    rows = read(out)
-    # every candidate intron of every event once: eleven
-    assert len(rows) == 11 and "11 candidate introns" in done.stderr
-    assert {row["counts_are_of"] for row in rows} == {"as_now"}
-    there = [row for row in rows if row["in_the_table"] == "yes"]
-    assert [(row["event"], row["supporting"], row["other_genes"]) for row in there] == [
-        ("T02", "11", "Dmel_y:3")
-    ]
-    assert (there[0]["eligible"], there[0]["meets_on_here_best_by_edit"]) == ("yes", "no")
-    # a candidate without a row has zero in every count, no in every answer, and no gene
-    first = next(row for row in rows if row["event"] == "T02" and row["in_the_table"] == "no")
-    assert (first["supporting"], first["called"], first["other_genes"]) == ("0", "no", ".")
-    assert (first["at_another_gene"], first["meets_on_here_best_by_edit"]) == ("0", "no")
-    # a line without a usable run has nothing to say
-    (seventh,) = [row for row in rows if row["event"] == "T07"]
-    assert (seventh["in_the_table"], seventh["supporting"], seventh["called"]) == (".", ".", ".")
-    # a table of a usable line that is missing, and an intron twice
-    path = tmp_path / "compare" / second["line"] / f"{second['line']}.between_genes.introns.tsv"
-    whole = path.read_text()
-    path.write_text(whole + whole.splitlines()[-1] + "\n")
-    done = run("shared_at_candidates.py", *arguments)
-    assert done.returncode != 0 and "has two rows" in done.stderr
-    path.unlink()
-    done = run("shared_at_candidates.py", *arguments)
-    assert done.returncode != 0 and "is missing, and line" in done.stderr
+    # six mapped first mates and no second mate, where five first mates went in
+    done = small_line(
+        tmp_path, {"RA": in_the_file(3, 0), "RB": in_the_file(3, 0)}, in_the_file(6, 0)
+    )
+    assert done.returncode != 0 and "with 3 first and 0 second mates of 2 and 2" in done.stderr
+    # run RB twice in the place of run RA, which has as many mapped records
+    done = small_line(
+        tmp_path, {"RA": in_the_file(0, 0), "RB": in_the_file(2, 4)}, in_the_file(2, 4)
+    )
+    assert done.returncode != 0 and "the records of RA in the file of line 9" in done.stderr
+    assert not (tmp_path / "reads_in.tsv").exists()
+
+
+def test_a_run_without_a_mapped_record_is_no_error(tmp_path):
+    bam = tmp_path / "bam"
+    bam.mkdir()
+    lines, runs = tmp_path / "lines.tsv", tmp_path / "runs.tsv"
+    lines.write_text("line\truns_used\tstate\n9\tRA;RB\tok\n")
+    runs.write_text(
+        "line\trun_accession\trecords_1\trecords_2\tused\n9\tRA\t2\t2\tyes\n9\tRB\t3\t3\tyes\n"
+    )
+    for target in ("transcripts", "genome"):
+        flagstat(bam / f"RA.{target}.all.flagstat.json", counts(2, 2, 0, 0))
+        flagstat(bam / f"RB.{target}.all.flagstat.json", counts(3, 3, 3, 2))
+        flagstat(bam / f"{target}.RA.flagstat.json", in_the_file(0, 0))
+        flagstat(bam / f"{target}.RB.flagstat.json", in_the_file(3, 2))
+        flagstat(bam / f"{target}.flagstat.json", in_the_file(3, 2))
+    done = reads_in(tmp_path, lines, runs)
+    assert done.returncode == 0, done.stderr
+    rows = read(tmp_path / "reads_in.tsv")
+    assert [row["records_in_the_file_of_the_line"] for row in rows[:2]] == ["0", "0"]
 
 
 def fastq(path: Path, names: list[str], length: int) -> None:
@@ -405,38 +442,44 @@ def test_the_reads_of_the_rehearsal_as_two_runs(tmp_path):
 # ---- the steps, as written, on a simulated sample
 
 
-def step_j_in_an_empty_folder(tmp_path: Path) -> subprocess.CompletedProcess:
-    work = tmp_path / "empty"
-    (work / "provenance").mkdir(parents=True)
-    revision = subprocess.run(
-        ["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True
-    ).stdout
-    (work / "provenance/revision.txt").write_text(revision)
-    found = blocks()
-    text = f"C={REPO}\n" + found["start"] + found["J"]
-    return subprocess.run(["bash", "-c", text], cwd=work, capture_output=True, text=True)
+def once(text: str, old: str, new: str) -> str:
+    assert text.count(old) == 1, old
+    return text.replace(old, new)
+
+
+def start_for_a_test(start: str) -> str:
+    """The first block of every job, without what a test machine cannot meet: a clean
+    checkout at the commit of the run, and the versions of the tools of run 010. What
+    the tools say of themselves is still written."""
+    for line in (
+        'test "$(git -C $C rev-parse HEAD)" = "$RUN_COMMIT"\n',
+        'test -z "$(git -C $C status --porcelain --untracked-files=no)"\n',
+        'test "$(sed -n 1p provenance/versions/$JOB.txt)" = "samtools 1.16.1"\n',
+        'test "$(sed -n 2p provenance/versions/$JOB.txt)" = "Using htslib 1.21"\n',
+        "grep -q '^Version: 0.7.17-r1188$' provenance/versions/$JOB.txt\n",
+    ):
+        start = once(start, line, "")
+    return start
 
 
 def test_the_score_is_refused_before_a_line_is_there(tmp_path):
     """Step J as written, with the real events and lines and no table of a line: the pins
     of the two tables pass, and the first line that is missing ends it without a score."""
-    done = step_j_in_an_empty_folder(tmp_path)
+    work = tmp_path / "empty"
+    (work / "provenance").mkdir(parents=True)
+    (work / "provenance/revision.txt").write_text("0" * 40 + "\n")
+    found = blocks()
+    text = f"C={REPO}\nJOB=score\nRUN_COMMIT={'0' * 40}\n"
+    text += start_for_a_test(found["start"]) + found["J"]
+    done = subprocess.run(["bash", "-c", text], cwd=work, capture_output=True, text=True)
     assert done.returncode != 0
     assert "genome/303/303.genome_intron_support.tsv is missing" in done.stderr
-    assert not list((tmp_path / "empty/score").iterdir())
-    # and a second time the folder of the score is in the way
-    again = subprocess.run(
-        ["bash", "-c", f"C={REPO}\n" + blocks()["start"] + blocks()["J"]],
-        cwd=tmp_path / "empty",
-        capture_output=True,
-        text=True,
-    )
-    assert again.returncode != 0 and "File exists" in again.stderr
-
-
-def once(text: str, old: str, new: str) -> str:
-    assert text.count(old) == 1, old
-    return text.replace(old, new)
+    assert not (work / "score").exists() and not list(work.glob(".score.*"))
+    assert (work / "provenance/versions/score.txt").exists()
+    # another commit than the one that step A wrote down ends the job before the script
+    text = text.replace(f"RUN_COMMIT={'0' * 40}", f"RUN_COMMIT={'1' * 40}")
+    done = subprocess.run(["bash", "-c", text], cwd=work, capture_output=True, text=True)
+    assert done.returncode != 0 and "is missing" not in done.stderr
 
 
 @pytest.fixture(scope="module")
@@ -487,39 +530,25 @@ def rehearsal(tmp_path_factory):
         "GENOME": root / "sim/reference.fa",
     }
     found = blocks()
-    start = found["start"]
+    start = start_for_a_test(found["start"])
     start = once(start, "REP8=$C/docs/dev/run-reports/008\n", f"REP8={report}\n")
     for name, path in (*files.items(), ("LINES", report / "preflight.lines.tsv")):
         start = re.sub(
             rf"^{name}_SUM=[0-9a-f]{{64}}$", f"{name}_SUM={sha256(path)}", start, flags=re.M
         )
     first = found["A"]
-    # a checkout in which a file is being written is not clean, and the record is a draft
-    first = once(first, 'test -z "$(git -C $C status --porcelain --untracked-files=no)"\n', "")
-    first = once(
-        first,
-        "git -C $C rev-parse HEAD > provenance/revision.txt\n",
-        "echo $REVISION > provenance/revision.txt\n",
-    )
-    first = once(
-        first,
-        "grep '^\\*\\*Status: frozen on ' $T/freeze-record.md > provenance/freeze-status.txt\n",
-        "",
-    )
+    # the record is a draft, and a checkout in which a file is being written has no
+    # reviewed commit: the files are set against the manifest alone
+    first = once(first, "freeze_files.py --signed", "freeze_files.py --check")
     first = once(first, "-eq 24\n", "-eq 4\n")
-    # the versions of the run are those of run 010, and a test machine can have others
-    for tool in (
-        'test "$(samtools --version | head -n 1)" = "samtools 1.16.1"\n',
-        """test "$( (bwa 2>&1 || true) | grep '^Version')" = "Version: 0.7.17-r1188"\n""",
-    ):
-        first = once(first, tool, "")
     third = found["C"]
     third = once(
         third, "$C/docs/dev/run-reports/001/provenance/inputs/downloads.sha256", str(downloads)
     )
     third = once(third, "--pairs 2000000", f"--pairs {pairs}")
     settings = {"C": REPO, **files, "READS": reads, "ISO1": iso1, "THREADS": 2}
-    settings["REVISION"] = code_revision()
+    # what the summaries will name: the commit of the checkout, with its changes
+    settings |= {"JOB": "rehearsal", "RUN_COMMIT": code_revision()}
     text = "".join(f"{name}={value}\n" for name, value in settings.items())
     text += start + first + found["B"] + third
     text += "".join(found[step] for step in OF_A_LINE) + found["I"]
@@ -536,9 +565,20 @@ def test_the_steps_of_a_line_on_a_simulated_sample(rehearsal):
     assert (work / "provenance/inputs.check.txt").read_text().count(": OK\n") == 5
     assert (work / "provenance/reads.check.txt").read_text().count(": OK\n") == 4
     assert "as in the manifest" in (work / "provenance/freeze-files.check.txt").read_text()
-    # step D: both runs mapped whole, and one file of the line with both read groups
+    assert (work / "provenance/revision.txt").read_text().strip() == code_revision()
+    assert "samtools" in (work / "provenance/versions/rehearsal.txt").read_text()
+    # step D: both runs mapped whole, and one file of the line with both read groups,
+    # counted run by run
     rows = read(work / "bam/rehearsal/reads_in.tsv")
     assert [row["run"] for row in rows] == ["REHEARSALA"] * 2 + ["REHEARSALB"] * 2 + ["all"] * 2
+    for row in rows[:4]:
+        assert row["records_in_the_file_of_the_line"] == row["mapped_records"] != "0"
+        there = int(row["mapped_first_mates_there"]) + int(row["mapped_second_mates_there"])
+        assert there == int(row["primary_mapped"])
+    for target in ("transcripts", "genome"):
+        of_runs = [int(row["mapped_records"]) for row in rows[:4] if row["target"] == target]
+        (whole,) = [row for row in rows[4:] if row["target"] == target]
+        assert int(whole["records"]) == sum(of_runs)
     assert [row["reads_1"] for row in rows[:4]] == [str(pairs // 2)] * 2 + [
         str(pairs - pairs // 2)
     ] * 2
@@ -576,9 +616,21 @@ def test_the_steps_of_a_line_on_a_simulated_sample(rehearsal):
         work / "junction/rehearsal/rehearsal.aligned.introns.tsv"
     )
     assert records["code_revision"] == compared["code_revision"] == summary["code_revision"]
-    # step H wrote the shared support of every intron of the table
+    # step H wrote the shared support of every intron of the table, and names its tables
     shared = read(work / "compare/rehearsal/rehearsal.between_genes.introns.tsv")
     assert len(shared) == summary["introns_with_support_before"] > 0
+    between = json.loads(
+        (work / "compare/rehearsal/rehearsal.between_genes.summary.json").read_text()
+    )
+    distances = json.loads(
+        (work / "compare/rehearsal/rehearsal.distances.summary.json").read_text()
+    )
+    assert between["distances_table_sha256"] == distances["distances_table_sha256"]
+    assert between["distances_table_sha256"] == sha256(
+        work / "compare/rehearsal/rehearsal.distances.tsv"
+    )
+    assert between["rows_table_sha256"] == summary["rows_table_sha256"]
+    assert between["code_revision"] == distances["code_revision"] == summary["code_revision"]
     # step I: the scoring script reads the line, with the copies of the simulation called
     check = json.loads((work / "rehearsal/check.json").read_text())
     assert check["the_scoring_script_reads_the_line"] is True
@@ -587,14 +639,15 @@ def test_the_steps_of_a_line_on_a_simulated_sample(rehearsal):
     reaching = check["introns_reaching"]
     assert reaching["as_now"]["10"] >= reaching["aligned_5_and_boundary_aligned"]["10"] > 0
     assert reaching["aligned_5_and_boundary_aligned"]["10"] >= reaching["gapless_5"]["10"] > 0
-    assert len(check["sha256_of_what_was_read"]) == 5
+    assert len(check["sha256_of_what_was_read"]) == 8
+    assert check["introns_with_a_molecule_at_another_gene"] >= 0
 
 
 def test_a_table_of_another_run_ends_the_check_of_the_rehearsal(rehearsal, tmp_path):
     """What step I is for: the scoring script refuses the line when a table is not the
     one of its run."""
     work, _ = rehearsal
-    for name in ("genome", "junction", "rehearsal"):
+    for name in ("genome", "junction", "compare", "rehearsal"):
         shutil.copytree(work / name, tmp_path / name)
     lines = tmp_path / "rehearsal/tables/preflight.lines.tsv"
     summary = json.loads(
@@ -606,7 +659,8 @@ def test_a_table_of_another_run_ends_the_check_of_the_rehearsal(rehearsal, tmp_p
     ):
         return run(
             "rehearsal_check.py", "--lines", lines, "--support", tmp_path / "genome",
-            "--conditions", tmp_path / "junction", "--junctions-sha256", junctions,
+            "--conditions", tmp_path / "junction", "--shared", tmp_path / "compare",
+            "--junctions-sha256", junctions,
             "--revision", revision, "--out", tmp_path / "check.json",
         )  # fmt: skip
 
@@ -623,6 +677,13 @@ def test_a_table_of_another_run_ends_the_check_of_the_rehearsal(rehearsal, tmp_p
     done = check()
     assert done.returncode != 0 and "says that it wrote a table with" in done.stderr
     path.write_text(whole)
+    # a table of shared support that kept its header and lost its rows
+    between = tmp_path / "compare/rehearsal/rehearsal.between_genes.introns.tsv"
+    kept = between.read_text()
+    between.write_text(kept.splitlines()[0] + "\n")
+    done = check()
+    assert done.returncode != 0 and "says that it wrote a table with" in done.stderr
+    between.write_text(kept)
     # the second run of the line is not in the lines table: its reads are of no run
     lines.write_text(lines.read_text().replace("REHEARSALA;REHEARSALB", "REHEARSALA"))
     done = check()

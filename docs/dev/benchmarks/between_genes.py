@@ -97,16 +97,27 @@ lists and no measure of either.
 The step stops when the tables are not of one run: when a row names a record without a
 distance, or when the molecules of an intron counted here are not those of the intron
 table.
+
+Both steps name by their SHA-256 what they read and wrote, with the revision of the
+code: ``distances`` beside its table (``distances.tsv`` gets ``distances.summary.json``),
+and ``compare`` in its ``.summary.json``. So a table can be told from one of another
+run.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(REPO / "src"))
+
+from retrodetector.junction_evidence import code_revision  # noqa: E402
 
 # the order of the package: a molecule has the first of the categories of its rows
 CATEGORIES = ("elsewhere", "parent_without_intron", "unclear", "not_aligned", "parent_with_intron")
@@ -130,8 +141,35 @@ def columns_of(path: str, needed: tuple[str, ...]) -> list[dict[str, str]]:
         return list(reader)
 
 
+def sha256_of(path) -> str:
+    """The SHA-256 of a file, read in pieces."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for piece in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(piece)
+    return digest.hexdigest()
+
+
+def distances_summary(out) -> Path:
+    """Where ``distances`` writes what it read and wrote: beside its table."""
+    out = Path(out)
+    return out.with_name(out.name.removesuffix(".tsv") + ".summary.json")
+
+
 def distances(options) -> int:
     found = write_distances(sys.stdin, options.evidence, options.out)
+    # what was read and what was written, by their digests, so that a later step can
+    # tell that a table is the one of this run (the scored run on the lines of Tan et al.)
+    summary = {
+        "evidence": str(options.evidence),
+        "evidence_table_sha256": sha256_of(options.evidence),
+        "records": found,
+        "distances_table_sha256": sha256_of(options.out),
+        "code_revision": code_revision(),
+    }
+    with open(distances_summary(options.out), "w") as handle:
+        json.dump(summary, handle, indent=2)
+        handle.write("\n")
     print(f"{found} records of {options.evidence}", file=sys.stderr)
     return 0
 
@@ -455,6 +493,14 @@ def compare(options) -> int:
                 values = [name, len(genes), len(genes & with_support), len(genes & before_here)]
                 values += [len(genes & called_here), len(called_here - genes)]
                 handle.write("\t".join(map(str, values)) + "\n")
+    # the four tables that were read and the table of introns that was written, by
+    # their digests, and the code that counted
+    summary["evidence_table_sha256"] = sha256_of(options.evidence)
+    summary["rows_table_sha256"] = sha256_of(options.rows)
+    summary["intron_support_table_sha256"] = sha256_of(options.introns)
+    summary["distances_table_sha256"] = sha256_of(options.distances)
+    summary["introns_table_sha256"] = sha256_of(str(options.out) + ".introns.tsv")
+    summary["code_revision"] = code_revision()
     with open(str(options.out) + ".summary.json", "w") as handle:
         json.dump(summary, handle, indent=2)
         handle.write("\n")

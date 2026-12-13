@@ -15,6 +15,10 @@ each of the two targets (``transcripts`` and ``genome``),
     ``samtools flagstat -O json`` of everything that ``bwa mem`` wrote for the run,
     with the reads that it did not map,
 
+``<bam>/<target>.<run>.flagstat.json``
+    the same of the records of the one file of the line that have the read group of
+    the run (``samtools view -r``),
+
 and, for each target, ``<bam>/<target>.flagstat.json``: the same of the one file of the
 line, which has the mapped records of all its runs.
 
@@ -24,12 +28,21 @@ line, which has the mapped records of all its runs.
 - ``bwa mem`` did not write as many first mates and second mates as the preflight
   counted records in the two files of the run, or its primary records are not their
   sum, or a record is not of a pair or failed a check of quality,
-- the file of the line does not have as many records as the runs have mapped records
-  together, or as many primary ones. A run that was left out of the file, or was put
-  into it twice, is found so.
+- **the records of a run in the file of the line are not the mapped records of that
+  run:** as many records, all of them mapped, as many primary, secondary, and
+  supplementary ones, and no more first or second mates among them than the run has.
+  So a run that was left out, and a run that was put in twice in the place of another
+  with as many mapped records, are both found (review agent, 13 December 2026),
+- the file of the line has a record that is of none of its runs: one without a read
+  group, or with another.
+
+A run without any mapped record is no error, and a run need have no read in the
+evidence.
 
 The table has one row for a run and a target, and one row ``all`` for the file of the
-line: the reads of each mate, the records, and the mapped records by kind.
+line: the reads of each mate that ``bwa mem`` wrote, its records, and the mapped
+records by kind, and beside them the records and the mapped first and second mates
+that the file of the line has for the run.
 """
 
 from __future__ import annotations
@@ -42,7 +55,13 @@ from pathlib import Path
 
 TARGETS = ("transcripts", "genome")
 COLUMNS = ("line", "run", "target", "reads_1", "reads_2", "records", "mapped_records")
-COLUMNS += ("primary_mapped", "secondary", "supplementary")
+COLUMNS += ("primary_mapped", "secondary", "supplementary", "records_in_the_file_of_the_line")
+COLUMNS += ("mapped_first_mates_there", "mapped_second_mates_there")
+# what the records of a run in the file of the line must have, each as the mapped
+# records of the run have it
+ALIKE = (("total", "mapped"), ("mapped", "mapped"), ("primary mapped", "primary mapped"))
+ALIKE += (("primary", "primary mapped"), ("secondary", "secondary"))
+ALIKE += (("supplementary", "supplementary"),)
 
 
 def table(path: Path, needed: tuple[str, ...]) -> list[dict[str, str]]:
@@ -84,7 +103,7 @@ def check(lines: Path, runs: Path, line: str, bam: Path) -> list[list]:
     needed = ("line", "run_accession", "records_1", "records_2", "used")
     counted = {row["run_accession"]: row for row in table(runs, needed)}
     rows: list[list] = []
-    together = {target: {"mapped": 0, "primary mapped": 0} for target in TARGETS}
+    in_the_file = dict.fromkeys(TARGETS, 0)
     for run in used:
         known = counted.get(run)
         if known is None or known["line"] != line or known["used"] != "yes":
@@ -102,32 +121,47 @@ def check(lines: Path, runs: Path, line: str, bam: Path) -> list[list]:
                 )
             if found["paired in sequencing"] != found["primary"]:
                 raise SystemExit(f"{path}: a primary record is not of a pair")
-            for name in together[target]:
-                together[target][name] += found[name]
+            # the records of this run in the file of the line, by its read group
+            there_path = bam / f"{target}.{run}.flagstat.json"
+            there = counts_of(there_path)
+            differing = [
+                f"{name} is {there[name]} and not {found[of_the_run]}"
+                for name, of_the_run in ALIKE
+                if there[name] != found[of_the_run]
+            ]
+            if (
+                differing
+                or there["read1"] > first
+                or there["read2"] > second
+                or there["read1"] + there["read2"] != there["primary"]
+            ):
+                raise SystemExit(
+                    f"{there_path}: the records of {run} in the file of line {line} are not "
+                    f"the mapped records of the run: {', '.join(differing) or 'its mates'}, "
+                    f"with {there['read1']} first and {there['read2']} second mates of "
+                    f"{first} and {second}. A run is in the file once, whole, and under its "
+                    "own read group."
+                )
+            in_the_file[target] += there["total"]
             rows.append(
                 [line, run, target, found["read1"], found["read2"], found["total"]]
                 + [found["mapped"], found["primary mapped"], found["secondary"]]
-                + [found["supplementary"]]
+                + [found["supplementary"], there["total"], there["read1"], there["read2"]]
             )
     for target in TARGETS:
         path = bam / f"{target}.flagstat.json"
         found = counts_of(path)
-        if (found["total"], found["mapped"], found["primary mapped"]) != (
-            together[target]["mapped"],
-            together[target]["mapped"],
-            together[target]["primary mapped"],
-        ):
+        if found["total"] != in_the_file[target] or found["mapped"] != found["total"]:
             raise SystemExit(
                 f"{path}: the file of line {line} has {found['total']} records, of which "
-                f"{found['mapped']} are mapped and {found['primary mapped']} primary, and its "
-                f"runs have {together[target]['mapped']} mapped records together, of which "
-                f"{together[target]['primary mapped']} are primary. It is not the mapped "
-                "records of every run of the line, each once."
+                f"{found['mapped']} are mapped, and its runs have {in_the_file[target]} "
+                "records in it by their read groups. A record is of none of the runs of the "
+                "line, or is not mapped."
             )
         rows.append(
-            [line, "all", target, found["read1"], found["read2"], found["total"]]
-            + [found["mapped"], found["primary mapped"], found["secondary"]]
-            + [found["supplementary"]]
+            [line, "all", target, ".", ".", found["total"], found["mapped"]]
+            + [found["primary mapped"], found["secondary"], found["supplementary"]]
+            + [found["total"], found["read1"], found["read2"]]
         )
     return rows
 

@@ -6,10 +6,14 @@ them: the events are the real ones, and every count is invented.
 
 import csv
 import hashlib
+import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 from retrodetector import __version__
 from retrodetector.genome_evidence import INTRON_SUPPORT_COLUMNS, write_genome_evidence
@@ -18,6 +22,8 @@ from retrodetector.junction_evidence import write_junction_evidence
 REPO = Path(__file__).resolve().parents[1]
 FOLDER = REPO / "docs/dev/truth-sets/tan-2016"
 SCRIPT = FOLDER / "score.py"
+AT_JUNCTION = REPO / "docs/dev/benchmarks/aligned_at_junction.py"
+NOMINATED, GAPLESS = "aligned_5_and_boundary_aligned", "gapless_5"
 EVENTS = {}
 with open(FOLDER / "assay_events.tsv", newline="") as _handle:
     for _row in csv.DictReader(_handle, delimiter="\t"):
@@ -26,8 +32,18 @@ LINES = sorted({row["line"] for row in EVENTS.values()})
 
 
 def support_row(
-    gene: str, intron: str, molecules: int, supporting: int, resolved: int = 0, informative="yes"
+    gene: str,
+    intron: str,
+    molecules: int,
+    supporting: int,
+    resolved: int = 0,
+    informative="yes",
+    nominated: int | None = None,
+    gapless: int | None = None,
 ):
+    """A row of the package's table. ``nominated`` and ``gapless`` are the molecules of
+    the row under the two other conditions, which the table of conditions gets: left
+    out, every supporting molecule passes both."""
     contig, place = intron.split(":")
     start, end = place.split("-")
     row = dict.fromkeys(INTRON_SUPPORT_COLUMNS, "0")
@@ -47,6 +63,9 @@ def support_row(
         resolved_molecules=str(resolved),
         unresolved_molecules=str(supporting - resolved),
     )
+    nominated = supporting if nominated is None else nominated
+    row[NOMINATED] = nominated
+    row[GAPLESS] = nominated if gapless is None else gapless
     return row
 
 
@@ -78,27 +97,116 @@ def summary_of(folder: Path, line: str, **changes) -> Path:
         "sample": line,
         "evidence_sample": line,
         "intron_support_table_sha256": digest,
+        "rows_table_sha256": "12" * 32,
+        "evidence_table_sha256": "34" * 32,
         # the lines table of these tests gives every line the one run R
         "reads_by_read_group": {"R": {"reads": 1}},
     }
     beside = path.with_name(f"{line}.genome_evidence.summary.json")
     beside.write_text(json.dumps(whole | changes))
+    # the two steps at the junction name the run by what its summary says now
+    for step in ("aligned", "records"):
+        its = folder / "conditions" / line / f"{line}.{step}.summary.json"
+        if its.exists():
+            said = json.loads(its.read_text())
+            for name in ("rows_table_sha256", "intron_support_table_sha256", "code_revision"):
+                if name in said and name in (whole | changes):
+                    said[name] = (whole | changes)[name]
+            its.write_text(json.dumps(said))
     return beside
 
 
+def signed_again(path: Path) -> None:
+    """The summary beside a table of conditions, with the digest of the table as it is."""
+    beside = path.with_name(path.name.replace(".introns.tsv", ".summary.json"))
+    said = json.loads(beside.read_text())
+    said["introns_table_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    beside.write_text(json.dumps(said))
+
+
+CONDITION_COLUMNS = ("gene_id", "contig", "intron_start", "intron_end", "junction_informative")
+CONDITION_COLUMNS += ("molecules", "supporting", f"supporting_{NOMINATED}", f"supporting_{GAPLESS}")
+
+
+def conditions_of(
+    folder: Path, line: str, rows: list[dict], records: dict | None = None, **changes
+) -> Path:
+    """What the two steps of ``aligned_at_junction.py`` would write for the rows of a
+    line: the table of its introns under the conditions, the summary beside it, and the
+    summary of the records. Both name the tables of the run of the line by the digests
+    that the summary of ``genome-evidence`` has now. ``changes`` are of the first
+    summary and ``records`` of the second."""
+    path = folder / "conditions" / line / f"{line}.aligned.introns.tsv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="") as handle:
+        writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+        writer.writerow(CONDITION_COLUMNS)
+        for row in rows:
+            writer.writerow(
+                [row[name] for name in CONDITION_COLUMNS[:6]]
+                + [row["supporting_molecules"], row[NOMINATED], row[GAPLESS]]
+            )
+    sums = {
+        "as_now": sum(int(row["supporting_molecules"]) for row in rows),
+        NOMINATED: sum(int(row[NOMINATED]) for row in rows),
+        GAPLESS: sum(int(row[GAPLESS]) for row in rows),
+    }
+    whole = {
+        "overhang": 10,
+        "min_support": 10,
+        "aligned": [1, 5, 10],
+        "gapless": [1, 3, 5],
+        "conditions": [
+            {
+                "condition": name,
+                "molecule_introns": sums["as_now"],
+                "molecule_introns_left": left,
+            }
+            for name, left in sums.items()
+        ],
+    }
+    of_the_run = json.loads(
+        (folder / "support" / line / f"{line}.genome_evidence.summary.json").read_text()
+    )
+    whole |= {
+        "records_table_sha256": "56" * 32,
+        "rows_table_sha256": of_the_run["rows_table_sha256"],
+        "intron_support_table_sha256": of_the_run["intron_support_table_sha256"],
+        "introns_table_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "code_revision": of_the_run["code_revision"],
+    }
+    path.with_name(f"{line}.aligned.summary.json").write_text(json.dumps(whole | changes))
+    measured = {
+        "evidence_table_sha256": of_the_run["evidence_table_sha256"],
+        "overhang": 10,
+        "rows": len(rows),
+        "records_table_sha256": "56" * 32,
+        "code_revision": of_the_run["code_revision"],
+    }
+    path.with_name(f"{line}.records.summary.json").write_text(
+        json.dumps(measured | (records or {}))
+    )
+    return path
+
+
 def write(folder: Path, tables: dict[str, list[dict]], states: dict[str, str] | None = None):
-    """The tables of each line with the summary of its run, and the lines table of the
-    preflight."""
+    """The tables of each line with the summary of its run, the conditions at the
+    junction of the same rows, and the lines table of the preflight."""
     for line, rows in tables.items():
         path = folder / "support" / line / f"{line}.genome_intron_support.tsv"
         path.parent.mkdir(parents=True, exist_ok=True)
         with open(path, "w", newline="") as handle:
             writer = csv.DictWriter(
-                handle, INTRON_SUPPORT_COLUMNS, delimiter="\t", lineterminator="\n"
+                handle,
+                INTRON_SUPPORT_COLUMNS,
+                delimiter="\t",
+                lineterminator="\n",
+                extrasaction="ignore",
             )
             writer.writeheader()
             writer.writerows(rows)
         summary_of(folder, line)
+        conditions_of(folder, line, rows)
     with open(folder / "lines.tsv", "w") as out:
         out.write(
             "line\truns_used\truns_not_used\tpairs\tbases\tdepth_at_168_mb\tmate_lengths\tstate\n"
@@ -108,11 +216,23 @@ def write(folder: Path, tables: dict[str, list[dict]], states: dict[str, str] | 
             out.write(f"{line}\tR\t.\t1\t1\t17.5\t45;75\t{state}\n")
 
 
+def digest_of(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else "0" * 64
+
+
 def score(folder: Path, *more: str, events: Path | None = None) -> subprocess.CompletedProcess:
+    """The script with the four pins of a freeze record, which it asks for: the two
+    tables as they are now, and the junction table and the revision of the made-up
+    runs. ``more`` comes after them, so a test can give another pin."""
+    events = events or FOLDER / "assay_events.tsv"
+    pins = ["--events-sha256", digest_of(events), "--lines-sha256", digest_of(folder / "lines.tsv")]
+    pins += ["--junctions-sha256", SETTINGS["junction_table_sha256"]]
+    pins += ["--revision", SETTINGS["code_revision"]]
     return subprocess.run(
-        [sys.executable, str(SCRIPT), "--events", str(events or FOLDER / "assay_events.tsv")]
+        [sys.executable, str(SCRIPT), "--events", str(events)]
         + ["--lines", str(folder / "lines.tsv"), "--support", str(folder / "support")]
-        + ["--out", str(folder / "score"), *more],
+        + ["--conditions", str(folder / "conditions"), "--out", str(folder / "score")]
+        + [*pins, *more],
         capture_output=True,
         text=True,
     )
@@ -175,7 +295,7 @@ def test_the_results_of_the_ten_events(tmp_path):
     assert done.returncode == 0, done.stderr
     events = {row["event"]: row for row in read(tmp_path, "events")}
     results = {
-        name: (row["result_at_10"], row["result_at_5"], row["result_at_2"])
+        name: (row["as_now_at_10"], row["as_now_at_5"], row["as_now_at_2"])
         for name, row in events.items()
     }
     assert results == {
@@ -190,7 +310,7 @@ def test_the_results_of_the_ten_events(tmp_path):
         "T09": ("below_the_cutoff", "below_the_cutoff", "found"),
         "T10": ("not_assessable",) * 3,
     }
-    assert events["T02"]["most_supporting_at_an_eligible_intron"] == "12"
+    assert events["T02"]["most_as_now"] == "12"
     assert events["T07"]["line_state"] == "no_usable_run"
     assert events["T03"]["depth_at_168_mb"] == "17.5" and events["T03"]["mate_lengths"] == "45;75"
     # every candidate intron is listed with its three counts, eligible or not
@@ -217,18 +337,25 @@ def test_the_results_of_the_ten_events(tmp_path):
     assert genes[("T10", "Dmel_CG4799")]["most_supporting_at_an_intron"] == "0"
     assert genes[("T07", gene("T07"))]["reaches_10"] == "."
     summary = json.loads((tmp_path / "score.summary.json").read_text())
-    assert summary["rule_version"] == 0 and summary["primary_cutoff"] == 10
+    assert summary["rule_version"] == 1 and summary["primary_cutoff"] == 10
+    assert summary["primary_condition"] == NOMINATED
     assert (summary["events"], summary["assessable"]) == (10, 7)
-    assert summary["found"] == {"10": 2, "5": 3, "2": 4}
-    assert summary["results_at_the_primary_cutoff"] == {
+    # in these tables every supporting molecule passes both other conditions
+    assert summary["found"] == dict.fromkeys(
+        ("as_now", NOMINATED, GAPLESS), {"10": 2, "5": 3, "2": 4}
+    )
+    assert {row["primary_condition"] for row in events.values()} == {NOMINATED}
+    assert all(row["primary_result"] == row[f"{NOMINATED}_at_10"] for row in events.values())
+    assert summary["primary_results"] == {
         "found": 2,
         "below_the_cutoff": 3,
         "zero": 2,
         "not_assessable": 3,
     }
-    assert len(summary["sha256_of_what_was_read"]) == 2 + 2 * 8
+    assert len(summary["sha256_of_what_was_read"]) == 2 + 5 * 8
     assert summary["genome_evidence_was_run_with"] == SETTINGS
-    assert "2 of 10 events found at 10 molecules, 7 assessable" in done.stderr
+    assert f"2 of 10 events found at 10 molecules under {NOMINATED}, 7 assessable" in done.stderr
+    assert "beside it, and never added: 2 under as_now" in done.stderr
 
 
 def test_with_every_line_usable_eight_events_are_assessable(tmp_path):
@@ -236,7 +363,7 @@ def test_with_every_line_usable_eight_events_are_assessable(tmp_path):
     assert score(tmp_path).returncode == 0
     summary = json.loads((tmp_path / "score.summary.json").read_text())
     assert summary["assessable"] == 8
-    assert summary["results_at_the_primary_cutoff"]["zero"] == 8
+    assert summary["primary_results"]["zero"] == 8
 
 
 def test_a_gene_with_nothing_but_an_intron_that_cannot_be_judged(tmp_path):
@@ -262,7 +389,7 @@ def test_a_support_table_that_is_not_whole_gives_no_score(tmp_path):
     all_usable(tmp_path, line_306=[row])
     assert score(tmp_path).returncode == 0
     (seventh,) = [found for found in read(tmp_path, "events") if found["event"] == "T07"]
-    assert seventh["result_at_10"] == "found"
+    assert seventh["as_now_at_10"] == "found"
     path = tmp_path / "support/306/306.genome_intron_support.tsv"
     whole = path.read_text()
     for text, words in (
@@ -297,7 +424,7 @@ def test_a_support_table_that_is_not_whole_gives_no_score(tmp_path):
     all_usable(tmp_path)
     assert score(tmp_path).returncode == 0
     (seventh,) = [found for found in read(tmp_path, "events") if found["event"] == "T07"]
-    assert seventh["result_at_10"] == "zero"
+    assert seventh["as_now_at_10"] == "zero"
 
 
 def test_a_table_that_lost_a_row_is_no_zero(tmp_path):
@@ -310,7 +437,7 @@ def test_a_table_that_lost_a_row_is_no_zero(tmp_path):
     all_usable(tmp_path, line_306=[row, other])
     assert score(tmp_path, *hashes).returncode == 0
     (seventh,) = [found for found in read(tmp_path, "events") if found["event"] == "T07"]
-    assert seventh["result_at_10"] == "found"
+    assert seventh["as_now_at_10"] == "found"
     path = tmp_path / "support/306/306.genome_intron_support.tsv"
     lines = path.read_text().splitlines(keepends=True)
     for kept, words in (
@@ -510,9 +637,212 @@ def test_a_table_of_as_many_rows_that_is_not_the_one_of_its_summary(tmp_path):
     assert score(tmp_path).returncode == 0
 
 
+def test_the_three_conditions_side_by_side(tmp_path):
+    """Three counts of the same reads: the package's, the nominated condition, and one
+    stretch without a gap. Each has its own result, and the primary one is named."""
+    other = "NT_033779.5:100-900"
+    tables = {line: [] for line in LINES}
+    # T07: fourteen for the package, ten of them nominated, and four without a gap
+    tables["306"] = [support_row(gene("T07"), eligible("T07")[0], 14, 14, nominated=10, gapless=4)]
+    # T08: eleven for the package, and nine nominated
+    tables["437"] = [support_row(gene("T08"), eligible("T08")[0], 11, 11, nominated=9, gapless=9)]
+    # T02: its two eligible introns. One has the most for the package and the other the
+    # most under the other two conditions. Six nominated molecules at one intron and
+    # four at the other are not ten at one (review agent, 13 December 2026)
+    tables["399"] = [
+        support_row(gene("T02"), eligible("T02")[0], 12, 12, nominated=4, gapless=0),
+        support_row(gene("T02"), eligible("T02")[1], 6, 6, nominated=6, gapless=5),
+    ]
+    # T06: nothing at its eligible intron, and another intron of its gene in the weaker
+    # table, beside one whose molecules all pass
+    tables["859"] = [
+        support_row(gene("T06"), other, 30, 30, nominated=2, gapless=1),
+        support_row(gene("T06"), "NT_033779.5:3001-3900", 8, 8),
+    ]
+    write(tmp_path, tables)
+    done = score(tmp_path)
+    assert done.returncode == 0, done.stderr
+    events = {row["event"]: row for row in read(tmp_path, "events")}
+
+    def results(event: str, condition: str) -> tuple[str, ...]:
+        row = events[event]
+        return (row[f"most_{condition}"], *(row[f"{condition}_at_{c}"] for c in (10, 5, 2)))
+
+    assert results("T07", "as_now") == ("14", "found", "found", "found")
+    assert results("T07", NOMINATED) == ("10", "found", "found", "found")
+    assert results("T07", GAPLESS) == ("4", "below_the_cutoff", "below_the_cutoff", "found")
+    assert results("T08", "as_now") == ("11", "found", "found", "found")
+    assert results("T08", NOMINATED) == ("9", "below_the_cutoff", "found", "found")
+    # the most under a condition is taken over the eligible introns for that condition
+    assert results("T02", "as_now") == ("12", "found", "found", "found")
+    assert results("T02", NOMINATED) == ("6", "below_the_cutoff", "found", "found")
+    assert results("T02", GAPLESS) == ("5", "below_the_cutoff", "found", "found")
+    assert results("T06", NOMINATED) == ("0", "zero", "zero", "zero")
+    assert results("T01", GAPLESS) == (".", "not_assessable", "not_assessable", "not_assessable")
+    primary = {name: row["primary_result"] for name, row in events.items()}
+    assert (primary["T07"], primary["T08"], primary["T02"]) == (
+        "found",
+        "below_the_cutoff",
+        "below_the_cutoff",
+    )
+    second = [row for row in read(tmp_path, "introns") if row["event"] == "T02"]
+    assert [(row["supporting"], row[f"supporting_{NOMINATED}"]) for row in second] == [
+        ("12", "4"),
+        ("6", "6"),
+    ]
+    assert [row[f"supporting_{GAPLESS}"] for row in second] == ["0", "5"]
+    # the weaker table stays the package's, with the most under the two others beside it,
+    # which is at another intron here
+    (sixth,) = [row for row in read(tmp_path, "genes") if row["event"] == "T06"]
+    assert (sixth["most_supporting_at_an_intron"], sixth["that_intron"]) == ("30", other)
+    assert sixth[f"most_{NOMINATED}_at_an_intron"] == "8"
+    assert sixth[f"most_{GAPLESS}_at_an_intron"] == "8"
+    summary = json.loads((tmp_path / "score.summary.json").read_text())
+    assert summary["found"] == {
+        "as_now": {"10": 3, "5": 3, "2": 3},
+        NOMINATED: {"10": 1, "5": 3, "2": 3},
+        GAPLESS: {"10": 0, "5": 2, "2": 3},
+    }
+    assert summary["primary_results"] == {
+        "found": 1,
+        "below_the_cutoff": 2,
+        "zero": 5,
+        "not_assessable": 2,
+    }
+    assert summary["conditions_were_counted_with"] == {
+        "overhang": 10,
+        "min_support": 10,
+        "flank": 5,
+    }
+    assert f"1 of 10 events found at 10 molecules under {NOMINATED}, 8 assessable" in done.stderr
+    assert "never added: 3 under as_now" in done.stderr
+    assert f"never added: 0 under {GAPLESS}" in done.stderr
+
+
+def test_conditions_that_are_not_whole_give_no_score(tmp_path):
+    """The table of conditions of a line is of the run of that line, row for row, or
+    nothing is scored."""
+    intron = eligible("T07")[0]
+    found = support_row(gene("T07"), intron, 14, 12, nominated=10, gapless=4)
+    path = tmp_path / "conditions/306/306.aligned.introns.tsv"
+    beside = path.with_name("306.aligned.summary.json")
+
+    def again(rows=(found,), records: dict | None = None, **changes) -> None:
+        for made in tmp_path.glob("score.*"):
+            made.unlink()
+        all_usable(tmp_path, line_306=[found])
+        conditions_of(tmp_path, "306", list(rows), records, **changes)
+
+    again()
+    assert score(tmp_path).returncode == 0
+    # no table, or no summary of it
+    again()
+    path.unlink()
+    assert refused(score(tmp_path), tmp_path, "306.aligned.introns.tsv is missing")
+    again()
+    beside.unlink()
+    assert refused(score(tmp_path), tmp_path, "306.aligned.summary.json is missing")
+    # the count of the package and as_now are one number
+    again([found | {"supporting_molecules": "11"}])
+    done = score(tmp_path)
+    assert refused(done, tmp_path, "must be one number")
+    assert "14 molecules and 11 that count, and the package counted 14 and 12" in done.stderr
+    again([found | {"molecules": "15"}])
+    assert refused(score(tmp_path), tmp_path, "must be one number")
+    again([found | {"junction_informative": "unknown"}])
+    assert refused(score(tmp_path), tmp_path, "junction_informative of")
+    # a row that the package does not have, a row that is missing, and a row twice
+    extra = support_row(gene("T07"), "NC_004354.4:5-90", 3, 3)
+    again([found, extra])
+    assert refused(score(tmp_path), tmp_path, "has 1 intron(s) that the support table")
+    again([])
+    assert refused(score(tmp_path), tmp_path, "lacks 1 of its introns")
+    again([found, found])
+    assert refused(score(tmp_path), tmp_path, "has two rows")
+    # a row that passes a later condition passes every earlier one
+    for changed in ({GAPLESS: 11}, {NOMINATED: 13, GAPLESS: 4}, {GAPLESS: -1}):
+        again([found | changed])
+        assert refused(score(tmp_path), tmp_path, "not in their order"), changed
+    again()
+    path.write_text(path.read_text().replace("\t10\t4\n", "\tten\t4\n"))
+    # a table that was changed after its summary was written is not the table of the run
+    assert refused(score(tmp_path), tmp_path, "says that it wrote a table with")
+    signed_again(path)
+    assert refused(score(tmp_path), tmp_path, "not a whole number")
+    # counted with the window, the minimum, and the flank of the rule
+    for changes, words in (
+        ({"overhang": 5}, "not counted as the rule says"),
+        ({"min_support": 5}, "not counted as the rule says"),
+        ({"gapless": [1, 3]}, "not counted as the rule says"),
+        ({"aligned": [1, 10]}, "not counted as the rule says"),
+        ({"gapless": None}, "not a summary of aligned_at_junction.py compare"),
+        ({"conditions": []}, "not a summary of aligned_at_junction.py compare"),
+    ):
+        again(**changes)
+        assert refused(score(tmp_path), tmp_path, words), changes
+    # a table of another run of the same line under the summary of this one
+    again()
+    stale = beside.read_text()
+    again([found | {NOMINATED: 9}])
+    beside.write_text(stale)
+    done = score(tmp_path)
+    assert refused(done, tmp_path, "says that it wrote a table with")
+    assert "306.aligned.introns.tsv has the SHA-256" in done.stderr
+    # and a table whose sums are not those of its summary
+    signed_again(path)
+    assert refused(score(tmp_path), tmp_path, "and the summary beside it says 10")
+    # a column that is not there
+    again()
+    path.write_text(path.read_text().replace(f"supporting_{GAPLESS}", "supporting_gapless_4"))
+    signed_again(path)
+    assert refused(score(tmp_path), tmp_path, f"no column supporting_{GAPLESS}")
+    # The chain of a line, by digests: the conditions were counted from the rows and
+    # the table of introns of this run of genome-evidence, from the records that the
+    # records step wrote, which it measured on the evidence table of this run
+    of_records = path.with_name("306.records.summary.json")
+    for changes, words in (
+        ({"rows_table_sha256": "9" * 64}, "read the rows of genome-evidence"),
+        ({"intron_support_table_sha256": "9" * 64}, "read the table of introns of the package"),
+        ({"records_table_sha256": "9" * 64}, "from a records table that is not the one"),
+        ({"code_revision": "ef" * 20}, "the compare step ran with the code revision"),
+        ({"code_revision": SETTINGS["code_revision"] + "+changes"}, "the compare step ran"),
+        ({"introns_table_sha256": None}, "says that it wrote a table with None"),
+    ):
+        again(**changes)
+        assert refused(score(tmp_path), tmp_path, words), changes
+    for changes, words in (
+        ({"evidence_table_sha256": "9" * 64}, "the records step read the evidence table"),
+        ({"records_table_sha256": "9" * 64}, "from a records table that is not the one"),
+        ({"code_revision": ""}, "the records step ran with the code revision"),
+        ({"overhang": 25}, "measured with a window of 25 bases"),
+    ):
+        again(records=changes)
+        assert refused(score(tmp_path), tmp_path, words), changes
+    # summaries of a version of the script that names no digest
+    again()
+    of_records.write_text(json.dumps({"overhang": 10}))
+    assert refused(score(tmp_path), tmp_path, "do not say which tables they read and wrote")
+    again()
+    of_records.unlink()
+    assert refused(score(tmp_path), tmp_path, "306.records.summary.json is missing")
+    again()
+    said = json.loads(beside.read_text())
+    del said["rows_table_sha256"]
+    beside.write_text(json.dumps(said))
+    assert refused(score(tmp_path), tmp_path, "do not say which tables they read and wrote")
+    # a line without a usable run needs no table
+    again()
+    write(tmp_path, {line: [] for line in LINES if line != "306"}, {"306": "no_usable_run"})
+    for left in (path, beside, of_records):
+        left.unlink()
+    assert score(tmp_path).returncode == 0
+
+
 def test_it_reads_the_table_that_the_package_writes(tmp_path, monkeypatch):
-    """Twelve made-up reads of a copy of the parent of T07, through both stages with the
-    line as the prefix, and then the script."""
+    """Twelve made-up reads at the junction of the parent of T07, through both stages
+    with the line as the prefix, through the script that counts the conditions at the
+    junction, and then the scoring script. Eight reads hold the junction whole, one has
+    two bases inserted at it, and three have a deletion over it."""
     intron = eligible("T07")[0]
     contig, place = intron.split(":")
     start, end = place.split("-")
@@ -527,11 +857,13 @@ def test_it_reads_the_table_that_the_package_writes(tmp_path, monkeypatch):
         )
     )
     transcript, genome = [], []
-    for number in range(12):
-        name, on = f"r{number}", ("t1", 1) if number % 2 else ("t2", 51)
+    whole, inserted, deleted = "100S200M100S", "100S100M2I100M98S", "100S95M10D95M110S"
+    for number, cigar in enumerate([whole] * 8 + [inserted] + [deleted] * 3):
+        # the reads with a gap lie on t1, whose junction is after its base 100
+        name, on = f"r{number}", ("t1", 1) if number % 2 or cigar != whole else ("t2", 51)
         # every record with the read group of its run, which the lines table names
         group = "\tRG:Z:R\n"
-        transcript.append(f"{name}\t0\t{on[0]}\t{on[1]}\t60\t100S200M100S\t*\t0\t0\t*\t*{group}")
+        transcript.append(f"{name}\t0\t{on[0]}\t{on[1]}\t60\t{cigar}\t*\t0\t0\t*\t*{group}")
         genome.append(f"{name}\t0\tother\t5001\t60\t400M\t*\t0\t0\t*\t*{group}")
     out = tmp_path / "support"
     # the made-up lines beside it say that they were run with this revision
@@ -543,6 +875,27 @@ def test_it_reads_the_table_that_the_package_writes(tmp_path, monkeypatch):
         [*header, *genome], junctions, out / "tx/tx.junction_evidence.tsv", out, "306", probe=10
     )
     write(tmp_path, {line: [] for line in LINES if line != "306"})
+    # the conditions of line 306 are not counted yet
+    assert refused(score(tmp_path), tmp_path, "306.aligned.introns.tsv is missing")
+    (tmp_path / "conditions/306").mkdir(parents=True)
+    records = tmp_path / "conditions/306/306.records.tsv"
+    for arguments, lines in (
+        (["records", "--evidence", str(out / "tx/tx.junction_evidence.tsv")], transcript),
+        (
+            ["compare", "--records", str(records), "--gapless", "1", "3", "5"]
+            + ["--rows", str(out / "306/306.genome_evidence.tsv")]
+            + ["--introns", str(out / "306/306.genome_intron_support.tsv")],
+            [],
+        ),
+    ):
+        where = records if arguments[0] == "records" else tmp_path / "conditions/306/306.aligned"
+        counted = subprocess.run(
+            [sys.executable, str(AT_JUNCTION), *arguments, "--out", str(where)],
+            input="".join(lines),
+            capture_output=True,
+            text=True,
+        )
+        assert counted.returncode == 0, counted.stderr
     # the made-up lines name another junction table than the run of the package
     assert refused(score(tmp_path), tmp_path, "the lines were not all run alike")
     digest = hashlib.sha256(junctions.read_bytes()).hexdigest()
@@ -554,8 +907,164 @@ def test_it_reads_the_table_that_the_package_writes(tmp_path, monkeypatch):
     done = score(tmp_path, "--junctions-sha256", digest.upper())
     assert done.returncode == 0, done.stderr
     seventh = next(row for row in read(tmp_path, "events") if row["event"] == "T07")
-    # six molecules on each of two transcripts: twelve at the intron
-    assert seventh["most_supporting_at_an_eligible_intron"] == "12"
-    assert seventh["result_at_10"] == "found"
+    # twelve molecules at the intron on two transcripts, as the package counts
+    assert seventh["most_as_now"] == "12"
+    assert seventh["as_now_at_10"] == "found"
+    # the three with a deletion over the junction have no read base at its two bases,
+    # and the one with an insertion does not have them next to each other
+    assert (seventh[f"most_{NOMINATED}"], seventh[f"most_{GAPLESS}"]) == ("9", "8")
+    assert (seventh[f"{NOMINATED}_at_10"], seventh[f"{NOMINATED}_at_5"]) == (
+        "below_the_cutoff",
+        "found",
+    )
+    assert (seventh["primary_condition"], seventh["primary_result"]) == (
+        NOMINATED,
+        "below_the_cutoff",
+    )
     (row,) = [row for row in read(tmp_path, "introns") if row["event"] == "T07"]
     assert (row["before"], row["supporting"], row["resolved"]) == ("12", "12", "12")
+    assert (row[f"supporting_{NOMINATED}"], row[f"supporting_{GAPLESS}"]) == ("9", "8")
+    summary = json.loads((tmp_path / "score.summary.json").read_text())
+    assert [summary["found"][name]["10"] for name in ("as_now", NOMINATED, GAPLESS)] == [1, 0, 0]
+    assert summary["primary_results"]["found"] == 0
+
+
+# ---- a rehearsal on development data: the committed tables of ISO1, and invented events
+
+ISO1 = REPO / "docs/dev/run-reports"
+ISO1_INTRONS = ISO1 / "013/genome/iso1/iso1.genome_intron_support.tsv"
+ISO1_SUMMARY = ISO1 / "013/genome/iso1/iso1.genome_evidence.summary.json"
+ISO1_CONDITIONS = ISO1 / "015/short/aligned.run013.introns.tsv"
+ISO1_COMPARED = ISO1 / "015/short/aligned.run013.summary.json"
+# two introns of the pairs of ISO1 at which the conditions part (review agent, 13
+# December 2026): the gene, the place, and the molecules as the package counts them,
+# under the nominated condition, and in one stretch without a gap
+INVENTED = {
+    "X01": ("Dmel_CG32443", "NT_037436.4:21306199-21315305", (45, 45, 0)),
+    "X02": ("Dmel_CG32580", "NC_004354.4:16019348-16019639", (1340, 6, 6)),
+}
+
+
+def scoring_module():
+    spec = importlib.util.spec_from_file_location("tan_2016_score", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def iso1_as_a_line(folder: Path) -> dict:
+    """The committed tables of the pairs of ISO1 (runs 013 and 015), laid out as the
+    scored run lays out a line. The two steps at the junction did not yet name their
+    tables by digest when run 015 was made, so the summaries of the two steps get those
+    names here, from the summary of the genome stage of run 013. Everything else is as
+    committed."""
+    support, conditions = folder / "support/iso1", folder / "conditions/iso1"
+    support.mkdir(parents=True)
+    conditions.mkdir(parents=True)
+    shutil.copy(ISO1_INTRONS, support / "iso1.genome_intron_support.tsv")
+    shutil.copy(ISO1_SUMMARY, support / "iso1.genome_evidence.summary.json")
+    shutil.copy(ISO1_CONDITIONS, conditions / "iso1.aligned.introns.tsv")
+    of_the_run = json.loads(ISO1_SUMMARY.read_text())
+    compared = json.loads(ISO1_COMPARED.read_text()) | {
+        "records_table_sha256": "56" * 32,
+        "rows_table_sha256": of_the_run["rows_table_sha256"],
+        "intron_support_table_sha256": of_the_run["intron_support_table_sha256"],
+        "introns_table_sha256": hashlib.sha256(ISO1_CONDITIONS.read_bytes()).hexdigest(),
+        "code_revision": of_the_run["code_revision"],
+    }
+    (conditions / "iso1.aligned.summary.json").write_text(json.dumps(compared))
+    measured = {
+        "evidence_table_sha256": of_the_run["evidence_table_sha256"],
+        "overhang": 10,
+        "records_table_sha256": "56" * 32,
+        "code_revision": of_the_run["code_revision"],
+    }
+    (conditions / "iso1.records.summary.json").write_text(json.dumps(measured))
+    return of_the_run
+
+
+def test_the_scoring_script_reads_the_committed_tables_of_iso1(tmp_path):
+    """Development data, and no event: the introns of the pairs of ISO1 that reach each
+    cutoff under each condition, as the review agent counted them."""
+    iso1_as_a_line(tmp_path)
+    score_py = scoring_module()
+    found = score_py.line_of(tmp_path / "support", tmp_path / "conditions", "iso1", "SRR10728584")
+    assert len(found.under) == 1018
+    judged = [
+        counts
+        for place, counts in found.under.items()
+        if found.by_place[place]["junction_informative"] != "no"
+    ]
+    reaching = {
+        condition: [sum(counts[condition] >= cutoff for counts in judged) for cutoff in (10, 5, 2)]
+        for condition in score_py.CONDITIONS
+    }
+    assert reaching == {
+        "as_now": [184, 217, 357],
+        NOMINATED: [173, 206, 339],
+        GAPLESS: [162, 197, 317],
+    }
+    for gene_id, intron, (package, nominated, gapless) in INVENTED.values():
+        counts = found.under[gene_id, intron]
+        assert (counts["as_now"], counts[NOMINATED], counts[GAPLESS]) == (
+            package,
+            nominated,
+            gapless,
+        )
+    # the two that the review agent named, by the other rule that calls 173 introns: the
+    # two bases next to each other, with no flank asked for
+    with open(ISO1_CONDITIONS, newline="") as handle:
+        held = {
+            (row["gene_id"], row["intron_start"]): row["supporting_gapless_1"]
+            for row in csv.DictReader(handle, delimiter="\t")
+        }
+    assert (held["Dmel_CG32443", "21306199"], held["Dmel_CG32580", "16019348"]) == ("0", "559")
+    # a run of the line that the lines table does not name
+    with pytest.raises(SystemExit, match="read group"):
+        score_py.line_of(tmp_path / "support", tmp_path / "conditions", "iso1", "SRR0")
+
+
+def test_invented_events_on_the_tables_of_iso1_are_scored_from_end_to_end(tmp_path, monkeypatch):
+    """The whole script on development data: two invented events at introns of ISO1,
+    with their checksums pinned, in the place of the ten events and the nine lines."""
+    of_the_run = iso1_as_a_line(tmp_path)
+    score_py = scoring_module()
+    monkeypatch.setattr(score_py, "EXPECTED_EVENTS", dict.fromkeys(INVENTED, "iso1"))
+    events = tmp_path / "events.tsv"
+    events.write_text(
+        "event\tline\tgene_ids\tcandidate_introns\teligibility\teligibility_reason\t"
+        "eligible_introns\n"
+        + "".join(
+            f"{name}\tiso1\t{gene_id}\t{intron}\teligible\t.\t{intron}\n"
+            for name, (gene_id, intron, _) in INVENTED.items()
+        )
+    )
+    lines = tmp_path / "lines.tsv"
+    lines.write_text(
+        "line\truns_used\tdepth_at_168_mb\tmate_lengths\tstate\niso1\tSRR10728584\t73.3\t150\tok\n"
+    )
+    pins = (digest_of(events), digest_of(lines), of_the_run["junction_table_sha256"])
+    arguments = (events, lines, tmp_path / "support", tmp_path / "conditions")
+    with pytest.raises(SystemExit, match="and not 0000"):
+        score_py.score(*arguments, str(tmp_path / "no"), *pins, "0" * 40)
+    assert not list(tmp_path.glob("no.*"))
+    summary = score_py.score(
+        *arguments, str(tmp_path / "score"), *pins, of_the_run["code_revision"]
+    )
+    results = {row["event"]: row for row in read(tmp_path, "events")}
+    first, second = results["X01"], results["X02"]
+    # ten molecules that cover the window at both introns, as the package counts
+    assert (first["as_now_at_10"], second["as_now_at_10"]) == ("found", "found")
+    # the primary result parts them: forty-five with read bases at the junction, and six
+    assert (first["primary_condition"], first["primary_result"]) == (NOMINATED, "found")
+    assert (second["primary_result"], second[f"most_{NOMINATED}"]) == ("below_the_cutoff", "6")
+    assert (second[f"{NOMINATED}_at_5"], second[f"{NOMINATED}_at_2"]) == ("found", "found")
+    # and the stricter comparison finds neither at ten
+    assert (first[f"{GAPLESS}_at_2"], second[f"{GAPLESS}_at_10"]) == ("zero", "below_the_cutoff")
+    assert summary["found"] == {
+        "as_now": {"10": 2, "5": 2, "2": 2},
+        NOMINATED: {"10": 1, "5": 2, "2": 2},
+        GAPLESS: {"10": 0, "5": 1, "2": 1},
+    }
+    assert summary["primary_results"]["found"] == 1 and summary["assessable"] == 2
+    assert summary["genome_evidence_was_run_with"]["code_revision"] == of_the_run["code_revision"]

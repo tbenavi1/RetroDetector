@@ -19,8 +19,11 @@ Ten retrocopies that Tan et al. confirmed by PCR, each in one line of the DGRP, 
 - `runs.tsv`: the paired Illumina runs of the nine lines as the archive holds them now, from the ENA run table, with the runs of Table S1 that each stands for. Made by script from the two source files (ran).
 - `assay_junctions.py`: finds the two primers of each event in the spliced transcripts of its parent gene, lists the annotated junctions between them as candidates, and says which of them are eligible for scoring.
 - `assay_events.tsv` and `assay_junctions.tsv`: what that script wrote for the annotation above (ran, on copies of the two cluster files, with the checksums above).
-- `scoring-rule.md`: the rule, proposed and not yet frozen.
-- `score.py`: the scoring script. It reads the events, the lines table of the preflight, and the table of `genome-evidence` for the introns of each line, and it counts nothing itself. It checks every input before it scores, and a file that is empty, cut off, or of another run gives an error and no result. Until the freeze it is run on made-up tables only (`tests/test_tan_2016_score.py`).
+- `scoring-rule.md`: the rule, version 1. It is frozen when the freeze record says so.
+- `freeze-record.md`: what is frozen before the one run: the primary result and what is reported beside it, the reads, the checksums, the code, every setting of the path, and what happens when a job fails. **A draft until its first line says `Status: frozen`,** which a pull request of its own writes after review.
+- `freeze_files.py` and `freeze-files.sha256`: the files that the freeze binds, with their SHA-256, and the script that lists and checks them. A test fails when one of them is changed (`tests/test_tan_2016_freeze.py`).
+- `score.py`: the scoring script. It reads the events, the lines table of the preflight, the table of `genome-evidence` for the introns of each line, and the molecules of the same introns under the conditions at the junction, which `docs/dev/benchmarks/aligned_at_junction.py` counts from the same rows. It counts nothing itself. It checks every input of all nine lines before it scores an event, and a file that is empty, cut off, or of another run gives an error and no result. Until the freeze it is run on made-up tables only (`tests/test_tan_2016_score.py`).
+- The one run is run specification 019 (`docs/dev/run-specs/019-the-scored-run-on-the-lines-of-tan-2016.md`).
 
 ## The runs
 

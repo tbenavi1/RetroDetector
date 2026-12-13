@@ -376,6 +376,22 @@ def test_the_check_holds_and_stops_at_a_number_that_does_not_follow(counted, tmp
         f"{lead}bcd\t3\t0\t3\t2\t3\t2\t1\t14\t7\t3",
         f"{lead}bcd\t3\t0\t3\t2\t3\t2\t1\t14\t7\t2",
     )
+    # two groups with no intron in both: no more in both unions than their introns overlap
+    # by (review agent, 12 December 2026). b overlaps a's second by nothing and d by three
+    assert (
+        "be and ad have 4 in both unions, and the introns and their overlaps leave room for 3"
+        in (
+            changed(
+                "shared_group_pairs", f"{lead}be\tad\t0\t10\t4\t3", f"{lead}be\tad\t0\t10\t4\t4"
+            )
+        )
+    )
+    # no count is under zero: the chain has nothing in all of its sets, and not less
+    assert ".shared_components.tsv: lost_in_all under zero" in changed(
+        "shared_components",
+        f"{lead}1\t5\t4\t5\t3\t2\t20\t11\t0",
+        f"{lead}1\t5\t4\t5\t3\t2\t20\t11\t-1",
+    )
     # a group that is all in another has its whole union in the union of the other
     assert "bc is in bcd, and not its union" in changed(
         "shared_group_pairs", f"{lead}bc\tbcd\t2\t7\t7\t7", f"{lead}bc\tbcd\t2\t7\t7\t6"

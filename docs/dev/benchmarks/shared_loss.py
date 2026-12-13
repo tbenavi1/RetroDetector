@@ -72,26 +72,28 @@ nothing. ``.shared_group_pairs.tsv`` sets the unions of every two groups side by
 ``--draw TABLE`` applies a ranked draw of introns to the loss sets (review agent, 12
 December 2026). The table has ``status`` (``initial`` or ``reserve``), ``stratum``,
 ``rank``, ``from``, ``to``, the intron, and what a line of ``.lost.tsv`` says of it.
-**The draw prefers sites that lost different molecules, and records the sharing that
-it cannot avoid.** The strata are taken in the order of the table and the ranks of a
-stratum in ascending order, until as many are taken as the stratum has lines with
-``initial``. The lines after that are ``not_reached``. A line is passed over when a
-line taken before it, in any stratum, has its gene, its interval, or the same summary
-outside the gene and the place, which is how the draw was made, and **when its loss set
-shares a molecule with the loss set of a line taken before it.** When a stratum ends
-before it is full, the lines that were passed over for shared molecules alone are asked
-again in ascending rank: **shared molecules no longer keep a line out, and the gene,
-the interval, and the summary still do,** against every line taken by then. A stratum
-that is still not full stays short, and the script says so.
+**The draw prefers sites that lost different molecules, and records any sharing that
+it accepts in its second pass.** The strata are taken in the order of the table and
+the ranks of a stratum in ascending order, until as many are taken as the stratum has
+lines with ``initial``. The lines after that are ``not_reached``. A line is passed over
+when a line taken before it, in any stratum, has its gene, its interval, or the same
+summary outside the gene and the place, which is how the draw was made, and **when its
+loss set shares a molecule with the loss set of a line taken before it.** When a
+stratum ends before it is full, the lines that were passed over for shared molecules
+alone are asked again in ascending rank: **shared molecules no longer keep a line out,
+and the gene, the interval, and the summary still do,** against every line taken by
+then. A stratum that is still not full stays short, and the script says so.
 
 ``.draw.tsv`` has every line of the draw with what became of it: ``after``, the place
 of a taken line in the order of taking (``taken_order``), and for a line that was
 passed over, everything that it has of the lines taken by the end of its stratum
-(``passed_over_for``). ``shares_with`` and ``shared_molecules`` are how many lines have
-a molecule of its loss set, and how many of its molecules they have between them, each
-counted once: for a taken line the lines taken before it, and for a line passed over
-the lines taken by the end of its stratum. ``.draw_pairs.tsv`` has those pairs of
-lines, with the sizes of the two sets and of what is in both.
+(``passed_over_for``: its conflicts when the stratum closed). ``shares_with`` and
+``shared_molecules`` are how many lines have a molecule of its loss set, and how many
+of its molecules they have between them, each counted once: for a taken line the lines
+taken before it, and for a line passed over the lines taken by the end of its stratum.
+``.draw_pairs.tsv`` has those pairs of lines, with the sizes of the two sets and of
+what is in both. Its lines with ``both_taken`` are the overlap among the lines that are
+taken.
 """
 
 from __future__ import annotations

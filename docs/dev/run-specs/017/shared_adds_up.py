@@ -46,7 +46,11 @@ For each pair of rules:
 
 With ``--groups``, a group is checked against the lines of its introns and pairs in
 the same way, and a group whose introns are all in another has its whole union in the
-union of the other.
+union of the other. What two groups have in both unions is no more than the loss sets
+of the introns that are in both groups and the overlaps of their other introns leave
+room for, so two groups with no intron in common and no overlap have nothing.
+
+No count of any table is under zero.
 
 With ``--draw``, the draw as it was taken is checked against the table that it was made
 from, line for line. Every pair of ``.draw_pairs.tsv`` is two lines of the draw, once,
@@ -70,6 +74,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import re
 import sys
 from collections import Counter, defaultdict
 from itertools import combinations
@@ -78,6 +83,7 @@ INTRON = ("gene_id", "contig", "intron_start", "intron_end")
 FIRST = tuple(f"first_{name}" for name in INTRON)
 SECOND = tuple(f"second_{name}" for name in INTRON)
 AS_NOW = "as_now"
+NEGATIVE = re.compile(r"-[0-9.]+")
 # the counts of .shared.tsv that the lines of .shared_molecules.tsv add up to
 BY_MOLECULE = ("molecules_lost", "molecule_introns_lost")
 BY_MOLECULE += ("molecule_introns_lost_where_the_call_is_lost",)
@@ -160,7 +166,7 @@ def check_sets(line: dict, members: list[tuple], lines: dict, both: dict, whole:
     overlaps = [both.get(pair, 0) for pair in combinations(members, 2)]
     need(max(sizes, default=0) <= union <= sum(sizes), f"{name}: the union")
     need(union >= sum(sizes) - sum(overlaps), f"{name}: the union is under the sum less overlaps")
-    need(in_all <= min(sizes, default=0), f"{name}: more in all sets than in the smallest")
+    need(0 <= in_all <= min(sizes, default=0), f"{name}: more in all sets than in the smallest")
     if overlaps:
         need(in_all <= min(overlaps), f"{name}: more in all sets than in two of them")
     # a molecule that is not in all of the sets is in all but one at most
@@ -459,17 +465,21 @@ def check_pair(options, start: str, end: str, tables: dict, before: dict) -> dic
             said_unions = (number(line, "union_first"), number(line, "union_second"))
             need(said_unions == unions, f"{said}: the unions of {one} and {two}")
             least = max((number(lines[i], "lost") for i in in_both if i in lines), default=0)
-            across = [
-                both.get((a, b), both.get((b, a), 0))
-                for a in listed[one]
-                for b in listed[two]
-                if a != b
-            ]
+            # every two introns, one of each group, once
+            twos = {frozenset((a, b)) for a in listed[one] for b in listed[two] if a != b}
+            across = [both.get(tuple(sorted(two_, key=order)), 0) for two_ in twos]
             shared = number(line, "in_both_unions")
             need(
                 max(least, max(across, default=0)) <= shared <= min(unions), f"{said}: {one}, {two}"
             )
-            need(shared > 0 or not any(across), f"{said}: {one} and {two} share nothing")
+            # a molecule of both unions is lost at an intron of both groups, or at one
+            # intron of each, which overlap: with no intron in both and no overlap, none
+            most = sum(number(lines[i], "lost") for i in in_both if i in lines) + sum(across)
+            need(
+                shared <= most,
+                f"{said}: {one} and {two} have {shared} in both unions, and the introns "
+                f"and their overlaps leave room for {most}",
+            )
             # a group whose introns are all in the other has its whole union in it
             for inner, outer, union in ((one, two, unions[0]), (two, one, unions[1])):
                 if set(listed[inner]) <= set(listed[outer]):
@@ -649,6 +659,11 @@ def main() -> int:
     names += ["shared_molecules", "shared_genes"]
     names += ["shared_groups", "shared_group_pairs"] if options.groups else []
     tables = {name: read(f"{options.now}.{name}.tsv") for name in names}
+    # a count is a whole number that is not under zero, in every table
+    for name in [*names, *(["draw", "draw_pairs"] if options.draw else [])]:
+        for line in tables.get(name) or read(f"{options.now}.{name}.tsv"):
+            under = [column for column, value in line.items() if NEGATIVE.fullmatch(value or "")]
+            need(not under, f".{name}.tsv: {', '.join(under)} under zero")
     before = {
         "introns": {
             tuple(row[name] for name in INTRON): row

@@ -182,6 +182,9 @@ def summarize(
     counts: dict[tuple, dict] = {}
     keys = (first, *SUMMARY_KEYS[1:])
     firsts = list(dict.fromkeys(line[first] for line in lines))
+    if all(value.isdigit() for value in firsts):
+        # read lengths from the longest down, in whatever order the tables are given
+        firsts.sort(key=int, reverse=True)
     for line in lines:
         key = tuple(line[name] for name in keys[:4])
         key += ("source" if line["site"] == source else "form", line["copy"])

@@ -55,17 +55,28 @@ Run 016 found on real long reads that at 84 of the 100 introns that lose their c
 
 ### From `gapless_1` to `gapless_5`
 
-The three numbers of a cell are for `exact_copies`, `exact_copies_noisy_reads`, and `diverged_copies`. A junction of the annotation has the same line in both annotations, in every scenario.
+The three numbers of a cell are for `exact_copies`, `exact_copies_noisy_reads`, and `diverged_copies`. A junction of the annotation, which is a **source junction** below, has the same line in both annotations, in every scenario.
+
+**`diverged_copies` is `exact_copies` with copies added, and is no second trial of it** (review agent). All 987 lines of `exact_copies` are lines of `diverged_copies`, word for word but for the scenario. What `diverged_copies` adds is 38 source junctions on diverged copies and the forms of 11 of them.
+
+**The control with an intron deleted in a parent is in the second row, and its forms are in the third.** Apart, as calls lost of calls under `gapless_1` (review agent):
+
+| Scenario | Source junction of a retrocopy | Source junction of the control | Form, of a retrocopy | Form, of the control |
+|---|---:|---:|---:|---:|
+| `exact_copies` | 0 of 135 | 0 of 3 | 29 of 30 | 5 of 5 |
+| `exact_copies_noisy_reads` | 1 of 130 | 1 of 3 | 28 of 29 | 2 of 2 |
+| `diverged_copies` | 5 of 173 | 0 of 3 | 45 of 46 | 5 of 5 |
 
 | Kind of site | Called under `gapless_1` | Lose the call | Of those, the top break on 90% or more of two or more lost molecules | Keep the call with a loss | Keep it without a loss |
 |---|---:|---:|---:|---:|---:|
 | A copy with an indel of its own within five bases | 0, 0, 5 | 0, 0, 5 | 0, 0, 5 | 0 | 0 |
-| Every other junction that a copy holds | 138, 133, 171 | 0, 2, 0 | 0 | 31, 126, 37 | 107, 5, 134 |
+| Every other source junction, the control among them | 138, 133, 171 | 0, 2, 0 | 0 | 31, 126, 37 | 107, 5, 134 |
 | Another form of an intron, 4 or 8 bases off | 35, 31, 51 | 34, 30, 50 | 34, 6, 50 | 0, 1, 0 | 1, 0, 1 |
 
-- **With few read errors the long reads say what the pairs said.** In `exact_copies` and `diverged_copies`, a top break on 90% or more is at every form that loses the call, and at all 5 junctions of a copy with an indel of its own within five bases, which are right calls that the flank takes away. The reported top break matched the recorded indel of the copy in side, type, length, and run at 4 of the 5, and at the fifth the run differed by one base. No other junction that a copy holds loses the call.
-  - At those other junctions the flank takes 34 of 3,641, 497 of 3,529, and 41 of 4,637 of the molecules that count under `gapless_1`. In the two scenarios with few read errors, 28 of 31 and 33 of 37 lose one molecule, which are shown apart, since one lost molecule has its top break on 100% of what is lost whatever the cause.
-- **With reads in which 3% of the bases are changed, nearly every junction loses molecules, and no one break stands out.** 126 of 133 junctions that a copy holds keep the call with a loss, and 2 lose it. Of the 126, 18 lose one molecule, and of the 108 others the top break is on 90% or more at 3, on 50% to 90% at 40, and on less than half at 65.
+- **With few read errors the long reads say what the pairs said.** In `exact_copies` and `diverged_copies`, a top break on 90% or more is at every form that loses the call, and at all 5 source junctions with an indel of the copy within five bases, which are right calls that the flank takes away. **Those 5 junctions are on 4 diverged copies,** two of them on one copy. The reported top break matched the recorded indel of the copy in side, type, length, and run at 4 of the 5, and at the fifth the run differed by one base. No other source junction loses the call.
+  - The 16 forms that `diverged_copies` adds to the lost forms are forms of 11 source junctions, and all 16 have the top break on 90% or more.
+  - At the other source junctions the flank takes 34 of 3,641, 497 of 3,529, and 41 of 4,637 of the molecules that count under `gapless_1`, over all of them, whatever became of the call. In the two scenarios with few read errors, 28 of 31 and 33 of 37 of those that keep the call with a loss lose one molecule, which are shown apart, since one lost molecule has its top break on 100% of what is lost whatever the cause.
+- **With reads in which 3% of the bases are changed, nearly every source junction loses molecules, and a break on 90% or more is rare.** Of 133, 126 keep the call with a loss (487 of their 3,415 molecules), 2 lose it (10 molecules), and 5 lose nothing. Of the 126, 18 lose one molecule, and of the 108 others the top break is on 90% or more at 3, on 50% to 90% at 40, and on less than half at 65. Each of the 3 loses two molecules.
   - The two that lose the call are an exact copy and the control with an intron deleted in a parent. They lose 7 of 16 and 3 of 11 molecules, with the top break on 4 of the 7 and on 1 of the 3.
 - **With those reads a form of an intron still loses the call, and its top break is seldom on 90% or more.** 30 of 31 lose the call, with the top break on 90% or more at only 6 of the 30, and on 50% to 90% at the other 24. No form that loses the call loses fewer than 11 molecules.
 - **What matched.** The reported top break matched the expected type and length of the shift at 34 of 34, 30 of 30, and 48 of 50 lost forms. The lost forms are forms of 24, 22, and 35 distinct junctions. These are matches of signatures, and the counts alone assign no cause to a break.
@@ -81,5 +92,5 @@ The three numbers of a cell are for `exact_copies`, `exact_copies_noisy_reads`, 
 
 - **Why a break recurs on a real read.** The 84 of 100 of run 016 are of real reads whose errors are those of no scenario here. The changed bases here are a third each of substitutions, insertions, and deletions, at 0.2% or 3% of the bases.
 - A form 1 or 2 bases off, and the end of an intron. The forms here move the start of an intron by 4 or 8 bases.
-- Many copies with an indel beside a junction: there are 5, in one scenario.
+- Many copies with an indel beside a junction: 5 source junctions on 4 diverged copies have one within five bases, in one scenario.
 - How many molecules these are. The numbers are molecules at an intron, and a long read can have rows at several junctions.

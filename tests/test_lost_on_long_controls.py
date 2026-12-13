@@ -192,15 +192,92 @@ def test_what_the_text_says_of_the_three_tables():
     assert forms["keep_with_loss"] == [0, 1, 0] and forms["keep_without_loss"] == [1, 0, 1]
     assert forms["least_lost"] == [11, 12, 11] and forms["top_is_the_shift"] == [34, 30, 48]
     assert forms["sources"] == [24, 22, 35] and forms["lose_one"] == [0, 0, 0]
+    # five junctions on four copies, by seed, gene, and the identity asked for
+    indel = [
+        row
+        for row in rows_of("diverged_copies")
+        if (row["from"], row["to"], row["annotation"]) == (*MAIN, "as_simulated")
+        and row["copy_indel"] == "within_5"
+    ]
+    assert len(indel) == 5 and {row["called_to"] for row in indel} == {"no"}
+    assert len({(row["seed"], row["gene_id"], row["copy"]) for row in indel}) == 4
+    # the control apart from the retrocopies, at source junctions and at forms
+    apart = []
+    for scenario in SCENARIOS:
+        here = Counter()
+        for row in rows_of(scenario):
+            form = row["site"] != "annotated"
+            wanted = "with_other_forms" if form else "as_simulated"
+            if (row["from"], row["to"], row["annotation"]) == (*MAIN, wanted):
+                key = (form, row["copy"] == "control_intron_deletion")
+                here[(*key, "called")] += 1
+                here[(*key, "lost")] += row["called_to"] == "no"
+        apart.append(
+            " | ".join(
+                f"{here[(*key, 'lost')]} of {here[(*key, 'called')]}"
+                for key in ((False, False), (False, True), (True, False), (True, True))
+            )
+        )
+    assert apart == [
+        "0 of 135 | 0 of 3 | 29 of 30 | 5 of 5",
+        "1 of 130 | 1 of 3 | 28 of 29 | 2 of 2",
+        "5 of 173 | 0 of 3 | 45 of 46 | 5 of 5",
+    ]
+    for scenario, cells in zip(SCENARIOS, apart, strict=True):
+        assert f"| `{scenario}` | {cells} |" in text
+
+    # the scenario with diverged copies has every line of the one with exact copies
+    def bare(scenario: str) -> set[tuple]:
+        return {
+            tuple(v for name, v in row.items() if name != "scenario") for row in rows_of(scenario)
+        }
+
+    assert bare("exact_copies") <= bare("diverged_copies") and len(bare("exact_copies")) == 987
+    added = [
+        row
+        for row in rows_of("diverged_copies")
+        if (row["from"], row["to"]) == MAIN
+        and row["copy"] not in ("exact", "control_intron_deletion")
+    ]
+    sources = [
+        row for row in added if (row["site"], row["annotation"]) == ("annotated", "as_simulated")
+    ]
+    lost_forms = [row for row in added if row["site"] != "annotated" and row["called_to"] == "no"]
+    assert len(sources) == 38 and len(lost_forms) == 16
+    assert len({(row["seed"], row["gene_id"], row["source_start"]) for row in lost_forms}) == 11
+    assert {row["share_class"] for row in lost_forms} == {"90_or_more"}
+    # with noisy reads: what the 126 lose, and the three with a high share
+    noisy = [
+        row
+        for row in rows_of("exact_copies_noisy_reads")
+        if (row["from"], row["to"], row["annotation"]) == (*MAIN, "as_simulated")
+    ]
+    keeping = [row for row in noisy if row["called_to"] == "yes" and int(row["lost"])]
+    assert len(noisy) == 133 and len(keeping) == 126
+    assert sum(int(row["lost"]) for row in keeping) == 487
+    assert sum(int(row["supporting_from"]) for row in keeping) == 3415
+    assert sum(row["lost"] == "0" for row in noisy) == 5
+    assert [
+        row["lost"]
+        for row in keeping
+        if int(row["lost"]) > 1 and row["share_class"] == "90_or_more"
+    ] == ["2", "2", "2"]
     for line in (
         "| A copy with an indel of its own within five bases | 0, 0, 5 | 0, 0, 5 | 0, 0, 5 "
         "| 0 | 0 |",
-        "| Every other junction that a copy holds | 138, 133, 171 | 0, 2, 0 | 0 "
+        "| Every other source junction, the control among them | 138, 133, 171 | 0, 2, 0 | 0 "
         "| 31, 126, 37 | 107, 5, 134 |",
+        "**Those 5 junctions are on 4 diverged copies,**",
+        "All 987 lines of `exact_copies` are lines of `diverged_copies`",
+        "38 source junctions on diverged copies and the forms of 11 of them",
+        "126 keep the call with a loss (487 of their 3,415 molecules), 2 lose it (10 molecules), "
+        "and 5 lose nothing",
+        "Each of the 3 loses two molecules.",
+        "The 16 forms that `diverged_copies` adds to the lost forms are forms of 11 source",
         "| Another form of an intron, 4 or 8 bases off | 35, 31, 51 | 34, 30, 50 | 34, 6, 50 "
         "| 0, 1, 0 | 1, 0, 1 |",
         "34 of 3,641, 497 of 3,529, and 41 of 4,637",
-        "28 of 31 and 33 of 37 lose one molecule",
+        "28 of 31 and 33 of 37 of those that keep the call with a loss lose one molecule",
         "18 lose one molecule, and of the 108 others the top break is on 90% or more at 3, on "
         "50% to 90% at 40, and on less than half at 65",
         "at only 6 of the 30, and on 50% to 90% at the other 24",

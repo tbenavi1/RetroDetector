@@ -194,6 +194,13 @@ def test_the_summary_is_that_of_the_three_tables(tmp_path):
     assert out.read_text() == (FOLDER / "lost_summary.tsv").read_text()
     summary = module.read_table(out)
     assert sum(int(line["introns"]) for line in summary) == sum(map(len, map(rows_of, LENGTHS)))
+    # the read lengths from the longest down, in whatever order the tables are given
+    lines = [row for length in reversed(LENGTHS) for row in rows_of(length)]
+    assert list(dict.fromkeys(line["read_length"] for line in module.summarize(lines))) == [
+        "150",
+        "76",
+        "45",
+    ]
     for arguments in ((), ("--seeds", "11", "--summarize", str(tables[0]))):
         done = subprocess.run(
             [sys.executable, str(SCRIPT), *arguments, "--out", str(out)],

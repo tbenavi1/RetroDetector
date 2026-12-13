@@ -349,7 +349,7 @@ The right calls of retrocopies that an allowance costs, of 316, 295, and 229 und
 
 ### What this part does not show
 
-- **Whether a limit on differing bases is worth having.** In this panel three allowed differences removed no additional right call, and removed 5 of 17 and 4 of 8 calls at shifted forms. The copies here differ from their parents by 5%, 10%, and 15% as asked for, and the errors of the reads are 0.1%. With copies that differ more, or reads with more errors, the same allowance costs more, and this panel does not say how much.
+- **Whether a limit on differing bases is worth having.** In this panel three allowed differences removed no additional right call, and removed 5 of 17 and 4 of 8 calls at shifted forms. The copies here differ from their parents by 5%, 10%, and 15% as asked for, and the errors of the reads are 0.1%. With copies that differ more, or reads with more errors, the same allowance could cost more, and this panel does not say how much.
 - Long reads, whose errors are many times those of these pairs.
 - Real reads. Nothing of this was counted on the cluster.
 - A window other than the ten bases of `gapless_5`.

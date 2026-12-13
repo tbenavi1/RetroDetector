@@ -8,6 +8,11 @@ and the groups from the checkout, and nothing else. It reads no records table an
 sees no read name and no sequence. It looks no gene up: a gene is the name that a table gives it.
 Every number of the report comes from here. A caption that ends in a colon is labelled [ran].
 
+Corrected on 13 December 2026, after the review of pull request 66: the section on the draw said that
+the draw was applied to the loss sets of gapless_1 to gapless_5, which is not so for the lines of the
+stratum "junction". The rules of a line are now read from its own row of long/shared.draw.tsv, and
+"from" and "to" are shown with every line.
+
 How it counts, as the specification says: each pair of rules apart and each sample apart;
 "molecules at an intron" for a number that adds over introns and "molecules" for the size of a
 union, both wherever one is given; an intron that the first rule does not call has no loss set and
@@ -413,33 +418,55 @@ for stratum in strata:
                  ", ".join(f"rank {r['rank']}" for r in here if r["status"] == "reserve" and r["after"] == "taken") or ".", n(sum(r["after"] == "passed_over" for r in here)), n(sum(r["after"] == "not_reached" for r in here))])
 assert len(taken) == 13 or short
 both_taken = [r for r in DRAW_PAIRS if r["both_taken"] == "yes"]
-parts = [f"**The draw of the review agent, applied to the loss sets of {said_pair(FIVE)}** (`long/shared.draw.tsv`). The sample stays provisional, and nobody looks at a sequence of any site until the review agent has checked both tables. {READ} (the specification)\n"]
+# the rules of a site are those of its own line of the draw, and no pair of rules is assumed for all of them (correction of 13 December 2026)
+NUMBER = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+ends = Counter(r["to"] for r in taken)
+starts = Counter(r["from"] for r in taken)
+assert len(ends) == 1 and len(starts) == 2
+(end,) = ends
+(most, most_count), (fewer, fewer_count) = starts.most_common()
+fewer_strata = sorted({r["stratum"] for r in taken if r["from"] == fewer})
+assert len(fewer_strata) == 1 and all(r["from"] == fewer for r in taken if r["stratum"] == fewer_strata[0])
+rules = (f"Each site uses the starting and ending rules in `long/shared.draw.tsv`. All {len(taken)} end at `{end}`. The {NUMBER[fewer_count]} selected `{fewer_strata[0]}` sites start at `{fewer}`. "
+         f"The other {most_count} start at `{most}`.")
+assert all((r["from"], r["to"]) == (x["from"], x["to"]) for r in DRAW for x in DRAW if r["stratum"] == x["stratum"])  # a stratum has one pair of rules
+by_rules = Counter((r["from"], r["to"]) for r in DRAW)
+parts = [f"**The draw of the review agent** (`long/shared.draw.tsv`). {rules} {RAN}\n"]
+parts.append(f"Of all {len(DRAW)} lines of the draw, " + " and ".join(f"{n(count)} go from `{start}` to `{to}`" for (start, to), count in by_rules.most_common())
+             + f": every line of a stratum has the rules of that stratum. The loss set of a line is that of its own two rules, and the columns `from` and `to` are shown with every line below. {RAN}\n")
+parts.append(f"The sample stays provisional, and nobody looks at a sequence of any site until the review agent has checked both tables. {READ} (the specification)\n")
 said = f"**{n(len(stand))} of the 13 initial choices stand" + (", and " + plural(len(gone), "was", "were") + " replaced.** " if gone else ".** ")
 for r in gone:
     assert r["after"] == "passed_over"
     partner = [p for p in DRAW_PAIRS if (p["second_stratum"], p["second_rank"]) == (r["stratum"], r["rank"]) or (p["first_stratum"], p["first_rank"]) == (r["stratum"], r["rank"])]
     replaced_by = [x for x in reserves_taken if x["stratum"] == r["stratum"]]
-    said += (f"The initial choice `{r['stratum']}` rank {r['rank']} (`{r['gene_id']}`, `{r['contig']}` {n(r['intron_start'])} to {n(r['intron_end'])}, {n(r['lost'])} lost molecules) was passed over. "
+    said += (f"The initial choice `{r['stratum']}` rank {r['rank']} (`{r['gene_id']}`, `{r['contig']}` {n(r['intron_start'])} to {n(r['intron_end'])}, {n(r['lost'])} lost molecules from `{r['from']}` to `{r['to']}`) was passed over. "
              f"Its conflicts when its stratum closed: {conflicts(r['passed_over_for'])}. {plural(r['shares_with'], 'line')} taken by then {'has' if r['shares_with'] == '1' else 'have'} {n(r['shared_molecules'])} of its {n(r['lost'])} lost molecules"
              + (f" (`{partner[0]['first_stratum']}` rank {partner[0]['first_rank']})" if len(partner) == 1 else "") + ". "
-             + (f"In its place the rule took the reserve of rank {', '.join(x['rank'] for x in replaced_by)} of that stratum" + "".join(f" (`{x['gene_id']}`, `{x['contig']}` {n(x['intron_start'])} to {n(x['intron_end'])}, {n(x['lost'])} lost molecules)" for x in replaced_by) + ". " if replaced_by else ""))
+             + (f"In its place the rule took the reserve of rank {', '.join(x['rank'] for x in replaced_by)} of that stratum" + "".join(f" (`{x['gene_id']}`, `{x['contig']}` {n(x['intron_start'])} to {n(x['intron_end'])}, {n(x['lost'])} lost molecules from `{x['from']}` to `{x['to']}`)" for x in replaced_by) + ". " if replaced_by else ""))
 said += (f"**No stratum stayed short:** {n(len(taken))} lines are taken, as many as the strata have initial choices. " if not short else f"**These strata stayed short:** {', '.join(f'`{s}`' for s in short)}. ")
 second_pass = [r for r in taken if int(r["shares_with"]) > 0]
 said += (f"No line that is taken shares a lost molecule with a line taken before it, so the second pass accepted no sharing. " if not second_pass else f"{plural(len(second_pass), 'line')} taken in the second pass share a lost molecule with a line taken before. ")
 parts.append(said + RAN + "\n")
 parts.append("By stratum, in the order of the table:")
 parts.append(md(["Stratum", "Lines", "Initial choices", "Taken", "Initial choices that stand", "Reserves taken", "Passed over", "Not reached"], rows, (1, 2, 3, 4, 6, 7)))
-header = ["Order of taking", "Stratum", "Rank", "Status in the draw", "Gene", "Contig", "Intron start", "Intron end", "Lost molecules", "Lines taken before that share a molecule", "Its molecules that they have"]
+header = ["Order of taking", "Stratum", "Rank", "Status in the draw", "From", "To", "Gene", "Contig", "Intron start", "Intron end", "Molecules under the first rule", "Under the second", "Lost molecules",
+          "Lines taken before that share a molecule", "Its molecules that they have"]
 parts.append(f"**Every line that was taken, in the order of taking** ({n(len(taken))} lines):")
-parts.append(md(header, [[r["taken_order"], f"`{r['stratum']}`", r["rank"], r["status"], *site(r), n(r["lost"]), n(r["shares_with"]), n(r["shared_molecules"])] for r in taken], (0, 2, 6, 7, 8, 9, 10)))
-header = ["Stratum", "Rank", "Status in the draw", "Gene", "Contig", "Intron start", "Intron end", "Lost molecules", "Its conflicts when its stratum closed", "Lines taken by then that share a molecule", "Its molecules that they have"]
+parts.append(md(header, [[r["taken_order"], f"`{r['stratum']}`", r["rank"], r["status"], f"`{r['from']}`", f"`{r['to']}`", *site(r), n(r["supporting_from"]), n(r["supporting_to"]), n(r["lost"]), n(r["shares_with"]),
+                  n(r["shared_molecules"])] for r in taken], (0, 2, 8, 9, 10, 11, 12, 13, 14)))
+header = ["Stratum", "Rank", "Status in the draw", "From", "To", "Gene", "Contig", "Intron start", "Intron end", "Molecules under the first rule", "Under the second", "Lost molecules", "Its conflicts when its stratum closed",
+          "Lines taken by then that share a molecule", "Its molecules that they have"]
 parts.append(f"**Every line that was passed over** ({n(len(passed))} lines), with its conflicts when its stratum closed, which can be more than kept it out when it was first asked. The other {n(len(not_reached))} lines are `not_reached`: "
              "their stratum was full before their rank came:")
-parts.append(md(header, [[f"`{r['stratum']}`", r["rank"], r["status"], *site(r), n(r["lost"]), conflicts(r["passed_over_for"]), n(r["shares_with"]), n(r["shared_molecules"])] for r in passed], (1, 5, 6, 7, 9, 10)))
-header = ["First line", "Second line", "Lost molecules of the first", "Of the second", "In both", "Both taken"]
+parts.append(md(header, [[f"`{r['stratum']}`", r["rank"], r["status"], f"`{r['from']}`", f"`{r['to']}`", *site(r), n(r["supporting_from"]), n(r["supporting_to"]), n(r["lost"]), conflicts(r["passed_over_for"]), n(r["shares_with"]),
+                  n(r["shared_molecules"])] for r in passed], (1, 7, 8, 9, 10, 11, 13, 14)))
+header = ["First line", "Its rules", "Second line", "Its rules", "Lost molecules of the first", "Of the second", "In both", "Both taken"]
+rules_of = {(r["stratum"], r["rank"]): f"`{r['from']}` to `{r['to']}`" for r in DRAW}
 if DRAW_PAIRS:
     parts.append(f"**`long/shared.draw_pairs.tsv`, whole** ({plural(len(DRAW_PAIRS), 'line')}): the pairs of lines that share a lost molecule, of a line and a line that it was set against:")
-    parts.append(md(header, [[f"`{r['first_stratum']}` rank {r['first_rank']}", f"`{r['second_stratum']}` rank {r['second_rank']}", n(r["lost_first"]), n(r["lost_second"]), n(r["in_both"]), r["both_taken"]] for r in DRAW_PAIRS], (2, 3, 4)))
+    parts.append(md(header, [[f"`{r['first_stratum']}` rank {r['first_rank']}", rules_of[(r["first_stratum"], r["first_rank"])], f"`{r['second_stratum']}` rank {r['second_rank']}", rules_of[(r["second_stratum"], r["second_rank"])],
+                      n(r["lost_first"]), n(r["lost_second"]), n(r["in_both"]), r["both_taken"]] for r in DRAW_PAIRS], (4, 5, 6)))
 else:
     parts.append(f"`long/shared.draw_pairs.tsv` is empty: no line shares a molecule with a line that it was set against. {RAN}\n")
 parts.append(f"**The overlap among the sites that are taken:** {plural(len(both_taken), 'line')} of `long/shared.draw_pairs.tsv` {'has' if len(both_taken) == 1 else 'have'} `both_taken` = `yes`"

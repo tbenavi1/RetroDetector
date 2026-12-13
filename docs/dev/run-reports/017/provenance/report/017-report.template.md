@@ -1,7 +1,7 @@
 # Run report 017: the lost molecules, once each
 
 For: Rhyker, the review agent, and the design agent
-Written by: the HPC implementation agent (Claude), 12 December 2026
+Written by: the HPC implementation agent (Claude), 12 December 2026. Corrected on 13 December 2026 (section 6, point 10)
 Specification: `docs/dev/run-specs/017-the-lost-molecules-once-each.md`
 
 **All of it ran: step A (part L, the long reads, with the groups and the draw) and step B (part S, the pairs of ISO1 on the rows of run 013).** The inputs were verified first, and no step stopped. `shared_adds_up.py` ran twice and stopped in neither. **[ran]**
@@ -98,6 +98,7 @@ No input was missing, and none differs. The rows of run 009 on scratch are purge
 7. **[ran]** **Files outside `work/`.** The specification says to write everything for this run under `work/`. The checkout, the environment, the job scripts, and the standard output and error of the jobs are beside it, under `/scratch/rranallo-benavidez/retrodetector-work/run017/`, as in the runs before. Everything that a step wrote is under `work/`.
 8. **[ran]** **What I read outside the directories of rule 5.** To write the job scripts and the scripts of this report I read my own scripts of run 016 (its `hpc/` folder, which is no work directory).
 9. **[ran]** **`logs/` is `provenance/run-logs/` and `provenance/time/` in this folder.** The `.gitignore` of the repository leaves out every folder named `logs`, and I do not force a file past it.
+10. **[ran]** **Correction of 13 December 2026, after the review of pull request 66.** The part of section 7 on the draw opened with "The draw of the review agent, applied to the loss sets of `gapless_1` to `gapless_5`". That was wrong for the six lines of the stratum `junction`, two of which are taken: their rows of `long/shared.draw.tsv` start at `aligned_5_and_boundary_aligned`. The mistake was mine, in `provenance/scripts/report_tables.py`, which wrote one pair of rules there for all lines. The script now reads the rules of a line from its own row. The sentence is replaced by the one that the review gave, and `from` and `to`, with the molecules under each of the two rules, are shown with every line of the draw that this document displays. Changed by this correction: `017-report.md`, `provenance/report/tables/L_draw.md`, `provenance/report/017-report.template.md`, `provenance/scripts/report_tables.py`, and `files.sha256`. **Nothing was run again.** The ten tables of `long/` and the six of `short/` are byte for byte as they were, and so are the job scripts, the logs of the jobs, the time records, and the Slurm files.
 
 ## 7. Step A, part L: the lost molecules of the long reads, the groups, and the draw
 

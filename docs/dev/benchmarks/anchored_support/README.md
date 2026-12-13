@@ -353,3 +353,51 @@ The right calls of retrocopies that an allowance costs, of 316, 295, and 229 und
 - Long reads, whose errors are many times those of these pairs.
 - Real reads. Nothing of this was counted on the cluster.
 - A window other than the ten bases of `gapless_5`.
+
+## The molecules that a flank takes away, where the origin is known (12 December 2026)
+
+Run 016 found on real reads that at most introns that lose their call at a flank of five, one break is on nearly every lost molecule (84 of 100 on the long reads and 8 of 11 on the pairs of ISO1, from `gapless_1`). Nobody knows why there. The review agent asked for the same counter here, where the origin of every read and the edits of every copy are known. **This describes simulated pairs. It proposes no rule, and a share in it says nothing of a real read.**
+
+`docs/dev/benchmarks/lost_on_controls.py` runs the counter of run 016 (`aligned_at_junction.lost_lines`) on the samples above: ten seeds, three read lengths, and the two annotations, each counted apart. `lost_150.tsv`, `lost_76.tsv`, and `lost_45.tsv` have a line for every intron that the first rule of a pair calls, and `lost_summary.tsv` adds them up over the seeds. Their first lines say how each was made.
+
+**What the site is and what the copy has are two columns** (review agent). `site` is `simulated` or the kind of a shifted form. `copy_indel` is `within_5` when fewer than five bases of the copy lie between the junction and an inserted or a deleted base of its own, on either side: a run of 0 to 4, which a flank of five does not hold. It is `within_10` for a nearest run of 5 to 9, and `none` otherwise. A form carries the `copy` and the `copy_indel` of the junction that it was made from, and `source_start` and `source_end` name that junction.
+
+### From `gapless_1` to `gapless_5`
+
+The three numbers of a cell are for pairs of 150, 76, and 45 bases. They are the same copies with the same edits at the three lengths, so they are no three trials. A junction of the annotation as simulated is counted with that annotation, and a shifted form with the annotation that has the forms.
+
+| Kind of site | Called under `gapless_1` | Lose the call | Of those, the top break on 90% or more of two or more lost molecules | Of those, one molecule lost | Keep the call with a loss | Keep it without a loss |
+|---|---:|---:|---:|---:|---:|---:|
+| A copy with an indel of its own within five bases | 10, 8, 4 | 9, 8, 4 | 9, 8, 4 | 0 | 0 | 1, 0, 0 |
+| Every other junction that an event holds | 325, 304, 235 | 1, 1, 1 | 0 | 1, 1, 1 | 33, 28, 21 | 291, 275, 213 |
+| A shifted form | 331, 272, 123 | 314, 264, 123 | 313, 264, 123 | 0 | 1, 0, 0 | 16, 8, 0 |
+
+Every line is of an intron that an event holds with ten spanning pairs, or of a form made from one, at an informative junction. Neither `gapless_1` nor the nominated condition calls any other intron in these samples.
+
+- **A junction that a copy really has, with an indel of the copy beside it, looks like a shifted form in these counts.** 9 of 10, 8 of 8, and 4 of 4 such junctions lose the call, each with one break on 90% or more of the molecules that it loses (15, 12, and 14 at the least). These are right calls that the flank takes away.
+  - **The reported top break matched the recorded indel of the copy** in side, type, length, and run at 6 of 9, 5 of 8, and 3 of 4 of these lost calls. At the others the run or the length differed by one base (wording of the review agent). This is a match of two signatures, and the counts alone assign no cause to a break.
+  - The 9, 8, and 4 are nine distinct junctions over the three read lengths, by seed, gene, and place.
+  - One such junction keeps every molecule, with pairs of 150 bases. Its copy has two bases inserted one base after the junction, and no row of its reads has a gap within five bases there.
+- **A junction without such an indel almost never has that pattern.** These are the identical copies, the deletion in a parent, and the diverged copies with no indel of their own within five bases, those with a nearest run of 5 to 9 among them: all 13, 10, and 2 of those keep the call, and one with pairs of 150 bases and one with pairs of 45 lose a molecule. The two at 45 bases are too few to show that they behave as the rest (review agent). Of 325, 304, and 235 called, one loses the call at each read length, an identical copy that goes from ten molecules to nine. Of the 33, 28, and 21 that keep the call with a loss, 31, 26, and 20 lose one molecule. **A site that loses one molecule has its top break on 100% of what it loses whatever the cause,** so these are shown apart and are in no share. The other 2, 2, and 1 lose two molecules, with two top breaks that tie. None has a top break on 90% or more of two or more lost molecules.
+  - Why a molecule is lost at such a junction was not looked at. The reads have errors of their own, and no read was traced to one.
+- **Nearly every shifted form that `gapless_1` calls loses the call,** at 314 of 331, 264 of 272, and 123 of 123, each with the top break on 90% or more but one form with pairs of 150 bases. No form that loses the call loses fewer than ten molecules. The reported top break matched the expected type and length of the shift at 286 of 314, 253 of 264, and 123 of 123. The lost forms are forms of 91, 80, and 50 distinct junctions.
+  - **The two matches can overlap.** A form has the runs of the junction that it was made from, measured from that junction, and its break is measured from the shifted one. With pairs of 150 bases two forms of one junction match both the shift and a recorded indel of the copy. The copy of that junction has two indels beside it, a deletion of two bases on one side and an insertion of two on the other, and at the junction itself the two breaks are each on all 15 of the molecules that it loses, which is the one tie among such junctions.
+  - The 16 forms that keep the call without a loss with pairs of 150 bases are all forms of diverged copies, and so are 7 of the 8 with pairs of 76 bases. The section on the copies above has what such a copy fits.
+
+**So a high share does not tell the two apart** (the review agent's caution, 12 December 2026). In this panel a top break on 90% or more of two or more lost molecules is at all but 2, 1, and 1 of the lost calls: the identical copy that loses one molecule at each read length, and one form with pairs of 150 bases, whose share is between 50% and 90%. Those lost calls are 9, 8, and 4 junctions that a copy really has, beside 313, 264, and 123 forms that no copy has. **A top break can be tied with another that has as many molecules,** and the counter then names one by a fixed order: 1, 0, and 0 of those junctions and 9, 5, and 0 of those forms have a tie. Without them the lost calls with one top break on 90% or more are 8, 8, and 4 junctions beside 304, 259, and 123 forms (review agent). The proportion of the two is that of this panel, which has many forms by design, and is no estimate of anything.
+
+### The other two pairs of rules
+
+- **From `gapless_1` to `gapless_3`:** 3, 2, and 1 of the junctions of copies with an indel of their own lose the call, all with the indel within three bases, and no other junction that an event holds. Of the forms, 280 of 331, 239 of 272, and 115 of 123 lose it, 279, 239, and 115 with the top break on 90% or more.
+- **From the nominated condition to `gapless_5`:** 10 of 11, 8 of 8, and 4 of 4 junctions of copies with an indel lose the call, and 1, 2, and 1 others, each by one molecule. Of the forms, 809 of 826, 702 of 710, and 326 of 326 lose it, 805, 700, and 326 with the top break on 90% or more. The nominated condition calls more than twice as many forms to begin with.
+
+### The two annotations
+
+A junction of the annotation as simulated has the same line in both annotations with pairs of 150 bases. With pairs of 76 and of 45 bases it has not: the forms take molecules from it, as the section on differing bases found. **With pairs of 45 bases the forms take calls from it before any flank:** the junctions that `gapless_1` calls fall from 239 to 232 when the forms are added, and those of a copy with an indel within five bases from four to two (review agent). The tables have both, and the numbers above for such junctions are those of the annotation as simulated, which is why their denominators are not those of the other annotation.
+
+### What this part does not show
+
+- **Why a break recurs, here or on a real read.** The panel was built with two things that can make one, an indel of a copy and a shifted boundary, and the tables say which sites have which. They compare signatures, and assign no cause to a break: no read was traced. A real sample can also have a systematic read error, a repeat, or another placement by the aligner (review agent, on run 015).
+- Long reads, and another aligner than `bwa mem`. The long reads of run 016 were mapped with minimap2.
+- Copies other than these: the diverged copies differ from their parents by 5%, 10%, and 15%, with a fifth of their differences as indels, and the reads have errors at 0.1% of their bases.
+- How many molecules these are. As in run 016 the numbers are molecules at an intron, and one pair can have rows at a junction and at its forms.

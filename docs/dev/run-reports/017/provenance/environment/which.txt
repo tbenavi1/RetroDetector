@@ -1,0 +1,2 @@
+/scratch/rranallo-benavidez/retrodetector-work/run017/env/bin/python
+/usr/bin/git

@@ -1,0 +1,127 @@
+/scratch/rranallo-benavidez/retrodetector-work/run017/env/bin/python
+Python 3.12.16
+===== step A starts 2026-12-12T21:07:49-07:00 =====
+path	bytes	lines	sha256
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/long/shared.draw.tsv	19183	94	3bd0f917a1d83039193f81c1ad55a28483afab65be9ac7b451757cab0e11b443
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/long/shared.draw_pairs.tsv	329	7	707c7995e5368ee3901b40c6cef408e9ea9ecab5f1a47ea30a6d6bf946f7f919
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/long/shared.shared.tsv	6333	113	433d2fa66a6e5fd9bb056847bc1ac8bdb14c82847043387ec0f6d153ca9af57f
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/long/shared.shared_components.tsv	9006	147	fa1173da0241121d31b35bddcc60df68f75dc8fd833b224640c5ad2a7f6b6f2f
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/long/shared.shared_genes.tsv	49894	820	deecd9493888da7848e7ef1eaca52103ed28e4e0821403b82b81185f8a8a88ac
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/long/shared.shared_group_pairs.tsv	1906	25	348a044aa36ea8b993ee6b182fca3fc5dc8b7fbc87ca1be860400b5e23b3cb82
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/long/shared.shared_groups.tsv	1615	17	16f3408d87d5e3f198252bfaaf2510f4090ee79571d676a7d39b3a75833941a8
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/long/shared.shared_introns.tsv	119945	1274	182431aa827570ecb846cc2280ab7d68184d6396eb8098dfb454b077f8a904ea
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/long/shared.shared_molecules.tsv	17119	464	464b1dcddc18710f6a8ff7f475b6feb88d1c35b234d3954d0f531f7c94070846
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/long/shared.shared_pairs.tsv	203029	1588	05f466d729556b8cfc5fa940667631b780e28b0dbcdacc7dc5151bd8763cebd8
+holds: as_now to gapless_5: 351 introns called under as_now, with their support
+holds: as_now to gapless_5: 517 pairs of introns that share a lost molecule
+holds: as_now to gapless_5: 14 same sets and 45 components, by the pairs
+holds: as_now to gapless_5: 15173 molecules lost, which add up to the loss sets
+holds: as_now to gapless_5: 219 genes called, 94 lose their last call
+holds: as_now to gapless_5: the 28 counts of .shared.tsv
+holds: as_now to gapless_5: 4 groups, by the lines of their introns and pairs
+holds: gapless_1 to gapless_3: 307 introns called under gapless_1, with their support
+holds: gapless_1 to gapless_3: the molecules lost at each are those of --lost
+holds: gapless_1 to gapless_3: 292 pairs of introns that share a lost molecule
+holds: gapless_1 to gapless_3: 5 same sets and 27 components, by the pairs
+holds: gapless_1 to gapless_3: 7398 molecules lost, which add up to the loss sets
+holds: gapless_1 to gapless_3: 200 genes called, 62 lose their last call
+holds: gapless_1 to gapless_3: the 28 counts of .shared.tsv
+holds: gapless_1 to gapless_3: 4 groups, by the lines of their introns and pairs
+holds: gapless_1 to gapless_5: 307 introns called under gapless_1, with their support
+holds: gapless_1 to gapless_5: the molecules lost at each are those of --lost
+holds: gapless_1 to gapless_5: 383 pairs of introns that share a lost molecule
+holds: gapless_1 to gapless_5: 7 same sets and 36 components, by the pairs
+holds: gapless_1 to gapless_5: 10536 molecules lost, which add up to the loss sets
+holds: gapless_1 to gapless_5: 200 genes called, 75 lose their last call
+holds: gapless_1 to gapless_5: the 28 counts of .shared.tsv
+holds: gapless_1 to gapless_5: 4 groups, by the lines of their introns and pairs
+holds: aligned_5_and_boundary_aligned to gapless_5: 308 introns called under aligned_5_and_boundary_aligned, with their support
+holds: aligned_5_and_boundary_aligned to gapless_5: the molecules lost at each are those of --lost
+holds: aligned_5_and_boundary_aligned to gapless_5: 395 pairs of introns that share a lost molecule
+holds: aligned_5_and_boundary_aligned to gapless_5: 7 same sets and 38 components, by the pairs
+holds: aligned_5_and_boundary_aligned to gapless_5: 10611 molecules lost, which add up to the loss sets
+holds: aligned_5_and_boundary_aligned to gapless_5: 200 genes called, 75 lose their last call
+holds: aligned_5_and_boundary_aligned to gapless_5: the 28 counts of .shared.tsv
+holds: aligned_5_and_boundary_aligned to gapless_5: 4 groups, by the lines of their introns and pairs
+counted: the draw: cluster: 1 taken
+counted: the draw: insertion: 3 taken
+counted: the draw: deletion: 3 taken
+counted: the draw: junction: 2 taken
+counted: the draw: lower_share: 2 taken
+counted: the draw: retained: 2 taken
+holds: the draw: 93 lines as drawn, 13 taken by its rule, 0 of them with molecules shared with a line taken before
+counted: as_now to gapless_5: introns_called_from: 351
+counted: as_now to gapless_5: introns_losing_the_call: 144
+counted: as_now to gapless_5: molecule_introns_lost: 24008
+counted: as_now to gapless_5: molecules_lost: 15173
+counted: as_now to gapless_5: molecules_lost_at_more_introns: 3700
+counted: as_now to gapless_5: molecules_lost_in_more_genes: 808
+counted: as_now to gapless_5: overlapping_pairs: 517
+counted: as_now to gapless_5: same_sets: 14
+counted: as_now to gapless_5: introns_in_same_sets: 44
+counted: as_now to gapless_5: components: 45
+counted: as_now to gapless_5: introns_in_components: 191
+counted: as_now to gapless_5: genes_called_from: 219
+counted: as_now to gapless_5: genes_losing_the_last_call: 94
+counted: as_now to gapless_5: losing_genes_sharing_with_a_losing_gene: 40
+counted: as_now to gapless_5: losing_genes_sharing_with_a_gene: 44
+counted: as_now to gapless_5: losing_genes_with_a_lost_molecule_kept_in_the_gene: 5
+counted: as_now to gapless_5: losing_genes_with_support_left: 26
+counted: gapless_1 to gapless_3: introns_called_from: 307
+counted: gapless_1 to gapless_3: introns_losing_the_call: 78
+counted: gapless_1 to gapless_3: molecule_introns_lost: 9301
+counted: gapless_1 to gapless_3: molecules_lost: 7398
+counted: gapless_1 to gapless_3: molecules_lost_at_more_introns: 682
+counted: gapless_1 to gapless_3: molecules_lost_in_more_genes: 323
+counted: gapless_1 to gapless_3: overlapping_pairs: 292
+counted: gapless_1 to gapless_3: same_sets: 5
+counted: gapless_1 to gapless_3: introns_in_same_sets: 26
+counted: gapless_1 to gapless_3: components: 27
+counted: gapless_1 to gapless_3: introns_in_components: 100
+counted: gapless_1 to gapless_3: genes_called_from: 200
+counted: gapless_1 to gapless_3: genes_losing_the_last_call: 62
+counted: gapless_1 to gapless_3: losing_genes_sharing_with_a_losing_gene: 35
+counted: gapless_1 to gapless_3: losing_genes_sharing_with_a_gene: 35
+counted: gapless_1 to gapless_3: losing_genes_with_a_lost_molecule_kept_in_the_gene: 2
+counted: gapless_1 to gapless_3: losing_genes_with_support_left: 18
+counted: gapless_1 to gapless_5: introns_called_from: 307
+counted: gapless_1 to gapless_5: introns_losing_the_call: 100
+counted: gapless_1 to gapless_5: molecule_introns_lost: 14695
+counted: gapless_1 to gapless_5: molecules_lost: 10536
+counted: gapless_1 to gapless_5: molecules_lost_at_more_introns: 1756
+counted: gapless_1 to gapless_5: molecules_lost_in_more_genes: 488
+counted: gapless_1 to gapless_5: overlapping_pairs: 383
+counted: gapless_1 to gapless_5: same_sets: 7
+counted: gapless_1 to gapless_5: introns_in_same_sets: 31
+counted: gapless_1 to gapless_5: components: 36
+counted: gapless_1 to gapless_5: introns_in_components: 147
+counted: gapless_1 to gapless_5: genes_called_from: 200
+counted: gapless_1 to gapless_5: genes_losing_the_last_call: 75
+counted: gapless_1 to gapless_5: losing_genes_sharing_with_a_losing_gene: 38
+counted: gapless_1 to gapless_5: losing_genes_sharing_with_a_gene: 40
+counted: gapless_1 to gapless_5: losing_genes_with_a_lost_molecule_kept_in_the_gene: 2
+counted: gapless_1 to gapless_5: losing_genes_with_support_left: 23
+counted: aligned_5_and_boundary_aligned to gapless_5: introns_called_from: 308
+counted: aligned_5_and_boundary_aligned to gapless_5: introns_losing_the_call: 101
+counted: aligned_5_and_boundary_aligned to gapless_5: molecule_introns_lost: 14028
+counted: aligned_5_and_boundary_aligned to gapless_5: molecules_lost: 10611
+counted: aligned_5_and_boundary_aligned to gapless_5: molecules_lost_at_more_introns: 1616
+counted: aligned_5_and_boundary_aligned to gapless_5: molecules_lost_in_more_genes: 489
+counted: aligned_5_and_boundary_aligned to gapless_5: overlapping_pairs: 395
+counted: aligned_5_and_boundary_aligned to gapless_5: same_sets: 7
+counted: aligned_5_and_boundary_aligned to gapless_5: introns_in_same_sets: 31
+counted: aligned_5_and_boundary_aligned to gapless_5: components: 38
+counted: aligned_5_and_boundary_aligned to gapless_5: introns_in_components: 154
+counted: aligned_5_and_boundary_aligned to gapless_5: genes_called_from: 200
+counted: aligned_5_and_boundary_aligned to gapless_5: genes_losing_the_last_call: 75
+counted: aligned_5_and_boundary_aligned to gapless_5: losing_genes_sharing_with_a_losing_gene: 38
+counted: aligned_5_and_boundary_aligned to gapless_5: losing_genes_sharing_with_a_gene: 41
+counted: aligned_5_and_boundary_aligned to gapless_5: losing_genes_with_a_lost_molecule_kept_in_the_gene: 2
+counted: aligned_5_and_boundary_aligned to gapless_5: losing_genes_with_support_left: 22
+counted: genes that lose their last call to gapless_5, from as_now and from gapless_1: 75 from both, 94 from one or the other
+counted: genes that lose their last call to gapless_5, from as_now and from aligned_5_and_boundary_aligned: 75 from both, 94 from one or the other
+counted: genes that lose their last call to gapless_5, from gapless_1 and from aligned_5_and_boundary_aligned: 69 from both, 81 from one or the other
+counted: genes that lose their last call to gapless_5 from as_now, and from none of gapless_1 and aligned_5_and_boundary_aligned: 13
+step A: 15 seconds
+2026-12-12T21:08:07-07:00
+DONE step_A

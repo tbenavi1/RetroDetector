@@ -1,0 +1,7 @@
++ [21:07:38] set +x
+acb0e767db54d69a2a4799e50a2cb0d23e07dbaf7967266a6db2e854b87df41e  /scratch/rranallo-benavidez/retrodetector-work/run015/work/short/records.tsv
+0088b6160729092597c6b7b758f684a3b5d96bc320f2bc929db8e78ef4dc9f0b  /scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv
+/scratch/rranallo-benavidez/retrodetector-work/run015/work/short/records.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run015/work/short/records.tsv	100270	100270	100270
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv	100270	100270	100270

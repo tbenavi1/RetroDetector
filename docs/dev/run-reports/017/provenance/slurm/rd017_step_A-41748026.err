@@ -1,0 +1,30 @@
+host=g-c-1-4-16 job=41748026 threads=1 start=2026-12-12T21:07:49-07:00
+++ [21:07:49] date -Is
++ [21:07:49] echo '===== step A starts 2026-12-12T21:07:49-07:00 ====='
++ [21:07:49] SECONDS=0
++ [21:07:49] code=0
++ [21:07:49] /usr/bin/time -v -o logs/A.shared.time python /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/benchmarks/shared_loss.py --records /scratch/rranallo-benavidez/retrodetector-work/run015/work/long/records.tsv --rows /scratch/rranallo-benavidez/retrodetector-work/run009/work/genome/cli.w10/cli.w10.genome_evidence.tsv --introns /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-reports/009/genome/cli.w10/cli.w10.genome_intron_support.tsv --gapless 1 3 5 --pairs as_now:gapless_5 gapless_1:gapless_3 gapless_1:gapless_5 aligned_5_and_boundary_aligned:gapless_5 --groups /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-specs/017/groups.tsv --draw /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-specs/017/provisional_draw.tsv --out long/shared
++ [21:08:03] said 0 logs/A.shared.out.txt logs/A.shared.txt
++ [21:08:03] local code=0 out=logs/A.shared.out.txt err=logs/A.shared.txt
++ [21:08:03] '[' -n logs/A.shared.out.txt ']'
++ [21:08:03] cat logs/A.shared.out.txt
++ [21:08:03] cat logs/A.shared.txt
+as_now to gapless_5: 15173 molecules lost at 351 introns that are called
+gapless_1 to gapless_3: 7398 molecules lost at 307 introns that are called
+gapless_1 to gapless_5: 10536 molecules lost at 307 introns that are called
+aligned_5_and_boundary_aligned to gapless_5: 10611 molecules lost at 308 introns that are called
++ [21:08:03] '[' 0 -ne 0 ']'
++ [21:08:03] set +x
++ [21:08:04] code=0
++ [21:08:04] /usr/bin/time -v -o logs/A.adds_up.time python /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-specs/017/shared_adds_up.py --now long/shared --before /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-reports/015/long/aligned --lost /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-reports/016/long/aligned.lost.tsv --pairs as_now:gapless_5 gapless_1:gapless_3 gapless_1:gapless_5 aligned_5_and_boundary_aligned:gapless_5 --groups /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-specs/017/groups.tsv --draw /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-specs/017/provisional_draw.tsv
++ [21:08:04] said 0 logs/A.adds_up.out.txt logs/A.adds_up.txt
++ [21:08:04] local code=0 out=logs/A.adds_up.out.txt err=logs/A.adds_up.txt
++ [21:08:04] '[' -n logs/A.adds_up.out.txt ']'
++ [21:08:04] cat logs/A.adds_up.out.txt
++ [21:08:04] cat logs/A.adds_up.txt
+every check holds
++ [21:08:04] '[' 0 -ne 0 ']'
++ [21:08:04] tee logs/step_A.seconds.41748026.txt
++ [21:08:04] echo 'step A: 15 seconds'
++ [21:08:04] finish step_A
++ [21:08:04] set +x

@@ -1,0 +1,4 @@
+as_now to gapless_5: 15173 molecules lost at 351 introns that are called
+gapless_1 to gapless_3: 7398 molecules lost at 307 introns that are called
+gapless_1 to gapless_5: 10536 molecules lost at 307 introns that are called
+aligned_5_and_boundary_aligned to gapless_5: 10611 molecules lost at 308 introns that are called

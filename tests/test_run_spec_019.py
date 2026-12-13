@@ -447,6 +447,17 @@ def once(text: str, old: str, new: str) -> str:
     return text.replace(old, new)
 
 
+def needs_the_tools() -> None:
+    """The first block of every job asks the tools what they are, so a test that runs it
+    needs them, and is skipped without them."""
+    missing = stage.missing_tools()
+    if missing:
+        message = f"needs {' and '.join(missing)} on the PATH"
+        if os.environ.get("RETRODETECTOR_REQUIRE_ALIGNERS"):
+            pytest.fail(f"RETRODETECTOR_REQUIRE_ALIGNERS is set, and this {message}")
+        pytest.skip(message)
+
+
 def start_for_a_test(start: str) -> str:
     """The first block of every job, without what a test machine cannot meet: a clean
     checkout at the commit of the run, and the versions of the tools of run 010. What
@@ -465,6 +476,7 @@ def start_for_a_test(start: str) -> str:
 def test_the_score_is_refused_before_a_line_is_there(tmp_path):
     """Step J as written, with the real events and lines and no table of a line: the pins
     of the two tables pass, and the first line that is missing ends it without a score."""
+    needs_the_tools()
     work = tmp_path / "empty"
     (work / "provenance").mkdir(parents=True)
     (work / "provenance/revision.txt").write_text("0" * 40 + "\n")
@@ -486,12 +498,7 @@ def test_the_score_is_refused_before_a_line_is_there(tmp_path):
 def rehearsal(tmp_path_factory):
     """Steps A to I of the specification, as written, with a simulated sample in the
     place of the reads of ISO1, of the three reference files, and of the 24 files."""
-    missing = stage.missing_tools()
-    if missing:
-        message = f"needs {' and '.join(missing)} on the PATH"
-        if os.environ.get("RETRODETECTOR_REQUIRE_ALIGNERS"):
-            pytest.fail(f"RETRODETECTOR_REQUIRE_ALIGNERS is set, and this {message}")
-        pytest.skip(message)
+    needs_the_tools()
     root = tmp_path_factory.mktemp("spec019")
     scenario = Scenario(seed=11, long_depth=0, short_read_length=76)
     write_simulation(scenario, root / "sim")

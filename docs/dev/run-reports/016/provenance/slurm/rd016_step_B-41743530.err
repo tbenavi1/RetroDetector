@@ -1,0 +1,45 @@
+host=g-c-1-6-28 job=41743530 threads=1 start=2026-12-12T14:09:40-07:00
+++ [14:09:40] cat logs/part_S.inputs.txt
++ [14:09:40] '[' ok '!=' ok ']'
+++ [14:09:40] date -Is
++ [14:09:40] echo '===== step B starts 2026-12-12T14:09:40-07:00 ====='
++ [14:09:40] SECONDS=0
++ [14:09:40] code=0
++ [14:09:40] /usr/bin/time -v -o logs/B.compare.time python /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py compare --records /scratch/rranallo-benavidez/retrodetector-work/run015/work/short/records.tsv --rows /scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv --introns /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/013/genome/iso1/iso1.genome_intron_support.tsv --junction-support /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/013/genome/iso1/iso1.genome_support.tsv --gapless 1 3 4 5 6 8 10 --gap-introns /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-specs/015/introns_of_part_s.tsv --lost gapless_1:gapless_3 gapless_1:gapless_5 aligned_5_and_boundary_aligned:gapless_5 --out short/aligned.run013
++ [14:09:46] said 0 logs/B.compare.out.txt logs/B.compare.txt
++ [14:09:46] local code=0 out=logs/B.compare.out.txt err=logs/B.compare.txt
++ [14:09:46] '[' -n logs/B.compare.out.txt ']'
++ [14:09:46] cat logs/B.compare.out.txt
++ [14:09:46] cat logs/B.compare.txt
+as_now: 0 of 100269 rows rejected, 0 of 54447 molecules at an intron lost, 184 of 184 introns still called
+aligned_1: 2072 of 100269 rows rejected, 1517 of 54447 molecules at an intron lost, 183 of 184 introns still called
+aligned_5: 4225 of 100269 rows rejected, 3083 of 54447 molecules at an intron lost, 177 of 184 introns still called
+aligned_10: 11448 of 100269 rows rejected, 7165 of 54447 molecules at an intron lost, 168 of 184 introns still called
+not_crossed: 3705 of 100269 rows rejected, 2523 of 54447 molecules at an intron lost, 182 of 184 introns still called
+boundary_aligned: 5674 of 100269 rows rejected, 3465 of 54447 molecules at an intron lost, 178 of 184 introns still called
+junction_held: 7276 of 100269 rows rejected, 4320 of 54447 molecules at an intron lost, 173 of 184 introns still called
+aligned_1_and_not_crossed: 3987 of 100269 rows rejected, 2695 of 54447 molecules at an intron lost, 182 of 184 introns still called
+aligned_5_and_not_crossed: 6060 of 100269 rows rejected, 4327 of 54447 molecules at an intron lost, 176 of 184 introns still called
+aligned_5_and_boundary_aligned: 7020 of 100269 rows rejected, 4591 of 54447 molecules at an intron lost, 173 of 184 introns still called
+aligned_5_and_junction_held: 8622 of 100269 rows rejected, 5446 of 54447 molecules at an intron lost, 168 of 184 introns still called
+gapless_1: 7276 of 100269 rows rejected, 4320 of 54447 molecules at an intron lost, 173 of 184 introns still called
+gapless_3: 19764 of 100269 rows rejected, 12998 of 54447 molecules at an intron lost, 168 of 184 introns still called
+gapless_4: 20181 of 100269 rows rejected, 13310 of 54447 molecules at an intron lost, 164 of 184 introns still called
+gapless_5: 20894 of 100269 rows rejected, 13890 of 54447 molecules at an intron lost, 162 of 184 introns still called
+gapless_6: 21399 of 100269 rows rejected, 13987 of 54447 molecules at an intron lost, 160 of 184 introns still called
+gapless_8: 24061 of 100269 rows rejected, 15882 of 54447 molecules at an intron lost, 160 of 184 introns still called
+gapless_10: 24286 of 100269 rows rejected, 16030 of 54447 molecules at an intron lost, 158 of 184 introns still called
++ [14:09:46] '[' 0 -ne 0 ']'
++ [14:09:46] set +x
++ [14:09:47] code=0
++ [14:09:47] /usr/bin/time -v -o logs/B.adds_up.time python /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-specs/016/lost_adds_up.py --now short/aligned.run013 --before /scratch/rranallo-benavidez/retrodetector-work/run016/RetroDetector/docs/dev/run-reports/015/short/aligned.run013 --lost gapless_1:gapless_3 gapless_1:gapless_5 aligned_5_and_boundary_aligned:gapless_5
++ [14:09:47] said 0 logs/B.adds_up.out.txt logs/B.adds_up.txt
++ [14:09:47] local code=0 out=logs/B.adds_up.out.txt err=logs/B.adds_up.txt
++ [14:09:47] '[' -n logs/B.adds_up.out.txt ']'
++ [14:09:47] cat logs/B.adds_up.out.txt
++ [14:09:47] cat logs/B.adds_up.txt
++ [14:09:47] '[' 0 -ne 0 ']'
++ [14:09:47] tee logs/step_B.seconds.41743530.txt
++ [14:09:47] echo 'step B: 7 seconds'
++ [14:09:47] finish step_B
++ [14:09:47] set +x

@@ -1,0 +1,2 @@
+/scratch/rranallo-benavidez/retrodetector-work/run015/work/short/records.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv: OK

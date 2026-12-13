@@ -194,6 +194,13 @@ def test_the_summary_is_that_of_the_three_tables(tmp_path):
     assert out.read_text() == (FOLDER / "lost_summary.tsv").read_text()
     summary = module.read_table(out)
     assert sum(int(line["introns"]) for line in summary) == sum(map(len, map(rows_of, LENGTHS)))
+    # the read lengths from the longest down, in whatever order the tables are given
+    lines = [row for length in reversed(LENGTHS) for row in rows_of(length)]
+    assert list(dict.fromkeys(line["read_length"] for line in module.summarize(lines))) == [
+        "150",
+        "76",
+        "45",
+    ]
     for arguments in ((), ("--seeds", "11", "--summarize", str(tables[0]))):
         done = subprocess.run(
             [sys.executable, str(SCRIPT), *arguments, "--out", str(out)],
@@ -351,12 +358,22 @@ def test_what_the_text_says_of_the_three_tables():
         assert line in text, line
     # the ties, the distinct junctions, the copies with a nearest run of 5 to 9, and what
     # the forms take from the junctions with pairs of 45 bases before any flank
+    # a lost call with one top break, on 90% or more of two or more lost molecules
     untied = [
         [
-            counted(MAIN, kind)["lose_90_or_more"][i] - counted(MAIN, kind)["lose_tied"][i]
-            for i in range(3)
+            sum(
+                row["read_length"] == str(length)
+                and row["called_to"] == "no"
+                and int(row["lost"]) > 1
+                and (row["share_class"], row["tied"]) == ("90_or_more", "1")
+                for row in some
+            )
+            for length in LENGTHS
         ]
-        for kind in ("source_with_indel", "form")
+        for some in (
+            [row for row in sources if kind_of(row) == "source_with_indel"],
+            [row for row in main if row["site"] != "simulated"],
+        )
     ]
     assert untied == [[8, 8, 4], [304, 259, 123]]
 
@@ -399,7 +416,12 @@ def test_what_the_text_says_of_the_three_tables():
         and load().top_is_copy_indel(row)
         and row["top_length"] == row["site"].rsplit("_", 1)[1]
     ]
-    assert sorted(row["site"] for row in both) == ["end_plus_2", "start_plus_2"]
+    # each has one break, the insertion or the deletion of two bases that its shift is
+    assert sorted(
+        (row["site"], row["top_ends_with"] + row["top_length"], row["breaks"], row["tied"])
+        for row in both
+    ) == [("end_plus_2", "I2", "1", "1"), ("start_plus_2", "D2", "1", "1")]
+    assert sorted((row["lost"], row["with_top"]) for row in both) == [("13", "13"), ("15", "15")]
     assert len({source(row) for row in both}) == 1
     (tied,) = [row for row in with_indel_lost if int(row["tied"]) > 1]
     assert source(tied) == source(both[0]) and tied["read_length"] == "150"

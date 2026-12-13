@@ -393,7 +393,7 @@ Every line is of an intron that an event holds with ten spanning pairs, or of a 
 
 ### The two annotations
 
-A junction of the annotation as simulated has the same line in both annotations with pairs of 150 bases. With pairs of 76 and of 45 bases it has not: the forms take molecules from it, as the section on differing bases found. **With pairs of 45 bases the forms take calls from it before any flank:** the junctions that `gapless_1` calls fall from 239 to 232 when the forms are added, and those of a copy with an indel within five bases from four to two (review agent). The tables have both, and the numbers above for such junctions are those of the annotation as simulated, which is why their denominators are not those of the other annotation.
+A junction of the annotation as simulated has the same line in both annotations with pairs of 150 bases. With pairs of 76 and of 45 bases it has not: the forms take molecules from it, as the section on differing bases found. **With pairs of 45 bases the forms take calls from it already at a flank of one, before the flank is raised to five bases:** the junctions that `gapless_1` calls fall from 239 to 232 when the forms are added, and those of a copy with an indel within five bases from four to two (review agent). The tables have both, and the numbers above for such junctions are those of the annotation as simulated, which is why their denominators are not those of the other annotation.
 
 ### What this part does not show
 

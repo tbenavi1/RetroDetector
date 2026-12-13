@@ -46,3 +46,40 @@ The two scenarios have the same genome and copies, and other reads. Compare the 
 - How often an annotation has two forms of an intron a few bases apart.
 - Whether five is the right flank. No other value was measured.
 - Anything about shifts of one or two bases, the end of an intron, pairs of short reads, a paralog next to its gene, or reads of the gene itself that pass the junction stage.
+
+## The molecules that a flank takes away, where the origin is known (13 December 2026)
+
+Run 016 found on real long reads that at 84 of the 100 introns that lose their call from `gapless_1` to `gapless_5`, one break is on 90% or more of the lost molecules. `docs/dev/benchmarks/anchored_support/README.md` has the same counter on simulated read pairs mapped with `bwa mem`. This is the counter on the long-read controls here, mapped with `map-ont` as the long reads of the run were (review agent, 13 December 2026). **It describes simulated reads. It proposes no rule, and a share in it says nothing of a real read.**
+
+`docs/dev/benchmarks/lost_on_long_controls.py` counts the three scenarios above, five seeds each, with two annotations apart: the annotation as simulated, and the one with four other forms of an intron. `lost_exact_copies.tsv`, `lost_exact_copies_noisy_reads.tsv`, and `lost_diverged_copies.tsv` have a line for every intron that the first rule of a pair calls, and `lost_summary.tsv` adds them up over the seeds. The calls under the nominated condition and under `gapless_5` are those of `introns.tsv` above, for every scenario, seed, form, and kind of copy.
+
+### From `gapless_1` to `gapless_5`
+
+The three numbers of a cell are for `exact_copies`, `exact_copies_noisy_reads`, and `diverged_copies`. A junction of the annotation has the same line in both annotations, in every scenario.
+
+| Kind of site | Called under `gapless_1` | Lose the call | Of those, the top break on 90% or more of two or more lost molecules | Keep the call with a loss | Keep it without a loss |
+|---|---:|---:|---:|---:|---:|
+| A copy with an indel of its own within five bases | 0, 0, 5 | 0, 0, 5 | 0, 0, 5 | 0 | 0 |
+| Every other junction that a copy holds | 138, 133, 171 | 0, 2, 0 | 0 | 31, 126, 37 | 107, 5, 134 |
+| Another form of an intron, 4 or 8 bases off | 35, 31, 51 | 34, 30, 50 | 34, 6, 50 | 0, 1, 0 | 1, 0, 1 |
+
+- **With few read errors the long reads say what the pairs said.** In `exact_copies` and `diverged_copies`, a top break on 90% or more is at every form that loses the call, and at all 5 junctions of a copy with an indel of its own within five bases, which are right calls that the flank takes away. The reported top break matched the recorded indel of the copy in side, type, length, and run at 4 of the 5, and at the fifth the run differed by one base. No other junction that a copy holds loses the call.
+  - At those other junctions the flank takes 34 of 3,641, 497 of 3,529, and 41 of 4,637 of the molecules that count under `gapless_1`. In the two scenarios with few read errors, 28 of 31 and 33 of 37 lose one molecule, which are shown apart, since one lost molecule has its top break on 100% of what is lost whatever the cause.
+- **With reads in which 3% of the bases are changed, nearly every junction loses molecules, and no one break stands out.** 126 of 133 junctions that a copy holds keep the call with a loss, and 2 lose it. Of the 126, 18 lose one molecule, and of the 108 others the top break is on 90% or more at 3, on 50% to 90% at 40, and on less than half at 65.
+  - The two that lose the call are an exact copy and the control with an intron deleted in a parent. They lose 7 of 16 and 3 of 11 molecules, with the top break on 4 of the 7 and on 1 of the 3.
+- **With those reads a form of an intron still loses the call, and its top break is seldom on 90% or more.** 30 of 31 lose the call, with the top break on 90% or more at only 6 of the 30, and on 50% to 90% at the other 24. No form that loses the call loses fewer than 11 molecules.
+- **What matched.** The reported top break matched the expected type and length of the shift at 34 of 34, 30 of 30, and 48 of 50 lost forms. The lost forms are forms of 24, 22, and 35 distinct junctions. These are matches of signatures, and the counts alone assign no cause to a break.
+
+**So on these long reads a high share does not tell a junction that a copy has from a shifted boundary, and with many read errors a shifted boundary seldom has a high share.** Why the share of a form falls with the errors of the reads was not looked at: no read was traced.
+
+### The other two pairs of rules
+
+- **From `gapless_1` to `gapless_3`:** 1 of the 5 junctions of a copy with an indel loses the call, and 1 other junction, in the scenario with noisy reads. The other junctions lose 16, 282, and 20 molecules. Of the forms, 31 of 35, 27 of 31, and 47 of 51 lose the call.
+- **From the nominated condition to `gapless_5`:** all 5 junctions of a copy with an indel lose the call, and 0, 2, and 0 others. Of the forms, 88 of 89, 85 of 86, and 119 of 120 lose it, with the top break on 90% or more at 87, 9, and 118.
+
+### What this part does not show
+
+- **Why a break recurs on a real read.** The 84 of 100 of run 016 are of real reads whose errors are those of no scenario here. The changed bases here are a third each of substitutions, insertions, and deletions, at 0.2% or 3% of the bases.
+- A form 1 or 2 bases off, and the end of an intron. The forms here move the start of an intron by 4 or 8 bases.
+- Many copies with an indel beside a junction: there are 5, in one scenario.
+- How many molecules these are. The numbers are molecules at an intron, and a long read can have rows at several junctions.

@@ -154,7 +154,7 @@ def outcome_of(line: dict[str, str]) -> str:
     return OUTCOMES[1] if int(line["lost"]) else OUTCOMES[2]
 
 
-def top_is_copy_indel(line: dict[str, str]) -> bool:
+def top_is_copy_indel(line: dict[str, str], source: str = "simulated") -> bool:
     """Whether the top break of a line has the signature of an indel that is recorded
     for the copy beside the junction: the side, the kind and length, and the run. It is
     a match of two descriptions, and by itself it says of no break where it came from."""
@@ -166,20 +166,25 @@ def top_is_copy_indel(line: dict[str, str]) -> bool:
         # a form are those of the junction that it was made from.
         runs = (line["run_left"], line["run_right"])
         gaps = {line["left_gap"], line["right_gap"]}
-        return (
-            line["site"] == "simulated" and runs == ("0", "0") and gaps == {top} and top[0] == "I"
-        )
+        return line["site"] == source and runs == ("0", "0") and gaps == {top} and top[0] == "I"
     if side not in ("left", "right"):
         return False
     return (line[f"{side}_gap"], line[f"run_{side}"]) == (top, line["top_run"])
 
 
-def summarize(lines: list[dict[str, str]]) -> list[dict]:
-    """The lines of the tables of this script, added up over the seeds."""
+def summarize(
+    lines: list[dict[str, str]], first: str = "read_length", source: str = "simulated"
+) -> list[dict]:
+    """The lines of the tables of this script, added up over the seeds. ``first`` is the
+    column that the samples differ by beside the annotation, and ``source`` what
+    ``site`` says of a junction of the annotation as simulated: ``lost_on_long_controls.py``
+    has a scenario and ``annotated`` there."""
     counts: dict[tuple, dict] = {}
+    keys = (first, *SUMMARY_KEYS[1:])
+    firsts = list(dict.fromkeys(line[first] for line in lines))
     for line in lines:
-        key = tuple(line[name] for name in SUMMARY_KEYS[:4])
-        key += ("source" if line["site"] == "simulated" else "form", line["copy"])
+        key = tuple(line[name] for name in keys[:4])
+        key += ("source" if line["site"] == source else "form", line["copy"])
         key += (line["copy_indel"], outcome_of(line))
         here = counts.setdefault(key, dict.fromkeys(SUMMARY_COUNTS, 0))
         lost = int(line["lost"])
@@ -192,13 +197,13 @@ def summarize(lines: list[dict[str, str]]) -> list[dict]:
         if line["copy_indel"] == ".":
             here["top_is_copy_indel"] = "."
         else:
-            here["top_is_copy_indel"] += lost > 0 and top_is_copy_indel(line)
+            here["top_is_copy_indel"] += lost > 0 and top_is_copy_indel(line, source)
 
     def order(key: tuple) -> tuple:
-        return (-int(key[0]), *key[1:7], OUTCOMES.index(key[7]))
+        return (firsts.index(key[0]), *key[1:7], OUTCOMES.index(key[7]))
 
     return [
-        dict(zip((*SUMMARY_KEYS, "outcome"), key, strict=True)) | counts[key]
+        dict(zip((*keys, "outcome"), key, strict=True)) | counts[key]
         for key in sorted(counts, key=order)
     ]
 

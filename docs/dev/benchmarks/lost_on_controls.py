@@ -34,9 +34,10 @@ call has no line. The columns of ``.lost.tsv`` are as there. Before them:
     forms of one junction, and one junction at three read lengths, can be told.
 ``copy_indel``
     for an intron that a retrocopy holds, and a form made from one: ``within_5`` when
-    the copy has an inserted or a deleted base of its own within five bases of the
-    junction on either side, ``within_10`` when within ten and not within five, and
-    ``none`` otherwise. ``.`` for an intron that no retrocopy holds. With it
+    fewer than five bases of the copy lie between the junction and an inserted or a
+    deleted base of its own, on either side (a run of 0 to 4, which a flank of five
+    does not hold), ``within_10`` when the nearest run is of 5 to 9, and ``none``
+    otherwise. ``.`` for an intron that no retrocopy holds. With it
     ``run_left``, ``left_gap``, ``run_right``, ``right_gap``, and ``fits`` of the
     table of ``anchored_support.py --copies``. **A substitution is no indel here,**
     and a read has errors of its own whatever the copy has.
@@ -63,9 +64,15 @@ or with the same (``keeps_it_without_a_loss``). The columns (review agent, 12 De
     molecules with the top break lies, by the counts, and how many have two top breaks
     or more with as many molecules.
 ``top_is_copy_indel``
-    of the introns that lose a molecule, those whose top break is an indel that the
-    copy has beside the junction: the same side, the same kind and length, after the
-    same run of aligned bases. ``.`` where no retrocopy holds the intron.
+    of the introns that lose a molecule, those whose top break has the signature of
+    an indel that is recorded for the copy beside the junction: the same side, the
+    same kind and length, after the same run of aligned bases, and for bases inserted
+    between the two bases of a junction of the annotation, the same insertion with no
+    run on either side. ``.`` where no retrocopy holds the intron. **It is a match of
+    signatures and assigns no origin.** A top break can be tied with another, and the
+    counter then names one of them by a fixed order. A form has the runs of the
+    junction that it was made from, measured from that junction, while its break is
+    measured from the shifted one, so a break of a form can match this and the shift.
 """
 
 from __future__ import annotations
@@ -148,12 +155,23 @@ def outcome_of(line: dict[str, str]) -> str:
 
 
 def top_is_copy_indel(line: dict[str, str]) -> bool:
-    """Whether the top break of a line is an indel of the copy beside the junction."""
-    side = line["top_side"]
+    """Whether the top break of a line has the signature of an indel that is recorded
+    for the copy beside the junction: the side, the kind and length, and the run. It is
+    a match of two descriptions, and by itself it says of no break where it came from."""
+    side, top = line["top_side"], line["top_ends_with"] + line["top_length"]
+    if side == "junction":
+        # Bases inserted between the two bases of the junction are recorded for the
+        # copy as a run of no base on each side, with the same insertion (review
+        # agent, 13 December 2026). Of a junction of the annotation alone: the runs of
+        # a form are those of the junction that it was made from.
+        runs = (line["run_left"], line["run_right"])
+        gaps = {line["left_gap"], line["right_gap"]}
+        return (
+            line["site"] == "simulated" and runs == ("0", "0") and gaps == {top} and top[0] == "I"
+        )
     if side not in ("left", "right"):
         return False
-    gap, run = line[f"{side}_gap"], line[f"run_{side}"]
-    return (gap, run) == (line["top_ends_with"] + line["top_length"], line["top_run"])
+    return (line[f"{side}_gap"], line[f"run_{side}"]) == (top, line["top_run"])
 
 
 def summarize(lines: list[dict[str, str]]) -> list[dict]:

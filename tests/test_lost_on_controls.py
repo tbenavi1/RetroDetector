@@ -68,6 +68,20 @@ def test_what_a_copy_has_beside_the_junction_and_what_became_of_a_call():
     assert not module.top_is_copy_indel(a_line(**top, run_right="3", right_gap="D2"))
     assert not module.top_is_copy_indel(a_line(**top | {"top_side": "junction"}, **of_copy))
     assert not module.top_is_copy_indel(a_line())
+    # bases inserted between the two bases of the junction: no run on either side, and
+    # the same insertion on both (review agent, 13 December 2026)
+    between = {"top_side": "junction", "top_ends_with": "I", "top_length": "1", "top_run": "0"}
+    inserted = {"run_left": "0", "left_gap": "I1", "run_right": "0", "right_gap": "I1"}
+    assert module.top_is_copy_indel(a_line(**between, **inserted))
+    assert not module.top_is_copy_indel(a_line(**between | {"top_length": "2"}, **inserted))
+    assert not module.top_is_copy_indel(a_line(**between, **inserted | {"right_gap": "I2"}))
+    assert not module.top_is_copy_indel(a_line(**between, **inserted | {"run_right": "1"}))
+    assert not module.top_is_copy_indel(a_line(**between, **inserted, site="start_minus_1"))
+    assert not module.top_is_copy_indel(a_line(**between))
+    # and it is counted: ten molecules lost at such a junction are one site that matches
+    line = a_line(**between, **inserted, called_to="no", lost=10, share_class="90_or_more", tied=1)
+    (made,) = module.summarize([line | {"from": NOMINATED, "copy_indel": "within_5"}])
+    assert (made["introns"], made["lost"], made["top_is_copy_indel"]) == (1, 10, 1)
 
 
 def test_the_lines_are_added_up_over_the_seeds():
@@ -269,10 +283,18 @@ def test_what_the_text_says_of_the_three_tables():
         "| 33, 28, 21 | 291, 275, 213 |",
         "| A shifted form | 331, 272, 123 | 314, 264, 123 | 313, 264, 123 | 0 | 1, 0, 0 "
         "| 16, 8, 0 |",
-        "at 6, 5, and 3 of them the top break is exactly an indel of the copy",
+        "in side, type, length, and run at 6 of 9, 5 of 8, and 3 of 4 of these lost calls",
+        "matched the expected type and length of the shift at 286 of 314, 253 of 264, and 123 of",
+        "1, 0, and 0 of those junctions and 9, 5, and 0 of those forms have a tie",
+        "are 8, 8, and 4 junctions beside 304, 259, and 123 forms",
+        "The lost forms are forms of 91, 80, and 50 distinct junctions.",
+        "The 9, 8, and 4 are nine distinct junctions over the three read lengths",
+        "all 13, 10, and 2 of those keep the call",
+        "fall from 239 to 232 when the forms are added, and those of a copy with an indel within "
+        "five bases from four to two",
+        "the two breaks are each on all 15 of the molecules that it loses, which is the one tie",
         "31, 26, and 20 lose one molecule",
         "The other 2, 2, and 1 lose two molecules, with two top breaks that tie",
-        "at 286 of 314, 253 of 264, and 123 of 123",
         "9 of 10, 8 of 8, and 4 of 4",
     ):
         assert line in text, line
@@ -327,6 +349,62 @@ def test_what_the_text_says_of_the_three_tables():
         "(15, 12, and 14 at the least)",
     ):
         assert line in text, line
+    # the ties, the distinct junctions, the copies with a nearest run of 5 to 9, and what
+    # the forms take from the junctions with pairs of 45 bases before any flank
+    untied = [
+        [
+            counted(MAIN, kind)["lose_90_or_more"][i] - counted(MAIN, kind)["lose_tied"][i]
+            for i in range(3)
+        ]
+        for kind in ("source_with_indel", "form")
+    ]
+    assert untied == [[8, 8, 4], [304, 259, 123]]
+
+    def source(row: dict[str, str]) -> tuple:
+        names = ("seed", "gene_id", "contig", "source_start", "source_end")
+        return tuple(row[name] for name in names)
+
+    lost_forms = [row for row in main if row["site"] != "simulated" and row["called_to"] == "no"]
+    assert [
+        len({source(row) for row in lost_forms if row["read_length"] == str(length)})
+        for length in LENGTHS
+    ] == [91, 80, 50]
+    with_indel_lost = [
+        row for row in sources if kind_of(row) == "source_with_indel" and row["called_to"] == "no"
+    ]
+    assert len(with_indel_lost) == 21 and len({source(row) for row in with_indel_lost}) == 9
+    nearer = [
+        row for row in sources if row["site"] == "simulated" and row["copy_indel"] == "within_10"
+    ]
+    assert Counter(row["read_length"] for row in nearer) == {"150": 13, "76": 10, "45": 2}
+    assert {row["called_to"] for row in nearer} == {"yes"}
+    assert sorted((row["read_length"], row["lost"]) for row in nearer if row["lost"] != "0") == [
+        ("150", "1"),
+        ("45", "1"),
+    ]
+    at_45 = Counter(
+        (row["annotation"], row["copy_indel"] == "within_5")
+        for row in main
+        if row["read_length"] == "45" and row["site"] == "simulated"
+    )
+    assert at_45[("as_simulated", True)] + at_45[("as_simulated", False)] == 239
+    assert at_45[("with_shifted_forms", True)] + at_45[("with_shifted_forms", False)] == 232
+    assert (at_45[("as_simulated", True)], at_45[("with_shifted_forms", True)]) == (4, 2)
+    # two forms of one junction match the shift and a recorded indel of the copy at once.
+    # The junction itself has both breaks on all 15 of the molecules that it loses
+    both = [
+        row
+        for row in lost_forms
+        if row["read_length"] == "150"
+        and load().top_is_copy_indel(row)
+        and row["top_length"] == row["site"].rsplit("_", 1)[1]
+    ]
+    assert sorted(row["site"] for row in both) == ["end_plus_2", "start_plus_2"]
+    assert len({source(row) for row in both}) == 1
+    (tied,) = [row for row in with_indel_lost if int(row["tied"]) > 1]
+    assert source(tied) == source(both[0]) and tied["read_length"] == "150"
+    assert (tied["left_gap"], tied["right_gap"]) == ("D2", "I2")
+    assert (tied["lost"], tied["with_top"], tied["tied"], tied["breaks"]) == ("15", "15", "2", "2")
     # the molecules that the two or three lose
     several = [
         int(row["lost"])

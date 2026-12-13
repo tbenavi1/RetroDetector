@@ -1,0 +1,32 @@
+host=g-c-1-6-26 job=41748027 threads=1 start=2026-12-12T21:07:49-07:00
+++ [21:07:49] cat logs/part_S.inputs.txt
++ [21:07:49] '[' ok '!=' ok ']'
+++ [21:07:49] date -Is
++ [21:07:49] echo '===== step B starts 2026-12-12T21:07:49-07:00 ====='
++ [21:07:49] SECONDS=0
++ [21:07:49] code=0
++ [21:07:49] /usr/bin/time -v -o logs/B.shared.time python /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/benchmarks/shared_loss.py --records /scratch/rranallo-benavidez/retrodetector-work/run015/work/short/records.tsv --rows /scratch/rranallo-benavidez/retrodetector-work/run013/work/genome/iso1/iso1.genome_evidence.tsv --introns /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-reports/013/genome/iso1/iso1.genome_intron_support.tsv --gapless 1 3 5 --pairs as_now:gapless_5 gapless_1:gapless_3 gapless_1:gapless_5 aligned_5_and_boundary_aligned:gapless_5 --out short/shared.run013
++ [21:07:54] said 0 logs/B.shared.out.txt logs/B.shared.txt
++ [21:07:54] local code=0 out=logs/B.shared.out.txt err=logs/B.shared.txt
++ [21:07:54] '[' -n logs/B.shared.out.txt ']'
++ [21:07:55] cat logs/B.shared.out.txt
++ [21:07:55] cat logs/B.shared.txt
+as_now to gapless_5: 12701 molecules lost at 184 introns that are called
+gapless_1 to gapless_3: 8559 molecules lost at 173 introns that are called
+gapless_1 to gapless_5: 9373 molecules lost at 173 introns that are called
+aligned_5_and_boundary_aligned to gapless_5: 9152 molecules lost at 173 introns that are called
++ [21:07:55] '[' 0 -ne 0 ']'
++ [21:07:55] set +x
++ [21:07:55] code=0
++ [21:07:55] /usr/bin/time -v -o logs/B.adds_up.time python /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-specs/017/shared_adds_up.py --now short/shared.run013 --before /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-reports/015/short/aligned.run013 --lost /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-reports/016/short/aligned.run013.lost.tsv --pairs as_now:gapless_5 gapless_1:gapless_3 gapless_1:gapless_5 aligned_5_and_boundary_aligned:gapless_5
++ [21:07:56] said 0 logs/B.adds_up.out.txt logs/B.adds_up.txt
++ [21:07:56] local code=0 out=logs/B.adds_up.out.txt err=logs/B.adds_up.txt
++ [21:07:56] '[' -n logs/B.adds_up.out.txt ']'
++ [21:07:56] cat logs/B.adds_up.out.txt
++ [21:07:56] cat logs/B.adds_up.txt
+every check holds
++ [21:07:56] '[' 0 -ne 0 ']'
++ [21:07:56] tee logs/step_B.seconds.41748027.txt
++ [21:07:56] echo 'step B: 7 seconds'
++ [21:07:56] finish step_B
++ [21:07:56] set +x

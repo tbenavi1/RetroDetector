@@ -1,0 +1,14 @@
+from	to	component	introns	intervals	genes	lose_the_call	keep_the_call	lost_sum	lost_union	lost_in_all	distinct_sets	largest_same_set	pairs	pairs_overlapping	smallest_overlap	largest_overlap
+as_now	gapless_5	1	2	2	1	0	2	2	1	1	1	2	1	1	1	1
+as_now	gapless_5	2	2	2	1	2	0	96	58	38	2	1	1	1	38	38
+as_now	gapless_5	3	2	2	1	1	1	1335	1334	1	2	1	1	1	1	1
+as_now	gapless_5	4	3	3	1	3	0	2932	2061	144	3	1	3	3	268	426
+as_now	gapless_5	5	2	2	2	1	1	7610	7499	111	2	1	1	1	111	111
+as_now	gapless_5	6	2	2	1	2	0	84	58	26	2	1	1	1	26	26
+gapless_1	gapless_3	1	2	2	1	0	2	464	463	1	2	1	1	1	1	1
+gapless_1	gapless_3	2	2	2	2	0	2	7371	7315	56	2	1	1	1	56	56
+gapless_1	gapless_5	1	2	2	1	0	2	2	1	1	1	2	1	1	1	1
+gapless_1	gapless_5	2	3	3	1	3	0	656	609	0	3	1	3	3	2	42
+gapless_1	gapless_5	3	2	2	2	1	1	7485	7429	56	2	1	1	1	56	56
+aligned_5_and_boundary_aligned	gapless_5	1	2	2	1	0	2	2	1	1	1	2	1	1	1	1
+aligned_5_and_boundary_aligned	gapless_5	2	2	2	2	1	1	7465	7410	55	2	1	1	1	55	55

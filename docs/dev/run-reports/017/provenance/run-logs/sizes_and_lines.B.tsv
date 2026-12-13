@@ -1,0 +1,7 @@
+path	bytes	lines	sha256
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/short/shared.run013.shared.tsv	6246	113	f90df74afb26182e9fba037c7db37bc1285f6e50022f33eb934db145fc5e5b70
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/short/shared.run013.shared_components.tsv	940	14	447b2ef16db969f38ee61d3ab943f740e109140f03f9e8d0cd94c93efb16a4a4
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/short/shared.run013.shared_genes.tsv	33554	526	2b5eed52c2cbd0358a03d5cc6254831321ebea7484c1792a8604dff7643a0515
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/short/shared.run013.shared_introns.tsv	68286	704	3c9af6ca8cbed181c7b5f75bc87350d0454d8c333729e66d9cdb9a96a8dff471
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/short/shared.run013.shared_molecules.tsv	1447	37	de3c931f615f1e3fed3961908c46dfd4159053f60e2a937257c1ae42706b5017
+/scratch/rranallo-benavidez/retrodetector-work/run017/work/short/shared.run013.shared_pairs.tsv	2562	18	8e9bf15cc01a8776cd471578046aaa8868ff965f29ee8c6c88d7faa1acea180b

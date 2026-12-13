@@ -1,0 +1,11 @@
+fe838ca58e52367ce09b226bf13b6859a6e10b8d
+0
+488ad06c7445434ebe108ccdad392dde88d5976e018d3a5afb19ca9ad7ed5475  /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/benchmarks/shared_loss.py
+03f7bebab0d78ef509952e2a0fd6ff60115b51f90b3f480ed22181270ba68202  /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py
+90ba4befab0e2ad9e54b7ddabcb46ba200977034dcc87247263e1a4256067d64  /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-specs/017/shared_adds_up.py
+273e58e300e3dfc65e2a64de4503120b59dcd9b5edd0d443da2160d68782b753  /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-specs/017/groups_of_run_016.py
+5123672e11df226e5ad8f82b2a75589d1804a3dcd3391547fee76a511c9b174d  /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-specs/017/groups.tsv
+14c6f3f1d0729a8012c3c3f8bd09d9126cbb0cd57df0ae93f043ee611993b2b5  /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-specs/017/provisional_draw.tsv
+   43 /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-specs/017/groups.tsv
+   94 /scratch/rranallo-benavidez/retrodetector-work/run017/RetroDetector/docs/dev/run-specs/017/provisional_draw.tsv
+  137 total

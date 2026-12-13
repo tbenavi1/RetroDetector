@@ -1,0 +1,17 @@
+from	to	group	listed	not_called_from	introns	intervals	genes	lose_the_call	keep_the_call	lost_sum	lost_union	lost_in_all	distinct_sets	largest_same_set	pairs	pairs_overlapping	smallest_overlap	largest_overlap
+as_now	gapless_5	left_insertion_of_3_after_2	21	0	21	21	21	21	0	1220	61	0	8	14	210	210	29	61
+as_now	gapless_5	same_summary_of_14	14	0	14	14	14	14	0	854	61	61	1	14	91	91	61	61
+as_now	gapless_5	same_summary_of_5	5	0	5	5	5	5	0	160	32	32	1	5	10	10	32	32
+as_now	gapless_5	same_summary_of_2	2	0	2	1	2	2	0	112	56	56	1	2	1	1	56	56
+gapless_1	gapless_3	left_insertion_of_3_after_2	21	0	21	21	21	21	0	1220	61	0	8	14	210	210	29	61
+gapless_1	gapless_3	same_summary_of_14	14	0	14	14	14	14	0	854	61	61	1	14	91	91	61	61
+gapless_1	gapless_3	same_summary_of_5	5	0	5	5	5	5	0	150	30	30	1	5	10	10	30	30
+gapless_1	gapless_3	same_summary_of_2	2	0	2	1	2	0	2	0	0	0	1	0	1	0	0	0
+gapless_1	gapless_5	left_insertion_of_3_after_2	21	0	21	21	21	21	0	1220	61	0	8	14	210	210	29	61
+gapless_1	gapless_5	same_summary_of_14	14	0	14	14	14	14	0	854	61	61	1	14	91	91	61	61
+gapless_1	gapless_5	same_summary_of_5	5	0	5	5	5	5	0	155	31	31	1	5	10	10	31	31
+gapless_1	gapless_5	same_summary_of_2	2	0	2	1	2	2	0	112	56	56	1	2	1	1	56	56
+aligned_5_and_boundary_aligned	gapless_5	left_insertion_of_3_after_2	21	0	21	21	21	21	0	1220	61	0	8	14	210	210	29	61
+aligned_5_and_boundary_aligned	gapless_5	same_summary_of_14	14	0	14	14	14	14	0	854	61	61	1	14	91	91	61	61
+aligned_5_and_boundary_aligned	gapless_5	same_summary_of_5	5	0	5	5	5	5	0	155	31	31	1	5	10	10	31	31
+aligned_5_and_boundary_aligned	gapless_5	same_summary_of_2	2	0	2	1	2	2	0	112	56	56	1	2	1	1	56	56

@@ -48,7 +48,10 @@ call** when it is called under the first rule and not under the second.
     genomic intervals (two genes can have one interval), its genes, the sum of the
     sizes of its loss sets, their union, and the molecules that are in all of them.
     **A chain of overlaps need not have a molecule in common,** and ``lost_in_all``
-    says whether this one has.
+    says whether this one has. Two introns have the same set when each has every lost
+    molecule of the other. ``distinct_sets`` counts the sets that differ, the empty
+    set among them when an intron lost nothing, and ``largest_same_set`` is the most
+    introns with one set that is not empty.
 ``.shared_molecules.tsv``
     the lost molecules by where they are lost: at how many introns that lose the call
     and that keep it, in how many genes, at how many introns they still count under
@@ -69,15 +72,26 @@ nothing. ``.shared_group_pairs.tsv`` sets the unions of every two groups side by
 ``--draw TABLE`` applies a ranked draw of introns to the loss sets (review agent, 12
 December 2026). The table has ``status`` (``initial`` or ``reserve``), ``stratum``,
 ``rank``, ``from``, ``to``, the intron, and what a line of ``.lost.tsv`` says of it.
-The strata are taken in the order of the table and the ranks of a stratum in ascending
-order, until as many are taken as the stratum has lines with ``initial``. A line is
-passed over when a line taken before it has its gene, its interval, or the same summary
+**The draw prefers sites that lost different molecules, and records the sharing that
+it cannot avoid.** The strata are taken in the order of the table and the ranks of a
+stratum in ascending order, until as many are taken as the stratum has lines with
+``initial``. The lines after that are ``not_reached``. A line is passed over when a
+line taken before it, in any stratum, has its gene, its interval, or the same summary
 outside the gene and the place, which is how the draw was made, and **when its loss set
 shares a molecule with the loss set of a line taken before it.** When a stratum ends
-before it is full, the lines that were passed over for shared molecules alone are taken
-in ascending rank, and what they share is recorded. ``.draw.tsv`` has every line of the
-draw with what became of it, and ``.draw_pairs.tsv`` every two taken lines that share
-a molecule.
+before it is full, the lines that were passed over for shared molecules alone are asked
+again in ascending rank: **shared molecules no longer keep a line out, and the gene,
+the interval, and the summary still do,** against every line taken by then. A stratum
+that is still not full stays short, and the script says so.
+
+``.draw.tsv`` has every line of the draw with what became of it: ``after``, the place
+of a taken line in the order of taking (``taken_order``), and for a line that was
+passed over, everything that it has of the lines taken by the end of its stratum
+(``passed_over_for``). ``shares_with`` and ``shared_molecules`` are how many lines have
+a molecule of its loss set, and how many of its molecules they have between them, each
+counted once: for a taken line the lines taken before it, and for a line passed over
+the lines taken by the end of its stratum. ``.draw_pairs.tsv`` has those pairs of
+lines, with the sizes of the two sets and of what is in both.
 """
 
 from __future__ import annotations
@@ -146,7 +160,9 @@ GENE_COLUMNS += ("most_supporting_to", "genes_sharing", "losing_genes_sharing")
 GENE_COLUMNS += ("shared_with_a_gene", "shared_with_a_losing_gene")
 # of a line of a draw, what is neither the draw's own nor the gene and the place
 DRAW_OWN = ("status", "stratum", "rank", "long_lost_line", "sha256")
-DRAW_ADDED = ("after", "passed_over_for", "shares_with", "shared_molecules")
+DRAW_ADDED = ("after", "taken_order", "passed_over_for", "shares_with", "shared_molecules")
+DRAW_PAIR_COLUMNS = ("first_stratum", "first_rank", "second_stratum", "second_rank")
+DRAW_PAIR_COLUMNS += ("lost_first", "lost_second", "in_both", "both_taken")
 PASSED = ("gene", "interval", "summary", "shares")
 
 
@@ -434,13 +450,35 @@ def apply_draw(path: str, losses: dict[tuple[str, str], Losses], out: str) -> No
         if line["status"] not in ("initial", "reserve"):
             raise SystemExit(f"{path}, line {number}: a status {line['status']!r}")
         sets.append(pair.gone[intron])
+    keys = [(line["from"], line["to"], *(line[name] for name in INTRON)) for line in lines]
+    if len(set(keys)) != len(keys):
+        raise SystemExit(f"{path}: an intron is twice in the draw under one pair of rules")
     summary = [
         tuple(line[name] for name in columns if name not in (*DRAW_OWN, *INTRON)) for line in lines
     ]
+    place = [tuple(line[name] for name in INTRON[1:]) for line in lines]
+
+    def unlike(index: int, others: list[int]) -> list[str]:
+        """What a line has of a line of ``others``, outside the molecules."""
+        why = {
+            "gene": any(lines[other]["gene_id"] == lines[index]["gene_id"] for other in others),
+            "interval": any(place[other] == place[index] for other in others),
+            "summary": any(summary[other] == summary[index] for other in others),
+        }
+        return [name for name in PASSED[:3] if why[name]]
+
+    def shared_with(index: int, others: list[int]) -> tuple[int, int]:
+        """How many of ``others`` have a molecule of the line, and how many of its
+        molecules they have between them, each once."""
+        sharing = [other for other in others if sets[other] & sets[index]]
+        union = frozenset().union(*(sets[other] for other in sharing))
+        return (len(sharing), len(sets[index] & union))
+
     after = ["not_reached"] * len(lines)
     passed = ["."] * len(lines)
-    shares = [(".", ".")] * len(lines)
+    shares: list[tuple] = [(".", ".")] * len(lines)
     taken: list[int] = []
+    pairs: set[tuple[int, int]] = set()
     strata = list(dict.fromkeys(line["stratum"] for line in lines))
     for stratum in strata:
         ranked = sorted(
@@ -451,55 +489,64 @@ def apply_draw(path: str, losses: dict[tuple[str, str], Losses], out: str) -> No
             raise SystemExit(f"{path}: a rank is twice in the stratum {stratum}")
         wanted = sum(lines[index]["status"] == "initial" for index in ranked)
         here = 0
-        waiting = []
+        seen, waiting = [], []
         for index in ranked:
             if here == wanted:
                 break
-            line = lines[index]
-            why = {
-                "gene": any(lines[other]["gene_id"] == line["gene_id"] for other in taken),
-                "interval": any(
-                    all(lines[other][name] == line[name] for name in INTRON[1:]) for other in taken
-                ),
-                "summary": any(summary[other] == summary[index] for other in taken),
-            }
-            sharing = [other for other in taken if sets[other] & sets[index]]
-            why["shares"] = bool(sharing)
-            union = frozenset().union(*(sets[other] for other in sharing))
-            shares[index] = (len(sharing), len(sets[index] & union))
-            reasons = [name for name in PASSED if why[name]]
-            if reasons:
-                after[index], passed[index] = "passed_over", "+".join(reasons)
-                if reasons == ["shares"]:
-                    waiting.append(index)
-                continue
-            after[index] = "taken"
-            taken.append(index)
-            here += 1
+            seen.append(index)
+            reasons, sharing = unlike(index, taken), shared_with(index, taken)
+            if not reasons and not sharing[0]:
+                after[index], shares[index] = "taken", sharing
+                taken.append(index)
+                here += 1
+            elif not reasons:
+                waiting.append(index)
+        # The stratum ended before it was full. Shared molecules alone no longer keep a
+        # line out, and everything else is asked again of every line taken by now, the
+        # lines of this pass among them (review agent, 12 December 2026).
         for index in waiting:
             if here == wanted:
                 break
-            # what it shares with those taken by now, which can be more than before
-            sharing = [other for other in taken if sets[other] & sets[index]]
-            union = frozenset().union(*(sets[other] for other in sharing))
-            shares[index] = (len(sharing), len(sets[index] & union))
-            after[index] = "taken_with_shared_molecules"
-            taken.append(index)
-            here += 1
+            if not unlike(index, taken):
+                after[index], shares[index] = (
+                    "taken_with_shared_molecules",
+                    shared_with(index, taken),
+                )
+                taken.append(index)
+                here += 1
+        # what a line that was not taken has of those taken by the end of its stratum
+        for index in seen:
+            if index not in taken:
+                shares[index] = shared_with(index, taken)
+                reasons = unlike(index, taken) + ["shares"] * bool(shares[index][0])
+                after[index], passed[index] = "passed_over", "+".join(reasons)
+            pairs |= {
+                (min(index, other), max(index, other))
+                for other in taken
+                if other != index and sets[other] & sets[index]
+            }
+        if here < wanted:
+            print(f"the draw: {stratum}: {here} taken, of {wanted} asked for", file=sys.stderr)
+    # the sets are gone after this, so what only they can show is asked here
+    for number, index in enumerate(taken):
+        before = taken[:number]
+        alike, sharing = unlike(index, before), shared_with(index, before)
+        if alike or shares[index] != sharing or (sharing[0] > 0) != (after[index] != "taken"):
+            raise SystemExit(f"{path}: the lines taken break the rule of the draw at {keys[index]}")
+    order = {index: number for number, index in enumerate(taken, 1)}
     with open(f"{out}.draw.tsv", "w") as handle:
         handle.write("\t".join((*columns, *DRAW_ADDED)) + "\n")
         for index, line in enumerate(lines):
             values = [line[name] for name in columns]
-            values += [after[index], passed[index], *shares[index]]
+            values += [after[index], order.get(index, "."), passed[index], *shares[index]]
             handle.write("\t".join(map(str, values)) + "\n")
     with open(f"{out}.draw_pairs.tsv", "w") as handle:
-        head = ("first_stratum", "first_rank", "second_stratum", "second_rank", "lost_first")
-        handle.write("\t".join((*head, "lost_second", "in_both")) + "\n")
-        for one, two in combinations(sorted(taken), 2):
-            if sets[one] & sets[two]:
-                values = [lines[one]["stratum"], lines[one]["rank"], lines[two]["stratum"]]
-                values += [lines[two]["rank"], len(sets[one]), len(sets[two])]
-                handle.write("\t".join(map(str, [*values, len(sets[one] & sets[two])])) + "\n")
+        handle.write("\t".join(DRAW_PAIR_COLUMNS) + "\n")
+        for one, two in sorted(pairs):
+            values = [lines[one]["stratum"], lines[one]["rank"], lines[two]["stratum"]]
+            values += [lines[two]["rank"], len(sets[one]), len(sets[two])]
+            values += [len(sets[one] & sets[two]), yes(one in order and two in order)]
+            handle.write("\t".join(map(str, values)) + "\n")
 
 
 TABLES = {

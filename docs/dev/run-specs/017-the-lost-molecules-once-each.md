@@ -8,7 +8,7 @@ Plan reference: `docs/dev/PLAN.md`, Section 3 (the junction check counts referen
 
 ## Purpose
 
-Run 016 counted, for a rule to start from and a `gapless_K`, the molecules that every called intron loses, and what their rows have beside the junction. Its numbers are **molecules at an intron**. A molecule with rows at several introns is counted at each, so the 14,695 that the long reads lose from `gapless_1` to `gapless_5` are not 14,695 molecules, and nobody knows yet how many they are.
+Run 016 counted, for a rule to start from and a `gapless_K`, the molecules that every called intron loses, and what their rows have beside the junction. Its numbers are **molecules at an intron**, and a molecule with rows at several introns is counted at each. From `gapless_1` to `gapless_5` the long reads lose 14,695 molecules at an intron. These are at most 14,695 distinct molecules, and this run counts them (wording of the review agent). **A count of distinct molecules cannot by itself establish independent loci, or accuracy.**
 
 Two things in its tables make that matter (review agent, 12 December 2026):
 
@@ -30,7 +30,7 @@ Four pairs of rules, on both samples:
 
 **Part L** is the long reads of run 001, and **part S** the pairs of ISO1 on the rows of run 013, as in run 016.
 
-On the long reads the run also **applies the provisional draw of the review agent** (`docs/dev/run-specs/017/provisional_draw.tsv`, 13 initial choices in six strata with ranked reserves) to the loss sets, so that the sites whose sequences are looked at later have lost different molecules.
+On the long reads the run also **applies the provisional draw of the review agent** (`docs/dev/run-specs/017/provisional_draw.tsv`, 13 initial choices in six strata with ranked reserves) to the loss sets. **The draw prefers sites that lost different molecules, and records the sharing that it cannot avoid.**
 
 **This run measures no accuracy, changes no call, and chooses no rule.** It aligns nothing, reads no sequence, and reads the records that run 015 wrote. Nobody knows where these reads came from.
 
@@ -105,7 +105,7 @@ The first command reads the records and the rows as step A of run 016 read them,
 | `gapless_1` to `gapless_5` | 307 | 100 | 14,695 | 11,162 | 3,533 | 200 | 75 |
 | `aligned_5_and_boundary_aligned` to `gapless_5` | 308 | 101 | 14,028 | 11,281 | 2,747 | 200 | 75 |
 
-The two 75 are two sets of genes: 69 are in both, and 81 in one or the other (review agent). Of the genes that lose their last call, 26, 18, 23, and 22 have an informative intron with a molecule left under the second rule, under the minimum of ten.
+The two 75 are two sets of genes, with six in each that are not in the other: 69 lose their last call from both `gapless_1` and the nominated condition, and 81 from one or the other. Of the 94 from the caller as it is, 13 are among neither (review agent, recounted from the gene table of run 015). The second command prints these three numbers from the gene tables of this run, by the names of the genes, and they must come out the same. Of the genes that lose their last call, 26, 18, 23, and 22 have an informative intron with a molecule left under the second rule, under the minimum of ten.
 
 **Not known beforehand, and what this run is for:** how many molecules those are, how many of them are lost at more than one intron and in more than one gene, which loss sets are the same, and how many genes that lose their last call share a lost molecule with another.
 
@@ -118,11 +118,28 @@ The two 75 are two sets of genes: 69 are in both, and 81 in one or the other (re
 | `same_summary_of_5` | 5 | the same, on `NC_004354.4` between 20,182,692 and 20,229,139 |
 | `same_summary_of_2` | 2 | the same: two genes with one interval, `NT_033777.3` from 8,246,401 to 8,246,454 |
 
-The groups are counted under each of the four pairs of rules. Under a pair whose first rule does not call an intron of a group, the table says how many are not called, and counts the others.
+The groups are counted under each of the four pairs of rules. **`gapless_1` to `gapless_5` is the comparison that they were made from, and the other three say how much the answer depends on the pair** (review agent). Every intron of every group is called under the first rule of each pair. Known beforehand, the molecules at an intron that each group loses:
 
-**The draw.** `provisional_draw.tsv` is the table of the review agent, unchanged: 93 lines in six strata, 13 of them with the status `initial`. The script takes the strata in the order of the table and the ranks of a stratum in ascending order, until it has taken as many lines as the stratum has with `initial`. It passes over a line when a line taken before it has its gene, its interval, or the same summary outside the gene and the place, **which is how the review agent chose the 13, and with no molecule shared the script takes exactly those 13** (a test holds that). It also passes over a line **whose loss set shares a molecule with the loss set of a line taken before it,** which is what this run adds. When a stratum ends before it is full, the lines passed over for shared molecules alone are taken in ascending rank, and what they share is written down. `long/shared.draw.tsv` has every line of the draw with what became of it, and `long/shared.draw_pairs.tsv` every two taken lines that share a molecule.
+| Group | `as_now` to `gapless_5` | `gapless_1` to `gapless_3` | `gapless_1` to `gapless_5` | `aligned_5_and_boundary_aligned` to `gapless_5` |
+|---|---:|---:|---:|---:|
+| `left_insertion_of_3_after_2` | 1,220 | 1,220 | 1,220 | 1,220 |
+| `same_summary_of_14` | 854 | 854 | 854 | 854 |
+| `same_summary_of_5` | 160 | 150 | 155 | 155 |
+| `same_summary_of_2` | 112 | 0 | 112 | 112 |
 
-**The list is not frozen by this run.** It is frozen when the review agent has checked `long/shared.draw.tsv`. Until then nobody looks at a sequence of any site.
+**The two introns of `same_summary_of_2` lose nothing from `gapless_1` to `gapless_3`.** Say "both sets are empty" there, and not that they lost the same molecules. The tables count the empty set as one distinct set (`distinct_sets` is 1), and leave it out of `largest_same_set` and of the numbered same sets, which are of sets with a molecule.
+
+**The draw.** `provisional_draw.tsv` is the table of the review agent, unchanged: 93 lines in six strata, 13 of them with the status `initial`. The rule, as the review agent confirmed it (12 December 2026):
+
+- The script takes the strata in the order of the table and the ranks of a stratum in ascending order, until it has taken as many lines as the stratum has with `initial`. The lines after that are `not_reached`.
+- It passes over a line when a line taken before it, **in any stratum,** has its gene, its interval, or the same summary outside the gene and the place. That is how the review agent chose the 13, **and with no molecule shared the script takes exactly those 13** (a test holds that).
+- It also passes over a line **whose loss set shares a molecule with the loss set of a line taken before it,** which is what this run adds.
+- When a stratum ends before it is full, the lines that were passed over for shared molecules alone are asked again in ascending rank. **Shared molecules no longer keep a line out. The gene, the interval, and the summary still do,** against every line taken by then, those taken in this second pass among them.
+- A stratum that is still not full stays short. The script says so, and takes no line that the rule keeps out.
+
+`long/shared.draw.tsv` has every line of the draw with what became of it (`after`), its place in the order of taking (`taken_order`), everything that a line passed over has of the lines taken by the end of its stratum (`passed_over_for`), how many lines have a molecule of its loss set (`shares_with`), and how many of its molecules they have between them, each counted once (`shared_molecules`). `long/shared.draw_pairs.tsv` has those pairs of lines, with the sizes of the two loss sets and of what is in both. The second command applies the rule again from these two tables, and stops when a line comes out otherwise, when two lines taken have one gene, one interval, or one summary, or when a pair has more in both than a loss set holds.
+
+**The sample stays provisional.** It is frozen when the review agent has checked both tables of the draw. Until then nobody looks at a sequence of any site.
 
 If the check stops, report its message and stop.
 
@@ -133,7 +150,7 @@ Put all ten tables of `long/shared` in the report, whole. If `long/shared.shared
 - **Each pair of rules apart, and each sample apart.**
 - **Say "molecules at an intron" for a number that adds over introns,** and "molecules" for the size of a union. Give both wherever one is given.
 - **An intron that the first rule does not call has no loss set and no line.** Say so where one is asked for, and do not write a zero for it.
-- **The same set and an overlap are two things.** Two introns have the same set when every lost molecule of one is a lost molecule of the other. A component is every intron that is joined to another by an overlap, directly or through others, and **a chain of overlaps need not have a molecule in common**: `lost_in_all` says whether a component has.
+- **The same set and an overlap are two things.** Two introns have the same set when every lost molecule of one is a lost molecule of the other, and every lost molecule of the other is one of the first. A component is every intron that is joined to another by an overlap, directly or through others, and **a chain of overlaps need not have a molecule in common**: `lost_in_all` says whether a component has.
 - **An intron is a gene and an interval.** Two genes with one interval are two introns here. Give the introns and the distinct intervals wherever introns are counted in a group or a component.
 - A gene that loses its last call can have molecules left under the second rule, at an intron under the minimum. Give `most_supporting_to` with it.
 
@@ -143,8 +160,8 @@ Put all ten tables of `long/shared` in the report, whole. If `long/shared.shared
 - **For each pair of rules, the molecules at an intron lost and the molecules lost,** in all, where the call is lost, and where it is kept, with how many molecules are lost at both. Then the molecules by where they are lost, from `long/shared.shared_molecules.tsv`: at one intron, at two, at three to five, and at more, and in one gene, in two, and in more, and how many still count under the second rule at another intron.
 - **The same sets and the overlaps:** the pairs of introns that share a lost molecule, how many of them have the same set, the same sets with two introns or more and how many introns they hold, and the components. Give a line for every component of three introns or more, from `long/shared.shared_components.tsv`.
 - **The four groups, under each pair of rules,** from `long/shared.shared_groups.tsv`: the introns and the distinct intervals, the sum of the loss sets, their union, what is in all of them, how many distinct sets they are, the largest number of introns with one set, and the smallest and the largest overlap of two of them. Then the six lines of `long/shared.shared_group_pairs.tsv` for the pair `gapless_1` to `gapless_5`. **Say for each group what the counts show and no more:** that its introns have one loss set, or several that overlap, or sets that share nothing.
-- **The genes that lose their last call,** each pair apart: how many share a lost molecule with another gene that loses its last call, how many with any other gene, how many have a lost molecule that still counts at another intron of the gene, and how many have support left. Under `as_now` to `gapless_5` these are the 94 genes. Give counts and no list of genes: `long/shared.shared_genes.tsv` is in the folder.
-- **The draw:** every line that was taken, in the order of the strata, with what it was passed over for where it was, and every line that was passed over for shared molecules, with how many lines taken before it it shares with and how many molecules. Say which of the 13 initial choices stand and which were replaced, and by which rank. Give `long/shared.draw_pairs.tsv` whole, which is empty when no two taken lines share a molecule.
+- **The genes that lose their last call,** each pair apart: how many share a lost molecule with another gene that loses its last call, how many with any other gene, how many have a lost molecule that still counts at another intron of the gene, and how many have support left. Under `as_now` to `gapless_5` these are the 94 genes. Give counts and no list of genes: `long/shared.shared_genes.tsv` is in the folder. **"Shares with another gene" means that both genes lose the molecule at an intron that the first rule calls.** A gene can lose molecules and keep its last call: keep the genes that lose molecules and the genes that lose their last call apart. Then give, once, the lines that the second command prints for the genes that lose their last call from two rules to `gapless_5`: from both, and from one or the other.
+- **The draw:** every line that was taken, in the order of taking, and every line that was passed over, with what for, how many lines share a molecule with it, and how many of its molecules. Say which of the 13 initial choices stand and which were replaced, and by which rank, and name every stratum that stayed short. Give `long/shared.draw_pairs.tsv` whole, which is empty when no line shares a molecule with a line that it was set against.
 
 ### B. Part S: the same on the pairs of ISO1, rows of run 013
 
@@ -168,6 +185,8 @@ No groups and no draw: among the introns that lose the call on the pairs, run 01
 
 Of the genes that lose their last call, 2, 0, 2, and 2 have an informative intron with a molecule left under the second rule.
 
+Known beforehand, of the genes that lose their last call: 4 lose it from both `gapless_1` and the nominated condition, 9 from one or the other, and 1 of the 10 from the caller as it is is among neither.
+
 Report from it everything that step A asks for but the groups and the draw, counted in the same way, and this intron by itself:
 
 - **`Dmel_CR45851` on `NW_007931121.1`, from 36,404 to 37,482,** which has 7,340 of the 9,477 molecules at an intron that are lost from `gapless_1` to `gapless_5`. Give its lines of `short/shared.run013.shared_introns.tsv` under the four pairs of rules, and every line of `short/shared.run013.shared_pairs.tsv` that it is on.
@@ -182,7 +201,7 @@ Report wall time and peak memory of each command.
 
 - No truth. That two introns lost the same molecules does not say why, and that they lost different ones does not make either right.
 - A molecule is a read group and a read name within one sample, as the genome stage has it.
-- A loss set is of an intron that the first rule calls. A molecule that is lost at an intron under the minimum is in no loss set, and is not counted as lost.
+- A loss set is of an informative intron that the first rule calls. A loss at an uncalled intron contributes nothing at that intron. The same molecule can still enter a loss set at another called intron (wording of the review agent).
 - `kept_elsewhere` counts a lost molecule that still counts under the second rule at any other intron, called or not.
 - The groups are made from the counts of run 016 for one pair of rules. Under another pair they are the same introns, and can be other sets.
 - The draw is of the long reads and was made for an exploratory look. Its strata and their sizes estimate no frequency.

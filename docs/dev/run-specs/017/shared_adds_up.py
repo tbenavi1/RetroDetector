@@ -31,21 +31,39 @@ For each pair of rules:
    ``.shared_components.tsv`` has for each component what the lines of its introns and
    of its pairs add up to. Its union is no smaller than its largest set or than the
    sum less the overlaps, and no larger than the sum. What is in all of its sets is 0
-   when two of them share nothing, and no more than the smallest overlap.
+   when two of them share nothing, no more than the smallest overlap, and no less than
+   the union leaves room for. Of two sets it is what the pair has in both, the union
+   of three follows from their overlaps, and when all sets are the same set, the union
+   and what is in all are its size.
 5. ``.shared_molecules.tsv`` adds up to the molecules lost, and with the number of
-   introns of each line, to the sizes of the loss sets.
+   introns of each line, to the sizes of the loss sets. The molecules lost are the
+   unions of the components and the loss sets of the introns that overlap no other.
 6. ``.shared_genes.tsv``: the genes are those with an intron that the first rule
    calls, with the calls of the tables before. A gene loses its last call when the
    second rule calls none of its introns. The genes that share a lost molecule with
    it are the genes of the introns that its introns overlap.
 7. every count of ``.shared.tsv`` is what the other tables give.
 
-With ``--groups`` and ``--draw``, the tables of the groups and of the draw are checked
-in the same way: a group against the lines of its introns and pairs, and the draw
-against the table that it was made from, line for line, with as many lines taken in
-every stratum as it asks for.
+With ``--groups``, a group is checked against the lines of its introns and pairs in
+the same way, and a group whose introns are all in another has its whole union in the
+union of the other.
 
-It then prints lines that begin with ``counted:``.
+With ``--draw``, the draw as it was taken is checked against the table that it was made
+from, line for line. Every pair of ``.draw_pairs.tsv`` is two lines of the draw, once,
+with the sizes of their loss sets and no more in both than the smaller. **The rule of
+the draw is then applied here again with those pairs,** and every line must come out as
+the table has it: what became of it, its place in the order of taking, what it was
+passed over for, and how many lines share a molecule with it. No two lines taken have
+one gene, one interval, or one summary. Between two lines of one pair of rules, what is
+shared is what ``.shared_pairs.tsv`` has, and nothing where that table has no line.
+**Two things are beyond the tables:** what two lines of two pairs of rules share, and
+how many molecules a line shares with several lines between them, each counted once,
+which the pairs bound and do not always give. ``shared_loss.py`` asks both of the sets
+before it lets them go.
+
+It then prints lines that begin with ``counted:``. The last of them set the genes
+that lose their last call from two rules to the same rule side by side, by the names
+of the genes: how many lose it from both, and how many from one or the other.
 """
 
 from __future__ import annotations
@@ -60,6 +78,15 @@ INTRON = ("gene_id", "contig", "intron_start", "intron_end")
 FIRST = tuple(f"first_{name}" for name in INTRON)
 SECOND = tuple(f"second_{name}" for name in INTRON)
 AS_NOW = "as_now"
+# the counts of .shared.tsv that the lines of .shared_molecules.tsv add up to
+BY_MOLECULE = ("molecules_lost", "molecule_introns_lost")
+BY_MOLECULE += ("molecule_introns_lost_where_the_call_is_lost",)
+BY_MOLECULE += ("molecule_introns_lost_where_the_call_is_kept",)
+BY_MOLECULE += ("molecules_lost_where_a_call_is_lost", "molecules_lost_where_a_call_is_kept")
+BY_MOLECULE += ("molecules_lost_at_both", "molecules_lost_at_one_intron")
+BY_MOLECULE += ("molecules_lost_at_more_introns", "molecules_lost_in_more_genes")
+BY_MOLECULE += ("molecules_lost_that_count_elsewhere",)
+DRAW_OWN = ("status", "stratum", "rank", "long_lost_line", "sha256")
 AFTER = ("taken", "taken_with_shared_molecules", "passed_over", "not_reached")
 COUNTED = ("introns_called_from", "introns_losing_the_call", "molecule_introns_lost")
 COUNTED += ("molecules_lost", "molecules_lost_at_more_introns", "molecules_lost_in_more_genes")
@@ -136,10 +163,23 @@ def check_sets(line: dict, members: list[tuple], lines: dict, both: dict, whole:
     need(in_all <= min(sizes, default=0), f"{name}: more in all sets than in the smallest")
     if overlaps:
         need(in_all <= min(overlaps), f"{name}: more in all sets than in two of them")
+    # a molecule that is not in all of the sets is in all but one at most
+    least = sum(sizes) - (len(members) - 1) * union
+    need(not members or in_all >= least, f"{name}: fewer in all sets than the union leaves")
     if len(members) == 2:
         need(union == sum(sizes) - overlaps[0], f"{name}: the union of two")
-    if len(members) == 1:
-        need(union == in_all == sizes[0], f"{name}: one set")
+        need(in_all == overlaps[0], f"{name}: what is in both of two sets")
+    if len(members) == 3:
+        three = sum(sizes) - sum(overlaps) + in_all
+        need(
+            union == three,
+            f"{name}: the union of three is {union}, and their overlaps give {three}",
+        )
+    if members and wanted["distinct_sets"] == 1:
+        need(
+            union == in_all == sizes[0],
+            f"{name}: one set, and a union or an overlap of another size",
+        )
 
 
 def check_pair(options, start: str, end: str, tables: dict, before: dict) -> dict[str, int]:
@@ -265,7 +305,7 @@ def check_pair(options, start: str, end: str, tables: dict, before: dict) -> dic
     kinds = of_pair("shared_molecules")
     keys = [tuple(line[name] for name in list(line)[2:-1]) for line in kinds]
     need(len(set(keys)) == len(keys), f"{said}: a kind of molecule has two lines")
-    by = Counter()
+    by = Counter(dict.fromkeys(BY_MOLECULE, 0))
     for line in kinds:
         lose, keep = (
             number(line, "introns_losing_the_call"),
@@ -300,6 +340,14 @@ def check_pair(options, start: str, end: str, tables: dict, before: dict) -> dic
         need(by[name] == total, f"{said}: {name} is {by[name]} by molecule and {total} by intron")
     alone = sum(number(line, "lost_here_alone") for line in lines.values())
     need(by["molecules_lost_at_one_intron"] == alone, f"{said}: the molecules lost at one intron")
+    # a molecule is lost in one component, or at one intron that overlaps no other
+    joined = sum(number(line, "lost_union") for line in of_pair("shared_components"))
+    apart = sum(number(line, "lost") for intron, line in lines.items() if intron not in components)
+    need(
+        by["molecules_lost"] == joined + apart,
+        f"{said}: {by['molecules_lost']} molecules lost, and the components with the introns "
+        f"that overlap no other have {joined + apart}",
+    )
     print(f"holds: {said}: {by['molecules_lost']} molecules lost, which add up to the loss sets")
 
     # 6. the genes
@@ -422,56 +470,166 @@ def check_pair(options, start: str, end: str, tables: dict, before: dict) -> dic
                 max(least, max(across, default=0)) <= shared <= min(unions), f"{said}: {one}, {two}"
             )
             need(shared > 0 or not any(across), f"{said}: {one} and {two} share nothing")
+            # a group whose introns are all in the other has its whole union in it
+            for inner, outer, union in ((one, two, unions[0]), (two, one, unions[1])):
+                if set(listed[inner]) <= set(listed[outer]):
+                    need(shared == union, f"{said}: {inner} is in {outer}, and not its union")
         print(f"holds: {said}: {len(found)} groups, by the lines of their introns and pairs")
     return totals
 
 
 def check_draw(options, pairs: list[tuple[str, str]], tables: dict) -> None:
+    """The draw as it was taken, against the table that it was made from, the pairs of
+    its lines that share a molecule, and the rule of the draw applied here again."""
     drawn, made = read(options.draw), read(f"{options.now}.draw.tsv")
     need(len(drawn) == len(made), "the draw: as many lines as the table that it was made from")
-    taken: dict[str, int] = Counter()
-    with_shared = 0
     lost = {
         (line["from"], line["to"], *(line[name] for name in INTRON)): line["lost"]
         for line in tables["shared_introns"]
     }
+    keys = []
     for before, line in zip(drawn, made, strict=True):
         where = f"the draw, {line['stratum']} {line['rank']}"
         need(all(line[name] == value for name, value in before.items()), f"{where}: the line")
         need((line["from"], line["to"]) in pairs, f"{where}: its pair of rules is not counted")
-        key = (line["from"], line["to"], *(line[name] for name in INTRON))
-        need(lost.get(key) == line["lost"], f"{where}: the molecules lost at the intron")
-        after, why = line["after"], line["passed_over_for"]
-        need(after in AFTER, f"{where}: {after}")
-        if after == "not_reached":
-            unseen = (why, line["shares_with"], line["shared_molecules"]) == (".", ".", ".")
+        keys.append((line["from"], line["to"], *(line[name] for name in INTRON)))
+        need(lost.get(keys[-1]) == line["lost"], f"{where}: the molecules lost at the intron")
+        need(line["after"] in AFTER, f"{where}: {line['after']}")
+    need(len(set(keys)) == len(keys), "the draw: an intron is twice under one pair of rules")
+    index_of = {(line["stratum"], line["rank"]): index for index, line in enumerate(made)}
+    need(len(index_of) == len(made), "the draw: a rank is twice in a stratum")
+    size = [number(line, "lost") for line in made]
+
+    # the pairs of lines that share a molecule
+    sharing: dict[tuple[int, int], int] = {}
+    both_taken: dict[tuple[int, int], str] = {}
+    for line in read(f"{options.now}.draw_pairs.tsv"):
+        one = index_of.get((line["first_stratum"], line["first_rank"]))
+        two = index_of.get((line["second_stratum"], line["second_rank"]))
+        where = "the draw, the pair " + " ".join(list(line.values())[:4])
+        need(one is not None and two is not None, f"{where}: no two lines of the draw")
+        need(one < two, f"{where}: one line twice, or not in the order of the draw")
+        need((one, two) not in sharing, f"{where}: there twice")
+        sizes = (number(line, "lost_first"), number(line, "lost_second"))
+        need(sizes == (size[one], size[two]), f"{where}: the sizes are not those of the lines")
+        sharing[(one, two)] = number(line, "in_both")
+        need(1 <= sharing[(one, two)] <= min(sizes), f"{where}: in_both is {line['in_both']}")
+        both_taken[(one, two)] = line["both_taken"]
+
+    def shared(one: int, two: int) -> int:
+        return sharing.get((min(one, two), max(one, two)), 0)
+
+    # the rule of the draw, applied again with those pairs
+    columns = list(drawn[0])
+    summary = [
+        tuple(line[name] for name in columns if name not in (*DRAW_OWN, *INTRON)) for line in drawn
+    ]
+    place = [tuple(line[name] for name in INTRON[1:]) for line in drawn]
+
+    def unlike(index: int, others: list[int]) -> list[str]:
+        gene = made[index]["gene_id"]
+        why = [("gene", any(made[other]["gene_id"] == gene for other in others))]
+        why += [("interval", any(place[other] == place[index] for other in others))]
+        why += [("summary", any(summary[other] == summary[index] for other in others))]
+        return [name for name, flag in why if flag]
+
+    after = ["not_reached"] * len(made)
+    partners: dict[int, list[int]] = {}
+    passed = ["."] * len(made)
+    taken: list[int] = []
+    short = {}
+    for stratum in dict.fromkeys(line["stratum"] for line in drawn):
+        ranked = sorted(
+            (index for index, line in enumerate(drawn) if line["stratum"] == stratum),
+            key=lambda index: int(drawn[index]["rank"]),
+        )
+        wanted = sum(drawn[index]["status"] == "initial" for index in ranked)
+        start, seen, waiting = len(taken), [], []
+        for index in ranked:
+            if len(taken) - start == wanted:
+                break
+            seen.append(index)
+            alike = unlike(index, taken)
+            with_those = [other for other in taken if shared(index, other)]
+            if not alike and not with_those:
+                after[index], partners[index] = "taken", []
+                taken.append(index)
+            elif not alike:
+                waiting.append(index)
+        for index in waiting:
+            if len(taken) - start == wanted:
+                break
+            if not unlike(index, taken):
+                after[index] = "taken_with_shared_molecules"
+                partners[index] = [other for other in taken if shared(index, other)]
+                taken.append(index)
+        for index in seen:
+            if index not in taken:
+                partners[index] = [other for other in taken if shared(index, other)]
+                reasons = unlike(index, taken) + ["shares"] * bool(partners[index])
+                after[index], passed[index] = "passed_over", "+".join(reasons)
+        short[stratum] = (len(taken) - start, wanted)
+    order = {index: turn for turn, index in enumerate(taken, 1)}
+    wanted_pairs = set()
+    for index, line in enumerate(made):
+        where = f"the draw, {line['stratum']} {line['rank']}"
+        need(line["after"] == after[index], f"{where}: the rule gives {after[index]}")
+        need(line["taken_order"] == str(order.get(index, ".")), f"{where}: taken_order")
+        need(line["passed_over_for"] == passed[index], f"{where}: passed over for {passed[index]}")
+        if after[index] == "not_reached":
+            unseen = (line["shares_with"], line["shared_molecules"]) == (".", ".")
             need(unseen, f"{where}: not reached, and looked at")
             continue
-        shares, molecules = number(line, "shares_with"), number(line, "shared_molecules")
-        need((shares > 0) == (molecules > 0), f"{where}: the lines and the molecules shared")
-        need(molecules <= number(line, "lost"), f"{where}: more shared than lost")
-        if after == "taken":
-            need(why == "." and shares == 0, f"{where}: taken, and shares a molecule")
-        elif after == "passed_over":
-            need(why != "." and (("shares" in why.split("+")) == (shares > 0)), where)
-        else:
-            need(why == "shares" and shares > 0, f"{where}: taken with shared molecules")
-            with_shared += 1
-        taken[line["stratum"]] += after.startswith("taken")
-    for stratum in dict.fromkeys(line["stratum"] for line in drawn):
-        wanted = sum(line["status"] == "initial" for line in drawn if line["stratum"] == stratum)
-        need(taken[stratum] <= wanted, f"the draw: more taken in {stratum} than it asks for")
-        reached = sum(
-            line["stratum"] == stratum and line["after"] != "not_reached" for line in made
+        with_those = partners[index]
+        wanted_pairs |= {(min(index, other), max(index, other)) for other in with_those}
+        need(number(line, "shares_with") == len(with_those), f"{where}: shares_with")
+        # each molecule once, which the pairs bound and do not always give
+        sizes = [shared(index, other) for other in with_those]
+        low, high = max(sizes, default=0), min(size[index], sum(sizes))
+        need(low <= number(line, "shared_molecules") <= high, f"{where}: shared_molecules")
+    need(wanted_pairs == set(sharing), "the draw: a pair of lines that the rule did not ask about")
+    for (one, two), flag in both_taken.items():
+        where = f"the draw, the pair of lines {one + 2} and {two + 2}"
+        need(flag == ("yes" if one in order and two in order else "no"), f"{where}: both_taken")
+    # with a line of its own pair of rules, what is shared is what .shared_pairs.tsv has,
+    # and nothing where that table has no line
+    of_introns = {}
+    for line in tables["shared_pairs"]:
+        ends = [tuple(line[name] for name in names) for names in (FIRST, SECOND)]
+        of_introns[(line["from"], line["to"], frozenset(ends))] = number(line, "in_both")
+    reach = {}
+    for stratum in short:
+        reach[stratum] = len([o for o in taken if made[o]["stratum"] == stratum]) + (
+            max(reach.values(), default=0)
         )
-        every = sum(line["stratum"] == stratum for line in made)
-        need(taken[stratum] == wanted or reached == every, f"the draw: {stratum} is short")
-        short = "" if taken[stratum] == wanted else f", of {wanted} asked for"
-        print(f"counted: the draw: {stratum}: {taken[stratum]} taken{short}")
-    pair_lines = read(f"{options.now}.draw_pairs.tsv")
-    need(bool(pair_lines) == bool(with_shared), "the draw: the pairs that share a molecule")
+    for index, line in enumerate(made):
+        if after[index] == "not_reached":
+            continue
+        # the lines that it was set against: those taken before it, or by the end of its stratum
+        limit = order[index] - 1 if index in order else reach[line["stratum"]]
+        for other in taken[:limit]:
+            if other == index or keys[other][:2] != keys[index][:2]:
+                continue
+            ends = frozenset((keys[index][2:], keys[other][2:]))
+            in_table = of_introns.get((*keys[index][:2], ends), 0)
+            where = f"the draw, {line['stratum']} {line['rank']} and "
+            where += f"{made[other]['stratum']} {made[other]['rank']}"
+            here = shared(index, other)
+            need(here == in_table, f"{where}: {here} shared, and .shared_pairs.tsv has {in_table}")
+    # what the lines taken must not have in common, asked of them directly
+    for name, values in (
+        ("gene", [line["gene_id"] for line in made]),
+        ("interval", place),
+        ("summary", summary),
+    ):
+        of_taken = [values[index] for index in taken]
+        need(len(set(of_taken)) == len(of_taken), f"the draw: two lines taken have one {name}")
+    for stratum, (here, wanted) in short.items():
+        less = "" if here == wanted else f", of {wanted} asked for"
+        print(f"counted: the draw: {stratum}: {here} taken{less}")
+    with_shared = sum(value == "taken_with_shared_molecules" for value in after)
     print(
-        f"holds: the draw: {len(made)} lines as drawn, {sum(taken.values())} taken, "
+        f"holds: the draw: {len(made)} lines as drawn, {len(taken)} taken by its rule, "
         f"{with_shared} of them with molecules shared with a line taken before"
     )
 
@@ -515,6 +673,26 @@ def main() -> int:
     for (start, end), totals in counted.items():
         for name in COUNTED:
             print(f"counted: {start} to {end}: {name}: {totals[name]}")
+    # the genes that lose their last call, from two rules to one, by their names
+    last: dict[tuple[str, str], set[str]] = defaultdict(set)
+    for line in tables["shared_genes"]:
+        if line["loses_the_last_call"] == "yes":
+            last[(line["from"], line["to"])].add(line["gene_id"])
+    for (one, end), (two, other_end) in combinations(pairs, 2):
+        if end == other_end:
+            both, either = last[(one, end)] & last[(two, end)], last[(one, end)] | last[(two, end)]
+            print(
+                f"counted: genes that lose their last call to {end}, from {one} and from {two}: "
+                f"{len(both)} from both, {len(either)} from one or the other"
+            )
+    for end in dict.fromkeys(end for _start, end in pairs):
+        others = [start for start, to in pairs if to == end and start != AS_NOW]
+        if (AS_NOW, end) in pairs and len(others) > 1:
+            alone = last[(AS_NOW, end)] - set().union(*(last[(start, end)] for start in others))
+            print(
+                f"counted: genes that lose their last call to {end} from {AS_NOW}, and from "
+                f"none of {' and '.join(others)}: {len(alone)}"
+            )
     print("every check holds", file=sys.stderr)
     return 0
 

@@ -257,6 +257,7 @@ import json
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+from types import SimpleNamespace
 from typing import NamedTuple
 
 REPO = Path(__file__).resolve().parents[3]
@@ -537,12 +538,36 @@ def lost(options, rows: list[dict[str, str]], measured: dict, conditions: dict, 
     """The molecules that count under a rule and not under ``gapless_K``, by intron and
     by what their rows have beside the junction: ``.lost.tsv`` and ``.lost_breaks.tsv``."""
     pairs = lost_pairs(options.lost, conditions)
-    starts = list(dict.fromkeys(start for start, _end, _flank in pairs))
     needed = (*INTRON, "junction_informative")
     informative = {
         tuple(row[name] for name in INTRON): row["junction_informative"]
         for row in columns_of(options.introns, needed)[1]
     }
+    counted = SimpleNamespace(rows=rows, measured=measured, conditions=conditions, found=found)
+    lines, break_lines = lost_lines(pairs, counted, informative, options.min_support)
+    for suffix, columns, table in (
+        ("lost", LOST_COLUMNS, lines),
+        ("lost_breaks", BREAK_COLUMNS, break_lines),
+    ):
+        with open(f"{options.out}.{suffix}.tsv", "w") as handle:
+            handle.write("\t".join(columns) + "\n")
+            for values in table:
+                handle.write("\t".join(map(str, values)) + "\n")
+
+
+def lost_lines(pairs, counted, informative: dict, min_support: int) -> tuple[list, list]:
+    """The lines of ``.lost.tsv`` and of ``.lost_breaks.tsv`` for the pairs of
+    ``lost_pairs``. ``counted`` has the rows, what was measured at each, the conditions,
+    and what ``regroup`` found, and ``informative`` the ``junction_informative`` of the
+    support table for every intron. Another script can count a sample of its own with
+    it (``lost_on_controls.py``)."""
+    rows, measured, conditions, found = (
+        counted.rows,
+        counted.measured,
+        counted.conditions,
+        counted.found,
+    )
+    starts = list(dict.fromkeys(start for start, _end, _flank in pairs))
     # for each rule to start from: intron -> molecule -> its rows that count and pass
     passing: dict[str, dict[tuple, dict[tuple, list[Measured]]]] = {
         name: defaultdict(dict) for name in starts
@@ -572,7 +597,7 @@ def lost(options, rows: list[dict[str, str]], measured: dict, conditions: dict, 
             kept = found.counting[end].get(intron, set())
             if set(of_start) != found.counting[start].get(intron, set()):
                 raise SystemExit(f"{' '.join(intron)}: {start} counted in two ways")
-            called = len(of_start) >= options.min_support and informative[intron] != "no"
+            called = len(of_start) >= min_support and informative[intron] != "no"
             if not called:
                 continue
             gone = sorted(set(of_start) - kept)
@@ -596,7 +621,7 @@ def lost(options, rows: list[dict[str, str]], measured: dict, conditions: dict, 
             top = order[0] if order else (".", ".", ".", ".")
             with_top = molecules[top] if order else 0
             tied = sum(molecules[item] == with_top for item in order)
-            calls = [yes(called), yes(len(kept) >= options.min_support)]
+            calls = [yes(called), yes(len(kept) >= min_support)]
             values = [start, end, *intron, informative[intron], len(of_start), len(kept)]
             values += [len(gone), *calls, len(order), *top, tied, alone[top]]
             values += [with_top - alone[top], len(gone) - with_top, with_top]
@@ -606,14 +631,7 @@ def lost(options, rows: list[dict[str, str]], measured: dict, conditions: dict, 
             for item in order:
                 counts = (molecules[item], alone[item], of_rows[item])
                 break_lines.append([start, end, *intron, *item, *counts])
-    for suffix, columns, table in (
-        ("lost", LOST_COLUMNS, lines),
-        ("lost_breaks", BREAK_COLUMNS, break_lines),
-    ):
-        with open(f"{options.out}.{suffix}.tsv", "w") as handle:
-            handle.write("\t".join(columns) + "\n")
-            for values in table:
-                handle.write("\t".join(map(str, values)) + "\n")
+    return lines, break_lines
 
 
 def length_said(kind: str, length: int) -> str:

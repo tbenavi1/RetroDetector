@@ -507,6 +507,12 @@ def rehearsal(tmp_path_factory):
         "",
     )
     first = once(first, "-eq 24\n", "-eq 4\n")
+    # the versions of the run are those of run 010, and a test machine can have others
+    for tool in (
+        'test "$(samtools --version | head -n 1)" = "samtools 1.16.1"\n',
+        """test "$( (bwa 2>&1 || true) | grep '^Version')" = "Version: 0.7.17-r1188"\n""",
+    ):
+        first = once(first, tool, "")
     third = found["C"]
     third = once(
         third, "$C/docs/dev/run-reports/001/provenance/inputs/downloads.sha256", str(downloads)

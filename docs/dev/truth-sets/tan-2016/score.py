@@ -104,10 +104,12 @@ one revision of the code. A table with its header and without its rows is refuse
 A table with its header and no row is whole only when the summary of its run says
 that no row was written. Every intron of that line then has zero.
 
-**It writes five files, together or not at all.** ``--out`` is a folder that is not there
-yet. Every line is read and checked first. The files are then written into a folder
-beside it that only its owner can read, and that folder gets the name of ``--out`` in
-one step when all five are whole. An error before that step leaves no file, and a
+**It writes five files, and no part of them is ever at the final path.** ``--out`` is a
+folder that is not there yet. Every line is read and checked first. The files are then
+written into a folder beside it that only its owner can read, and that folder gets the
+name of ``--out`` in one step when all five are whole. An error or an interruption
+before that step takes the private folder away. A process that is killed outright can
+leave the private folder behind, under its own name, and it is then kept unopened. A
 folder that is there already is never written into: a score is made once.
 
 ``<out>/tan-2016.introns.tsv``
@@ -146,7 +148,8 @@ folder that is there already is never written into: a score is made once.
     table of a line has the introns of the package's table and no other, which is
     checked, so a candidate without a row there (``in_the_table`` ``no``) is absent
     from both and has zero in every count. The other genes are counted and not named
-    (``other_genes_named``): their names stay in the table of the line.
+    (``other_genes_counted``, all of them, also where the table of the line lists
+    five): their names stay in the table of the line.
 ``<out>/tan-2016.summary.json``
     How many events are found under each condition at each cutoff, out of ten and out
     of those that are assessable, with the condition of the primary result, the version
@@ -347,17 +350,22 @@ SHARED_COLUMNS = (
         for measure in SHARED_MEASURES
         for name in (*SHARED_CLASSES, *SHARED_MEETS)
     ),
+    "other_genes_counted",
     "other_genes",
 )
+# ``other_genes`` names at most so many genes, with commas between them
+OTHER_GENES_SHOWN = 5
 SHARED_COUNTS = ("molecules", "supporting", "at_another_gene", "compared", "only_here")
+SHARED_COUNTS += ("other_genes_counted",)
 SHARED_COUNTS += tuple(
     f"{name}_by_{measure}" for measure in SHARED_MEASURES for name in SHARED_CLASSES
 )
 SHARED_ANSWERS = ("called",) + tuple(
     f"{name}_by_{measure}" for measure in SHARED_MEASURES for name in SHARED_MEETS
 )
-# what the candidates' table of shared support has: the counts and the answers, and how
-# many other genes are named for the intron. The names stay in the table of the line.
+# what the candidates' table of shared support has: the counts and the answers, with
+# the number of other genes (``other_genes_counted``, all of them, as the script counted
+# them before it cut its list). The names stay in the table of the line.
 SHARED_OUT = (
     "event",
     "line",
@@ -367,7 +375,6 @@ SHARED_OUT = (
     "counts_are_of",
     "in_the_table",
     *(name for name in SHARED_COLUMNS[4:] if name != "other_genes"),
-    "other_genes_named",
 )
 # the files of a score, which are written together or not at all
 STEM = "tan-2016"
@@ -716,6 +723,11 @@ def shared_table(
             or not counts["compared"] <= counts["at_another_gene"] <= counts["supporting"]
             or any(total != counts["compared"] for total in compared_by)
             or any(row[name] not in ("yes", "no") for name in SHARED_ANSWERS)
+            # the other genes: none without a molecule at another gene, at least one with
+            # such a molecule, and as many names in the list as there are, up to five
+            or (counts["other_genes_counted"] > 0) != (counts["at_another_gene"] > 0)
+            or len(named_genes(row["other_genes"]))
+            != min(counts["other_genes_counted"], OTHER_GENES_SHOWN)
         ):
             raise SystemExit(f"{where}: the counts of the row do not add up")
         found[place] = row
@@ -755,6 +767,13 @@ def shared_table(
             f"summary beside it says {said[0]} and {said[1]}. Nothing is scored."
         )
     return found
+
+
+def named_genes(value: str) -> list[str]:
+    """The entries of ``other_genes`` as ``between_genes.py`` writes them: ``gene:count``
+    with commas between them, or ``.`` for none. The lists of the events table have
+    semicolons, and are read by ``listed``."""
+    return [] if value in ("", ".") else value.split(",")
 
 
 def checked_events(path: Path) -> list[dict[str, str]]:
@@ -958,9 +977,13 @@ def refuse_a_second_score(out: Path) -> None:
 
 
 def publish(out: Path, texts: dict[str, str]) -> None:
-    """All files of a score, or none. They are written into a folder beside ``out`` that
-    only its owner can read, and the folder gets its name in one step when every file
-    is whole. An error before that leaves nothing behind."""
+    """All files of a score at ``out``, or no ``out``. They are written into a folder
+    beside it that only its owner can read, and the folder gets its name in one step
+    when every file is whole. It stays private through that step, and is opened to
+    readers after it. An error or an interruption that this process sees takes the
+    folder away again. **A process that is killed outright can leave it behind,** under
+    its own name and never under that of ``out``: such a folder is kept as it is, and
+    not opened, for the review that the stop of the run asks for."""
     staging = Path(tempfile.mkdtemp(prefix=f".{out.name}.not-published-", dir=out.parent))
     try:
         for name, text in texts.items():
@@ -969,11 +992,12 @@ def publish(out: Path, texts: dict[str, str]) -> None:
                 handle.flush()
                 os.fsync(handle.fileno())
         refuse_a_second_score(out)
-        os.chmod(staging, 0o755)
         os.rename(staging, out)
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)
         raise
+    # the score is whole and at its path: now others may read it
+    os.chmod(out, 0o755)
 
 
 def score(
@@ -1062,18 +1086,15 @@ def score(
             with_other = with_others.get(line, {}).get((genes[0], intron))
             copied = [name for name in SHARED_COLUMNS[4:] if name != "other_genes"]
             if not usable:
-                shared_rows.append([*first, PACKAGE, ".", *("." for _ in copied), "."])
+                shared_rows.append([*first, PACKAGE, ".", *("." for _ in copied)])
             elif with_other is None:
                 nothing = [
                     "." if name == "junction_informative" else "no" if name in SHARED_ANSWERS else 0
                     for name in copied
                 ]
-                shared_rows.append([*first, PACKAGE, "no", *nothing, 0])
+                shared_rows.append([*first, PACKAGE, "no", *nothing])
             else:
-                shared_rows.append(
-                    [*first, PACKAGE, "yes", *(with_other[name] for name in copied)]
-                    + [len(listed(with_other["other_genes"]))]
-                )
+                shared_rows.append([*first, PACKAGE, "yes", *(with_other[name] for name in copied)])
         assessable = usable and bool(eligible)
         event_rows.append(
             [

@@ -17,7 +17,8 @@ each of the two targets (``transcripts`` and ``genome``),
 
 ``<bam>/<target>.<run>.flagstat.json``
     the same of the records of the one file of the line that have the read group of
-    the run (``samtools view -r``),
+    the run in their tag (``samtools view -d RG:<run>``, which passes no record without
+    the tag: ``-r`` passes those too),
 
 and, for each target, ``<bam>/<target>.flagstat.json``: the same of the one file of the
 line, which has the mapped records of all its runs.
@@ -34,7 +35,10 @@ line, which has the mapped records of all its runs.
   So a run that was left out, and a run that was put in twice in the place of another
   with as many mapped records, are both found (review agent, 13 December 2026),
 - the file of the line has a record that is of none of its runs: one without a read
-  group, or with another.
+  group, or with another. The file as a whole must have what its runs have together,
+  count for count: its records, its mapped, primary, secondary, and supplementary
+  records, and its first and second mates. On a line with one run, a record that lost
+  its tag is found so, and a count of the whole file that is of another file is too.
 
 A run without any mapped record is no error, and a run need have no read in the
 evidence.
@@ -62,6 +66,9 @@ COLUMNS += ("mapped_first_mates_there", "mapped_second_mates_there")
 ALIKE = (("total", "mapped"), ("mapped", "mapped"), ("primary mapped", "primary mapped"))
 ALIKE += (("primary", "primary mapped"), ("secondary", "secondary"))
 ALIKE += (("supplementary", "supplementary"),)
+# what the file of a line must have as its runs have it together
+TOGETHER = ("total", "mapped", "primary", "primary mapped", "secondary", "supplementary")
+TOGETHER += ("paired in sequencing", "read1", "read2")
 
 
 def table(path: Path, needed: tuple[str, ...]) -> list[dict[str, str]]:
@@ -103,7 +110,7 @@ def check(lines: Path, runs: Path, line: str, bam: Path) -> list[list]:
     needed = ("line", "run_accession", "records_1", "records_2", "used")
     counted = {row["run_accession"]: row for row in table(runs, needed)}
     rows: list[list] = []
-    in_the_file = dict.fromkeys(TARGETS, 0)
+    in_the_file = {target: dict.fromkeys(TOGETHER, 0) for target in TARGETS}
     for run in used:
         known = counted.get(run)
         if known is None or known["line"] != line or known["used"] != "yes":
@@ -142,7 +149,8 @@ def check(lines: Path, runs: Path, line: str, bam: Path) -> list[list]:
                     f"{first} and {second}. A run is in the file once, whole, and under its "
                     "own read group."
                 )
-            in_the_file[target] += there["total"]
+            for name in TOGETHER:
+                in_the_file[target][name] += there[name]
             rows.append(
                 [line, run, target, found["read1"], found["read2"], found["total"]]
                 + [found["mapped"], found["primary mapped"], found["secondary"]]
@@ -151,12 +159,18 @@ def check(lines: Path, runs: Path, line: str, bam: Path) -> list[list]:
     for target in TARGETS:
         path = bam / f"{target}.flagstat.json"
         found = counts_of(path)
-        if found["total"] != in_the_file[target] or found["mapped"] != found["total"]:
+        differing = [
+            f"{name} is {found[name]} and not {in_the_file[target][name]}"
+            for name in TOGETHER
+            if found[name] != in_the_file[target][name]
+        ]
+        if differing or found["mapped"] != found["total"]:
             raise SystemExit(
-                f"{path}: the file of line {line} has {found['total']} records, of which "
-                f"{found['mapped']} are mapped, and its runs have {in_the_file[target]} "
-                "records in it by their read groups. A record is of none of the runs of the "
-                "line, or is not mapped."
+                f"{path}: the file of line {line} does not have what its runs have in it "
+                f"together, by their read groups: "
+                f"{', '.join(differing) or 'a record is not mapped'}. "
+                "A record is of none of the runs of the line, by a tag that is missing or is "
+                "another, or is not mapped, or the count is of another file."
             )
         rows.append(
             [line, "all", target, ".", ".", found["total"], found["mapped"]]

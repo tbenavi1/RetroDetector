@@ -175,7 +175,9 @@ def test_the_specification_holds_the_held_out_reads_back():
     # the two files of ISO1 are named by checksums that the freeze binds
     assert "$C/docs/dev/run-reports/001/provenance/inputs/downloads.sha256" in found["C"]
     # the file of a line is counted run by run, by read group
-    assert "samtools view -@ $THREADS -u -r $RUN bam/$LINE/$TARGET.bam" in found["D"]
+    # by the tag itself: -r would also pass a record that has no tag
+    assert 'samtools view -@ $THREADS -u -d "RG:$RUN" bam/$LINE/$TARGET.bam' in found["D"]
+    assert "-r $RUN" not in found["D"]
     # the tables of every gene of a line are not committed
     assert "are not committed, whatever their size" in text
 
@@ -311,7 +313,7 @@ def test_every_read_of_every_run_went_into_both_mappings(tmp_path):
         **{"transcripts.flagstat.json": in_the_file(131, 110, 14)},
     )
     # a record in a file of mapped records that is not mapped
-    assert refused("is not mapped", **{"genome.flagstat.json": {"mapped": 239}})
+    assert refused("mapped is 239 and not 240", **{"genome.flagstat.json": {"mapped": 239}})
     assert refused(
         "are not the mapped records of the run", **{"genome.RA.flagstat.json": {"mapped": 149}}
     )
@@ -369,12 +371,114 @@ def test_totals_that_agree_do_not_stand_in_for_the_runs(tmp_path):
         tmp_path, {"RA": in_the_file(3, 0), "RB": in_the_file(3, 0)}, in_the_file(6, 0)
     )
     assert done.returncode != 0 and "with 3 first and 0 second mates of 2 and 2" in done.stderr
+    # The whole file must have what its runs have together, count for count: three first
+    # and three second mates in the groups, and six and none in a count of the whole
+    # file that is of another file (review agent, 13 December 2026)
+    done = small_line(
+        tmp_path, {"RA": in_the_file(2, 1), "RB": in_the_file(1, 2)}, in_the_file(6, 0)
+    )
+    assert done.returncode != 0 and "read1 is 6 and not 3, read2 is 0 and not 3" in done.stderr
+    assert not (tmp_path / "reads_in.tsv").exists()
     # run RB twice in the place of run RA, which has as many mapped records
     done = small_line(
         tmp_path, {"RA": in_the_file(0, 0), "RB": in_the_file(2, 4)}, in_the_file(2, 4)
     )
     assert done.returncode != 0 and "the records of RA in the file of line 9" in done.stderr
     assert not (tmp_path / "reads_in.tsv").exists()
+
+
+def one_run(folder: Path, in_the_group: dict, whole: dict) -> subprocess.CompletedProcess:
+    """A line with one run of two pairs, of which three mates are mapped."""
+    bam = folder / "bam"
+    bam.mkdir(exist_ok=True)
+    lines, runs = folder / "lines.tsv", folder / "runs.tsv"
+    lines.write_text("line\truns_used\tstate\n9\tRA\tok\n")
+    runs.write_text("line\trun_accession\trecords_1\trecords_2\tused\n9\tRA\t2\t2\tyes\n")
+    for target in ("transcripts", "genome"):
+        flagstat(bam / f"RA.{target}.all.flagstat.json", counts(2, 2, 2, 1))
+        flagstat(bam / f"{target}.RA.flagstat.json", in_the_group)
+        flagstat(bam / f"{target}.flagstat.json", whole)
+    return reads_in(folder, lines, runs)
+
+
+def test_on_a_line_with_one_run_a_record_without_its_tag_is_found(tmp_path):
+    """Seven of the nine lines have one run. Three records in the group and in the whole
+    file pass. With the tag of one record lost, the group has two, and the job ends."""
+    done = one_run(tmp_path, in_the_file(2, 1), in_the_file(2, 1))
+    assert done.returncode == 0, done.stderr
+    done = one_run(tmp_path, in_the_file(2, 0), in_the_file(2, 1))
+    assert done.returncode != 0 and "the records of RA in the file of line 9" in done.stderr
+    assert "total is 2 and not 3" in done.stderr and not (tmp_path / "reads_in.tsv").exists()
+
+
+def sam_of_two_pairs(untagged: int | None = None) -> str:
+    """Two pairs of the run RA, all four mates mapped. One record can lose its tag."""
+    lines = ["@HD\tVN:1.6\tSO:unsorted", "@SQ\tSN:c\tLN:1000", "@RG\tID:RA\tSM:9\tPL:ILLUMINA"]
+    lines.append("@PG\tID:bwa\tPN:bwa")
+    for number, (name, flag) in enumerate((("p1", 65), ("p1", 129), ("p2", 65), ("p2", 129))):
+        tag = "" if number == untagged else "\tRG:Z:RA"
+        place = 10 + 50 * number
+        bases = f"{'A' * 20}\t{'I' * 20}"
+        lines.append(f"{name}\t{flag}\tc\t{place}\t60\t20M\t=\t{place}\t0\t{bases}{tag}")
+    return "\n".join(lines) + "\n"
+
+
+def test_step_d_ends_on_a_record_without_a_read_group(tmp_path):
+    """The second half of step D, as written and with the real tool, on a line with one
+    run: the files of the run put into the file of the line and counted by read group.
+    ``samtools view -r`` passes a record that has no tag, so with it a record that lost
+    its tag went unseen. ``-d`` does not pass it, and the step ends."""
+    needs_the_tools()
+    block = blocks()["D"]
+    middle = "for TARGET in transcripts genome; do\n"
+    assert block.count(middle) == 1 and block.startswith("RUNS=$(awk")
+    text = "set -euo pipefail\nLINE=9\nTHREADS=1\n" + f"S={FOLDER}\nREP8=tables\n"
+    text += block.splitlines()[0] + "\n" + middle + block.split(middle)[1]
+
+    def step(work: Path, untagged: int | None) -> subprocess.CompletedProcess:
+        (work / "bam/9").mkdir(parents=True)
+        (work / "tables").mkdir()
+        (work / "tables/preflight.lines.tsv").write_text("line\truns_used\tstate\n9\tRA\tok\n")
+        (work / "tables/preflight.runs.tsv").write_text(
+            "line\trun_accession\trecords_1\trecords_2\tused\n9\tRA\t2\t2\tyes\n"
+        )
+        for target in ("transcripts", "genome"):
+            # what bwa mem wrote for the run, and its mapped records as a file
+            counted = subprocess.run(
+                ["samtools", "flagstat", "-O", "json", "-"],
+                input=sam_of_two_pairs(),
+                capture_output=True,
+                text=True,
+            )
+            (work / f"bam/9/RA.{target}.all.flagstat.json").write_text(counted.stdout)
+            made = subprocess.run(
+                ["samtools", "view", "-b", "-o", str(work / f"bam/9/RA.{target}.bam"), "-"],
+                input=sam_of_two_pairs(untagged if target == "genome" else None),
+                capture_output=True,
+                text=True,
+            )
+            assert made.returncode == 0, made.stderr
+        return subprocess.run(["bash", "-c", text], cwd=work, capture_output=True, text=True)
+
+    (tmp_path / "tagged").mkdir()
+    done = step(tmp_path / "tagged", None)
+    assert done.returncode == 0, done.stderr
+    rows = read(tmp_path / "tagged/bam/9/reads_in.tsv")
+    assert [row["records_in_the_file_of_the_line"] for row in rows] == ["4"] * 4
+    # the third record of the genome file has no tag
+    (tmp_path / "untagged").mkdir()
+    done = step(tmp_path / "untagged", 2)
+    assert done.returncode != 0
+    assert "genome.RA.flagstat.json: the records of RA in the file of line 9" in done.stderr
+    assert "total is 3 and not 4" in done.stderr
+    assert not (tmp_path / "untagged/bam/9/reads_in.tsv").exists()
+    # what the other filter would have counted: the record without a tag as one of RA
+    passed = subprocess.run(
+        ["samtools", "view", "-c", "-r", "RA", str(tmp_path / "untagged/bam/9/genome.bam")],
+        capture_output=True,
+        text=True,
+    )
+    assert passed.stdout.strip() == "4"
 
 
 def test_a_run_without_a_mapped_record_is_no_error(tmp_path):

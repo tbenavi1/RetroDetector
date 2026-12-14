@@ -8,7 +8,9 @@ import csv
 import hashlib
 import importlib.util
 import json
+import os
 import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -43,12 +45,15 @@ def support_row(
     gapless: int | None = None,
     elsewhere: int = 0,
     other_genes: str = ".",
+    other_genes_counted: int | None = None,
 ):
     """A row of the package's table. ``nominated`` and ``gapless`` are the molecules of
     the row under the two other conditions, which the table of conditions gets: left
     out, every supporting molecule passes both. ``elsewhere`` of the supporting
     molecules have a row at another gene by the same mate and fit this gene better,
-    and ``other_genes`` names those genes, for the table of shared support."""
+    and ``other_genes`` names those genes as ``between_genes.py`` writes them, with
+    commas and at most five, for the table of shared support. ``other_genes_counted``
+    is how many there are: left out, as many as are named."""
     contig, place = intron.split(":")
     start, end = place.split("-")
     row = dict.fromkeys(INTRON_SUPPORT_COLUMNS, "0")
@@ -73,6 +78,8 @@ def support_row(
     row[NOMINATED] = nominated
     row[GAPLESS] = nominated if gapless is None else gapless
     row["at_another_gene"], row["other_genes"] = elsewhere, other_genes
+    named = 0 if other_genes == "." else len(other_genes.split(","))
+    row["other_genes_counted"] = named if other_genes_counted is None else other_genes_counted
     return row
 
 
@@ -211,7 +218,7 @@ for _measure in ("edit", "edit_and_clips"):
     )
     SHARED_COLUMNS += (f"meets_without_elsewhere_better_by_{_measure}",)
     SHARED_COLUMNS += (f"meets_on_here_best_by_{_measure}",)
-SHARED_COLUMNS += ("other_genes",)
+SHARED_COLUMNS += ("other_genes_counted", "other_genes")
 
 
 def shared_row(row: dict) -> dict:
@@ -225,6 +232,7 @@ def shared_row(row: dict) -> dict:
         at_another_gene=str(compared),
         compared=str(compared),
         only_here=str(supporting - compared),
+        other_genes_counted=str(row["other_genes_counted"]),
         other_genes=row["other_genes"],
     )
     for measure in ("edit", "edit_and_clips"):
@@ -372,7 +380,7 @@ def test_the_results_of_the_ten_events(tmp_path):
                 12,
                 4,
                 elsewhere=5,
-                other_genes="Dmel_x:4;Dmel_y:1",
+                other_genes="Dmel_x:4,Dmel_y:1",
             ),
         ],
         # T04: ten molecules, of which nine hold the intron
@@ -445,7 +453,7 @@ def test_the_results_of_the_ten_events(tmp_path):
     assert "other_genes" not in shared[0]
     second = [row for row in shared if row["event"] == "T02"]
     assert [
-        (row["supporting"], row["at_another_gene"], row["other_genes_named"]) for row in second
+        (row["supporting"], row["at_another_gene"], row["other_genes_counted"]) for row in second
     ] == [
         ("3", "0", "0"),
         ("12", "5", "2"),
@@ -454,10 +462,10 @@ def test_the_results_of_the_ten_events(tmp_path):
     # a candidate that is in neither table of its line has nothing, and is no error
     (fifth,) = [row for row in shared if row["event"] == "T05"]
     assert (fifth["in_the_table"], fifth["supporting"], fifth["called"]) == ("no", "0", "no")
-    assert (fifth["junction_informative"], fifth["other_genes_named"]) == (".", "0")
+    assert (fifth["junction_informative"], fifth["other_genes_counted"]) == (".", "0")
     # and a line without a usable run has nothing to say
     (seventh,) = [row for row in shared if row["event"] == "T07"]
-    assert (seventh["in_the_table"], seventh["supporting"], seventh["other_genes_named"]) == (
+    assert (seventh["in_the_table"], seventh["supporting"], seventh["other_genes_counted"]) == (
         ".",
     ) * 3
     summary = json.loads((tmp_path / "score/tan-2016.summary.json").read_text())
@@ -1082,6 +1090,63 @@ def test_shared_support_that_is_not_whole_gives_no_score(tmp_path):
     assert score(tmp_path).returncode == 0
 
 
+def test_the_other_genes_are_counted_and_none_is_passed_over(tmp_path):
+    """``between_genes.py`` names up to five other genes with commas between them, and
+    says how many there are. The published table has the number, all of them (review
+    agent, 13 December 2026: lists of two and of three names were published as one)."""
+    six = ",".join(f"Dmel_g{number}:{9 - number}" for number in range(5))
+    two = {"elsewhere": 5, "other_genes": "Dmel_a:4,Dmel_b:2"}
+    tables = {
+        # none, one, two, and six of which five are named
+        "306": [support_row(gene("T07"), eligible("T07")[0], 20, 20)],
+        "437": [
+            support_row(
+                gene("T08"), eligible("T08")[0], 20, 20, elsewhere=3, other_genes="Dmel_a:3"
+            )
+        ],
+        "859": [support_row(gene("T06"), eligible("T06")[0], 20, 20, **two)],
+        "714": [
+            support_row(
+                gene("T04"),
+                eligible("T04")[0],
+                40,
+                40,
+                elsewhere=9,
+                other_genes=six,
+                other_genes_counted=6,
+            )
+        ],
+    }
+    all_usable(tmp_path, **{f"line_{line}": rows for line, rows in tables.items()})
+    done = score(tmp_path)
+    assert done.returncode == 0, done.stderr
+    shared = {row["event"]: row for row in read(tmp_path, "shared")}
+    assert [shared[event]["other_genes_counted"] for event in ("T07", "T08", "T06", "T04")] == [
+        "0",
+        "1",
+        "2",
+        "6",
+    ]
+    assert not any("Dmel_a" in "".join(row.values()) for row in shared.values())
+    # a number of other genes that the list or the molecules contradict
+    found = support_row(gene("T07"), eligible("T07")[0], 20, 20, **two)
+    nowhere = {"at_another_gene": "0", "compared": "0", "only_here": "20"}
+    nowhere |= {"here_better_by_edit": "0", "here_better_by_edit_and_clips": "0"}
+    for changed in (
+        {"other_genes_counted": "1"},
+        {"other_genes_counted": "3"},
+        {"other_genes_counted": "0"},
+        {"other_genes": "."},
+        {"other_genes": "Dmel_a:4;Dmel_b:2"},
+        {"other_genes": six + ",Dmel_g5:1", "other_genes_counted": "6"},
+        nowhere,
+    ):
+        clear(tmp_path)
+        all_usable(tmp_path, line_306=[found])
+        shared_of(tmp_path, "306", [shared_row(found) | changed])
+        assert refused(score(tmp_path), tmp_path, "the counts of the row do not add up"), changed
+
+
 def test_a_score_is_written_once_and_whole(tmp_path):
     all_usable(tmp_path)
     assert score(tmp_path).returncode == 0
@@ -1228,7 +1293,7 @@ def test_it_reads_the_table_that_the_package_writes(tmp_path, monkeypatch):
     # the shared support of the candidate: twelve molecules of the package, at no other gene
     (shared,) = [row for row in read(tmp_path, "shared") if row["event"] == "T07"]
     assert (shared["in_the_table"], shared["counts_are_of"]) == ("yes", "as_now")
-    assert (shared["supporting"], shared["only_here"], shared["other_genes_named"]) == (
+    assert (shared["supporting"], shared["only_here"], shared["other_genes_counted"]) == (
         "12",
         "12",
         "0",
@@ -1297,13 +1362,25 @@ def iso1_as_a_line(folder: Path) -> dict:
     (conditions / "iso1.records.summary.json").write_text(json.dumps(measured))
     shared = folder / "shared/iso1"
     shared.mkdir(parents=True)
-    shutil.copy(ISO1_SHARED, shared / "iso1.between_genes.introns.tsv")
+    # Run 013 was made before the script counted the other genes, and its table has the
+    # list alone, with commas. No row of it names five, so every list is whole, and the
+    # count that the script writes now is the number of names.
+    with open(ISO1_SHARED, newline="") as handle:
+        committed = list(csv.DictReader(handle, delimiter="\t"))
+    written = shared / "iso1.between_genes.introns.tsv"
+    with open(written, "w", newline="") as handle:
+        writer = csv.DictWriter(handle, SHARED_COLUMNS, delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        for row in committed:
+            names = [] if row["other_genes"] == "." else row["other_genes"].split(",")
+            assert len(names) < 5
+            writer.writerow(row | {"other_genes_counted": len(names)})
     between = json.loads(ISO1_BETWEEN.read_text()) | {
         "evidence_table_sha256": of_the_run["evidence_table_sha256"],
         "rows_table_sha256": of_the_run["rows_table_sha256"],
         "intron_support_table_sha256": of_the_run["intron_support_table_sha256"],
         "distances_table_sha256": "78" * 32,
-        "introns_table_sha256": hashlib.sha256(ISO1_SHARED.read_bytes()).hexdigest(),
+        "introns_table_sha256": hashlib.sha256(written.read_bytes()).hexdigest(),
         "code_revision": of_the_run["code_revision"],
     }
     (shared / "iso1.between_genes.summary.json").write_text(json.dumps(between))
@@ -1356,6 +1433,17 @@ def test_the_scoring_script_reads_the_committed_tables_of_iso1(tmp_path):
             for row in csv.DictReader(handle, delimiter="\t")
         }
     assert (held["Dmel_CG32443", "21306199"], held["Dmel_CG32580", "16019348"]) == ("0", "559")
+    # the other genes of the committed table, in the format of run 013: seven rows name
+    # more than one gene, three of them two and four of them three
+    several = sorted(
+        int(row["other_genes_counted"])
+        for row in found.shared.values()
+        if "," in row["other_genes"]
+    )
+    assert several == [2, 2, 2, 3, 3, 3, 3]
+    assert sum(row["other_genes_counted"] == "0" for row in found.shared.values()) == sum(
+        row["other_genes"] == "." for row in found.shared.values()
+    )
     # a run of the line that the lines table does not name
     with pytest.raises(SystemExit, match="read group"):
         score_py.line_of(*folders, "iso1", "SRR0")
@@ -1402,18 +1490,23 @@ def test_invented_events_on_the_tables_of_iso1_are_scored_from_end_to_end(tmp_pa
     assert len(calls) == 4 and nothing_written(tmp_path)
     monkeypatch.setattr(score_py.os, "fsync", real_fsync)
 
+    seen = []
+
     def interrupted(source, target):
+        # the folder is still private at the one step that publishes
+        seen.append(stat.S_IMODE(os.stat(source).st_mode))
         raise KeyboardInterrupt
 
     monkeypatch.setattr(score_py.os, "rename", interrupted)
     with pytest.raises(KeyboardInterrupt):
         score_py.score(*arguments, tmp_path / "score", *pins, revision)
-    assert nothing_written(tmp_path)
+    assert nothing_written(tmp_path) and seen == [0o700]
     monkeypatch.undo()
     monkeypatch.setattr(score_py, "EXPECTED_EVENTS", dict.fromkeys(INVENTED, "iso1"))
     summary = score_py.score(*arguments, tmp_path / "score", *pins, revision)
     assert nothing_written(tmp_path) is False and not list(tmp_path.glob(".score.*"))
     assert len(list((tmp_path / "score").iterdir())) == 5
+    assert stat.S_IMODE(os.stat(tmp_path / "score").st_mode) == 0o755
     # a score is written once: the folder is never written into again, also when empty
     before = {path.name: path.read_bytes() for path in (tmp_path / "score").iterdir()}
     with pytest.raises(SystemExit, match="is there already. A score is written once"):
@@ -1444,4 +1537,4 @@ def test_invented_events_on_the_tables_of_iso1_are_scored_from_end_to_end(tmp_pa
     shared = {row["event"]: row for row in read(tmp_path, "shared")}
     assert (shared["X01"]["supporting"], shared["X02"]["supporting"]) == ("45", "1340")
     assert (shared["X02"]["in_the_table"], shared["X02"]["only_here"]) == ("yes", "1340")
-    assert "other_genes" not in shared["X01"] and shared["X01"]["other_genes_named"] == "0"
+    assert "other_genes" not in shared["X01"] and shared["X01"]["other_genes_counted"] == "0"

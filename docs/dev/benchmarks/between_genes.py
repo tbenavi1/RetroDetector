@@ -50,7 +50,9 @@ where it came from.
 molecules that count for it (``supporting``), two things are counted apart.
 
 *Shared molecules.* ``at_another_gene`` are those with a row at another gene, by either
-mate. ``other_genes`` names up to five such genes with the number of those molecules.
+mate. ``other_genes_counted`` is the number of such genes, all of them, and
+``other_genes`` names up to five of them with the number of those molecules, separated
+by commas.
 
 *Competition within a mate.* ``compared`` are those of which one mate has a row at this
 intron and a row at another gene. A molecule with one mate here and the other mate at
@@ -282,7 +284,7 @@ def compare(options) -> int:
         intron_columns += [f"{name}_by_{measure}" for name in CLASSES]
         intron_columns += [f"meets_without_elsewhere_better_by_{measure}"]
         intron_columns += [f"meets_on_here_best_by_{measure}"]
-    intron_columns.append("other_genes")
+    intron_columns += ["other_genes_counted", "other_genes"]
     totals: Counter = Counter()
     called_of: dict[str, int] = Counter()
     kept_of = {(kind, measure): Counter() for kind in ("without", "best") for measure in MEASURES}
@@ -374,6 +376,8 @@ def compare(options) -> int:
                 ]
                 totals[f"introns_called_that_meet_on_here_best_by_{measure}"] += meets[1]
             shown = sorted(others.items(), key=lambda item: (-item[1], item[0]))
+            # how many other genes there are, before the list is cut to those shown
+            values.append(len(others))
             values.append(
                 ",".join(f"{name}:{count}" for name, count in shown[:OTHER_GENES_SHOWN]) or "."
             )

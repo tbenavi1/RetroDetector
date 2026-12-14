@@ -16,6 +16,10 @@ REPO = Path(__file__).resolve().parents[1]
 REPORT = REPO / "docs/dev/run-reports/019"
 TRUTH = REPO / "docs/dev/truth-sets/tan-2016"
 RUN_COMMIT = "467e0c30d86348699a39f6e1f24b6660c0370e37"
+# The list of checksums of the folder, as pull request 71 merged it (6bff9f5). The list
+# holds every other file, and this holds the list: a file that is changed with its
+# line of the list written again is found (review agent, 14 December 2026).
+CHECKSUMS_OF_THE_FOLDER = "158f2426dcf299aea2cb9c163f15a4372d7e557ace29a08d3b00189970604a17"
 PRIMARY = "aligned_5_and_boundary_aligned"
 CONDITIONS = {
     "as_now": "supporting",
@@ -42,6 +46,7 @@ def result(most: int | None, cutoff: int) -> str:
 
 
 def test_every_file_of_the_folder_is_the_one_of_its_checksums():
+    assert sha256(REPORT / "files.sha256") == CHECKSUMS_OF_THE_FOLDER
     listed = {}
     for line in (REPORT / "files.sha256").read_text().splitlines():
         digest, _, name = line.partition("  ")
@@ -49,7 +54,7 @@ def test_every_file_of_the_folder_is_the_one_of_its_checksums():
     there = sorted(
         path.relative_to(REPORT).as_posix()
         for path in REPORT.rglob("*")
-        if path.is_file() and path.name != "files.sha256"
+        if path.is_file() and path != REPORT / "files.sha256"
     )
     assert len(there) == 245 and sorted(listed) == there
     wrong = [name for name in there if sha256(REPORT / name) != listed[name]]

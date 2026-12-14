@@ -390,9 +390,18 @@ def test_the_runs():
 
 def test_the_rule_names_its_settings():
     rule = (FOLDER / "scoring-rule.md").read_text()
-    assert "version 0, proposed" in rule and "Not frozen" in rule
+    assert "**Status: version 1, written on 13 December 2026 for the freeze." in rule
+    assert "It is frozen when `freeze-record.md` says so" in rule
     assert "`--probe 10`" in rule
-    assert "**Primary result:** C = 10" in rule
+    assert "**Primary result:** `aligned_5_and_boundary_aligned` at C = 10" in rule
+    assert "**The primary result is that of `aligned_5_and_boundary_aligned`.**" in rule
+    # the rule, the scoring script, and the freeze record name one version and one condition
+    score = (FOLDER / "score.py").read_text()
+    record = (FOLDER / "freeze-record.md").read_text()
+    assert "RULE_VERSION = 1  #" in score
+    assert 'PRIMARY_CONDITION = "aligned_5_and_boundary_aligned"' in score
+    assert "`scoring-rule.md`, version 1" in record
+    assert "under the condition `aligned_5_and_boundary_aligned`" in record
     assert "C = 5 and at C = 2" in rule
     for name in ("found", "below_the_cutoff", "zero", "not_assessable"):
         assert f"`{name}`" in rule

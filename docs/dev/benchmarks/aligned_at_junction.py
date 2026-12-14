@@ -100,7 +100,12 @@ molecules that lose their last row that qualifies at an intron), and the introns
 called now and under the condition. ``.introns.tsv`` has one row for each row of the
 intron table, with the molecules that count and the call under each condition.
 ``.kinds.tsv`` counts the rows by what their record does at the junction and by their
-category. ``.summary.json`` repeats the conditions table with the parameters.
+category. ``.summary.json`` repeats the conditions table with the parameters, and
+names by their SHA-256 the three tables that were read and the table of introns that
+was written, with the revision of the code. ``records`` writes the same for its step
+beside its table (``records.tsv`` gets ``records.summary.json``): the evidence table
+that it read and the table that it wrote. So a table can be told from one of another
+run.
 
 With ``--gapless`` the step also writes three tables of what fails, for the K of
 ``--breakdown-flank`` (5). **The class of a row** is the first of these that holds:
@@ -253,6 +258,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import sys
 from collections import Counter, defaultdict
@@ -270,6 +276,7 @@ from retrodetector.cigar import (  # noqa: E402
     junction_window,
     parse_cigar,
 )
+from retrodetector.junction_evidence import code_revision  # noqa: E402
 
 NOT_COUNTED = "parent_with_intron"
 CATEGORIES = ("elsewhere", "parent_without_intron", "unclear", "not_aligned", "parent_with_intron")
@@ -722,8 +729,36 @@ def write_records(lines, evidence, out_path, overhang: int = DEFAULT_OVERHANG) -
     return written
 
 
+def sha256_of(path) -> str:
+    """The SHA-256 of a file, read in pieces."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for piece in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(piece)
+    return digest.hexdigest()
+
+
+def records_summary(out) -> Path:
+    """Where ``records`` writes what it read and wrote: beside its table."""
+    out = Path(out)
+    return out.with_name(out.name.removesuffix(".tsv") + ".summary.json")
+
+
 def records(options) -> int:
     written = write_records(sys.stdin, options.evidence, options.out, options.overhang)
+    # what was read and what was written, by their digests, so that a later step can
+    # tell that a table is the one of this run (the scored run on the lines of Tan et al.)
+    summary = {
+        "evidence": options.evidence,
+        "evidence_table_sha256": sha256_of(options.evidence),
+        "overhang": options.overhang,
+        "rows": written,
+        "records_table_sha256": sha256_of(options.out),
+        "code_revision": code_revision(),
+    }
+    with open(records_summary(options.out), "w") as handle:
+        json.dump(summary, handle, indent=2)
+        handle.write("\n")
     print(f"{written} rows of {options.evidence}", file=sys.stderr)
     return 0
 
@@ -1310,6 +1345,13 @@ def compare(options) -> int:
         summary["gap_introns"] = options.gap_introns
     if options.lost:
         summary["lost"] = list(options.lost)
+    # the three tables that were read and the table of introns that was written, by
+    # their digests, and the code that counted
+    summary["records_table_sha256"] = sha256_of(options.records)
+    summary["rows_table_sha256"] = sha256_of(options.rows)
+    summary["intron_support_table_sha256"] = sha256_of(options.introns)
+    summary["introns_table_sha256"] = sha256_of(str(options.out) + ".introns.tsv")
+    summary["code_revision"] = code_revision()
     with open(str(options.out) + ".summary.json", "w") as handle:
         json.dump(summary, handle, indent=2)
         handle.write("\n")

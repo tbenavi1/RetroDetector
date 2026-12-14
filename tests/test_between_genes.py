@@ -157,7 +157,7 @@ def test_which_gene_a_molecule_fits_better_mate_by_mate_and_by_two_measures(tmp_
     assert a["meets_without_elsewhere_better_by_edit_and_clips"] == "yes"
     assert a["meets_on_here_best_by_edit"] == "no"
     assert a["meets_on_here_best_by_edit_and_clips"] == "no"
-    assert a["other_genes"] == "B:6"  # m7 does not count at A
+    assert (a["other_genes_counted"], a["other_genes"]) == ("1", "B:6")  # m7 does not count at A
     assert (b["gene_id"], b["supporting"], b["called"], b["only_here"]) == ("B", "7", "no", "1")
     assert b["meets_without_elsewhere_better_by_edit"] == "no"
     assert b["other_genes"] == "A:7"
@@ -350,3 +350,39 @@ def test_a_molecule_at_another_gene_by_its_other_mate_is_shared_and_not_compared
     assert summary["genes_called_with_a_molecule_compared_within_a_mate"] == 0
     # both rules leave the call: nothing is compared, so nothing is taken away
     assert a["meets_on_here_best_by_edit"] == "yes"
+
+
+def test_every_other_gene_is_counted_and_five_are_named(tmp_path, monkeypatch):
+    """Seven other genes share molecules with gene A. The list names five of them, in the
+    order of their molecules, and ``other_genes_counted`` says seven (review agent, 13
+    December 2026: the number of other genes is counted before the list is cut)."""
+    others = [f"G{number}" for number in range(7)]
+    monkeypatch.setitem(END, "A", END["A"])
+    for number, gene in enumerate(others):
+        monkeypatch.setitem(END, gene, str(5000 + 1000 * number))
+    found = []
+    for number, gene in enumerate(others):
+        # gene G0 shares seven molecules with A, G1 six, and so on to one
+        for copy in range(7 - number):
+            found += [
+                (f"m{number}_{copy}", 1, "A", E, 0, 0),
+                (f"m{number}_{copy}", 1, gene, E, 1, 0),
+            ]
+    done = compare(tables(tmp_path, found), tmp_path / "out")
+    assert done.returncode == 0, done.stderr
+    rows = {row["gene_id"]: row for row in read(tmp_path / "out.introns.tsv")}
+    a = rows["A"]
+    assert (a["supporting"], a["at_another_gene"], a["other_genes_counted"]) == ("28", "28", "7")
+    assert a["other_genes"] == "G0:7,G1:6,G2:5,G3:4,G4:3"
+    # each of the others shares with A alone, and a gene that shares with none has none
+    assert (rows["G6"]["other_genes_counted"], rows["G6"]["other_genes"]) == ("1", "A:1")
+    header = (tmp_path / "out.introns.tsv").read_text().splitlines()[0].split("\t")
+    assert header[-2:] == ["other_genes_counted", "other_genes"]
+
+
+def test_a_gene_alone_has_no_other_gene(tmp_path):
+    found = [(f"m{number}", 1, "A", E, 0, 0) for number in range(3)]
+    done = compare(tables(tmp_path, found), tmp_path / "out")
+    assert done.returncode == 0, done.stderr
+    (a,) = read(tmp_path / "out.introns.tsv")
+    assert (a["at_another_gene"], a["other_genes_counted"], a["other_genes"]) == ("0", "0", ".")

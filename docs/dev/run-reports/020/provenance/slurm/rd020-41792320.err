@@ -1,0 +1,10 @@
++ [14:36:57] cat
++ [14:36:57] sha256sum -c provenance/inputs.sha256
++ [14:37:13] python /scratch/rranallo-benavidez/retrodetector-work/run020/RetroDetector/docs/dev/run-specs/020/reads_at_the_junction.py locus --junctions /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv --transcripts /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.multiexon.fa --genome /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa --out locus/t09.locus.json
++ [14:37:15] python /scratch/rranallo-benavidez/retrodetector-work/run020/RetroDetector/docs/dev/run-specs/020/reads_at_the_junction.py records --space transcripts --locus locus/t09.locus.json --out records/transcripts.records.tsv
++ [14:37:15] samtools view -e 'rname=="NM_142141.3" || rname=="NM_169605.3" || rname=="NM_206490.3"' /tgen_labs/barthel/user/rranallo-benavidez/RetroDetector/run019/bam/335/transcripts.bam
++ [14:37:42] samtools view -e 'rname=="NT_033777.3" && pos>=14878957 && pos<=14883131' /tgen_labs/barthel/user/rranallo-benavidez/RetroDetector/run019/bam/335/genome.bam
++ [14:37:42] python /scratch/rranallo-benavidez/retrodetector-work/run020/RetroDetector/docs/dev/run-specs/020/reads_at_the_junction.py records --space genome --locus locus/t09.locus.json --out records/genome.records.tsv
++ [14:38:16] python /scratch/rranallo-benavidez/retrodetector-work/run020/RetroDetector/docs/dev/run-specs/020/reads_at_the_junction.py tables --locus locus/t09.locus.json --records records/transcripts.records.tsv records/genome.records.tsv --outdir out
++ [14:38:16] python /scratch/rranallo-benavidez/retrodetector-work/run020/RetroDetector/docs/dev/run-specs/020/reads_at_the_junction.py rows-of-the-gene --table /tgen_labs/barthel/user/rranallo-benavidez/RetroDetector/run019/junction/335/335.aligned.introns.tsv --sha256 e3ab635cb90f2c7ef9b4a63eaac127e1031a77ee2aa7170a452cbb730c270767 --out out/t09.run019_introns.tsv
++ [14:38:16] set +x

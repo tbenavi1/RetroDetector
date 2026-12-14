@@ -1,0 +1,72 @@
+{
+  "step": "tables",
+  "line": "335",
+  "gene_id": "Dmel_CG3631",
+  "outcome": "unresolved_few_or_conflicting_spliced_readings",
+  "the_result_of_run_019_is_unchanged": true,
+  "enough_molecules": 5,
+  "mismatches_allowed": 2,
+  "margin": 3,
+  "molecules_in_either_mapping": {
+    "target": {
+      "SRR018521": {
+        "spliced_alone": 1,
+        "with_intron_alone": 13,
+        "spliced_and_with_intron": 0,
+        "spliced_with_those_that_read_both_ways": 1,
+        "with_intron_with_those_that_read_both_ways": 13
+      },
+      "SRR018522": {
+        "spliced_alone": 0,
+        "with_intron_alone": 6,
+        "spliced_and_with_intron": 0,
+        "spliced_with_those_that_read_both_ways": 0,
+        "with_intron_with_those_that_read_both_ways": 6
+      },
+      "all": {
+        "spliced_alone": 1,
+        "with_intron_alone": 19,
+        "spliced_and_with_intron": 0,
+        "spliced_with_those_that_read_both_ways": 1,
+        "with_intron_with_those_that_read_both_ways": 19
+      }
+    },
+    "comparator": {
+      "SRR018521": {
+        "spliced_alone": 4,
+        "with_intron_alone": 11,
+        "spliced_and_with_intron": 0,
+        "spliced_with_those_that_read_both_ways": 4,
+        "with_intron_with_those_that_read_both_ways": 11
+      },
+      "SRR018522": {
+        "spliced_alone": 6,
+        "with_intron_alone": 10,
+        "spliced_and_with_intron": 0,
+        "spliced_with_those_that_read_both_ways": 6,
+        "with_intron_with_those_that_read_both_ways": 10
+      },
+      "all": {
+        "spliced_alone": 10,
+        "with_intron_alone": 21,
+        "spliced_and_with_intron": 0,
+        "spliced_with_those_that_read_both_ways": 10,
+        "with_intron_with_those_that_read_both_ways": 21
+      }
+    }
+  },
+  "at_the_assay_junction_passing_the_screen_of_run_019": {
+    "records": 0,
+    "molecules": 0
+  },
+  "agrees_with_the_zero_of_run_019": true,
+  "records_tables_sha256": {
+    "records/transcripts.records.tsv": "2a452c5fd57710ba4da3b6f1c5e305c9e1c6e46f9f9d896916f8d0e600cf0b9c",
+    "records/genome.records.tsv": "b22e349027611a5798208498320a12b0a3ef88fbbf16492f7895c23eda5b94a5"
+  },
+  "locus_sha256": "fb566d1b9e3cbc5297af96636838f0e57f6aebf9724a9c44e2d9ff483c5eb9f3",
+  "reading_table_sha256": "9418cfbb49edcf4ed78e8163aa6550ef95368c6d79ed39cf86ed966d1f6455ec",
+  "points_table_sha256": "28fa907dfb04f2c740411ebe05949538b290358d065bd53c0619cd2464b00ea1",
+  "screen_table_sha256": "1eafa3b5df6e67df6dccb43b72c54e8c64af08ffcf17ca45226b42131354d942",
+  "code_revision": "58da2bb9fc9361034bc12d4e85f3a9e4039329e5"
+}

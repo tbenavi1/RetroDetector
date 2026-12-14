@@ -1,0 +1,9 @@
+{
+  "step": "records",
+  "space": "transcripts",
+  "records_read": 3535,
+  "rows_written": 2952,
+  "locus_sha256": "fb566d1b9e3cbc5297af96636838f0e57f6aebf9724a9c44e2d9ff483c5eb9f3",
+  "records_table_sha256": "2a452c5fd57710ba4da3b6f1c5e305c9e1c6e46f9f9d896916f8d0e600cf0b9c",
+  "code_revision": "58da2bb9fc9361034bc12d4e85f3a9e4039329e5"
+}

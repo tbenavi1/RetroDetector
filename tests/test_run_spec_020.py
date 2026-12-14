@@ -21,6 +21,8 @@ from types import SimpleNamespace
 import pytest
 import short_read_stage as stage
 
+from retrodetector.cigar import parse_cigar
+
 REPO = Path(__file__).resolve().parents[1]
 SPEC = REPO / "docs/dev/run-specs/020-the-mapped-reads-of-line-335-at-the-junction-of-t09.md"
 SPEC_19 = REPO / "docs/dev/run-specs/019-the-scored-run-on-the-lines-of-tan-2016.md"
@@ -37,6 +39,13 @@ _spec.loader.exec_module(t9)
 TARGET, COMPARATOR = t9.TARGET, t9.COMPARATOR
 FIRST = t9.REGION[0]
 STEPS = ("A", "B", "C", "D", "E")
+OUTCOMES = (
+    "unresolved_few_spliced_at_the_comparator",
+    "unresolved_few_with_the_intron_at_the_assay_junction",
+    "molecules_met_the_spliced_criterion",
+    "unresolved_few_or_conflicting_spliced_readings",
+    "no_record_met_the_spliced_criterion",
+)
 
 
 def sha256(path: Path) -> str:
@@ -237,6 +246,8 @@ def test_the_specification_names_what_exists_and_pins_the_files_of_run_019():
     ):
         row = left[name]
         assert row["sha256"] in text, name
+        # each is checked in step A, before a record is read
+        assert f"{row['sha256']}  $R19/{name}\n" in blocks()["A"], name
         assert row["copy_on_project_storage"].endswith("/RetroDetector/run019/" + name)
         assert f"$R19/{name}" in text
     # the three reference files are those of run 019, by their checksums
@@ -253,16 +264,24 @@ def test_the_specification_names_what_exists_and_pins_the_files_of_run_019():
     assert f"{t9.CONTIG}:{t9.REGION[0]}-{t9.REGION[1]}" in text
     reading_rows = 3 * 6 * 3 * len(t9.READINGS) * (1 + len(t9.QUALITIES))
     point_rows = 2 * 6 * 3 * sum(len(bins) for _p, _m, bins in t9.measures())
-    assert f"{reading_rows:,} and {point_rows:,} rows" in text
-    for outcome in (
-        "unresolved_the_comparator_does_not_read_as_spliced",
-        "unresolved_the_ends_of_the_exons_are_thinly_covered",
-        "spliced_reads_are_among_the_mapped_reads",
-        "unresolved_a_few_spliced_reads",
-        "no_spliced_read_among_the_mapped_reads",
-    ):
+    screen_rows = 6 * 3 * 2 * len(t9.OF_A_SPLICED_MOLECULE)
+    assert f"{reading_rows:,}, {point_rows:,}, and {screen_rows:,} rows" in text
+    for outcome in OUTCOMES:
         assert f"| `{outcome}` |" in text
+    for reading in t9.READINGS[1:]:
+        assert f"| `{reading}` |" in text
+    for name in (*t9.SCREEN, *t9.OF_A_SPLICED_MOLECULE):
+        assert f"`{name}`" in text
     assert (t9.MISMATCHES, t9.MARGIN, t9.ENOUGH, t9.WINDOW) == (2, 3, 5, 45)
+    # the screen is that of the package, with the defaults that run 019 used
+    assert (t9.OVERHANG, t9.MAX_INSERTED) == (10, 10)
+    assert "The defaults: 10 transcript bases on each side of a junction, at most 10" in before
+    # the sentences that the review agent gave for a zero and for a count
+    assert (
+        "No record in the inspected mappings met the prespecified spliced criterion at the "
+        "assay junction." in text
+    )
+    assert "**So the junction table, the transcripts, and the genome agree at this gene.**" in text
 
 
 # -------------------------------------------------------------------------- the place
@@ -507,8 +526,10 @@ def test_a_molecule_is_counted_once_across_mates_records_transcripts_and_mapping
     outcome, out = tables_step(place, tmp_path, *some_records(place))
     reading = read(out / "t09.reading.tsv")
     points = read(out / "t09.points.tsv")
-    assert len(reading) == 3 * 6 * 3 * len(t9.READINGS) * 5
-    assert len(points) == 2 * 6 * 3 * sum(len(bins) for _p, _m, bins in t9.measures())
+    screen = read(out / "t09.screen.tsv")
+    assert len(reading) == 3 * 6 * 3 * len(t9.READINGS) * 5 == 2160
+    assert len(points) == 2 * 6 * 3 * sum(len(bins) for _p, _m, bins in t9.measures()) == 2700
+    assert len(screen) == 6 * 3 * 2 * len(t9.OF_A_SPLICED_MOLECULE) == 288
     target = {"place": "target", "mapping_quality": "all"}
 
     def molecules(space, run_, what, column="molecules"):
@@ -521,7 +542,7 @@ def test_a_molecule_is_counted_once_across_mates_records_transcripts_and_mapping
     assert molecules("either", "all", "spliced", "records") == 4
     assert molecules("either", "SRR018521", "spliced") == 1
     assert molecules("either", "SRR018522", "spliced") == 1
-    assert molecules("transcripts", "all", "spliced", "molecules_by_primary_records_alone") == 1
+    assert molecules("transcripts", "all", "spliced", "molecules_from_primary_records_alone") == 1
     # m2 with the intron, m3 too short to tell, m4 neither, and m6 and m9 in one piece
     assert molecules("either", "all", "with_intron") == 1
     assert molecules("either", "all", "cannot_tell") == 1
@@ -566,11 +587,29 @@ def test_a_molecule_is_counted_once_across_mates_records_transcripts_and_mapping
         )
         == 0
     )
+    # of the two molecules that read as spliced, m1 has a record on a transcript that
+    # passes the screen of run 019, and m7 has no record on a transcript
+    fared = {"place": "target", "run": "all", "reading": "spliced"}
+    assert count(screen, in_the_screen_of_run_019="a_record_passes", **fared) == 1
+    assert count(screen, in_the_screen_of_run_019="no_record_on_the_transcripts", **fared) == 1
+    assert sum(int(row["molecules"]) for row in screen if row["place"] == "target") == 4
+    assert at("transcripts", "junction", "screen_of_run_019", "passes") == 2  # m1 and m8
+    assert at("transcripts", "junction", "screen_of_run_019", "passes", "records") == 3
+    assert at("transcripts", "junction", "screen_of_run_019", "right_short") == 1  # m2
     summary = json.loads((out / "t09.summary.json").read_text())
-    assert summary["outcome"] == outcome == "unresolved_the_comparator_does_not_read_as_spliced"
+    assert summary["outcome"] == outcome == "unresolved_few_spliced_at_the_comparator"
     assert summary["the_result_of_run_019_is_unchanged"] is True
+    # a record that passes the screen at the junction of the assay is against the zero
+    assert summary["agrees_with_the_zero_of_run_019"] is False
+    assert summary["at_the_assay_junction_passing_the_screen_of_run_019"] == {
+        "records": 3,
+        "molecules": 2,
+    }
     assert summary["reading_table_sha256"] == sha256(out / "t09.reading.tsv")
-    text = (out / "t09.reading.tsv").read_text() + (out / "t09.points.tsv").read_text()
+    assert summary["screen_table_sha256"] == sha256(out / "t09.screen.tsv")
+    text = "".join(
+        (out / f"t09.{name}.tsv").read_text() for name in ("reading", "points", "screen")
+    )
     assert not re.search(r"\bm[1-9]\b", text)  # no read name leaves the records tables
 
 
@@ -616,48 +655,345 @@ def molecules_of(place, spliced_at_the_target: int, with_intron: int, at_the_com
 @pytest.mark.parametrize(
     ("numbers", "outcome"),
     [
-        ((6, 6, 6), "spliced_reads_are_among_the_mapped_reads"),
-        ((5, 5, 5), "spliced_reads_are_among_the_mapped_reads"),
-        ((0, 6, 6), "no_spliced_read_among_the_mapped_reads"),
-        ((4, 6, 6), "unresolved_a_few_spliced_reads"),
-        ((1, 6, 6), "unresolved_a_few_spliced_reads"),
-        ((6, 4, 6), "unresolved_the_ends_of_the_exons_are_thinly_covered"),
-        ((6, 6, 4), "unresolved_the_comparator_does_not_read_as_spliced"),
-        ((0, 0, 0), "unresolved_the_comparator_does_not_read_as_spliced"),
+        ((6, 6, 6), "molecules_met_the_spliced_criterion"),
+        ((5, 5, 5), "molecules_met_the_spliced_criterion"),
+        ((0, 6, 6), "no_record_met_the_spliced_criterion"),
+        ((4, 6, 6), "unresolved_few_or_conflicting_spliced_readings"),
+        ((1, 6, 6), "unresolved_few_or_conflicting_spliced_readings"),
+        ((6, 4, 6), "unresolved_few_with_the_intron_at_the_assay_junction"),
+        ((6, 6, 4), "unresolved_few_spliced_at_the_comparator"),
+        ((0, 0, 0), "unresolved_few_spliced_at_the_comparator"),
     ],
 )
 def test_the_outcome_is_read_as_the_specification_says(place, tmp_path, numbers, outcome):
     # the mapping to the transcripts has no record of the gene here, which is no error
     found, out = tables_step(place, tmp_path, molecules_of(place, *numbers), [])
-    assert found == outcome
+    assert found == outcome and outcome in OUTCOMES
     summary = json.loads((out / "t09.summary.json").read_text())
     both = summary["molecules_in_either_mapping"]
-    assert both["target"]["all"]["spliced"] == numbers[0]
-    assert both["target"]["all"]["with_intron"] == numbers[1]
-    assert both["target"]["SRR018522"]["with_intron"] == numbers[1]
-    assert both["comparator"]["all"]["spliced"] == numbers[2]
-    assert both["comparator"]["SRR018522"]["spliced"] == 0
+    assert both["target"]["all"]["spliced_alone"] == numbers[0]
+    assert both["target"]["all"]["with_intron_alone"] == numbers[1]
+    assert both["target"]["SRR018522"]["with_intron_alone"] == numbers[1]
+    assert both["comparator"]["all"]["spliced_alone"] == numbers[2]
+    assert both["comparator"]["SRR018522"]["spliced_alone"] == 0
+    assert summary["agrees_with_the_zero_of_run_019"] is True
 
 
-def test_a_molecule_that_reads_both_ways_counts_in_each(place, tmp_path):
-    start, end = TARGET
-    lines = molecules_of(place, 4, 4, 5)
-    lines.append(
+def both_ways(place, name: str, intron=TARGET) -> list[str]:
+    """A molecule whose first mate reads as spliced and whose second reads the intron."""
+    start, end = intron
+    return [
         record(
-            "b", "SRR018521", t9.CONTIG, start - 30, "30M15S", spliced(place, TARGET, 30, 15), 65
-        )
-    )
-    lines.append(
-        record("b", "SRR018521", t9.CONTIG, end - 19, "45M", bases(place, end - 19, end + 25), 129)
-    )
+            name, "SRR018521", t9.CONTIG, start - 30, "30M15S", spliced(place, intron, 30, 15), 65
+        ),
+        record(
+            name, "SRR018521", t9.CONTIG, end - 19, "45M", bases(place, end - 19, end + 25), 129
+        ),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("numbers", "conflicting", "outcome"),
+    [
+        # five that read both ways at the junction of the assay are not five spliced ones,
+        # and not five with the intron: the case that the review agent made
+        ((0, 0, 5), (5, 0), "unresolved_few_with_the_intron_at_the_assay_junction"),
+        ((0, 6, 6), (5, 0), "unresolved_few_or_conflicting_spliced_readings"),
+        ((4, 6, 6), (1, 0), "unresolved_few_or_conflicting_spliced_readings"),
+        # the only spliced record is of a molecule that reads both ways: not a zero
+        ((0, 6, 6), (1, 0), "unresolved_few_or_conflicting_spliced_readings"),
+        ((6, 4, 6), (5, 0), "unresolved_few_with_the_intron_at_the_assay_junction"),
+        ((6, 6, 4), (0, 3), "unresolved_few_spliced_at_the_comparator"),
+        # the gates are met without them, and they are shown all the same
+        ((5, 5, 5), (2, 2), "molecules_met_the_spliced_criterion"),
+    ],
+)
+def test_a_molecule_that_reads_both_ways_opens_no_gate(
+    place, tmp_path, numbers, conflicting, outcome
+):
+    lines = molecules_of(place, *numbers)
+    for number in range(conflicting[0]):
+        lines += both_ways(place, f"b{number}")
+    for number in range(conflicting[1]):
+        lines += both_ways(place, f"d{number}", COMPARATOR)
     found, out = tables_step(place, tmp_path, lines, [])
-    assert found == "spliced_reads_are_among_the_mapped_reads"
+    assert found == outcome
     summary = json.loads((out / "t09.summary.json").read_text())
     assert summary["molecules_in_either_mapping"]["target"]["all"] == {
-        "spliced": 5,
-        "with_intron": 5,
-        "spliced_and_with_intron": 1,
+        "spliced_alone": numbers[0],
+        "with_intron_alone": numbers[1],
+        "spliced_and_with_intron": conflicting[0],
+        "spliced_with_those_that_read_both_ways": numbers[0] + conflicting[0],
+        "with_intron_with_those_that_read_both_ways": numbers[1] + conflicting[0],
     }
+    at_the_comparator = summary["molecules_in_either_mapping"]["comparator"]["all"]
+    assert at_the_comparator["spliced_alone"] == numbers[2]
+    assert at_the_comparator["spliced_and_with_intron"] == conflicting[1]
+
+
+def test_the_counts_from_primary_records_alone_are_made_from_those_records_alone(place, tmp_path):
+    """Found by the review agent. The count from primary records was taken only among
+    the molecules that every record had already put under a reading and a quality."""
+    start, end = TARGET
+    copy = spliced(place, TARGET, 30, 15)
+    gene = bases(place, end - 19, end + 25)
+    lines = [
+        # x: with the intron by its primary record, spliced by another
+        record("x", "SRR018521", t9.CONTIG, end - 19, "45M", gene, flag=0, quality=15),
+        record("x", "SRR018521", t9.CONTIG, start - 30, "30M15S", copy, flag=2048, quality=60),
+        # y: spliced by both, at another mapping quality
+        record("y", "SRR018522", t9.CONTIG, start - 30, "30M15S", copy, flag=0, quality=0),
+        record(
+            "y", "SRR018522", t9.CONTIG, end + 1, "12S33M", spliced(place, TARGET, 12, 33), 2048
+        ),
+    ]
+    genome, transcripts = some_records(place)
+    _outcome, out = tables_step(place, tmp_path, lines + genome, transcripts)
+    reading = read(out / "t09.reading.tsv")
+    wanted = {"space": "either", "place": "target", "run": "all"}
+
+    def both_columns(what, quality):
+        row = dict(wanted, reading=what, mapping_quality=quality)
+        return (
+            count(reading, **row),
+            count(reading, "molecules_from_primary_records_alone", **row),
+        )
+
+    # some_records has m1 and m7 as spliced at 60, by primary records
+    assert both_columns("spliced_and_with_intron", "60+") == (1, 0)  # x, by every record
+    assert both_columns("with_intron", "1-19") == (0, 1)  # x, by its primary record
+    assert both_columns("spliced", "60+") == (3, 2)  # y is there by every record
+    assert both_columns("spliced", "0") == (0, 1)  # and here by its primary record
+    assert both_columns("spliced", "all") == (3, 3)
+    assert both_columns("with_intron", "all") == (1, 2)
+
+    # the same tables from the primary rows alone: their counts of molecules are the
+    # column of the full tables, for every mapping, intron, run, reading, and quality
+    alone = tmp_path / "alone"
+    alone.mkdir()
+    for space in ("transcripts", "genome"):
+        rows = (tmp_path / f"{space}.records.tsv").read_text().splitlines()
+        column = rows[0].split("\t").index("primary")
+        kept = [rows[0]] + [row for row in rows[1:] if row.split("\t")[column] == "yes"]
+        assert len(kept) < len(rows)
+        (alone / f"{space}.records.tsv").write_text("\n".join(kept) + "\n")
+    done = run(
+        "tables",
+        "--locus",
+        place.locus,
+        "--records",
+        alone / "transcripts.records.tsv",
+        alone / "genome.records.tsv",
+        "--outdir",
+        alone / "out",
+    )
+    assert done.returncode == 0, done.stderr
+    from_primary = read(alone / "out/t09.reading.tsv")
+    assert len(from_primary) == len(reading)
+    different = 0
+    for full, primary in zip(reading, from_primary, strict=True):
+        assert list(full.values())[:6] == list(primary.values())[:6]
+        assert full["molecules_from_primary_records_alone"] == primary["molecules"], full
+        assert primary["molecules"] == primary["molecules_from_primary_records_alone"]
+        different += full["molecules"] != primary["molecules"]
+    assert different  # the two columns are not one column twice
+
+
+def test_the_screen_of_run_019_is_applied_as_the_package_applies_it():
+    junction = 1152
+
+    def screen(cigar: str, position: int) -> str:
+        return t9.screen_of(parse_cigar(cigar), position, junction)
+
+    assert screen("45M", junction - 9) == "passes"  # ten reference bases on the left
+    assert screen("45M", junction - 8) == "left_short"
+    assert screen("45M", junction - 34) == "passes"  # and ten on the right
+    assert screen("45M", junction - 35) == "right_short"
+    assert screen("30M15S", junction - 29) == "right_short"  # clipped bases are no span
+    assert screen("15S30M", junction + 1) == "left_short"
+    assert screen("15M", junction - 5) == "both_short"
+    assert screen("20M10I15M", junction - 19) == "passes"
+    assert screen("20M11I14M", junction - 19) == "too_many_inserted"
+    # a deletion counts toward the span, as in the package
+    assert screen("5M20D5M", junction - 12) == "passes"
+
+
+def test_a_molecule_that_reads_as_spliced_is_set_against_the_screen_of_run_019(place, tmp_path):
+    start, end = TARGET
+    junction = t9.TARGET_JUNCTIONS["NM_142141.3"]
+    first = "SRR018521"
+    transcripts = [
+        record("p1", first, "NM_142141.3", junction - 29, "45M", spliced(place, TARGET, 30, 15)),
+        record("p2", first, "NM_142141.3", junction - 7, "45M", spliced(place, TARGET, 8, 37)),
+        record("p3", first, "NM_142141.3", junction - 36, "45M", spliced(place, TARGET, 37, 8)),
+        # p4 falls short on the left on one transcript and on the right on another
+        record("p4", first, "NM_142141.3", junction - 7, "45M", spliced(place, TARGET, 8, 37)),
+        record(
+            "p4", first, "NM_169605.3", 1147 - 29, "30M15S", spliced(place, TARGET, 30, 15), 2048
+        ),
+        # p5 lies in the exon on the transcript, and is spliced on the genome alone
+        record(
+            "p5",
+            first,
+            "NM_142141.3",
+            junction - 59,
+            "45M",
+            bases(place, start - 60, start - 16),
+            129,
+        ),
+    ]
+    genome = [
+        record("p5", first, t9.CONTIG, start - 30, "30M15S", spliced(place, TARGET, 30, 15), 65),
+        record("p6", "SRR018522", t9.CONTIG, end + 1, "12S33M", spliced(place, TARGET, 12, 33)),
+        # w has the intron, and is in no line of the screen table
+        record("w", first, t9.CONTIG, end - 19, "45M", bases(place, end - 19, end + 25)),
+    ]
+    _outcome, out = tables_step(place, tmp_path, genome, transcripts)
+    screen = read(out / "t09.screen.tsv")
+    reading = read(out / "t09.reading.tsv")
+
+    def fared(run_: str, what: str = "spliced") -> dict[str, int]:
+        return {
+            row["in_the_screen_of_run_019"]: int(row["molecules"])
+            for row in screen
+            if (row["place"], row["run"], row["reading"]) == ("target", run_, what)
+            and row["molecules"] != "0"
+        }
+
+    assert fared("all") == {
+        "a_record_passes": 1,
+        "left_short": 1,
+        "right_short": 1,
+        "mixed": 1,
+        "its_records_on_the_transcripts_do_not_read_as_spliced": 1,
+        "no_record_on_the_transcripts": 1,
+    }
+    assert fared("SRR018522") == {"no_record_on_the_transcripts": 1}
+    assert fared("all", "spliced_and_with_intron") == {}
+    # every molecule once, and as many as the reading has
+    for row in reading:
+        if row["space"] == "either" and row["mapping_quality"] == "all":
+            if row["reading"] in ("spliced", "spliced_and_with_intron"):
+                its = [
+                    int(other["molecules"])
+                    for other in screen
+                    if all(other[key] == row[key] for key in ("intron", "run", "reading"))
+                ]
+                assert len(its) == len(t9.OF_A_SPLICED_MOLECULE)
+                assert sum(its) == int(row["molecules"])
+    summary = json.loads((out / "t09.summary.json").read_text())
+    assert summary["at_the_assay_junction_passing_the_screen_of_run_019"] == {
+        "records": 1,
+        "molecules": 1,
+    }
+    assert summary["agrees_with_the_zero_of_run_019"] is False
+
+
+def test_the_side_that_fell_short_is_in_the_tables(place, tmp_path):
+    """Found by the review agent. The clipped ends were counted apart from the reading,
+    so a spliced molecule and one with the intron could exchange their sides, and the
+    tables stayed the same."""
+    start, end = TARGET
+    junction = t9.TARGET_JUNCTIONS["NM_142141.3"]
+    name = "NM_142141.3"
+
+    def tables_of(folder: Path, spliced_side: str):
+        genome = molecules_of(place, 0, 6, 5)
+        transcripts = []
+        for number in range(6):
+            if spliced_side == "left":  # a read of a copy, clipped at the end of the left exon
+                transcripts.append(
+                    record(
+                        f"s{number}",
+                        "SRR018521",
+                        name,
+                        junction - 29,
+                        "30M15S",
+                        spliced(place, TARGET, 30, 15),
+                    )
+                )
+                # and a read of the gene, clipped where the right exon begins
+                transcripts.append(
+                    record(
+                        f"g{number}",
+                        "SRR018521",
+                        name,
+                        junction + 1,
+                        "15S30M",
+                        bases(place, end - 14, end + 30),
+                    )
+                )
+            else:
+                transcripts.append(
+                    record(
+                        f"s{number}",
+                        "SRR018521",
+                        name,
+                        junction + 1,
+                        "15S30M",
+                        spliced(place, TARGET, 15, 30),
+                    )
+                )
+                transcripts.append(
+                    record(
+                        f"g{number}",
+                        "SRR018521",
+                        name,
+                        junction - 29,
+                        "30M15S",
+                        bases(place, start - 30, start + 14),
+                    )
+                )
+        outcome, out = tables_step(place, folder, genome, transcripts)
+        assert outcome == "molecules_met_the_spliced_criterion"
+        summary = json.loads((out / "t09.summary.json").read_text())
+        assert summary["molecules_in_either_mapping"]["target"]["all"]["spliced_alone"] == 6
+        assert summary["molecules_in_either_mapping"]["target"]["all"]["with_intron_alone"] == 12
+        assert summary["agrees_with_the_zero_of_run_019"] is True
+        return {
+            row["in_the_screen_of_run_019"]: int(row["molecules"])
+            for row in read(out / "t09.screen.tsv")
+            if (row["place"], row["run"], row["reading"]) == ("target", "all", "spliced")
+            and row["molecules"] != "0"
+        }, (out / "t09.points.tsv").read_text()
+
+    one, points_one = tables_of(tmp_path / "one", "left")
+    other, points_other = tables_of(tmp_path / "other", "right")
+    assert one == {"right_short": 6}
+    assert other == {"left_short": 6}
+    assert points_one == points_other  # the ends alone do not tell the two apart
+
+
+def test_a_record_without_a_stretch_in_an_exon_is_counted_apart(place, tmp_path):
+    start, end = TARGET
+    copy = spliced(place, TARGET, 30, 15)
+    lines = [
+        # clipped bases reach into the exon, and the aligned stretch is inside the intron
+        record("n1", "SRR018521", t9.CONTIG, start, "5S40M", bases(place, start - 5, start + 39)),
+        record("n2", "SRR018521", t9.CONTIG, end - 39, "40M5S", bases(place, end - 39, end + 5)),
+        # wholly inside the intron
+        record(
+            "n3", "SRR018521", t9.CONTIG, start + 60, "45M", bases(place, start + 60, start + 104)
+        ),
+        # a base N is not compared: three of the bases past the exon are unknown
+        record("n4", "SRR018521", t9.CONTIG, start - 30, "30M15S", copy[:35] + "NNN" + copy[38:]),
+        # hard-clipped bases are not read: what is left lies in the exon
+        record("n5", "SRR018521", t9.CONTIG, start - 30, "30M15H", copy[:30], flag=2048),
+    ]
+    done, out = records_step(place, tmp_path, "genome", lines)
+    assert done.returncode == 0, done.stderr
+    rows = {row["read_name"]: row for row in read(out) if row["intron"] == t9.name_of(TARGET)}
+    assert rows["n1"]["reading"] == rows["n2"]["reading"] == "no_anchor_in_an_exon"
+    assert rows["n1"]["differs_from_the_genome"] == rows["n2"]["differs_from_the_genome"] == "0"
+    assert rows["n3"]["reading"] == "does_not_reach"
+    assert (rows["n4"]["reading"], rows["n4"]["differs_from_the_spliced"]) == ("spliced", "0")
+    assert rows["n5"]["reading"] == "does_not_reach"
+    _outcome, tables_out = tables_step(place, tmp_path / "t", lines, [])
+    reading = read(tables_out / "t09.reading.tsv")
+    wanted = {"space": "either", "place": "target", "run": "all", "mapping_quality": "all"}
+    assert count(reading, reading="no_anchor_in_an_exon", **wanted) == 2
+    assert count(reading, reading="does_not_reach", **wanted) == 2  # n3 and n5
+    assert count(reading, reading="spliced", **wanted) == 1  # n4
 
 
 @pytest.mark.parametrize(
@@ -820,6 +1156,7 @@ def test_the_steps_on_made_up_pairs_of_the_gene_and_a_copy(place, tmp_path):
         (pinned("GENOME"), sha256(place.genome)),
         (left["bam/335/transcripts.bam"], sha256(run19 / "bam/335/transcripts.bam")),
         (left["bam/335/genome.bam"], sha256(run19 / "bam/335/genome.bam")),
+        (left["junction/335/335.aligned.introns.tsv"], sha256(introns)),
     ):
         inputs = once(inputs, old, new)
     last = once(steps["E"], left["junction/335/335.aligned.introns.tsv"], sha256(introns))
@@ -829,19 +1166,33 @@ def test_the_steps_on_made_up_pairs_of_the_gene_and_a_copy(place, tmp_path):
     )
     done = subprocess.run(["bash", "-c", job], cwd=work, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
-    assert done.stdout.strip().endswith("spliced_reads_are_among_the_mapped_reads")
+    assert done.stdout.strip().endswith("molecules_met_the_spliced_criterion")
     summary = json.loads((work / "out/t09.summary.json").read_text())
     both = summary["molecules_in_either_mapping"]
     for where in ("target", "comparator"):
-        assert both[where]["all"]["spliced"] >= 8, both
-        assert both[where]["all"]["with_intron"] >= 15, both
+        assert both[where]["all"]["spliced_alone"] >= 8, both
+        assert both[where]["all"]["with_intron_alone"] >= 15, both
         assert both[where]["all"]["spliced_and_with_intron"] == 0
         for run_ in t9.RUNS:
-            assert both[where][run_]["spliced"] >= 1
+            assert both[where][run_]["spliced_alone"] >= 1
     points = read(work / "out/t09.points.tsv")
     wanted = {"space": "transcripts", "place": "target", "run": "all", "point": "junction"}
     over = count(points, measure="aligned_over_the_junction", bin="10+", **wanted)
-    assert 5 <= over <= both["target"]["all"]["spliced"]
+    assert 5 <= over <= both["target"]["all"]["spliced_alone"]
+    # a made-up copy has reads that pass the screen of run 019, which the summary flags,
+    # and every molecule that reads as spliced is in one line of the screen table
+    passing = count(points, measure="screen_of_run_019", bin="passes", **wanted)
+    assert passing >= over
+    assert summary["agrees_with_the_zero_of_run_019"] is False
+    assert summary["at_the_assay_junction_passing_the_screen_of_run_019"]["molecules"] == passing
+    screen = [
+        row
+        for row in read(work / "out/t09.screen.tsv")
+        if (row["place"], row["run"], row["reading"]) == ("target", "all", "spliced")
+    ]
+    assert sum(int(row["molecules"]) for row in screen) == both["target"]["all"]["spliced_alone"]
+    fared = {row["in_the_screen_of_run_019"]: int(row["molecules"]) for row in screen}
+    assert fared["a_record_passes"] >= 5 and fared["no_record_on_the_transcripts"] == 0
     # every read has a record on each transcript that has the junction
     records = count(points, "records", measure="aligned_over_the_junction", bin="10+", **wanted)
     assert records == 3 * over

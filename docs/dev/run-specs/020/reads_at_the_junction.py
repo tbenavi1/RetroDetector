@@ -30,11 +30,12 @@ Four steps, each a command of its own:
 
 ``tables``
     Counts molecules from the two tables and writes what is returned: no read name,
-    no base of a read, and no row of another gene.
+    no base of a read, and no row of another gene. Every count of molecules is made
+    twice, from all records and from the primary records alone.
 
 ``rows-of-the-gene``
-    Copies the rows of this gene, and no other, from a table of run 019 whose SHA-256
-    is given.
+    Reads a table of run 019 whose SHA-256 is given, from its first row to its last,
+    and writes the rows of this gene and no other.
 
 **A molecule** is a read group and a read name. It is counted once for an intron,
 across both mates, all records, and the three transcripts. Only records count: a place
@@ -64,15 +65,32 @@ aligned stretch of the record outward:
     too few bases past the end of the exon,
 ``neither``
     both differ at more bases,
+``no_anchor_in_an_exon``
+    the longest stretch lies wholly inside the intron, and bases of the record lie
+    past an end of it all the same (``5S40M`` from the first base of the intron).
+    No exon holds the record in place, so it is not set against the spliced sequence,
 ``does_not_reach``
     no base of the record lies past an end of the intron: it lies in one exon, or
     wholly inside the intron,
 ``no_sequence``
     the record has no bases.
 
-A record with an insertion or a deletion is read the same way, from its longest
-stretch. The aligner's choice to clip or to extend does not enter the reading: a read
-of a copy that the aligner cut at the end of the exon still reads as spliced.
+A base ``N`` of a read is not compared and counts as no difference. Hard-clipped
+bases are not in the record and are not read. A record with an insertion or a
+deletion is read the same way, from its longest stretch. The aligner's choice to
+clip or to extend does not enter the reading: a read of a copy that the aligner cut
+at the end of the exon still reads as spliced.
+
+**A molecule that reads as spliced is set against the screen of run 019** (``screen``
+table). The screen asked for ``OVERHANG`` reference bases of a record on each side of
+the junction of a transcript, by where the record begins and ends, and for at most
+``MAX_INSERTED`` read bases inserted there. Of the records of the molecule on the
+transcripts that themselves read as spliced: one passes, or all fall short on the
+left, on the right, or on both sides, or have too many inserted bases, or they
+differ (``mixed``). A molecule whose records on the transcripts do not read as
+spliced, and a molecule without a record on the transcripts near the intron, are
+counted apart. Each molecule is in one of these, and they add up to the molecules
+that read as spliced.
 
 **What is counted beside the reading,** as the records lie (``points`` table): records
 near the intron (an aligned base within ``WINDOW`` bases of it) by mapping quality,
@@ -88,13 +106,18 @@ import csv
 import hashlib
 import json
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(REPO / "src"))
 
-from retrodetector.cigar import clip_lengths, parse_cigar  # noqa: E402
+from retrodetector.cigar import (  # noqa: E402
+    clip_lengths,
+    junction_window,
+    parse_cigar,
+    reference_length,
+)
 from retrodetector.junction_evidence import code_revision  # noqa: E402
 
 # what the analysis is of, fixed before a read is opened
@@ -114,6 +137,9 @@ COMPARISON = (90, 135)  # distances of the places inside the exons
 MISMATCHES = 2
 MARGIN = 3
 ENOUGH = 5  # molecules, in the reading of the outcome
+# the screen of run 019, with the defaults of the package that the run used
+OVERHANG = 10
+MAX_INSERTED = 10
 
 READINGS = (
     "spliced_and_with_intron",
@@ -121,8 +147,19 @@ READINGS = (
     "with_intron",
     "cannot_tell",
     "neither",
+    "no_anchor_in_an_exon",
     "does_not_reach",
     "no_sequence",
+)
+BOTH = READINGS[0]
+SPACES = ("transcripts", "genome", "either")
+SCREEN = ("passes", "left_short", "right_short", "both_short", "too_many_inserted")
+OF_A_SPLICED_MOLECULE = (
+    "a_record_passes",
+    *SCREEN[1:],
+    "mixed",
+    "its_records_on_the_transcripts_do_not_read_as_spliced",
+    "no_record_on_the_transcripts",
 )
 SIDES = ("1-4", "5-9", "10+")
 CLIPS = ("no_clip", "1-4", "5-9", "10+")
@@ -149,6 +186,7 @@ RECORD_COLUMNS = (
     "differs_from_the_spliced",
     "bases_on_the_side_that_stays",
     "bases_past_the_intron",
+    "screen",
     "counted",
 )
 
@@ -410,6 +448,12 @@ def reading_of(bases: str, blocks: list[Block], place: dict, start: int, end: in
             ways.append((differing(lambda p: p if p >= end + 1 else p - length), -past, stays))
     genome = differing(lambda p: p)
     if not ways:
+        # the longest stretch lies wholly inside the intron. If bases of the record lie
+        # past an end of the intron all the same (clipped ones, or a shorter stretch),
+        # there is no exon to hold in place, and the record is counted apart
+        inside = start <= low and high <= end
+        if inside and (there[0] <= start - 1 or there[-1] >= end + 1):
+            return "no_anchor_in_an_exon", genome, ".", 0, 0
         return "does_not_reach", genome, ".", 0, 0
     spliced, past, stays = min(ways)
     past = -past
@@ -422,6 +466,24 @@ def reading_of(bases: str, blocks: list[Block], place: dict, start: int, end: in
     else:
         reading = "neither"
     return reading, genome, spliced, stays, past
+
+
+def screen_of(operations, position: int, junction: int) -> str:
+    """What the screen of run 019 says of a record on a transcript at a junction. The
+    screen asks for ``OVERHANG`` reference bases of the record on each side, by where the
+    record begins and ends, and for at most ``MAX_INSERTED`` read bases inserted there."""
+    last = position + reference_length(operations) - 1
+    left = position + OVERHANG - 1 <= junction
+    right = junction <= last - OVERHANG
+    if not left and not right:
+        return "both_short"
+    if not left:
+        return "left_short"
+    if not right:
+        return "right_short"
+    if junction_window(operations, position, junction, OVERHANG).inserted > MAX_INSERTED:
+        return "too_many_inserted"
+    return "passes"
 
 
 def counted_at(blocks: list[Block], clips: tuple[int, int], start: int, end: int) -> list[str]:
@@ -455,7 +517,7 @@ def counted_at(blocks: list[Block], clips: tuple[int, int], start: int, end: int
 def records(options) -> dict:
     place = read_locus(options.locus)
     exons = {name: t["exons"] for name, t in place["transcripts"].items()}
-    introns = [(i["intron"], i["start"], i["end"]) for i in place["introns"]]
+    introns = [(i["intron"], i["start"], i["end"], i["junctions"]) for i in place["introns"]]
     read = written = 0
     with open(options.out, "w", newline="") as handle:
         writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
@@ -484,7 +546,7 @@ def records(options) -> dict:
                 raise Refused(f"record {number} has no aligned base")
             read += 1
             clips = clip_lengths(operations)
-            for intron, start, end in introns:
+            for intron, start, end, junctions in introns:
                 near = any(
                     b[1] <= end + WINDOW and b[1] + b[2] - 1 >= start - WINDOW for b in blocks
                 )
@@ -492,8 +554,12 @@ def records(options) -> dict:
                 if not near and not counted:
                     continue
                 result = ("", ".", ".", 0, 0)
+                screen = ""
                 if near:
                     result = reading_of(fields[9], blocks, place, start, end)
+                    if options.space == "transcripts" and reference in junctions:
+                        screen = screen_of(operations, position, junctions[reference])
+                        counted.append(f"junction:screen_of_run_019:{screen}")
                     counted.append("intron:near:all")
                     counted.append(f"intron:near_by_mapping_quality:{binned(quality, QUALITIES)}")
                     if result[0] == "spliced":
@@ -511,6 +577,7 @@ def records(options) -> dict:
                         intron,
                         "yes" if near else "no",
                         *result,
+                        screen,
                         ";".join(counted),
                     )
                 )
@@ -537,6 +604,7 @@ def measures() -> list[tuple[str, str, tuple[str, ...]]]:
         ("junction", "aligned_over_the_junction", SIDES),
         ("junction", "aligned_over_the_junction_with_inserted_bases", ("all",)),
         ("junction", "reads_as_spliced_by_shorter_side", SIDES),
+        ("junction", "screen_of_run_019", SCREEN),
     ]
     for point in POINTS[2:]:
         found.append((point, "aligned_over", SIDES))
@@ -549,8 +617,67 @@ def measures() -> list[tuple[str, str, tuple[str, ...]]]:
 
 def of_a_molecule(readings: set[str]) -> str:
     if {"spliced", "with_intron"} <= readings:
-        return READINGS[0]
+        return BOTH
     return next(reading for reading in READINGS if reading in readings)
+
+
+def molecules_of(rows: list[dict]) -> dict[tuple[str, str], tuple[str, int]]:
+    """For rows of one intron: the reading of each molecule, and the mapping quality of
+    its best record of that reading."""
+    by_molecule: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for row in rows:
+        by_molecule[row["run"], row["read_name"]].append(row)
+    found = {}
+    for molecule, its in by_molecule.items():
+        reading = of_a_molecule({row["reading"] for row in its})
+        wanted = {"spliced", "with_intron"} if reading == BOTH else {reading}
+        best = max(int(row["mapping_quality"]) for row in its if row["reading"] in wanted)
+        found[molecule] = (reading, best)
+    return found
+
+
+def rows_near(rows: list[dict], space: str, intron: str) -> list[dict]:
+    return [
+        row
+        for row in rows
+        if row["intron"] == intron and row["near"] == "yes" and space in (row["space"], "either")
+    ]
+
+
+def readings_counted(rows: list[dict], introns) -> Counter:
+    """Molecules by mapping, intron, run, reading, and mapping quality, from these rows
+    and no others. It is called once with every row and once with the primary ones."""
+    counted: Counter = Counter()
+    for space in SPACES:
+        for intron in introns:
+            for (run, _name), (reading, best) in molecules_of(
+                rows_near(rows, space, intron)
+            ).items():
+                for a_run in (run, "all"):
+                    for quality in ("all", binned(best, QUALITIES)):
+                        counted[space, intron, a_run, reading, quality] += 1
+    return counted
+
+
+def of_the_screen(rows: list[dict]) -> str:
+    """How the records of one molecule that reads as spliced fared in the screen of run
+    019, from its rows on the transcripts at one intron."""
+    on_transcripts = [row for row in rows if row["space"] == "transcripts" and row["screen"]]
+    if not on_transcripts:
+        return "no_record_on_the_transcripts"
+    found = {row["screen"] for row in on_transcripts if row["reading"] == "spliced"}
+    if not found:
+        return "its_records_on_the_transcripts_do_not_read_as_spliced"
+    if "passes" in found:
+        return "a_record_passes"
+    return found.pop() if len(found) == 1 else "mixed"
+
+
+def write_table(path: Path, header: tuple[str, ...], rows: list[tuple]) -> None:
+    with open(path, "w", newline="") as handle:
+        writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+        writer.writerow(header)
+        writer.writerows(rows)
 
 
 def tables(options) -> dict:
@@ -576,162 +703,116 @@ def tables(options) -> dict:
             raise Refused(f"a row is of {row['intron']} and {row['run']}")
     outdir = Path(options.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
+    every_run = (*RUNS, "all")
 
-    def runs_of(run: str) -> tuple[str, ...]:
-        return RUNS if run == "all" else (run,)
-
-    # the reading: molecules by space, intron, and run
+    # the reading: molecules from every record, and again from the primary records alone
+    every = readings_counted(rows, introns)
+    primary = readings_counted([row for row in rows if row["primary"] == "yes"], introns)
+    records: Counter = Counter()
+    for space in SPACES:
+        for intron in introns:
+            for row in rows_near(rows, space, intron):
+                for run in (row["run"], "all"):
+                    for quality in ("all", binned(int(row["mapping_quality"]), QUALITIES)):
+                        records[space, intron, run, row["reading"], quality] += 1
     reading_rows = []
-    numbers: dict[tuple, int] = {}
-    for space in ("transcripts", "genome", "either"):
+    for space in SPACES:
         for intron, where in introns.items():
-            for run in (*RUNS, "all"):
-                its = [
-                    row
-                    for row in rows
-                    if row["intron"] == intron
-                    and row["near"] == "yes"
-                    and row["run"] in runs_of(run)
-                    and space in (row["space"], "either")
-                ]
-                by_molecule: dict[tuple, list[dict]] = defaultdict(list)
-                for row in its:
-                    by_molecule[row["run"], row["read_name"]].append(row)
-                all_records = {
-                    m: of_a_molecule({r["reading"] for r in rs}) for m, rs in by_molecule.items()
-                }
-                primary = {
-                    m: of_a_molecule({r["reading"] for r in rs if r["primary"] == "yes"})
-                    for m, rs in by_molecule.items()
-                    if any(r["primary"] == "yes" for r in rs)
-                }
-                best = {}
-                for molecule, reading in all_records.items():
-                    wanted = {"spliced", "with_intron"} if reading == READINGS[0] else {reading}
-                    best[molecule] = max(
-                        int(r["mapping_quality"])
-                        for r in by_molecule[molecule]
-                        if r["reading"] in wanted
-                    )
+            for run in every_run:
                 for reading in READINGS:
                     for quality in ("all", *QUALITIES):
-                        molecules = [
-                            m
-                            for m, r in all_records.items()
-                            if r == reading
-                            and (quality == "all" or binned(best[m], QUALITIES) == quality)
-                        ]
+                        key = (space, intron, run, reading, quality)
                         reading_rows.append(
-                            (
-                                space,
-                                where,
-                                intron,
-                                run,
-                                reading,
-                                quality,
-                                len(molecules),
-                                sum(primary.get(m) == reading for m in molecules),
-                                sum(
-                                    row["reading"] == reading
-                                    and (
-                                        quality == "all"
-                                        or binned(int(row["mapping_quality"]), QUALITIES) == quality
-                                    )
-                                    for row in its
-                                ),
-                            )
+                            (space, where, intron, run, reading, quality)
+                            + (every[key], primary[key], records[key])
                         )
-                        if quality == "all":
-                            numbers[space, where, run, reading] = len(molecules)
-    with open(outdir / "t09.reading.tsv", "w", newline="") as handle:
-        writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
-        writer.writerow(
-            (
-                "space",
-                "place",
-                "intron",
-                "run",
-                "reading",
-                "mapping_quality",
-                "molecules",
-                "molecules_by_primary_records_alone",
-                "records",
-            )
-        )
-        writer.writerows(reading_rows)
+    write_table(
+        outdir / "t09.reading.tsv",
+        ("space", "place", "intron", "run", "reading", "mapping_quality")
+        + ("molecules", "molecules_from_primary_records_alone", "records"),
+        reading_rows,
+    )
 
     # what the records do at the places of each intron
     point_rows = []
-    for space in ("transcripts", "genome"):
+    for space in SPACES[:2]:
         for intron, where in introns.items():
-            for run in (*RUNS, "all"):
+            for run in every_run:
                 seen: dict[str, list[dict]] = defaultdict(list)
                 for row in rows:
                     if (row["space"], row["intron"]) == (space, intron):
-                        if row["run"] in runs_of(run):
+                        if run in (row["run"], "all"):
                             for entry in filter(None, row["counted"].split(";")):
                                 seen[entry].append(row)
                 for point, measure, bins in measures():
                     for name in bins:
                         its = seen.get(f"{point}:{measure}:{name}", [])
+                        first = [r for r in its if r["primary"] == "yes"]
                         point_rows.append(
-                            (
-                                space,
-                                where,
-                                intron,
-                                point,
-                                run,
-                                measure,
-                                name,
+                            (space, where, intron, point, run, measure, name)
+                            + (
                                 len({(r["run"], r["read_name"]) for r in its}),
-                                len(
-                                    {
-                                        (r["run"], r["read_name"])
-                                        for r in its
-                                        if r["primary"] == "yes"
-                                    }
-                                ),
+                                len({(r["run"], r["read_name"]) for r in first}),
                                 len(its),
-                                sum(r["primary"] == "no" for r in its),
+                                len(its) - len(first),
                             )
                         )
-    with open(outdir / "t09.points.tsv", "w", newline="") as handle:
-        writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
-        writer.writerow(
-            (
-                "space",
-                "place",
-                "intron",
-                "point",
-                "run",
-                "measure",
-                "bin",
-                "molecules",
-                "molecules_by_a_primary_record",
-                "records",
-                "records_not_primary",
-            )
-        )
-        writer.writerows(point_rows)
+    write_table(
+        outdir / "t09.points.tsv",
+        ("space", "place", "intron", "point", "run", "measure", "bin")
+        + ("molecules", "molecules_by_a_primary_record", "records", "records_not_primary"),
+        point_rows,
+    )
+
+    # the molecules that read as spliced, set against the screen of run 019
+    screen_rows = []
+    for intron, where in introns.items():
+        its = rows_near(rows, "either", intron)
+        by_molecule: dict[tuple[str, str], list[dict]] = defaultdict(list)
+        for row in its:
+            by_molecule[row["run"], row["read_name"]].append(row)
+        fared: Counter = Counter()
+        for molecule, (reading, _best) in molecules_of(its).items():
+            if reading in ("spliced", BOTH):
+                for run in (molecule[0], "all"):
+                    fared[run, reading, of_the_screen(by_molecule[molecule])] += 1
+        for run in every_run:
+            for reading in ("spliced", BOTH):
+                counts = [fared[run, reading, how] for how in OF_A_SPLICED_MOLECULE]
+                if sum(counts) != every["either", intron, run, reading, "all"]:
+                    raise Refused(f"{intron}: the molecules of the screen do not add up")
+                for how, molecules in zip(OF_A_SPLICED_MOLECULE, counts, strict=True):
+                    screen_rows.append((where, intron, run, reading, how, molecules))
+    write_table(
+        outdir / "t09.screen.tsv",
+        ("place", "intron", "run", "reading", "in_the_screen_of_run_019", "molecules"),
+        screen_rows,
+    )
+
+    of_the_place = {where: intron for intron, where in introns.items() if where != "other"}
 
     def molecules(where: str, reading: str, run: str = "all") -> int:
-        return numbers["either", where, run, reading] + (
-            numbers["either", where, run, READINGS[0]] if reading != READINGS[0] else 0
-        )
+        return every["either", of_the_place[where], run, reading, "all"]
 
-    spliced, with_intron = molecules("target", "spliced"), molecules("target", "with_intron")
-    control = molecules("comparator", "spliced")
-    if control < ENOUGH:
-        outcome = "unresolved_the_comparator_does_not_read_as_spliced"
-    elif with_intron < ENOUGH:
-        outcome = "unresolved_the_ends_of_the_exons_are_thinly_covered"
+    # the outcome goes by molecules with one reading. A molecule that reads both ways
+    # opens no gate, and it keeps the outcome from saying that nothing read as spliced
+    spliced, both = molecules("target", "spliced"), molecules("target", BOTH)
+    if molecules("comparator", "spliced") < ENOUGH:
+        outcome = "unresolved_few_spliced_at_the_comparator"
+    elif molecules("target", "with_intron") < ENOUGH:
+        outcome = "unresolved_few_with_the_intron_at_the_assay_junction"
     elif spliced >= ENOUGH:
-        outcome = "spliced_reads_are_among_the_mapped_reads"
-    elif spliced:
-        outcome = "unresolved_a_few_spliced_reads"
+        outcome = "molecules_met_the_spliced_criterion"
+    elif spliced or both:
+        outcome = "unresolved_few_or_conflicting_spliced_readings"
     else:
-        outcome = "no_spliced_read_among_the_mapped_reads"
-    summary = {
+        outcome = "no_record_met_the_spliced_criterion"
+    passing = [
+        row
+        for row in rows_near(rows, "transcripts", of_the_place["target"])
+        if row["screen"] == "passes"
+    ]
+    return {
         "step": "tables",
         "line": LINE,
         "gene_id": GENE,
@@ -742,19 +823,35 @@ def tables(options) -> dict:
         "margin": MARGIN,
         "molecules_in_either_mapping": {
             where: {
-                run: {r: molecules(where, r, run) for r in ("spliced", "with_intron")}
-                | {READINGS[0]: numbers["either", where, run, READINGS[0]]}
-                for run in (*RUNS, "all")
+                run: {
+                    "spliced_alone": molecules(where, "spliced", run),
+                    "with_intron_alone": molecules(where, "with_intron", run),
+                    BOTH: molecules(where, BOTH, run),
+                    "spliced_with_those_that_read_both_ways": molecules(where, "spliced", run)
+                    + molecules(where, BOTH, run),
+                    "with_intron_with_those_that_read_both_ways": molecules(
+                        where, "with_intron", run
+                    )
+                    + molecules(where, BOTH, run),
+                }
+                for run in every_run
             }
             for where in ("target", "comparator")
         },
+        # run 019 counted no molecule at the junction of the assay. A record that passes
+        # its screen there is a disagreement with that zero, to be reported and reviewed
+        "at_the_assay_junction_passing_the_screen_of_run_019": {
+            "records": len(passing),
+            "molecules": len({(row["run"], row["read_name"]) for row in passing}),
+        },
+        "agrees_with_the_zero_of_run_019": not passing,
         "records_tables_sha256": {str(path): sha256_of(path) for path in options.records},
         "locus_sha256": sha256_of(options.locus),
         "reading_table_sha256": sha256_of(outdir / "t09.reading.tsv"),
         "points_table_sha256": sha256_of(outdir / "t09.points.tsv"),
+        "screen_table_sha256": sha256_of(outdir / "t09.screen.tsv"),
         "code_revision": code_revision(),
     }
-    return summary
 
 
 def rows_of_the_gene(options) -> dict:

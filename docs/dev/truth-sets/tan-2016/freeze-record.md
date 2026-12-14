@@ -1,6 +1,6 @@
 # Freeze record: the test on the retrocopies of Tan et al. 2016
 
-**Status: draft, written by Claude on 13 December 2026. Not frozen.**
+**Status: frozen on 13 December 2026, with the code of commit f4b58f25437ba21c6d4700536dd184456fcca8b5.**
 
 This record becomes the freeze when the line above is replaced, in a pull request of its own, by the one line `**Status: frozen on <date>, with the code of commit <commit>.**`. The commit is the one of `dev` that the review agent reviewed (R), with all 40 digits. That pull request changes the status line of this file and the line of this file in `freeze-files.sha256`, and nothing else, and Rhyker merges it. `freeze_files.py --signed` checks all of that against R: one status line, R an ancestor, every bound file as at R, this record as its draft at R but for the status line, and the manifest as at R but for the line of this record. The commit that the merge makes (S) is the commit of the run. It is given to the cluster agent in the message that starts the run, and every job ends unless its checkout is clean and at S. Run specification 019 ends its first job on a draft.
 

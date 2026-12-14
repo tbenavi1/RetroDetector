@@ -1,0 +1,42 @@
+smaller_flank	boundary	crossed_by	inserted_at_junction	category	rows
+3	both		0	parent_with_intron	6
+3	one		0	parent_with_intron	2
+4	one		0	elsewhere	27
+5	both		0	parent_with_intron	2
+5	both		0	not_aligned	4
+5	neither	D	0	elsewhere	48
+5	neither	D	0	not_aligned	10
+5	one		0	not_aligned	144
+6	both		0	not_aligned	13
+6	both		0	parent_with_intron	12
+6	one		0	not_aligned	4
+6	one		0	elsewhere	5
+7	both		0	parent_with_intron	16
+7	both		0	not_aligned	58
+7	neither	D	0	elsewhere	3
+7	neither	D	0	not_aligned	1
+7	one		0	not_aligned	4
+8	both		0	not_aligned	57
+8	both		0	parent_with_intron	1
+8	both		0	elsewhere	12
+8	neither	D	0	not_aligned	1
+8	one		0	not_aligned	75
+8	one		0	elsewhere	1
+9	both		0	elsewhere	18
+9	both		0	not_aligned	337
+9	both		0	parent_with_intron	99
+9	one		0	not_aligned	34
+9	one		0	parent_with_intron	1
+10	both		0	not_aligned	1811
+10	both		0	elsewhere	6974
+10	both		0	parent_with_intron	1128
+10	both		0	unclear	6
+10	both		1	parent_with_intron	18
+10	both		1	not_aligned	37
+10	both		1	elsewhere	59
+10	both		2	parent_with_intron	4
+10	both		2	not_aligned	4
+10	both		3	parent_with_intron	3
+10	both		3	elsewhere	3
+10	both		4	not_aligned	4
+10	both		4	parent_with_intron	23

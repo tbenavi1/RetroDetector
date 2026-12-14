@@ -1,0 +1,11 @@
+event	line	gene_ids	eligibility	eligibility_reason	line_state	depth_at_168_mb	mate_lengths	primary_condition	primary_result	most_as_now	as_now_at_10	as_now_at_5	as_now_at_2	most_aligned_5_and_boundary_aligned	aligned_5_and_boundary_aligned_at_10	aligned_5_and_boundary_aligned_at_5	aligned_5_and_boundary_aligned_at_2	most_gapless_5	gapless_5_at_10	gapless_5_at_5	gapless_5_at_2
+T01	303	Dmel_CG17604	not_eligible	no_transcript_has_the_product_of_table_s4	ok	175.5	45;64;100;125	aligned_5_and_boundary_aligned	not_assessable	.	not_assessable	not_assessable	not_assessable	.	not_assessable	not_assessable	not_assessable	.	not_assessable	not_assessable	not_assessable
+T02	399	Dmel_CG32082	eligible	.	ok	17.5	45;75	aligned_5_and_boundary_aligned	found	18	found	found	found	18	found	found	found	18	found	found	found
+T03	303	Dmel_CG5119	eligible	.	ok	175.5	45;64;100;125	aligned_5_and_boundary_aligned	found	22	found	found	found	22	found	found	found	22	found	found	found
+T04	714	Dmel_CG33957	eligible	.	ok	18.8	75	aligned_5_and_boundary_aligned	found	107	found	found	found	107	found	found	found	107	found	found	found
+T05	380	Dmel_CG14796	eligible	.	ok	27.1	73;75	aligned_5_and_boundary_aligned	found	48	found	found	found	48	found	found	found	48	found	found	found
+T06	859	Dmel_CG31605	eligible	.	ok	16.5	75	aligned_5_and_boundary_aligned	found	20	found	found	found	20	found	found	found	20	found	found	found
+T07	306	Dmel_CG2662	eligible	.	ok	70.3	45;64;75;125	aligned_5_and_boundary_aligned	found	15	found	found	found	15	found	found	found	15	found	found	found
+T08	437	Dmel_CG5020	eligible	.	ok	49.1	45;125	aligned_5_and_boundary_aligned	found	80	found	found	found	80	found	found	found	80	found	found	found
+T09	335	Dmel_CG3631	eligible	.	ok	16.2	45	aligned_5_and_boundary_aligned	zero	0	zero	zero	zero	0	zero	zero	zero	0	zero	zero	zero
+T10	427	Dmel_CG4799;Dmel_CG11924	not_eligible	primers_in_two_genes	ok	17.2	45	aligned_5_and_boundary_aligned	not_assessable	.	not_assessable	not_assessable	not_assessable	.	not_assessable	not_assessable	not_assessable	.	not_assessable	not_assessable	not_assessable

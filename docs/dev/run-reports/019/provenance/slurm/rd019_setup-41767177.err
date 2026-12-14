@@ -1,0 +1,49 @@
++ [20:35:29] mkdir -p index
++ [20:35:29] echo 467e0c30d86348699a39f6e1f24b6660c0370e37
++ [20:35:29] python /scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/truth-sets/tan-2016/freeze_files.py --signed
++ [20:35:29] printf '%s  %s\n' 6a3382061c24720815281f75c805eb6539f18c445fc0b947a91cbae0d29c5a59 /scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/truth-sets/tan-2016/assay_events.tsv 9cff1abac9506ac1d3115505e8948bbaf78d8e01022229d926494ce3fb13a1b3 /scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/run-reports/008/preflight.lines.tsv cc8efddcb548394855e527e2da79f14e94cc76d2b48df7178ee5b8ffbd4e90d1 /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv a305d50913c533000e35732a846e0b3f216497719cc9efc7cfde89c0dff8c19c /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.multiexon.fa 4e14dbd8ea213a19ebf27057ab62a57ca83951e79ae0c2501ae4c460b7c3d415 /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa
++ [20:35:29] sha256sum -c provenance/inputs.sha256
++ [20:35:30] tail -n +2 /scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/run-reports/008/left-on-cluster.tsv
++ [20:35:30] awk '-F\t' -v reads=/tgen_labs/barthel/user/rranallo-benavidez/RetroDetector/tan-2016-reads/fastq '{n = split($1, part, "/"); print $4 "  " reads "/" part[n]}'
+++ [20:35:30] wc -l
++ [20:35:30] test 24 -eq 24
++ [20:35:30] sha256sum -c provenance/reads.sha256
++ [20:38:07] bwa index -p index/transcripts /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.multiexon.fa
+[bwa_index] Pack FASTA... 0.49 sec
+[bwa_index] Construct BWT for the packed sequence...
+[BWTIncCreate] textLength=174215808, availableWord=24258264
+[BWTIncConstructFromPacked] 10 iterations done. 40014800 characters processed.
+[BWTIncConstructFromPacked] 20 iterations done. 73923312 characters processed.
+[BWTIncConstructFromPacked] 30 iterations done. 104057264 characters processed.
+[BWTIncConstructFromPacked] 40 iterations done. 130836352 characters processed.
+[BWTIncConstructFromPacked] 50 iterations done. 154633632 characters processed.
+[BWTIncConstructFromPacked] 60 iterations done. 174215808 characters processed.
+[bwt_gen] Finished constructing BWT in 60 iterations.
+[bwa_index] 123.66 seconds elapse.
+[bwa_index] Update BWT... 0.35 sec
+[bwa_index] Pack forward-only FASTA... 0.31 sec
+[bwa_index] Construct SA from BWT and Occ... 11.55 sec
+[main] Version: 0.7.17-r1188
+[main] CMD: bwa index -p index/transcripts /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.multiexon.fa
+[main] Real time: 137.983 sec; CPU: 136.372 sec
++ [20:40:25] bwa index -p index/genome /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa
+[bwa_index] Pack FASTA... 0.80 sec
+[bwa_index] Construct BWT for the packed sequence...
+[BWTIncCreate] textLength=287452004, availableWord=32225820
+[BWTIncConstructFromPacked] 10 iterations done. 53158068 characters processed.
+[BWTIncConstructFromPacked] 20 iterations done. 98205524 characters processed.
+[BWTIncConstructFromPacked] 30 iterations done. 138239796 characters processed.
+[BWTIncConstructFromPacked] 40 iterations done. 173818340 characters processed.
+[BWTIncConstructFromPacked] 50 iterations done. 205436596 characters processed.
+[BWTIncConstructFromPacked] 60 iterations done. 233534948 characters processed.
+[BWTIncConstructFromPacked] 70 iterations done. 258504820 characters processed.
+[BWTIncConstructFromPacked] 80 iterations done. 280694052 characters processed.
+[bwt_gen] Finished constructing BWT in 84 iterations.
+[bwa_index] 84.04 seconds elapse.
+[bwa_index] Update BWT... 0.58 sec
+[bwa_index] Pack forward-only FASTA... 0.51 sec
+[bwa_index] Construct SA from BWT and Occ... 32.62 sec
+[main] Version: 0.7.17-r1188
+[main] CMD: bwa index -p index/genome /scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa
+[main] Real time: 120.177 sec; CPU: 118.557 sec
++ [20:42:26] set +x

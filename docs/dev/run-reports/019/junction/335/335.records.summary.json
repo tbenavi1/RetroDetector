@@ -1,0 +1,8 @@
+{
+  "evidence": "evidence/335/335.junction_evidence.tsv",
+  "evidence_table_sha256": "e329c367aa39688319957a8e8194ff30d012f1ad3d08c562c38dcfcba00980cd",
+  "overhang": 10,
+  "rows": 6420,
+  "records_table_sha256": "288f3812fdb72d46f2e7711ee97f14971624f1882f579304f2e0d489535c8f8c",
+  "code_revision": "467e0c30d86348699a39f6e1f24b6660c0370e37"
+}

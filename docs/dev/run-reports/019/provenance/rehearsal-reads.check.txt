@@ -1,0 +1,2 @@
+/scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10728584_1.fastq.gz: OK
+/scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10728584_2.fastq.gz: OK

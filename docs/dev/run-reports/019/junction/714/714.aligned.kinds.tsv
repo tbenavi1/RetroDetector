@@ -1,0 +1,72 @@
+smaller_flank	boundary	crossed_by	inserted_at_junction	category	rows
+0	neither	D	0	elsewhere	119
+0	neither	D	0	not_aligned	9
+0	neither	D	0	unclear	8
+0	one		0	elsewhere	10
+0	one		0	not_aligned	2
+0	one		0	unclear	5
+0	one		0	parent_with_intron	12
+1	both		0	elsewhere	4
+1	both		0	not_aligned	11
+1	both		0	parent_without_intron	1
+1	neither	D	0	unclear	5
+1	neither	D	0	elsewhere	5
+3	both		0	parent_with_intron	14
+3	both		0	elsewhere	9
+4	both		0	parent_with_intron	1
+4	both		0	elsewhere	25
+4	both		0	not_aligned	2
+4	neither	D	0	elsewhere	11
+4	one		0	elsewhere	197
+4	one		0	parent_with_intron	6
+4	one		0	not_aligned	2
+5	both		0	elsewhere	2
+5	both		0	parent_with_intron	2
+5	both		0	not_aligned	1
+5	neither	D	0	elsewhere	210
+5	neither	D	0	not_aligned	9
+5	one		0	parent_without_intron	2
+5	one		0	not_aligned	24
+6	both		0	parent_with_intron	12
+6	both		0	not_aligned	5
+6	both		0	elsewhere	5
+6	one		0	not_aligned	4
+6	one		0	elsewhere	16
+7	both		0	not_aligned	46
+7	both		0	parent_without_intron	2
+7	both		0	parent_with_intron	12
+7	neither	D	0	not_aligned	10
+7	neither	D	0	elsewhere	45
+7	one		0	not_aligned	12
+8	both		0	not_aligned	117
+8	both		0	parent_with_intron	4
+8	both		0	elsewhere	175
+8	neither	D	0	elsewhere	9
+8	neither	D	0	not_aligned	1
+8	one		0	not_aligned	67
+8	one		0	parent_without_intron	14
+9	both		0	parent_without_intron	46
+9	both		0	not_aligned	136
+9	both		0	parent_with_intron	147
+9	both		0	elsewhere	26
+9	one		0	not_aligned	9
+9	one		0	parent_without_intron	6
+9	one		0	parent_with_intron	2
+9	one		0	elsewhere	4
+10	both		0	elsewhere	13252
+10	both		0	not_aligned	2434
+10	both		0	parent_with_intron	1796
+10	both		0	parent_without_intron	307
+10	both		0	unclear	7
+10	both		1	elsewhere	212
+10	both		1	parent_with_intron	27
+10	both		1	not_aligned	35
+10	both		1	parent_without_intron	6
+10	both		1	unclear	2
+10	both		2	parent_with_intron	21
+10	both		3	parent_with_intron	5
+10	both		3	not_aligned	2
+10	both		3	elsewhere	37
+10	both		4	parent_with_intron	16
+10	both		4	elsewhere	12
+10	both		5	elsewhere	2

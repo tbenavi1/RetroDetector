@@ -1,0 +1,12 @@
+event	line	gene_id	intron	eligible	counts_are_of	in_the_table	junction_informative	molecules	supporting	called	at_another_gene	compared	only_here	here_better_by_edit	alike_by_edit	elsewhere_better_by_edit	mates_disagree_by_edit	meets_without_elsewhere_better_by_edit	meets_on_here_best_by_edit	here_better_by_edit_and_clips	alike_by_edit_and_clips	elsewhere_better_by_edit_and_clips	mates_disagree_by_edit_and_clips	meets_without_elsewhere_better_by_edit_and_clips	meets_on_here_best_by_edit_and_clips	other_genes_counted
+T01	303	Dmel_CG17604	NT_033777.3:15790185-15790239	no	as_now	yes	yes	116	116	yes	0	0	116	0	0	0	0	yes	yes	0	0	0	0	yes	yes	0
+T01	303	Dmel_CG17604	NT_033777.3:15790315-15790379	no	as_now	yes	yes	133	133	yes	0	0	133	0	0	0	0	yes	yes	0	0	0	0	yes	yes	0
+T02	399	Dmel_CG32082	NT_037436.4:11158827-11158919	yes	as_now	yes	yes	18	18	yes	0	0	18	0	0	0	0	yes	yes	0	0	0	0	yes	yes	0
+T02	399	Dmel_CG32082	NT_037436.4:11158986-11159296	yes	as_now	yes	yes	14	14	yes	0	0	14	0	0	0	0	yes	yes	0	0	0	0	yes	yes	0
+T03	303	Dmel_CG5119	NT_033778.4:18144898-18144966	yes	as_now	yes	yes	22	22	yes	0	0	22	0	0	0	0	yes	yes	0	0	0	0	yes	yes	0
+T04	714	Dmel_CG33957	NT_037436.4:15069834-15069931	yes	as_now	yes	yes	107	107	yes	0	0	107	0	0	0	0	yes	yes	0	0	0	0	yes	yes	0
+T05	380	Dmel_CG14796	NC_004354.4:1554564-1554667	yes	as_now	yes	yes	48	48	yes	0	0	48	0	0	0	0	yes	yes	0	0	0	0	yes	yes	0
+T06	859	Dmel_CG31605	NT_033779.5:8107174-8107237	yes	as_now	yes	yes	20	20	yes	0	0	20	0	0	0	0	yes	yes	0	0	0	0	yes	yes	0
+T07	306	Dmel_CG2662	NC_004354.4:2698979-2699043	yes	as_now	yes	yes	15	15	yes	0	0	15	0	0	0	0	yes	yes	0	0	0	0	yes	yes	0
+T08	437	Dmel_CG5020	NT_033779.5:17405423-17405484	yes	as_now	yes	yes	80	80	yes	0	0	80	0	0	0	0	yes	yes	0	0	0	0	yes	yes	0
+T09	335	Dmel_CG3631	NT_033777.3:14880795-14880957	yes	as_now	no	.	0	0	no	0	0	0	0	0	0	0	no	no	0	0	0	0	no	no	0

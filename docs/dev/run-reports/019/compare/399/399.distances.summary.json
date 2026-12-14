@@ -1,0 +1,7 @@
+{
+  "evidence": "evidence/399/399.junction_evidence.tsv",
+  "evidence_table_sha256": "366bca169ad2ce94689687a829e7dae40c6cf16fd9915729117eb2ef11feff47",
+  "records": 12217,
+  "distances_table_sha256": "ec6ce6e2e31f085f78aaf031d44d2c398de7d6b419b698ba6184b988344350db",
+  "code_revision": "467e0c30d86348699a39f6e1f24b6660c0370e37"
+}

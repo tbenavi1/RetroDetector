@@ -8,7 +8,7 @@ Plan reference: `docs/dev/PLAN.md`, Phase 6 (fly, parent detection), and `docs/d
 
 ## Purpose
 
-Run 019 found no molecule at the junction that the PCR assay of T09 names, in line 335 and its gene `Dmel_CG3631`. The count was zero before the genome stage too (`before` 0, and the intron is not in the table of the line), so neither the genome stage nor the two stricter conditions took anything away. The simple model of the preflight expected about nine mates there. The same gene has eleven molecules at another intron, which is outside the assay.
+Run 019 found no molecule at the junction that the PCR assay of T09 names, in line 335 and its gene `Dmel_CG3631`. The count was zero before the genome stage too (`before` 0, and the intron is not in the table of the line), so neither the genome stage nor the two stricter conditions took anything away. The simple model of the preflight expected about nine mates there. The same gene has eleven supporting molecules at another intron, which is outside the assay.
 
 This run asks two things, and no more. **Does any record in the two mappings of this gene meet a written criterion for a read of the spliced junction?** And, if molecules do, **how did their records on the transcripts fare in the junction screen of run 019?** It reads the mapped records of line 335 at this one gene, upstream of the stage that screens junctions, and counts what they say at the junction of the assay and, for comparison, at the other introns of the gene. **Neither answer locates the loss by itself.** A read that was not mapped, a read that the aligner placed at another gene, a read that fits both sequences or neither, and the two-base allowance of the criterion all stay possible explanations.
 
@@ -29,7 +29,7 @@ This run asks two things, and no more. **Does any record in the two mappings of 
 | Places for comparison | inside the exons on both sides of each intron, 90 and 135 bases from it |
 | A molecule | a read group and a read name, counted once for an intron across both mates, all records, and the three transcripts |
 | What counts as a placement | a SAM record. A place that the aligner gives only in a tag (`XA`, `SA`) is not read |
-| Supplementary records | read like any record. Every count of molecules is made a second time from the primary records alone, as if the other records were not there |
+| Supplementary records | read like any record. In the reading table and in the points table, every count of molecules is made a second time from the primary records alone, as if the other records were not there. The screen table goes by all records |
 | Mapping quality | bins 0, 1 to 19, 20 to 59, and 60 or more |
 
 **Ran, on the reference files alone, with no read of any line (14 December 2026):** the junction table and the transcripts of run 005 and the genome of run 004, by their checksums below. Each of the three transcripts is, base for base, the sequence of its exons in the genome. The six introns of the gene all begin with GT and end with AG. **So the junction table, the transcripts, and the genome agree at this gene.** That is all the check shows. Step B repeats it on the cluster and ends the job if it does not hold.
@@ -68,23 +68,23 @@ For each intron, each mapping, and each run (`t09.points.tsv`), as molecules and
 - records aligned over an end of the intron, from the exon into the intron, by the shorter side,
 - records whose last aligned base is the last base of the exon before the intron, and records whose first aligned base is the first base of the exon after it, by the bases clipped there (none, 1 to 4, 5 to 9, and 10 or more),
 - **the same three counts at the four places for comparison,** where a read of the gene and a read of a copy look alike. The four counts are reported as they are, for each run. No ratio is formed from them,
-- for the records on the transcripts, what the junction screen of run 019 says of each: `passes`, `left_short`, `right_short`, `both_short`, or `too_many_inserted`.
+- for the records on the transcripts, what the junction screen of run 019 says of each: `passes`, `left_short`, `right_short`, `both_short`, or `too_many_inserted`. **A record that passes is counted wherever it lies on the transcript.** The four ways of falling short are counted for the records near the intron, since every record far from a junction falls short of it.
 
 ### The molecules that read as spliced, set against the screen of run 019
 
-The screen of run 019 did not ask whether a stretch is aligned. It asked that a record on a transcript begin at least 10 reference bases before the junction and end at least 10 after it, and that at most 10 read bases be inserted there (the defaults of the package, which the run used). A short stretch without a gap, or a fit of the bases on the genome alone, does not say how a record fared there. So the script applies that screen itself, to each record on the three transcripts.
+The screen of run 019 did not ask whether a stretch is aligned. It asked that a record on a transcript begin at least 10 reference bases before the junction and end at least 10 after it, and that at most 10 read bases be inserted there (the defaults of the package, which the run used). A short stretch without a gap, or a fit of the bases on the genome alone, does not say how a record fared there. So the script applies that screen itself, **to every record on the three transcripts, at every junction that its transcript carries, whether or not an aligned base of the record lies within 45 bases of the intron.** A record such as `20M90D25M` over a junction has no aligned base near it and passes the screen all the same. The readings stay with the records near the intron.
 
-For each intron and each run (`t09.screen.tsv`), every molecule that reads `spliced`, and apart from them every molecule that reads `spliced_and_with_intron`, is in exactly one of these, by its records on the transcripts that themselves read as spliced:
+For each intron and each run (`t09.screen.tsv`), every molecule that reads `spliced`, and apart from them every molecule that reads `spliced_and_with_intron`, is in exactly one of these. Its line goes by its records near the intron, on a transcript that carries the junction, that themselves read as spliced. A mate that lies in an exon cannot say which side of a spliced record fell short.
 
 | In the screen of run 019 | When |
 |---|---|
 | `a_record_passes` | one of those records passes the screen |
 | `left_short`, `right_short`, `both_short`, `too_many_inserted` | none passes, and all fall short in this one way |
 | `mixed` | none passes, and they fall short in different ways |
-| `its_records_on_the_transcripts_do_not_read_as_spliced` | the molecule has records on the transcripts near the intron, and its spliced reading comes from the genome alone |
-| `no_record_on_the_transcripts` | the molecule has no record on the three transcripts near the intron |
+| `no_such_record_reads_as_spliced` | the molecule has nearby records on a transcript that carries the junction, and no such record reads as spliced. Its spliced reading is from another record, which need not mean that it is on the genome alone |
+| `no_nearby_record_on_a_transcript_with_this_junction` | the molecule has no nearby record on a transcript that carries this junction. All three transcripts carry the junction of the assay and that of the comparator. Each of the two alternative first introns is on one transcript only, so there a molecule can have a nearby record on another transcript and still be in this line |
 
-The script ends with an error unless these add up to the molecules of the reading. **Run 019 counted no molecule at the junction of the assay. So a record on a transcript that passes the screen there, whatever its reading, disagrees with the frozen zero.** The summary counts such records and molecules and says whether there is any (`agrees_with_the_zero_of_run_019`). If there is one, the report flags it for review and explains nothing away.
+The script ends with an error unless these add up to the molecules of the reading. **Run 019 counted no molecule at the junction of the assay. So a record on a transcript that passes the screen there, whatever its reading and wherever it lies, disagrees with the frozen zero.** The summary counts such records and molecules and says whether there is any (`agrees_with_the_zero_of_run_019`). If there is one, the report flags it for review and explains nothing away.
 
 ## How the outcome is read
 
@@ -92,10 +92,10 @@ From the molecules of both runs together, in either mapping, and **from molecule
 
 | Outcome | When | What the report says |
 |---|---|---|
-| `unresolved_few_spliced_at_the_comparator` | `C` is less than 5 | Fewer than five molecules met the spliced criterion at the comparator. The counts at the junction of the assay are shown and not interpreted |
-| `unresolved_few_with_the_intron_at_the_assay_junction` | `W` is less than 5 | Fewer than five molecules met the criterion for the intron at the junction of the assay. This says nothing of how deeply a copy elsewhere would be covered |
-| `molecules_met_the_spliced_criterion` | `S` is 5 or more | "`S` molecules had a record that met the prespecified spliced criterion at the assay junction," with the table of how they fared in the screen of run 019 |
-| `unresolved_few_or_conflicting_spliced_readings` | `S` is 1 to 4, or `S` is 0 and `B` is 1 or more | The counts, with no conclusion. It is never said that nothing read as spliced when a molecule that reads both ways has a spliced record |
+| `unresolved_few_spliced_at_the_comparator` | `C` is less than 5 | "Fewer than five molecules met only the spliced criterion at the comparator." The counts at the junction of the assay are shown and not interpreted |
+| `unresolved_few_with_the_intron_at_the_assay_junction` | `W` is less than 5 | "Fewer than five molecules met only the with-intron criterion at the assay junction." This says nothing of how deeply a copy elsewhere would be covered |
+| `molecules_met_the_spliced_criterion` | `S` is 5 or more | "`S` molecules had a spliced record and no with-intron record at the assay junction. `B` additional molecules had both." Then the table of how they fared in the screen of run 019 |
+| `unresolved_few_or_conflicting_spliced_readings` | `S` is 1 to 4, or `S` is 0 and `B` is 1 or more | The same two numbers, `S` and `B`, with no conclusion. It is never said that nothing read as spliced when a molecule that reads both ways has a spliced record |
 | `no_record_met_the_spliced_criterion` | `S` and `B` are 0 | "No record in the inspected mappings met the prespecified spliced criterion at the assay junction." |
 
 **The cutoff of 5 was chosen before the run and is a convention for reading, not a test.** The model below gives expected mates, and the rule counts distinct molecules, so the model cannot calibrate it. The counts themselves are always reported.
@@ -217,9 +217,9 @@ In the rows, `molecules` is what the junction screen of run 019 counted at an in
 
 1. **The outcome,** as `out/t09.summary.json` has it, with the sentence that the table of outcomes gives for it, and with the molecules that read `spliced` alone, `with_intron` alone, and both ways, at the intron of the assay and at the comparator, for the two runs apart and together. Then, in one sentence: the result of run 019 for T09 is zero and is not changed.
 2. **Whether a record passes the screen of run 019 at the junction of the assay** (`agrees_with_the_zero_of_run_019` and the counts beside it). If one does, flag it at the top of the report as a disagreement with the frozen zero, for review. Do not explain it.
-3. **The reading at the intron of the assay and at the comparator** (`out/t09.reading.tsv`): every reading, for the transcripts, the genome, and either, for each run and both, with the counts from primary records alone beside them.
+3. **The reading at the intron of the assay and at the comparator** (`out/t09.reading.tsv`): every reading, for the transcripts, the genome, and either, for each run and both, with the counts from primary records alone beside them. Give `S`, `W`, `C`, and `B` as molecules with one reading and as molecules with both, and never one for the other.
 4. **The molecules that read as spliced, set against the screen of run 019** (`out/t09.screen.tsv`), at the intron of the assay and at the comparator, for each run and both. Say which side falls short only from this table.
-5. **This run beside run 019, intron by intron:** for the records on the transcripts, the molecules with a record that `passes` the screen (`screen_of_run_019` in `out/t09.points.tsv`) beside `molecules` of `out/t09.run019_introns.tsv`. The two apply one rule, to the three transcripts here and to every transcript there, so they should be equal. Say where they are not. `supporting` is the count after the genome stage and is another thing.
+5. **This run beside run 019, intron by intron:** for the records on the transcripts, the molecules with a record that `passes` the screen (`screen_of_run_019` in `out/t09.points.tsv`) beside `molecules` of `out/t09.run019_introns.tsv`. The two apply one rule to all records of the same transcripts, since this gene has no other, so they should be equal. Say where they are not. `supporting` is the count after the genome stage and is another thing.
 6. **The points table** for the intron of the assay and for the comparator: the ends at the exons with their clipped bases, the reads over the ends of the intron, and the same at the four places for comparison, as counts, for each run.
 7. **The other four introns,** as one table of their readings, named by their coordinates. They decide nothing.
 8. The share of mapped reads of each run, from `bam/335/reads_in.tsv` of run report 019, beside the counts of each run.
@@ -238,7 +238,7 @@ In the rows, `molecules` is what the junction screen of run 019 counted at an in
 
 With a mean of 14.0 the chance of no mate is below one in a million under a Poisson model, and with 10.4 the chance of fewer than five is about 2%. A copy on one chromosome halves the means. **These are mates, and the rule counts distinct molecules, so the numbers describe the size of what to expect and calibrate nothing.** Both adjustments are mechanical.
 
-**At the comparator, run 019 counted 11 molecules** with its screen. That is a past observation and no lower bound for this run: the criterion here is another one, and not all eleven need meet it.
+**At the comparator, the published score of run 019 has 11 supporting molecules,** counted after the genome stage. What its screen counted there before that stage is not published, and step E supplies it. Either number is a past observation and no lower bound for this run: the criterion here is another one, and not all of those molecules need meet it.
 
 **Ran, on made-up pairs and no read of a line (14 December 2026):** pairs of 45 bases drawn from the reference sequence of the place at 16.2x, mapped with the commands of run 019 and taken through steps C and D as written. `S`, `W`, and `C` are molecules with one reading, and no molecule read both ways.
 

@@ -282,6 +282,8 @@ def test_the_specification_names_what_exists_and_pins_the_files_of_run_019():
         "assay junction." in text
     )
     assert "**So the junction table, the transcripts, and the genome agree at this gene.**" in text
+    assert '"Fewer than five molecules met only the spliced criterion at the comparator."' in text
+    assert "had a spliced record and no with-intron record at the assay junction." in text
 
 
 # -------------------------------------------------------------------------- the place
@@ -591,7 +593,14 @@ def test_a_molecule_is_counted_once_across_mates_records_transcripts_and_mapping
     # passes the screen of run 019, and m7 has no record on a transcript
     fared = {"place": "target", "run": "all", "reading": "spliced"}
     assert count(screen, in_the_screen_of_run_019="a_record_passes", **fared) == 1
-    assert count(screen, in_the_screen_of_run_019="no_record_on_the_transcripts", **fared) == 1
+    assert (
+        count(
+            screen,
+            in_the_screen_of_run_019="no_nearby_record_on_a_transcript_with_this_junction",
+            **fared,
+        )
+        == 1
+    )
     assert sum(int(row["molecules"]) for row in screen if row["place"] == "target") == 4
     assert at("transcripts", "junction", "screen_of_run_019", "passes") == 2  # m1 and m8
     assert at("transcripts", "junction", "screen_of_run_019", "passes", "records") == 3
@@ -818,6 +827,77 @@ def test_the_screen_of_run_019_is_applied_as_the_package_applies_it():
     assert screen("5M20D5M", junction - 12) == "passes"
 
 
+def test_a_record_that_passes_the_screen_is_kept_wherever_its_aligned_bases_lie(place, tmp_path):
+    """Found by the review agent. The screen was applied only to a record with an
+    aligned base within 45 bases of the intron, and it goes by where a record begins and
+    ends: a record with a long deletion over the junction passes it from far away."""
+    junction = t9.TARGET_JUNCTIONS["NM_142141.3"]
+    start, end = TARGET
+    operations = parse_cigar("20M90D25M")
+    assert t9.screen_of(operations, 1088, junction) == "passes"
+    # its last aligned base before the junction and its first after it are 46 bases away
+    assert (junction - (1088 + 19), (1088 + 110) - junction) == (45, 46)
+    far = bases(place, start - 65, start - 46) + bases(place, end + 46, end + 70)
+    transcripts = [
+        record("far", "SRR018522", "NM_142141.3", 1088, "20M90D25M", far),
+        # a record as far away that falls short is in no count
+        record("short", "SRR018522", "NM_142141.3", 1088, "20M", far[:20]),
+    ]
+    done, out = records_step(place, tmp_path, "transcripts", transcripts)
+    assert done.returncode == 0, done.stderr
+    rows = [row for row in read(out) if row["intron"] == t9.name_of(TARGET)]
+    assert [(row["read_name"], row["near"], row["reading"], row["screen"]) for row in rows] == [
+        ("far", "no", "", "passes")
+    ]
+    assert rows[0]["counted"] == "junction:screen_of_run_019:passes"
+    _outcome, tables_out = tables_step(
+        place, tmp_path / "t", molecules_of(place, 0, 6, 6), transcripts
+    )
+    summary = json.loads((tables_out / "t09.summary.json").read_text())
+    assert summary["outcome"] == "no_record_met_the_spliced_criterion"
+    assert summary["at_the_assay_junction_passing_the_screen_of_run_019"] == {
+        "records": 1,
+        "molecules": 1,
+    }
+    assert summary["agrees_with_the_zero_of_run_019"] is False
+    points = read(tables_out / "t09.points.tsv")
+    wanted = {"space": "transcripts", "place": "target", "point": "junction"}
+    wanted |= {"measure": "screen_of_run_019"}
+    assert count(points, run="all", bin="passes", **wanted) == 1
+    assert count(points, "records", run="SRR018522", bin="passes", **wanted) == 1
+    assert count(points, run="SRR018521", bin="passes", **wanted) == 0
+    for name in t9.SCREEN[1:]:
+        assert count(points, "records", run="all", bin=name, **wanted) == 0
+    # it is not near the intron, and so it has no reading
+    reading = read(tables_out / "t09.reading.tsv")
+    near = {"space": "transcripts", "place": "target", "run": "all", "mapping_quality": "all"}
+    assert sum(count(reading, reading=what, **near) for what in t9.READINGS) == 0
+
+
+def test_the_line_of_a_molecule_at_a_junction_that_one_transcript_carries(place, tmp_path):
+    """Each of the two first introns of the gene is on one transcript. A molecule with a
+    nearby record on another transcript has no record on a transcript with that junction."""
+    first = (14879766, 14879831)  # on NM_142141.3 alone, after its base 309
+    copy = spliced(place, first, 30, 15)
+    genome = [record("q", "SRR018521", t9.CONTIG, first[0] - 30, "30M15S", copy)]
+    # on NM_169605.3 the same exon ends five bases earlier, at its base 304
+    transcripts = [record("q", "SRR018521", "NM_169605.3", 280, "25M20S", copy, 2048)]
+    _outcome, out = tables_step(place, tmp_path, genome, transcripts)
+    its = {
+        row["in_the_screen_of_run_019"]: int(row["molecules"])
+        for row in read(out / "t09.screen.tsv")
+        if (row["intron"], row["run"], row["reading"]) == (t9.name_of(first), "all", "spliced")
+        and row["molecules"] != "0"
+    }
+    assert its == {"no_nearby_record_on_a_transcript_with_this_junction": 1}
+    rows = [
+        row
+        for row in read(tmp_path / "transcripts.records.tsv")
+        if row["intron"] == t9.name_of(first)
+    ]
+    assert [(row["near"], row["screen"]) for row in rows] == [("yes", "")]
+
+
 def test_a_molecule_that_reads_as_spliced_is_set_against_the_screen_of_run_019(place, tmp_path):
     start, end = TARGET
     junction = t9.TARGET_JUNCTIONS["NM_142141.3"]
@@ -865,10 +945,10 @@ def test_a_molecule_that_reads_as_spliced_is_set_against_the_screen_of_run_019(p
         "left_short": 1,
         "right_short": 1,
         "mixed": 1,
-        "its_records_on_the_transcripts_do_not_read_as_spliced": 1,
-        "no_record_on_the_transcripts": 1,
+        "no_such_record_reads_as_spliced": 1,
+        "no_nearby_record_on_a_transcript_with_this_junction": 1,
     }
-    assert fared("SRR018522") == {"no_record_on_the_transcripts": 1}
+    assert fared("SRR018522") == {"no_nearby_record_on_a_transcript_with_this_junction": 1}
     assert fared("all", "spliced_and_with_intron") == {}
     # every molecule once, and as many as the reading has
     for row in reading:
@@ -1192,7 +1272,10 @@ def test_the_steps_on_made_up_pairs_of_the_gene_and_a_copy(place, tmp_path):
     ]
     assert sum(int(row["molecules"]) for row in screen) == both["target"]["all"]["spliced_alone"]
     fared = {row["in_the_screen_of_run_019"]: int(row["molecules"]) for row in screen}
-    assert fared["a_record_passes"] >= 5 and fared["no_record_on_the_transcripts"] == 0
+    assert (
+        fared["a_record_passes"] >= 5
+        and fared["no_nearby_record_on_a_transcript_with_this_junction"] == 0
+    )
     # every read has a record on each transcript that has the junction
     records = count(points, "records", measure="aligned_over_the_junction", bin="10+", **wanted)
     assert records == 3 * over

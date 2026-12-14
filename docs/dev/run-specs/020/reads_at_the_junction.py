@@ -30,8 +30,9 @@ Four steps, each a command of its own:
 
 ``tables``
     Counts molecules from the two tables and writes what is returned: no read name,
-    no base of a read, and no row of another gene. Every count of molecules is made
-    twice, from all records and from the primary records alone.
+    no base of a read, and no row of another gene. In the reading table and in the
+    points table every count of molecules is also made from the primary records
+    alone. The screen table goes by all records.
 
 ``rows-of-the-gene``
     Reads a table of run 019 whose SHA-256 is given, from its first row to its last,
@@ -84,13 +85,19 @@ at the end of the exon still reads as spliced.
 **A molecule that reads as spliced is set against the screen of run 019** (``screen``
 table). The screen asked for ``OVERHANG`` reference bases of a record on each side of
 the junction of a transcript, by where the record begins and ends, and for at most
-``MAX_INSERTED`` read bases inserted there. Of the records of the molecule on the
-transcripts that themselves read as spliced: one passes, or all fall short on the
-left, on the right, or on both sides, or have too many inserted bases, or they
-differ (``mixed``). A molecule whose records on the transcripts do not read as
-spliced, and a molecule without a record on the transcripts near the intron, are
-counted apart. Each molecule is in one of these, and they add up to the molecules
-that read as spliced.
+``MAX_INSERTED`` read bases inserted there. Of the records of the molecule near the
+intron, on a transcript that carries the junction, that themselves read as spliced:
+one passes, or all fall short on the left, on the right, or on both sides, or have
+too many inserted bases, or they differ (``mixed``). A molecule that has such
+records of which none reads as spliced, and a molecule with no nearby record on a
+transcript that carries the junction, are counted apart. Each molecule is in one of
+these, and they add up to the molecules that read as spliced.
+
+The screen is applied to every record on a transcript, at every junction that the
+transcript carries, also when no aligned base of the record lies near the intron
+(``20M90D25M`` over a junction passes it). A record that passes is counted in the
+points table and in the summary wherever it lies. The readings stay with the records
+near the intron.
 
 **What is counted beside the reading,** as the records lie (``points`` table): records
 near the intron (an aligned base within ``WINDOW`` bases of it) by mapping quality,
@@ -158,8 +165,8 @@ OF_A_SPLICED_MOLECULE = (
     "a_record_passes",
     *SCREEN[1:],
     "mixed",
-    "its_records_on_the_transcripts_do_not_read_as_spliced",
-    "no_record_on_the_transcripts",
+    "no_such_record_reads_as_spliced",
+    "no_nearby_record_on_a_transcript_with_this_junction",
 )
 SIDES = ("1-4", "5-9", "10+")
 CLIPS = ("no_clip", "1-4", "5-9", "10+")
@@ -551,15 +558,20 @@ def records(options) -> dict:
                     b[1] <= end + WINDOW and b[1] + b[2] - 1 >= start - WINDOW for b in blocks
                 )
                 counted = counted_at(blocks, clips, start, end)
+                screen = ""
+                if options.space == "transcripts" and reference in junctions:
+                    # the screen of run 019 goes by where a record begins and ends, and
+                    # not by its aligned bases. So it is applied to every record at every
+                    # junction of its transcript, and a record that passes is kept and
+                    # counted also when no aligned base of it lies near the intron
+                    screen = screen_of(operations, position, junctions[reference])
+                    if near or screen == "passes":
+                        counted.append(f"junction:screen_of_run_019:{screen}")
                 if not near and not counted:
                     continue
                 result = ("", ".", ".", 0, 0)
-                screen = ""
                 if near:
                     result = reading_of(fields[9], blocks, place, start, end)
-                    if options.space == "transcripts" and reference in junctions:
-                        screen = screen_of(operations, position, junctions[reference])
-                        counted.append(f"junction:screen_of_run_019:{screen}")
                     counted.append("intron:near:all")
                     counted.append(f"intron:near_by_mapping_quality:{binned(quality, QUALITIES)}")
                     if result[0] == "spliced":
@@ -664,10 +676,10 @@ def of_the_screen(rows: list[dict]) -> str:
     019, from its rows on the transcripts at one intron."""
     on_transcripts = [row for row in rows if row["space"] == "transcripts" and row["screen"]]
     if not on_transcripts:
-        return "no_record_on_the_transcripts"
+        return "no_nearby_record_on_a_transcript_with_this_junction"
     found = {row["screen"] for row in on_transcripts if row["reading"] == "spliced"}
     if not found:
-        return "its_records_on_the_transcripts_do_not_read_as_spliced"
+        return "no_such_record_reads_as_spliced"
     if "passes" in found:
         return "a_record_passes"
     return found.pop() if len(found) == 1 else "mixed"
@@ -809,8 +821,9 @@ def tables(options) -> dict:
         outcome = "no_record_met_the_spliced_criterion"
     passing = [
         row
-        for row in rows_near(rows, "transcripts", of_the_place["target"])
-        if row["screen"] == "passes"
+        for row in rows
+        if (row["space"], row["intron"], row["screen"])
+        == ("transcripts", of_the_place["target"], "passes")
     ]
     return {
         "step": "tables",

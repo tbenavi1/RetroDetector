@@ -1,23 +1,46 @@
-"""The files that the freeze record of the test on Tan et al. 2016 binds are those of its
-manifest.
+"""The freeze of the test on Tan et al. 2016, after the test: what was signed is kept,
+the freeze held at the commit of the run, and the checker still refuses what it refused.
 
-**This test is the freeze in the repository.** A change of the package, of the two
-scripts beside it, of the truth-set folder, or of the specification of the scored run
-fails here until the manifest is written again, and that is to be seen in the pull
-request. After the freeze record is signed the manifest is not written again before the
-scored run is reported. When that report is merged, the freeze has done its work and
-this test goes, in a pull request that says so.
+**The freeze has done its work.** Run 019 was made once from the commit S below and its
+report is merged (run report 019). Until then a test here held the files of the freeze
+to their manifest in the working tree. Development goes on now, so the working tree is
+no longer held to S: a later change of the package or of a script is no breach.
+
+What stays:
+
+- **The signed record and the manifest are kept as they were signed,** byte for byte.
+  They say what was frozen, and they are not written again.
+- **A historical check.** In a checkout of S, with the history that reaches it,
+  ``freeze_files.py --signed`` still passes: the record names R and the 31 files are
+  those of the manifest. A clone without that history skips it.
+- **The checker's refusals, on fixtures:** a repository of its own with copies of the
+  bound files, signed rightly and wrongly.
+
+The files of the run itself are held by ``tests/test_run_report_019.py``.
 """
 
+import hashlib
 import importlib.util
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
+from conftest import needs_commit
+
 REPO = Path(__file__).resolve().parents[1]
 FOLDER = REPO / "docs/dev/truth-sets/tan-2016"
 SCRIPT = FOLDER / "freeze_files.py"
+# R, the commit of dev that was reviewed (the merge of pull request 69), and S, the
+# commit of the run (the merge of pull request 70, which signed the record)
+REVIEWED = "f4b58f25437ba21c6d4700536dd184456fcca8b5"
+RUN_COMMIT = "467e0c30d86348699a39f6e1f24b6660c0370e37"
+TREE_OF_THE_RUN = "7766b5b1b342d21c5478ef791229031086d41bc2"
+# the two files that the signing wrote, as they are at S
+SIGNED = {
+    "freeze-record.md": "e9d40f45faab5a1b0dcf6308314c94f357602ccce72a17ffe4b8fca8fc288630",
+    "freeze-files.sha256": "6eaf691e63538b0db73c86d460225c4e7855e05532f33086f606097b34221276",
+}
 
 
 def module():
@@ -27,28 +50,29 @@ def module():
     return found
 
 
-def test_the_files_of_the_freeze_are_those_of_the_manifest():
-    done = subprocess.run([sys.executable, str(SCRIPT), "--check"], capture_output=True, text=True)
-    assert done.returncode == 0, done.stderr
-    assert "as in the manifest" in done.stderr
-
-
-def test_the_freeze_binds_the_package_the_rule_and_the_run():
-    bound = module().bound()
-    assert len(bound) == len(set(bound))
-    package = sorted(
-        path.relative_to(REPO).as_posix() for path in (REPO / "src/retrodetector").glob("*.py")
+def test_the_signed_record_and_the_manifest_are_kept():
+    for name, digest in SIGNED.items():
+        assert hashlib.sha256((FOLDER / name).read_bytes()).hexdigest() == digest, name
+    record = (FOLDER / "freeze-record.md").read_text()
+    (status,) = module().status_lines(record)
+    assert status == f"**Status: frozen on 13 December 2026, with the code of commit {REVIEWED}.**"
+    # the manifest names the record by the digest that it has, and 31 files
+    manifest = (FOLDER / "freeze-files.sha256").read_text().splitlines()
+    assert len(manifest) == 31
+    assert (
+        f"{SIGNED['freeze-record.md']}  docs/dev/truth-sets/tan-2016/freeze-record.md" in manifest
     )
-    assert package and set(package) <= set(bound)
     for name in (
         "pyproject.toml",
+        "src/retrodetector/genome_evidence.py",
+        "src/retrodetector/junction_evidence.py",
         "docs/dev/benchmarks/aligned_at_junction.py",
         "docs/dev/benchmarks/between_genes.py",
         "docs/dev/truth-sets/tan-2016/assay_events.tsv",
         "docs/dev/truth-sets/tan-2016/scoring-rule.md",
         "docs/dev/truth-sets/tan-2016/score.py",
-        "docs/dev/truth-sets/tan-2016/freeze-record.md",
         "docs/dev/truth-sets/tan-2016/freeze_files.py",
+        "docs/dev/run-reports/001/provenance/inputs/downloads.sha256",
         "docs/dev/run-reports/008/preflight.lines.tsv",
         "docs/dev/run-reports/008/preflight.runs.tsv",
         "docs/dev/run-reports/008/left-on-cluster.tsv",
@@ -56,18 +80,41 @@ def test_the_freeze_binds_the_package_the_rule_and_the_run():
         "docs/dev/run-specs/019/reads_in.py",
         "docs/dev/run-specs/019/rehearsal_reads.py",
         "docs/dev/run-specs/019/rehearsal_check.py",
-        # the checksums of the two files of ISO1 that the rehearsal reads
-        "docs/dev/run-reports/001/provenance/inputs/downloads.sha256",
     ):
-        assert name in bound, name
-    # the manifest does not bind itself, and nothing that is not tracked
-    assert "docs/dev/truth-sets/tan-2016/freeze-files.sha256" not in bound
-    tracked = subprocess.run(
-        ["git", "-C", str(REPO), "ls-files", "--error-unmatch", *bound],
-        capture_output=True,
-        text=True,
-    )
-    assert tracked.returncode == 0, tracked.stderr
+        assert any(line.endswith("  " + name) for line in manifest), name
+    assert not any(line.endswith("freeze-files.sha256") for line in manifest)
+
+
+def test_the_freeze_held_at_the_commit_of_the_run(tmp_path):
+    """Historical: in a checkout of S, the signed check passes as the first job of run
+    019 ran it. The working tree of today is not asked."""
+    needs_commit(RUN_COMMIT)
+    needs_commit(REVIEWED)
+
+    def git(*arguments: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(REPO), *arguments], capture_output=True, text=True)
+
+    assert git("rev-parse", f"{RUN_COMMIT}^{{tree}}").stdout.strip() == TREE_OF_THE_RUN
+    assert git("merge-base", "--is-ancestor", REVIEWED, RUN_COMMIT).returncode == 0
+    assert git("merge-base", "--is-ancestor", RUN_COMMIT, "HEAD").returncode == 0
+    checkout = tmp_path / "at-the-run"
+    added = git("worktree", "add", "--detach", str(checkout), RUN_COMMIT)
+    assert added.returncode == 0, added.stderr
+    try:
+        script = checkout / "docs/dev/truth-sets/tan-2016/freeze_files.py"
+        done = subprocess.run(
+            [sys.executable, str(script), "--signed"], capture_output=True, text=True
+        )
+        assert done.returncode == 0, done.stderr
+        assert f"with the code of commit {REVIEWED}." in done.stderr
+        assert "the bound files are those of the reviewed commit" in done.stderr
+        assert "31 files, as in the manifest" in done.stderr
+        # the two files of the signing there are the two that are kept here
+        for name, digest in SIGNED.items():
+            there = checkout / "docs/dev/truth-sets/tan-2016" / name
+            assert hashlib.sha256(there.read_bytes()).hexdigest() == digest, name
+    finally:
+        git("worktree", "remove", "--force", str(checkout))
 
 
 def test_a_changed_file_a_missing_file_and_a_stray_file_are_found(tmp_path, monkeypatch):
@@ -88,25 +135,6 @@ def test_a_changed_file_a_missing_file_and_a_stray_file_are_found(tmp_path, monk
     assert wrong.startswith(f"{names[0]}: has the SHA-256") and wrong.endswith("0" * 64)
     manifest.write_text("".join(lines) + lines[0])
     assert "a file twice" in found.problems()[0]
-
-
-def test_the_record_is_a_draft_until_it_is_signed():
-    """The first job of the scored run asks for the signing, and ends without it."""
-    found = module()
-    record = (FOLDER / "freeze-record.md").read_text()
-    (status,) = found.status_lines(record)
-    signed = found.SIGNED.fullmatch(status)
-    assert signed or status.startswith("**Status: draft")
-    done = subprocess.run([sys.executable, str(SCRIPT), "--signed"], capture_output=True, text=True)
-    if not signed:
-        assert done.returncode != 0 and "not signed" in done.stderr
-        return
-    # A signed record: the bound files are those of the reviewed commit, when the
-    # history that this checkout has reaches that commit
-    reviewed = signed.group(2)
-    known = subprocess.run(["git", "-C", str(REPO), "cat-file", "-e", f"{reviewed}^{{commit}}"])
-    if known.returncode == 0:
-        assert done.returncode == 0, done.stderr
 
 
 def run_git(folder: Path, *arguments: str) -> str:

@@ -230,7 +230,7 @@ Each mode writes a line for each of the 97 entries, a line for each of the 200 j
 
 ## The PCR-confirmed retrocopies of Tan et al. 2016
 
-`tan-2016/` holds the held-out test for short reads: ten retrocopies that PCR confirmed, each in one line of the DGRP, the paired runs of those nine lines, the junctions that each assay spans (`assay_junctions.py`), and the rule for scoring them (`tan-2016/scoring-rule.md`, proposed and not frozen). Nothing of RetroDetector is run on those lines before the rule is frozen.
+`tan-2016/` holds the held-out test for short reads: ten retrocopies that PCR confirmed, each in one line of the DGRP, the paired runs of those nine lines, the junctions that each assay spans (`assay_junctions.py`), and the rule for scoring them (`tan-2016/scoring-rule.md`, proposed and not frozen). Nothing of RetroDetector is run on those lines before the rule is frozen. **The test was run once on 13 December 2026, with the rule frozen beforehand at version 1. Its result is in `tan-2016-result.md`:** seven of the eight events that could be assessed were found. The folder `tan-2016/` is as it was scored, and what this paragraph says of an open rule describes the time before.
 
 ## Still to come
 

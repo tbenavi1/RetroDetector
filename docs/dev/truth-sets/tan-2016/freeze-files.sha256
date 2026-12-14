@@ -13,7 +13,7 @@ a7997c7b6c28327ac8cfafb69749fcf9c6b408f5640f62df98a656897bd01299  docs/dev/run-s
 89a725cf240601ecbe637a7b6d68f0b6fe38622b4b862711f6cf96717dc955eb  docs/dev/truth-sets/tan-2016/assay_junctions.py
 3fa566ad0a2374a0d4e87076d9c01d887ebbd40125553a430958ad1056152b49  docs/dev/truth-sets/tan-2016/assay_junctions.tsv
 7e253966314998e90ba2dbdc9396791b4bfb8fd6357e2257f196029ced8b29dd  docs/dev/truth-sets/tan-2016/events.tsv
-fdac9290caaaf860ff04065936bbf64f1ebcaaa944b094e0941bffd7b3689431  docs/dev/truth-sets/tan-2016/freeze-record.md
+e9d40f45faab5a1b0dcf6308314c94f357602ccce72a17ffe4b8fca8fc288630  docs/dev/truth-sets/tan-2016/freeze-record.md
 6e5c9febe37dcd63d52184e0578b77b710f0a657992d0e06835322da1d5a321f  docs/dev/truth-sets/tan-2016/freeze_files.py
 22e33f51a59169f954d5a14c23558e997911dc8ac7f11de1f9dd244d831f77a8  docs/dev/truth-sets/tan-2016/runs.tsv
 e564fa32c097dd6dd00a730ecf8aadfc0ffdac58d1f13f9fdc09bde433c0a57c  docs/dev/truth-sets/tan-2016/score.py

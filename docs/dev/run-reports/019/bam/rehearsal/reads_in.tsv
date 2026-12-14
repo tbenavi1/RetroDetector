@@ -1,0 +1,7 @@
+line	run	target	reads_1	reads_2	records	mapped_records	primary_mapped	secondary	supplementary	records_in_the_file_of_the_line	mapped_first_mates_there	mapped_second_mates_there
+rehearsal	REHEARSALA	transcripts	1000000	1000000	3370211	2110267	740056	0	1370211	2110267	370815	369241
+rehearsal	REHEARSALA	genome	1000000	1000000	2013712	1925345	1911633	0	13712	1925345	956541	955092
+rehearsal	REHEARSALB	transcripts	1000000	1000000	3375745	2115014	739269	0	1375745	2115014	370598	368671
+rehearsal	REHEARSALB	genome	1000000	1000000	2013767	1925205	1911438	0	13767	1925205	956756	954682
+rehearsal	all	transcripts	.	.	4225281	4225281	1479325	0	2745956	4225281	741413	737912
+rehearsal	all	genome	.	.	3850550	3850550	3823071	0	27479	3850550	1913297	1909774

@@ -1,0 +1,456 @@
++ [20:42:40] '[' rehearsal = rehearsal ']'
++ [20:42:40] sed 's#  #  /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/#'
++ [20:42:40] sed -n '/SRR10728584_[12]\.fastq\.gz$/p' /scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/run-reports/001/provenance/inputs/downloads.sha256
+++ [20:42:40] wc -l
++ [20:42:40] test 2 -eq 2
++ [20:42:40] sha256sum -c provenance/rehearsal-reads.sha256
++ [20:42:55] python /scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/run-specs/019/rehearsal_reads.py --r1 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10728584_1.fastq.gz --r2 /scratch/rranallo-benavidez/retrodetector-work/RetroDetector/Downloads/SRR10728584_2.fastq.gz --pairs 2000000 --out rehearsal
+REHEARSALA: 1000000 pairs
+REHEARSALB: 1000000 pairs
++ [20:43:29] LINE=rehearsal
++ [20:43:29] READS=rehearsal/fastq
++ [20:43:29] REP8=rehearsal/tables
+++ [20:43:29] awk '-F\t' -v line=rehearsal '$1 == line {print $2}' rehearsal/tables/preflight.lines.tsv
+++ [20:43:29] tr ';' ' '
++ [20:43:29] RUNS='REHEARSALA REHEARSALB'
++ [20:43:29] test -n 'REHEARSALA REHEARSALB'
++ [20:43:29] mkdir -p bam
++ [20:43:29] mkdir bam/rehearsal
++ [20:43:29] for RUN in $RUNS
++ [20:43:29] RG='@RG\tID:REHEARSALA\tSM:rehearsal\tPL:ILLUMINA'
++ [20:43:29] R1=rehearsal/fastq/REHEARSALA_1.fastq.gz
++ [20:43:29] R2=rehearsal/fastq/REHEARSALA_2.fastq.gz
++ [20:43:29] mkfifo bam/rehearsal/REHEARSALA.fifo
++ [20:43:29] samtools flagstat -O json bam/rehearsal/REHEARSALA.fifo
++ [20:43:29] bwa mem -B 3 -D 0.0 -X 10.0 -h 1000 -K 100000000 -t 32 -R '@RG\tID:REHEARSALA\tSM:rehearsal\tPL:ILLUMINA' index/transcripts rehearsal/fastq/REHEARSALA_1.fastq.gz rehearsal/fastq/REHEARSALA_2.fastq.gz
++ [20:43:29] tee bam/rehearsal/REHEARSALA.fifo
++ [20:43:29] samtools view -F 4 -b -o bam/rehearsal/REHEARSALA.transcripts.bam -
+[M::bwa_idx_load_from_disk] read 0 ALT contigs
+[M::process] read 666668 sequences (100000200 bp)...
+[M::process] read 666668 sequences (100000200 bp)...
+[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (45, 41795, 171, 29)
+[M::mem_pestat] analyzing insert size distribution for orientation FF...
+[M::mem_pestat] (25, 50, 75) percentile: (65, 105, 169)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 377)
+[M::mem_pestat] mean and std.dev: (114.45, 78.03)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 481)
+[M::mem_pestat] analyzing insert size distribution for orientation FR...
+[M::mem_pestat] (25, 50, 75) percentile: (111, 158, 210)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 408)
+[M::mem_pestat] mean and std.dev: (162.14, 74.68)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 507)
+[M::mem_pestat] analyzing insert size distribution for orientation RF...
+[M::mem_pestat] (25, 50, 75) percentile: (118, 152, 170)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (14, 274)
+[M::mem_pestat] mean and std.dev: (140.72, 38.01)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 326)
+[M::mem_pestat] analyzing insert size distribution for orientation RR...
+[M::mem_pestat] (25, 50, 75) percentile: (46, 100, 241)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 631)
+[M::mem_pestat] mean and std.dev: (117.04, 104.41)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 826)
+[M::mem_pestat] skip orientation FF
+[M::mem_pestat] skip orientation RF
+[M::mem_pestat] skip orientation RR
+[M::mem_process_seqs] Processed 666668 reads in 79.595 CPU sec, 2.596 real sec
+[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (41, 41581, 140, 43)
+[M::mem_pestat] analyzing insert size distribution for orientation FF...
+[M::mem_pestat] (25, 50, 75) percentile: (38, 95, 204)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 536)
+[M::mem_pestat] mean and std.dev: (116.92, 103.36)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 702)
+[M::mem_pestat] analyzing insert size distribution for orientation FR...
+[M::mem_pestat] (25, 50, 75) percentile: (110, 158, 210)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 410)
+[M::mem_pestat] mean and std.dev: (161.53, 74.64)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 510)
+[M::mem_pestat] analyzing insert size distribution for orientation RF...
+[M::mem_pestat] (25, 50, 75) percentile: (135, 153, 170)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (65, 240)
+[M::mem_pestat] mean and std.dev: (147.47, 32.33)
+[M::mem_pestat] low and high boundaries for proper pairs: (18, 277)
+[M::mem_pestat] analyzing insert size distribution for orientation RR...
+[M::mem_pestat] (25, 50, 75) percentile: (37, 57, 125)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 301)
+[M::mem_pestat] mean and std.dev: (69.92, 50.16)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 389)
+[M::mem_pestat] skip orientation FF
+[M::mem_pestat] skip orientation RF
+[M::mem_pestat] skip orientation RR
+[M::mem_process_seqs] Processed 666668 reads in 80.183 CPU sec, 2.729 real sec
+[M::process] read 666664 sequences (99999600 bp)...
+[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (41, 41375, 158, 45)
+[M::mem_pestat] analyzing insert size distribution for orientation FF...
+[M::mem_pestat] (25, 50, 75) percentile: (45, 136, 408)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 1134)
+[M::mem_pestat] mean and std.dev: (216.05, 252.77)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 1497)
+[M::mem_pestat] analyzing insert size distribution for orientation FR...
+[M::mem_pestat] (25, 50, 75) percentile: (112, 158, 210)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 406)
+[M::mem_pestat] mean and std.dev: (162.64, 74.36)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 504)
+[M::mem_pestat] analyzing insert size distribution for orientation RF...
+[M::mem_pestat] (25, 50, 75) percentile: (112, 153, 170)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 286)
+[M::mem_pestat] mean and std.dev: (133.38, 43.14)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 344)
+[M::mem_pestat] analyzing insert size distribution for orientation RR...
+[M::mem_pestat] (25, 50, 75) percentile: (32, 103, 158)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 410)
+[M::mem_pestat] mean and std.dev: (93.88, 76.69)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 536)
+[M::mem_pestat] skip orientation FF
+[M::mem_pestat] skip orientation RF
+[M::mem_pestat] skip orientation RR
+[M::mem_process_seqs] Processed 666664 reads in 81.413 CPU sec, 2.788 real sec
+[main] Version: 0.7.17-r1188
+[main] CMD: bwa mem -B 3 -D 0.0 -X 10.0 -h 1000 -K 100000000 -t 32 -R @RG\tID:REHEARSALA\tSM:rehearsal\tPL:ILLUMINA index/transcripts rehearsal/fastq/REHEARSALA_1.fastq.gz rehearsal/fastq/REHEARSALA_2.fastq.gz
+[main] Real time: 19.340 sec; CPU: 245.466 sec
++ [20:43:48] wait 2220053
++ [20:43:48] tee bam/rehearsal/REHEARSALA.fifo
++ [20:43:48] samtools flagstat -O json bam/rehearsal/REHEARSALA.fifo
++ [20:43:48] bwa mem -K 100000000 -t 32 -R '@RG\tID:REHEARSALA\tSM:rehearsal\tPL:ILLUMINA' index/genome rehearsal/fastq/REHEARSALA_1.fastq.gz rehearsal/fastq/REHEARSALA_2.fastq.gz
++ [20:43:48] samtools view -F 4 -b -o bam/rehearsal/REHEARSALA.genome.bam -
+[M::bwa_idx_load_from_disk] read 0 ALT contigs
+[M::process] read 666668 sequences (100000200 bp)...
+[M::process] read 666668 sequences (100000200 bp)...
+[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (121, 257718, 7, 96)
+[M::mem_pestat] analyzing insert size distribution for orientation FF...
+[M::mem_pestat] (25, 50, 75) percentile: (98, 173, 306)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 722)
+[M::mem_pestat] mean and std.dev: (189.44, 130.62)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 930)
+[M::mem_pestat] analyzing insert size distribution for orientation FR...
+[M::mem_pestat] (25, 50, 75) percentile: (151, 191, 245)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 433)
+[M::mem_pestat] mean and std.dev: (201.52, 69.81)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 527)
+[M::mem_pestat] skip orientation RF as there are not enough pairs
+[M::mem_pestat] analyzing insert size distribution for orientation RR...
+[M::mem_pestat] (25, 50, 75) percentile: (110, 188, 440)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 1100)
+[M::mem_pestat] mean and std.dev: (257.85, 229.54)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 1430)
+[M::mem_pestat] skip orientation FF
+[M::mem_pestat] skip orientation RR
+[M::mem_process_seqs] Processed 666668 reads in 114.579 CPU sec, 3.719 real sec
+[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (129, 257349, 16, 86)
+[M::mem_pestat] analyzing insert size distribution for orientation FF...
+[M::mem_pestat] (25, 50, 75) percentile: (108, 188, 289)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 651)
+[M::mem_pestat] mean and std.dev: (180.18, 105.90)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 832)
+[M::mem_pestat] analyzing insert size distribution for orientation FR...
+[M::mem_pestat] (25, 50, 75) percentile: (151, 192, 245)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 433)
+[M::mem_pestat] mean and std.dev: (201.92, 70.11)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 527)
+[M::mem_pestat] analyzing insert size distribution for orientation RF...
+[M::mem_pestat] (25, 50, 75) percentile: (52, 179, 460)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 1276)
+[M::mem_pestat] mean and std.dev: (219.47, 227.09)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 1684)
+[M::mem_pestat] analyzing insert size distribution for orientation RR...
+[M::mem_pestat] (25, 50, 75) percentile: (94, 179, 337)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 823)
+[M::mem_pestat] mean and std.dev: (212.78, 166.22)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 1066)
+[M::mem_pestat] skip orientation FF
+[M::mem_pestat] skip orientation RF
+[M::mem_pestat] skip orientation RR
+[M::mem_process_seqs] Processed 666668 reads in 119.411 CPU sec, 4.030 real sec
+[M::process] read 666664 sequences (99999600 bp)...
+[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (134, 258146, 16, 115)
+[M::mem_pestat] analyzing insert size distribution for orientation FF...
+[M::mem_pestat] (25, 50, 75) percentile: (102, 179, 424)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 1068)
+[M::mem_pestat] mean and std.dev: (218.89, 188.51)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 1390)
+[M::mem_pestat] analyzing insert size distribution for orientation FR...
+[M::mem_pestat] (25, 50, 75) percentile: (151, 192, 246)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 436)
+[M::mem_pestat] mean and std.dev: (202.29, 70.52)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 531)
+[M::mem_pestat] analyzing insert size distribution for orientation RF...
+[M::mem_pestat] (25, 50, 75) percentile: (61, 272, 344)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 910)
+[M::mem_pestat] mean and std.dev: (272.75, 240.17)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 1233)
+[M::mem_pestat] analyzing insert size distribution for orientation RR...
+[M::mem_pestat] (25, 50, 75) percentile: (103, 163, 387)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 955)
+[M::mem_pestat] mean and std.dev: (235.69, 229.27)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 1239)
+[M::mem_pestat] skip orientation FF
+[M::mem_pestat] skip orientation RF
+[M::mem_pestat] skip orientation RR
+[M::mem_process_seqs] Processed 666664 reads in 124.223 CPU sec, 4.145 real sec
+[main] Version: 0.7.17-r1188
+[main] CMD: bwa mem -K 100000000 -t 32 -R @RG\tID:REHEARSALA\tSM:rehearsal\tPL:ILLUMINA index/genome rehearsal/fastq/REHEARSALA_1.fastq.gz rehearsal/fastq/REHEARSALA_2.fastq.gz
+[main] Real time: 20.743 sec; CPU: 361.651 sec
++ [20:44:09] wait 2220260
++ [20:44:09] unlink bam/rehearsal/REHEARSALA.fifo
++ [20:44:09] for RUN in $RUNS
++ [20:44:09] RG='@RG\tID:REHEARSALB\tSM:rehearsal\tPL:ILLUMINA'
++ [20:44:09] R1=rehearsal/fastq/REHEARSALB_1.fastq.gz
++ [20:44:09] R2=rehearsal/fastq/REHEARSALB_2.fastq.gz
++ [20:44:09] mkfifo bam/rehearsal/REHEARSALB.fifo
++ [20:44:09] bwa mem -B 3 -D 0.0 -X 10.0 -h 1000 -K 100000000 -t 32 -R '@RG\tID:REHEARSALB\tSM:rehearsal\tPL:ILLUMINA' index/transcripts rehearsal/fastq/REHEARSALB_1.fastq.gz rehearsal/fastq/REHEARSALB_2.fastq.gz
++ [20:44:09] samtools flagstat -O json bam/rehearsal/REHEARSALB.fifo
++ [20:44:09] samtools view -F 4 -b -o bam/rehearsal/REHEARSALB.transcripts.bam -
++ [20:44:09] tee bam/rehearsal/REHEARSALB.fifo
+[M::bwa_idx_load_from_disk] read 0 ALT contigs
+[M::process] read 666668 sequences (100000200 bp)...
+[M::process] read 666668 sequences (100000200 bp)...
+[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (49, 41635, 151, 39)
+[M::mem_pestat] analyzing insert size distribution for orientation FF...
+[M::mem_pestat] (25, 50, 75) percentile: (41, 116, 223)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 587)
+[M::mem_pestat] mean and std.dev: (136.71, 128.55)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 769)
+[M::mem_pestat] analyzing insert size distribution for orientation FR...
+[M::mem_pestat] (25, 50, 75) percentile: (112, 159, 211)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 409)
+[M::mem_pestat] mean and std.dev: (163.46, 74.68)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 508)
+[M::mem_pestat] analyzing insert size distribution for orientation RF...
+[M::mem_pestat] (25, 50, 75) percentile: (119, 151, 170)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (17, 272)
+[M::mem_pestat] mean and std.dev: (139.54, 38.75)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 323)
+[M::mem_pestat] analyzing insert size distribution for orientation RR...
+[M::mem_pestat] (25, 50, 75) percentile: (36, 95, 288)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 792)
+[M::mem_pestat] mean and std.dev: (155.68, 149.16)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 1044)
+[M::mem_pestat] skip orientation FF
+[M::mem_pestat] skip orientation RF
+[M::mem_pestat] skip orientation RR
+[M::mem_process_seqs] Processed 666668 reads in 82.263 CPU sec, 2.659 real sec
+[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (41, 40739, 150, 56)
+[M::mem_pestat] analyzing insert size distribution for orientation FF...
+[M::mem_pestat] (25, 50, 75) percentile: (54, 109, 233)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 591)
+[M::mem_pestat] mean and std.dev: (150.62, 151.96)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 770)
+[M::mem_pestat] analyzing insert size distribution for orientation FR...
+[M::mem_pestat] (25, 50, 75) percentile: (112, 159, 211)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 409)
+[M::mem_pestat] mean and std.dev: (163.34, 74.47)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 508)
+[M::mem_pestat] analyzing insert size distribution for orientation RF...
+[M::mem_pestat] (25, 50, 75) percentile: (117, 151, 170)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (11, 276)
+[M::mem_pestat] mean and std.dev: (138.73, 41.39)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 329)
+[M::mem_pestat] analyzing insert size distribution for orientation RR...
+[M::mem_pestat] (25, 50, 75) percentile: (21, 85, 165)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 453)
+[M::mem_pestat] mean and std.dev: (94.98, 84.28)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 597)
+[M::mem_pestat] skip orientation FF
+[M::mem_pestat] skip orientation RF
+[M::mem_pestat] skip orientation RR
+[M::mem_process_seqs] Processed 666668 reads in 82.633 CPU sec, 2.830 real sec
+[M::process] read 666664 sequences (99999600 bp)...
+[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (41, 41826, 163, 45)
+[M::mem_pestat] analyzing insert size distribution for orientation FF...
+[M::mem_pestat] (25, 50, 75) percentile: (45, 131, 303)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 819)
+[M::mem_pestat] mean and std.dev: (162.57, 148.64)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 1077)
+[M::mem_pestat] analyzing insert size distribution for orientation FR...
+[M::mem_pestat] (25, 50, 75) percentile: (110, 158, 210)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 410)
+[M::mem_pestat] mean and std.dev: (162.40, 75.20)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 510)
+[M::mem_pestat] analyzing insert size distribution for orientation RF...
+[M::mem_pestat] (25, 50, 75) percentile: (116, 150, 170)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (8, 278)
+[M::mem_pestat] mean and std.dev: (134.31, 41.24)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 332)
+[M::mem_pestat] analyzing insert size distribution for orientation RR...
+[M::mem_pestat] (25, 50, 75) percentile: (22, 101, 166)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 454)
+[M::mem_pestat] mean and std.dev: (104.20, 107.13)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 598)
+[M::mem_pestat] skip orientation FF
+[M::mem_pestat] skip orientation RF
+[M::mem_pestat] skip orientation RR
+[M::mem_process_seqs] Processed 666664 reads in 78.499 CPU sec, 2.770 real sec
+[main] Version: 0.7.17-r1188
+[main] CMD: bwa mem -B 3 -D 0.0 -X 10.0 -h 1000 -K 100000000 -t 32 -R @RG\tID:REHEARSALB\tSM:rehearsal\tPL:ILLUMINA index/transcripts rehearsal/fastq/REHEARSALB_1.fastq.gz rehearsal/fastq/REHEARSALB_2.fastq.gz
+[main] Real time: 19.022 sec; CPU: 247.231 sec
++ [20:44:29] wait 2220480
++ [20:44:29] bwa mem -K 100000000 -t 32 -R '@RG\tID:REHEARSALB\tSM:rehearsal\tPL:ILLUMINA' index/genome rehearsal/fastq/REHEARSALB_1.fastq.gz rehearsal/fastq/REHEARSALB_2.fastq.gz
++ [20:44:29] tee bam/rehearsal/REHEARSALB.fifo
++ [20:44:29] samtools view -F 4 -b -o bam/rehearsal/REHEARSALB.genome.bam -
++ [20:44:29] samtools flagstat -O json bam/rehearsal/REHEARSALB.fifo
+[M::bwa_idx_load_from_disk] read 0 ALT contigs
+[M::process] read 666668 sequences (100000200 bp)...
+[M::process] read 666668 sequences (100000200 bp)...
+[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (130, 258127, 10, 105)
+[M::mem_pestat] analyzing insert size distribution for orientation FF...
+[M::mem_pestat] (25, 50, 75) percentile: (103, 162, 298)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 688)
+[M::mem_pestat] mean and std.dev: (185.02, 126.84)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 883)
+[M::mem_pestat] analyzing insert size distribution for orientation FR...
+[M::mem_pestat] (25, 50, 75) percentile: (152, 192, 246)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 434)
+[M::mem_pestat] mean and std.dev: (202.45, 70.37)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 528)
+[M::mem_pestat] analyzing insert size distribution for orientation RF...
+[M::mem_pestat] (25, 50, 75) percentile: (63, 578, 1682)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 4920)
+[M::mem_pestat] mean and std.dev: (915.30, 1079.90)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 6539)
+[M::mem_pestat] analyzing insert size distribution for orientation RR...
+[M::mem_pestat] (25, 50, 75) percentile: (86, 143, 219)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 485)
+[M::mem_pestat] mean and std.dev: (146.64, 96.12)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 618)
+[M::mem_pestat] skip orientation FF
+[M::mem_pestat] skip orientation RF
+[M::mem_pestat] skip orientation RR
+[M::mem_process_seqs] Processed 666668 reads in 127.852 CPU sec, 4.147 real sec
+[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (118, 257666, 6, 132)
+[M::mem_pestat] analyzing insert size distribution for orientation FF...
+[M::mem_pestat] (25, 50, 75) percentile: (89, 140, 266)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 620)
+[M::mem_pestat] mean and std.dev: (162.73, 111.47)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 797)
+[M::mem_pestat] analyzing insert size distribution for orientation FR...
+[M::mem_pestat] (25, 50, 75) percentile: (152, 192, 246)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 434)
+[M::mem_pestat] mean and std.dev: (202.22, 70.20)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 528)
+[M::mem_pestat] skip orientation RF as there are not enough pairs
+[M::mem_pestat] analyzing insert size distribution for orientation RR...
+[M::mem_pestat] (25, 50, 75) percentile: (99, 145, 265)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 597)
+[M::mem_pestat] mean and std.dev: (160.42, 103.41)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 763)
+[M::mem_pestat] skip orientation FF
+[M::mem_pestat] skip orientation RR
+[M::mem_process_seqs] Processed 666668 reads in 134.581 CPU sec, 4.481 real sec
+[M::process] read 666664 sequences (99999600 bp)...
+[M::mem_pestat] # candidate unique pairs for (FF, FR, RF, RR): (103, 257957, 13, 121)
+[M::mem_pestat] analyzing insert size distribution for orientation FF...
+[M::mem_pestat] (25, 50, 75) percentile: (103, 161, 347)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 835)
+[M::mem_pestat] mean and std.dev: (183.92, 121.58)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 1079)
+[M::mem_pestat] analyzing insert size distribution for orientation FR...
+[M::mem_pestat] (25, 50, 75) percentile: (152, 192, 246)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 434)
+[M::mem_pestat] mean and std.dev: (202.25, 70.21)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 528)
+[M::mem_pestat] analyzing insert size distribution for orientation RF...
+[M::mem_pestat] (25, 50, 75) percentile: (62, 85, 434)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 1178)
+[M::mem_pestat] mean and std.dev: (142.27, 142.42)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 1550)
+[M::mem_pestat] analyzing insert size distribution for orientation RR...
+[M::mem_pestat] (25, 50, 75) percentile: (95, 146, 334)
+[M::mem_pestat] low and high boundaries for computing mean and std.dev: (1, 812)
+[M::mem_pestat] mean and std.dev: (183.86, 150.13)
+[M::mem_pestat] low and high boundaries for proper pairs: (1, 1051)
+[M::mem_pestat] skip orientation FF
+[M::mem_pestat] skip orientation RF
+[M::mem_pestat] skip orientation RR
+[M::mem_process_seqs] Processed 666664 reads in 106.935 CPU sec, 3.603 real sec
+[main] Version: 0.7.17-r1188
+[main] CMD: bwa mem -K 100000000 -t 32 -R @RG\tID:REHEARSALB\tSM:rehearsal\tPL:ILLUMINA index/genome rehearsal/fastq/REHEARSALB_1.fastq.gz rehearsal/fastq/REHEARSALB_2.fastq.gz
+[main] Real time: 20.655 sec; CPU: 372.730 sec
++ [20:44:49] wait 2220684
++ [20:44:49] unlink bam/rehearsal/REHEARSALB.fifo
++ [20:44:49] for TARGET in transcripts genome
++ [20:44:49] PARTS=
++ [20:44:49] for RUN in $RUNS
++ [20:44:49] PARTS=' bam/rehearsal/REHEARSALA.transcripts.bam'
++ [20:44:49] for RUN in $RUNS
++ [20:44:49] PARTS=' bam/rehearsal/REHEARSALA.transcripts.bam bam/rehearsal/REHEARSALB.transcripts.bam'
++ [20:44:49] set -- bam/rehearsal/REHEARSALA.transcripts.bam bam/rehearsal/REHEARSALB.transcripts.bam
++ [20:44:49] samtools view -H bam/rehearsal/REHEARSALA.transcripts.bam
++ [20:44:49] grep -v -e '^@RG' -e '^@PG'
++ [20:44:49] for PART in $PARTS
++ [20:44:49] samtools view -H bam/rehearsal/REHEARSALA.transcripts.bam
++ [20:44:49] grep '^@RG'
++ [20:44:49] for PART in $PARTS
++ [20:44:49] samtools view -H bam/rehearsal/REHEARSALB.transcripts.bam
++ [20:44:49] grep '^@RG'
++ [20:44:49] samtools cat -h bam/rehearsal/transcripts.header.sam -o bam/rehearsal/transcripts.bam bam/rehearsal/REHEARSALA.transcripts.bam bam/rehearsal/REHEARSALB.transcripts.bam
++ [20:44:51] samtools flagstat -O json bam/rehearsal/transcripts.bam
++ [20:44:53] for RUN in $RUNS
++ [20:44:53] samtools view -@ 32 -u -d RG:REHEARSALA bam/rehearsal/transcripts.bam
++ [20:44:53] samtools flagstat -O json -
++ [20:44:54] for RUN in $RUNS
++ [20:44:54] samtools flagstat -O json -
++ [20:44:54] samtools view -@ 32 -u -d RG:REHEARSALB bam/rehearsal/transcripts.bam
++ [20:44:55] for TARGET in transcripts genome
++ [20:44:55] PARTS=
++ [20:44:55] for RUN in $RUNS
++ [20:44:55] PARTS=' bam/rehearsal/REHEARSALA.genome.bam'
++ [20:44:55] for RUN in $RUNS
++ [20:44:55] PARTS=' bam/rehearsal/REHEARSALA.genome.bam bam/rehearsal/REHEARSALB.genome.bam'
++ [20:44:55] set -- bam/rehearsal/REHEARSALA.genome.bam bam/rehearsal/REHEARSALB.genome.bam
++ [20:44:55] grep -v -e '^@RG' -e '^@PG'
++ [20:44:55] samtools view -H bam/rehearsal/REHEARSALA.genome.bam
++ [20:44:55] for PART in $PARTS
++ [20:44:55] samtools view -H bam/rehearsal/REHEARSALA.genome.bam
++ [20:44:55] grep '^@RG'
++ [20:44:55] for PART in $PARTS
++ [20:44:55] grep '^@RG'
++ [20:44:55] samtools view -H bam/rehearsal/REHEARSALB.genome.bam
++ [20:44:55] samtools cat -h bam/rehearsal/genome.header.sam -o bam/rehearsal/genome.bam bam/rehearsal/REHEARSALA.genome.bam bam/rehearsal/REHEARSALB.genome.bam
++ [20:44:56] samtools flagstat -O json bam/rehearsal/genome.bam
++ [20:44:59] for RUN in $RUNS
++ [20:44:59] samtools view -@ 32 -u -d RG:REHEARSALA bam/rehearsal/genome.bam
++ [20:44:59] samtools flagstat -O json -
++ [20:44:59] for RUN in $RUNS
++ [20:44:59] samtools flagstat -O json -
++ [20:44:59] samtools view -@ 32 -u -d RG:REHEARSALB bam/rehearsal/genome.bam
++ [20:45:00] python /scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/run-specs/019/reads_in.py --lines rehearsal/tables/preflight.lines.tsv --runs rehearsal/tables/preflight.runs.tsv --line rehearsal --bam bam/rehearsal --out bam/rehearsal/reads_in.tsv
+line rehearsal: 4 mappings of whole runs
++ [20:45:00] samtools view -h bam/rehearsal/transcripts.bam
++ [20:45:00] env PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/src python -m retrodetector junction-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv --outdir evidence --prefix rehearsal --sample rehearsal
+Read 4225281 alignment records. 5089 records from 2552 molecules cross a junction. Junctions with at least 10 supporting molecules: 22, in 15 genes.
++ [20:45:26] E=evidence/rehearsal/rehearsal.junction_evidence.tsv
++ [20:45:26] mkdir -p genome
++ [20:45:26] cut -f3 evidence/rehearsal/rehearsal.junction_evidence.tsv
++ [20:45:26] sort -u
++ [20:45:26] tail -n +2
++ [20:45:26] samtools view -h -N genome/rehearsal.read_names.txt -o genome/rehearsal.supporting.sam bam/rehearsal/genome.bam
++ [20:45:29] env PYTHONPATH=/scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/src python -m retrodetector genome-evidence --junctions /scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv --evidence evidence/rehearsal/rehearsal.junction_evidence.tsv --sam genome/rehearsal.supporting.sam --outdir genome --prefix rehearsal --sample rehearsal --probe 10
+Looked up 5129 evidence rows of 2552 molecules in 3774 genome alignment records. 372 pairs of a molecule and a junction hold the intron at the parent gene and do not count. Junctions with at least 10 supporting molecules: 21, of 22 before. 20 of them meet it with the molecules that are shown to lack the intron there.
++ [20:45:30] mkdir -p junction/rehearsal
++ [20:45:30] samtools view bam/rehearsal/transcripts.bam
++ [20:45:30] python /scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py records --evidence evidence/rehearsal/rehearsal.junction_evidence.tsv --out junction/rehearsal/rehearsal.records.tsv
+5129 rows of evidence/rehearsal/rehearsal.junction_evidence.tsv
++ [20:45:40] python /scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/benchmarks/aligned_at_junction.py compare --records junction/rehearsal/rehearsal.records.tsv --rows genome/rehearsal/rehearsal.genome_evidence.tsv --introns genome/rehearsal/rehearsal.genome_intron_support.tsv --gapless 1 3 5 --out junction/rehearsal/rehearsal.aligned
+as_now: 0 of 5129 rows rejected, 0 of 2733 molecules at an intron lost, 16 of 16 introns still called
+aligned_1: 105 of 5129 rows rejected, 72 of 2733 molecules at an intron lost, 16 of 16 introns still called
+aligned_5: 210 of 5129 rows rejected, 152 of 2733 molecules at an intron lost, 13 of 16 introns still called
+aligned_10: 609 of 5129 rows rejected, 369 of 2733 molecules at an intron lost, 11 of 16 introns still called
+not_crossed: 199 of 5129 rows rejected, 125 of 2733 molecules at an intron lost, 16 of 16 introns still called
+boundary_aligned: 303 of 5129 rows rejected, 177 of 2733 molecules at an intron lost, 15 of 16 introns still called
+junction_held: 406 of 5129 rows rejected, 235 of 2733 molecules at an intron lost, 14 of 16 introns still called
+aligned_1_and_not_crossed: 214 of 5129 rows rejected, 137 of 2733 molecules at an intron lost, 16 of 16 introns still called
+aligned_5_and_not_crossed: 318 of 5129 rows rejected, 222 of 2733 molecules at an intron lost, 12 of 16 introns still called
+aligned_5_and_boundary_aligned: 372 of 5129 rows rejected, 238 of 2733 molecules at an intron lost, 12 of 16 introns still called
+aligned_5_and_junction_held: 475 of 5129 rows rejected, 296 of 2733 molecules at an intron lost, 11 of 16 introns still called
+gapless_1: 406 of 5129 rows rejected, 235 of 2733 molecules at an intron lost, 14 of 16 introns still called
+gapless_3: 1092 of 5129 rows rejected, 700 of 2733 molecules at an intron lost, 10 of 16 introns still called
+gapless_5: 1154 of 5129 rows rejected, 754 of 2733 molecules at an intron lost, 8 of 16 introns still called
++ [20:45:40] mkdir -p compare/rehearsal
++ [20:45:40] samtools view bam/rehearsal/transcripts.bam
++ [20:45:40] python /scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/benchmarks/between_genes.py distances --evidence evidence/rehearsal/rehearsal.junction_evidence.tsv --out compare/rehearsal/rehearsal.distances.tsv
+5089 records of evidence/rehearsal/rehearsal.junction_evidence.tsv
++ [20:45:50] python /scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/benchmarks/between_genes.py compare --evidence evidence/rehearsal/rehearsal.junction_evidence.tsv --rows genome/rehearsal/rehearsal.genome_evidence.tsv --introns genome/rehearsal/rehearsal.genome_intron_support.tsv --distances compare/rehearsal/rehearsal.distances.tsv --out compare/rehearsal/rehearsal.between_genes
+16 introns called in 14 genes. 3 of the introns have a supporting molecule with a row at another gene.
++ [20:45:50] '[' rehearsal = rehearsal ']'
++ [20:45:50] python /scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/run-specs/019/rehearsal_check.py --lines rehearsal/tables/preflight.lines.tsv --support genome --conditions junction --shared compare --junctions-sha256 cc8efddcb548394855e527e2da79f14e94cc76d2b48df7178ee5b8ffbd4e90d1 --revision 467e0c30d86348699a39f6e1f24b6660c0370e37 --out rehearsal/check.json
+the scoring script reads the line of the rehearsal: 254 introns
++ [20:45:50] set +x

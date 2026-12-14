@@ -1,0 +1,13 @@
++ conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run019/env --file /scratch/rranallo-benavidez/retrodetector-work/run019/hpc/run/environment/env.asked.txt
++ local cmd=create
++ case "$cmd" in
++ __conda_exe create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run019/env --file /scratch/rranallo-benavidez/retrodetector-work/run019/hpc/run/environment/env.asked.txt
++ '[' -n '' ']'
++ /tgen_labs/barthel/software/miniforge3_new/bin/conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run019/env --file /scratch/rranallo-benavidez/retrodetector-work/run019/hpc/run/environment/env.asked.txt
++ conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run019/tools --file /scratch/rranallo-benavidez/retrodetector-work/run019/hpc/run/environment/tools.asked.txt
++ local cmd=create
++ case "$cmd" in
++ __conda_exe create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run019/tools --file /scratch/rranallo-benavidez/retrodetector-work/run019/hpc/run/environment/tools.asked.txt
++ '[' -n '' ']'
++ /tgen_labs/barthel/software/miniforge3_new/bin/conda create -y -q -p /scratch/rranallo-benavidez/retrodetector-work/run019/tools --file /scratch/rranallo-benavidez/retrodetector-work/run019/hpc/run/environment/tools.asked.txt
++ set +x

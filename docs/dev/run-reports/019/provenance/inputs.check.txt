@@ -1,0 +1,5 @@
+/scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/truth-sets/tan-2016/assay_events.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/run-reports/008/preflight.lines.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.multiexon.fa: OK
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa: OK

@@ -1,0 +1,40 @@
+{
+  "line": "rehearsal",
+  "runs": [
+    "REHEARSALA",
+    "REHEARSALB"
+  ],
+  "the_scoring_script_reads_the_line": true,
+  "rule_version": 1,
+  "primary_condition": "aligned_5_and_boundary_aligned",
+  "code_revision": "467e0c30d86348699a39f6e1f24b6660c0370e37",
+  "introns_in_the_table": 254,
+  "introns_with_a_molecule_at_another_gene": 15,
+  "introns_reaching": {
+    "as_now": {
+      "10": 16,
+      "5": 35,
+      "2": 106
+    },
+    "aligned_5_and_boundary_aligned": {
+      "10": 12,
+      "5": 29,
+      "2": 98
+    },
+    "gapless_5": {
+      "10": 8,
+      "5": 24,
+      "2": 86
+    }
+  },
+  "sha256_of_what_was_read": {
+    "genome/rehearsal/rehearsal.genome_intron_support.tsv": "34f22d6f373afaef37a712a071aa092486a23c8f55d520a4d78627ad609fe569",
+    "genome/rehearsal/rehearsal.genome_evidence.summary.json": "0ff64c8907565f4b79ebb3440ad60b0192616ddc4ed877591d2e1b47f9d03e87",
+    "junction/rehearsal/rehearsal.aligned.introns.tsv": "0196a727216cfa4fe9af44041c268d06f89369c03f76afa82010fd4060d8cfe5",
+    "junction/rehearsal/rehearsal.aligned.summary.json": "9ca03f1c5a9f69c090c7dc393c7db89f0a4578bc506300f7e330b21588c99ec2",
+    "junction/rehearsal/rehearsal.records.summary.json": "a70cc9fd4db0d65887e9468a3cbefad2e5aea04686423a6860205aa059ee151f",
+    "compare/rehearsal/rehearsal.between_genes.introns.tsv": "312da343b69f3380d94be4c2c62ede4bbc07daffc3882763d503beb52873fb2d",
+    "compare/rehearsal/rehearsal.between_genes.summary.json": "59c28e756d1996fa5e219f44963a0e6dc69fcf6b9abf9ae666b537a2ac8f91de",
+    "compare/rehearsal/rehearsal.distances.summary.json": "0f7d92de0ee9c685101ceab7b27b7ef88b7d3273d1f3f4149bf0909a85a80d8a"
+  }
+}

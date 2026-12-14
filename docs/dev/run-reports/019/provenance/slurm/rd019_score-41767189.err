@@ -1,0 +1,7 @@
+++ [22:52:11] cat provenance/revision.txt
++ [22:52:11] test 467e0c30d86348699a39f6e1f24b6660c0370e37 = 467e0c30d86348699a39f6e1f24b6660c0370e37
++ [22:52:11] python /scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/truth-sets/tan-2016/score.py --events /scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/truth-sets/tan-2016/assay_events.tsv --lines /scratch/rranallo-benavidez/retrodetector-work/run019/RetroDetector/docs/dev/run-reports/008/preflight.lines.tsv --support genome --conditions junction --shared compare --out score --events-sha256 6a3382061c24720815281f75c805eb6539f18c445fc0b947a91cbae0d29c5a59 --lines-sha256 9cff1abac9506ac1d3115505e8948bbaf78d8e01022229d926494ce3fb13a1b3 --junctions-sha256 cc8efddcb548394855e527e2da79f14e94cc76d2b48df7178ee5b8ffbd4e90d1 --revision 467e0c30d86348699a39f6e1f24b6660c0370e37
+rule version 1: 7 of 10 events found at 10 molecules under aligned_5_and_boundary_aligned, 8 assessable
+beside it, and never added: 7 under as_now
+beside it, and never added: 7 under gapless_5
++ [22:52:12] set +x

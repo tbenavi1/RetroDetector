@@ -1,0 +1,4 @@
+host=g-c-1-4-19 job=41768420 start=2026-12-13T22:53:36-07:00
+files: 405; bytes to copy: 198105936366; bytes free at the destination: 15910586613760
+198105954422	/tgen_labs/barthel/user/rranallo-benavidez/RetroDetector/run019
+DONE 2026-12-13T23:02:11-07:00

@@ -1,0 +1,12 @@
+event	line	gene_id	introns_with_support	most_supporting_at_an_intron	that_intron	that_intron_informative	reaches_10	reaches_5	reaches_2	uninformative_introns_with_support	most_supporting_at_an_uninformative_intron	most_aligned_5_and_boundary_aligned_at_an_intron	most_gapless_5_at_an_intron
+T01	303	Dmel_CG17604	3	133	NT_033777.3:15790315-15790379	yes	yes	yes	yes	0	0	133	133
+T02	399	Dmel_CG32082	5	20	NT_037436.4:11158426-11158504	yes	yes	yes	yes	0	0	20	20
+T03	303	Dmel_CG5119	1	22	NT_033778.4:18144898-18144966	yes	yes	yes	yes	0	0	22	22
+T04	714	Dmel_CG33957	1	107	NT_037436.4:15069834-15069931	yes	yes	yes	yes	0	0	107	107
+T05	380	Dmel_CG14796	1	48	NC_004354.4:1554564-1554667	yes	yes	yes	yes	0	0	48	48
+T06	859	Dmel_CG31605	5	20	NT_033779.5:8107174-8107237	yes	yes	yes	yes	0	0	20	20
+T07	306	Dmel_CG2662	1	15	NC_004354.4:2698979-2699043	yes	yes	yes	yes	0	0	15	15
+T08	437	Dmel_CG5020	1	80	NT_033779.5:17405423-17405484	yes	yes	yes	yes	0	0	80	80
+T09	335	Dmel_CG3631	3	11	NT_033777.3:14881797-14881852	yes	yes	yes	yes	0	0	11	11
+T10	427	Dmel_CG4799	1	23	NT_033779.5:10057205-10057621	yes	yes	yes	yes	0	0	23	23
+T10	427	Dmel_CG11924	2	15	NT_033779.5:4879197-4880377	yes	yes	yes	yes	0	0	15	15

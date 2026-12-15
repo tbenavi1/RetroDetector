@@ -6,6 +6,10 @@ Plan reference: `docs/dev/PLAN.md`, Phase 6 (fly, parent detection), and `docs/d
 
 **This is an exploratory analysis after the test, with its protocol fixed before any more data are opened.** It is not a second scoring. The result of run 019 for T09 is zero and stays zero, whatever this run shows. Run it only from the commit of `dev` that the message that starts the run names (`RUN_COMMIT` below), after the review agent has reviewed this specification and its script, and after Rhyker has merged them.
 
+**Status: run once, on 14 December 2026, from commit `58da2bb9fc9361034bc12d4e85f3a9e4039329e5`, as Slurm job 41792320. The report is `docs/dev/run-reports/020/`, and the result is in `docs/dev/truth-sets/tan-2016-result.md`.**
+
+**One editorial correction after the run, on 15 December 2026.** The sentence on the four ways of falling short, under "What is counted beside the reading", ended with "since every record far from a junction falls short of it". That clause was false, and it is removed: a record with a long deletion over a junction passes the screen with no aligned base near it, as the section after it says and as the script counts. No command, no definition, and no number changed. The text as it was run is at the commit of the run, and `tests/test_run_report_020.py` checks that the job script of the run holds the command blocks below, byte for byte.
+
 ## Purpose
 
 Run 019 found no molecule at the junction that the PCR assay of T09 names, in line 335 and its gene `Dmel_CG3631`. The count was zero before the genome stage too (`before` 0, and the intron is not in the table of the line), so neither the genome stage nor the two stricter conditions took anything away. The simple model of the preflight expected about nine mates there. The same gene has eleven supporting molecules at another intron, which is outside the assay.
@@ -68,7 +72,7 @@ For each intron, each mapping, and each run (`t09.points.tsv`), as molecules and
 - records aligned over an end of the intron, from the exon into the intron, by the shorter side,
 - records whose last aligned base is the last base of the exon before the intron, and records whose first aligned base is the first base of the exon after it, by the bases clipped there (none, 1 to 4, 5 to 9, and 10 or more),
 - **the same three counts at the four places for comparison,** where a read of the gene and a read of a copy look alike. The four counts are reported as they are, for each run. No ratio is formed from them,
-- for the records on the transcripts, what the junction screen of run 019 says of each: `passes`, `left_short`, `right_short`, `both_short`, or `too_many_inserted`. **A record that passes is counted wherever it lies on the transcript.** The four ways of falling short are counted for the records near the intron, since every record far from a junction falls short of it.
+- for the records on the transcripts, what the junction screen of run 019 says of each: `passes`, `left_short`, `right_short`, `both_short`, or `too_many_inserted`. **A record that passes is counted wherever it lies on the transcript.** The four ways of falling short are counted for the records near the intron.
 
 ### The molecules that read as spliced, set against the screen of run 019
 

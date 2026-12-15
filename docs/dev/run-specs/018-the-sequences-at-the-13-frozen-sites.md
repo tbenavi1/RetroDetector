@@ -4,7 +4,7 @@ For: the HPC implementation agent
 Written by: Claude, 15 December 2026
 Plan reference: `docs/dev/PLAN.md`, Section 3 (the junction check counts reference span), run reports 015, 016, and 017, and the reviews of pull requests 62 and 66 (12 and 13 December 2026)
 
-**Status: a draft for the review of its design. It is not to be run.** The definitions below are complete. The script, its tests on made-up reads, and the command blocks of the steps are not written yet, and they follow in the same pull request once the review agent has agreed to the design, so that the script is built on definitions that stand. Nothing of a sequence has been opened.
+**Status: a draft for the review of its design. It is not to be run.** Second version, of 15 December 2026, after the first review of the design: the bases of a read now come from a ninth input, the signatures of run 016 are kept apart from what the window shows, and the six open points are settled as the review agent decided them. The script, its tests on made-up reads, and the command blocks of the steps are not written yet. They follow in the same pull request, so that the script is built on definitions that stand. Nothing of a sequence has been opened.
 
 ## Purpose
 
@@ -47,7 +47,7 @@ A molecule is a read group and a read name. The counts are those of `docs/dev/be
 - **`lost`:** the molecules that count at the intron under the rule of the site to start from and not under `gapless_5`.
 - **`retained`:** the molecules that count there under `gapless_5`.
 
-**The first step makes both pools for every site and ends the job unless the three counts of each site are those of the table above.** Nothing is sampled from a pool that is not the pool of run 017.
+**The first step makes both pools for every site and ends the job unless the three counts of each site are those of the table above,** unless the `lost` pools of the 13 sites share no molecule, and unless the molecules of each `lost` pool that have the top signature of the site (see "The signatures of run 016") are as many as the frozen draw says (`with_top`, which is 78 of 78 at site 13). Nothing is sampled from a pool that is not the pool of run 017.
 
 ### The sampling
 
@@ -57,74 +57,118 @@ For each site and pool, the molecules are ranked by the ascending SHA-256 of the
 ["RetroDetector/run018/v1","long",from,to,gene_id,contig,intron_start,intron_end,pool,read_group,read_name]
 ```
 
-Equal digests are ordered by read group and then by read name.
+Equal digests are ordered by read group and then by read name. The long reads have one read group, the empty one, so that field is the empty string. **A fixed example, with a made-up read name:** the array
+
+```text
+["RetroDetector/run018/v1","long","gapless_1","gapless_5","CG46509","NC_004354.4","22173001","22173073","lost","","made-up-read-1"]
+```
+
+has the SHA-256 `fe9fb1bb7f8f44b50b7802411244bf1b6ffc4048c53fc9929d6d4b3d61f50712`. The script is tested against it.
 
 - **Ten `lost` molecules of each site,** the first ten of its ranking, without replacement: 130 in all. The smallest pool has 11.
 - **Up to three `retained` molecules of each site,** the first three of its ranking, for comparison: 15 slots over seven sites, as the table above has them.
 
 **A molecule that is drawn is kept, whatever its records turn out to be.** Evidence that is missing for it is recorded as missing, and no other molecule is drawn in its place. A molecule that holds more than one slot is reported as such. The recipe is fixed here, before anything is opened, and the script has it as constants.
 
-Each drawn molecule gets a slot name that says nothing of the read: the site, the pool, and the rank, as in `S03-L07` and `S12-R02`.
+Each drawn molecule gets a slot name that says nothing of the read: the site, the pool, and the rank, as in `S03-L07` and `S12-R02`. **The digests of the ranking are written into no returned table,** since a digest of a read name can be made again from the public reads. Slots and distinct molecules are counted apart: 145 slots at the 13 sites, and as many molecules as hold them.
 
 ### The linked second comparison: `CG32708`
 
-Site 1 stands for a cluster of 21 introns that lost the same 61 molecules. A 22nd intron about 13 Mb away on the same contig, `CG32708` at `NC_004354.4:9086319-9086396`, loses 823 molecules from `gapless_1` to `gapless_5`: all 61 of site 1, and 762 that are lost at no other intron (run 017).
+Site 1 stands for a cluster of 21 introns. Across the 21 introns there were 61 distinct lost molecules in eight overlapping sets. Fourteen introns lost the same 61. No molecule was lost at all 21 (run 017). A 22nd intron about 13 Mb away on the same contig, `CG32708` at `NC_004354.4:9086319-9086396`, loses 823 molecules from `gapless_1` to `gapless_5`, and all 61 of site 1 are among them.
 
-- **The ten `lost` molecules of site 1 are looked at a second time, at their records at `CG32708`.** They are the same ten molecules and get no new slot. They are counted once.
-- **Ten molecules of the pool `exclusive`** (lost at `CG32708` and not at site 1) are drawn with the same recipe, with the gene and the intron of `CG32708` and `exclusive` as the pool, as slots `X-01` to `X-10`.
+**The first step checks this on the pools themselves before anything is sampled:** every one of the 61 lost molecules of site 1 is among the 823 of `CG32708`, which leaves 762. The pool `exclusive` is those 762: lost at `CG32708` and not at site 1. Run 017 counted 762 molecules of `CG32708` that are lost at no other intron that `gapless_1` calls, and the step ends unless the two numbers agree.
 
-**This comparison is apart from the 13 sites and enters none of their totals.** Its step runs after the tables of the 13 sites are written and their checksums are recorded, and its tables are files of their own.
+- **The ten `lost` molecules of site 1 are looked at a second time, at their records at `CG32708`.** They are the same ten molecules, keep their slot names, and are counted once.
+- **Ten molecules of the pool `exclusive`** (lost at `CG32708` and not at site 1) are drawn with the same recipe, with the gene and the intron of `CG32708` and `exclusive` as the pool, as slots `X-01` to `X-10`. Only these ten slots are new.
+
+**This comparison is apart from the 13 sites and enters none of their totals.** Its step runs after the tables of the 13 sites are written and their checksums are recorded, and its tables are files of their own. The tables of the 13 sites are made the same, byte for byte, when that step is left out, and a test shows it.
+
+### Where the bases of a read come from
+
+**The alignments to the transcripts cannot supply them.** Run 001 mapped with minimap2 2.24 with `-P` and without `-Y`, and its file of alignments to the transcripts has no primary record: of the 532,079 records that support a junction in run 006, 531,461 are secondary and 618 supplementary (read, from run reports 001 and 006). A secondary record of that mapping has no bases (inferred by the review agent from the output code of minimap2), and a CIGAR string alone gives no mismatch and no inserted base.
+
+**So the placements come from the alignments to the transcripts, and the bases from one other file, and from nowhere else:** `genome/supporting.sam` of run 006, the records of the genome for the reads of the evidence table. It has a primary record for 60,985 of the 60,986 read names, and no primary record with a hard clip (ran, run report 006). **It is read for the bases of the drawn molecules alone, after the draw. Nothing of its placements is used.**
+
+For a drawn molecule:
+
+- **The donor** is its primary record in that file, by read group and read name. It must be the only primary record of that name, and its bases must be the whole read: the bases of the record are as many as its CIGAR string asks for, with no hard clip.
+- **The read as it was sequenced** is the bases of the donor, turned back when the donor lies on the reverse strand of the genome (flag 16).
+- **For a record on a transcript,** the read is turned as that record lies (flag 16 of that record), and the CIGAR string of that record is laid over it from its first base, with soft and hard clips both counted as bases of the read. The CIGAR string must ask for exactly as many bases as the read has.
+- **Where a record on a transcript has bases of its own,** they must be the bases that this gives for it.
+- **A molecule without a donor has no bases.** Its slot is kept, its records are described as far as a CIGAR string goes, and everything that needs a base is `unavailable` for it. No other molecule is drawn.
+- **A contradiction ends the job:** a second primary record, a length that does not fit, a hard clip on the donor, or bases on a transcript record that differ.
+
+The report says how many slots had a donor and how many had none. Nothing is mapped again.
 
 ### The window, and what is public
 
 For a record at a junction of a transcript, the window is the 15 transcript bases before the junction and the 15 after it, in the orientation of the transcript. Offsets are counted from the junction: -15 to -1 on the left, and +1 to +15 on the right.
 
-**Public, and in the returned tables,** once for each site and each transcript that carries its intron: the accession and version of the transcript, the position of the junction, the 30 bases of the window, the strand of the gene, the accession and version of the contig, and, in the orientation of the transcript, the first 15 and the last 15 bases of the intron in the genome with their coordinates. These are reference sequences. They are the only stretches of bases in the folder of the report, in columns that are named for them, and the check of the folder for stretches of bases leaves out those columns and no others.
+**The strand and the ends of the exons are established from the reference files, and checked.** The table of junctions of run 001 has no strand. The header of each transcript in the FASTA file of run 001 has its location on the genome, and the strand and the exons are read from it. For every transcript of a site the script checks that the bases of the transcript on both sides of the junction are the bases of the two exons in the genome, in the order of the transcript, and that the intron between them is the intron of the site. It ends the job where that does not hold. **Where an exon beside the junction is shorter than 15 bases,** another junction lies inside the window. The script says so for the site and gives its offset, and a gap that could be that junction is `indeterminate`.
 
-**Private, on project storage, and opened by nobody but the script:** the bases of a read in the window, the read names, and the table that says which read holds which slot.
+**Public, and in one returned table, `reference_windows.tsv`,** once for each site and each transcript that carries its intron: the accession and version of the transcript, the position of the junction, the 30 bases of the window, the strand of the gene, the accession and version of the contig, and, in the orientation of the transcript, the first 15 and the last 15 bases of the intron in the genome with their coordinates. These are reference sequences, in columns that are named for them, and the script checks each value against the reference file before it writes it. **They are the only stretches of bases in the folder of the report.** The check of the folder for stretches of bases leaves out those columns of that one table and nothing else, and it reads the logs of the job too.
 
-### What is recorded of a record
+**Private, on project storage, and opened by nobody but the script:** the bases of a read, the read names, the digests of the ranking, and the table that says which read holds which slot. No returned table has a base of a read, an inserted stretch as bases, a read name, or a key from which a read could be found.
+
+### The signatures of run 016, kept as run 016 has them
+
+**What made a molecule be lost is said by the signatures of run 016, and by nothing that this run adds.** A row of the records table has, for a flank of five: read bases inserted between the two bases that meet at the junction (`junction`, at a run of zero), and each side whose stretch without a gap is shorter than five, with what ends it (an insertion or a deletion), its length in full, and the length of the stretch (`breaks_of` in `aligned_at_junction.py`). A row can have up to three.
+
+- **The signatures of a molecule at a site** are those of all its rows that count there under the rule of the site to start from. A molecule is counted once for a signature, and it can have several, so the counts of the signatures of a pool can add up to more than the pool. At site 13 all 78 lost molecules have the top signature and 43 of them have another one as well (run 016).
+- **The top signature of a site** is the one of the frozen draw.
+- **A retained molecule** has a row that passes `gapless_5`, which has no signature. Its other rows at the site that fail are reported apart.
+
+The complete pools are counted by signature from the records table, which needs no base.
+
+### What the window shows, as context
 
 Every record of a drawn molecule at the intron of its slot, on every transcript that carries the intron, is walked along its CIGAR string in the window. Recorded, by offset:
 
-- a **mismatch,** at its offset,
+- a **mismatch,** at its offset, where the bases of the read are available,
 - an **insertion,** between two offsets, with its length,
-- a **deletion,** with its first and last offset,
+- a **deletion,** with its first and last offset, and a **skip** (`N`) the same way, kept apart from a deletion,
 - an **end** of the alignment inside the window, with the number of bases clipped there and whether they are clipped softly or hard.
 
-**No base of a read is written into a returned table.** What the inserted bases are is said by their relation to public sequence, which the script works out from the private bases:
+A gap that reaches beyond the window keeps the full length of its CIGAR operation, and its end outside the window is marked as cut off. **A gap six bases from the junction is in the window and explains no loss at a flank of five.** What the window shows is context for the signatures, and is counted in no statistic of a site.
 
-- **Where the gap could lie.** An inserted or a missing stretch can often be written at several places without any change to the read, when the bases beside it repeat. The script gives the range of offsets over which each gap can be moved, and whether that range reaches the junction.
-- **For an insertion that can lie at the junction:** whether the inserted bases are the last bases of the intron, the first bases of the intron, both, or neither. Where they are intron bases, the two bases with which the intron would then begin or end are given from the genome, since they are public.
-- **For a deletion that can lie at the junction:** the two bases with which the intron would begin or end if the boundary lay inside the exon by the length of the deletion.
-- **Repeats:** whether the gap lengthens or shortens a run of one base of three or more in the transcript, or a repeat of a unit of two or three bases, with the length of the run.
+### What a break is compatible with
 
-### The class of a break
+For each signature of a record, the gap that it names is examined. **A gap is moved only across exact matches, with the read and the reference left as they are and every other edit of the record held where it is.** The range of places that this gives is the gap's range, and the gap **can lie at the junction** when the junction is in that range, or, for the signature `junction`, when it is there already.
 
-Of the gaps of a record in the window, the one nearest the junction on each side is its break on that side, as the records table of run 015 has it. Each break gets the first class that holds. **A class names what the bases are consistent with. It is no finding of what happened.**
+- **An insertion that can lie at the junction** is written as it would stand there, which can turn its bases around their own repeat, and is then set beside each end of the intron in the orientation of the transcript: the last bases of the intron, which a boundary further into the intron on that side would leave before the exon, and the first bases of the intron. `intron_end`, `intron_start`, both, or neither.
+- **A deletion that can lie at the junction** is compatible with a boundary inside an exon only where one of its equal placements takes away exactly the last bases of the exon before the junction, or exactly the first bases of the exon after it. A deletion that takes bases of both exons is not.
+- **Repeats are recorded apart, also for a gap that is compatible with a boundary.** A run of one base counts from three bases, and a repeat of a unit of two or three bases counts from two whole copies, in the transcript, before the gap is applied.
+- **The compatible sides are all recorded.** Where both hold, both are written.
+
+Each signature of a record gets the first class that holds. **A class names what the bases are compatible with. It is no finding of what happened.**
 
 | Class | When | Other readings that it does not rule out |
 |---|---|---|
-| `as_a_boundary_inside_the_intron` | an insertion that can lie at the junction, whose bases are the bases of the intron next to that boundary | a copy that kept those bases for another reason, and chance for one or two bases |
-| `as_a_boundary_inside_the_exon` | a deletion that can lie at the junction | a deletion of the copy's own, and an error of reading |
-| `in_a_repeat` | a gap that cannot lie at the junction and that lengthens or shortens a run or a repeat | a true difference of the copy inside the repeat |
-| `another_gap` | any other insertion or deletion in the window | |
-| `no_gap` | the side has no gap in the window | |
-| `not_covered` | the alignment ends inside the window on that side | |
+| `compatible_with_a_boundary_inside_the_intron` | an insertion that can lie at the junction, whose bases there are bases of an end of the intron | a copy that kept those bases for another reason, and chance for one or two bases |
+| `compatible_with_a_boundary_inside_an_exon` | a deletion with a placement that takes away exactly the end of one exon at the junction | a deletion of the copy's own, and an error of reading |
+| `in_a_repeat_only` | a gap that is compatible with no boundary and that lengthens or shortens a run or a repeat | a true difference of the copy inside the repeat |
+| `another_gap` | any other insertion or deletion | |
+| `indeterminate` | bases or context are missing that could change the class: no donor, a gap cut off by the end of the alignment or of the window, or another junction inside the window | |
 
-A record has the class of each of its two sides and the signature of its nearest break (the side, insertion or deletion, its length, and the stretch without a gap between it and the junction), which is what the top break of run 016 is written in. A molecule with records on several transcripts of the gene is one line, with its records listed, and with `mixed` where they differ.
+**Coverage is recorded by itself, for each side:** whether the alignment covers the whole 15 bases. A gap that is followed by a clip was still seen and has its class. A side is said to have no gap only where the whole side was assessed.
 
-### What is recorded of a molecule beyond the site
+### One line for a slot
 
-- its records in the records table of run 015: how many, at how many introns of the gene of the site, and at how many other genes,
-- the categories that the genome stage of run 009 gave its rows at the site,
-- **as context, and apart:** the other alignments that the aligner names in a tag of its records (`SA`), how many they are, and how many lie on a transcript of another gene. A place that a tag names is no placement and is counted in nothing else.
+A slot is one line, with its records linked to it in a table of their own.
 
-### The summaries
+- **A record is identified** by its number in the alignments and checked against the evidence table by its read group, read name, flag, transcript, and first base. The gene and the intron of a record are those that the genome stage of run 009 joined to it, and no other.
+- **Alignments and evidence rows are counted apart:** one alignment can have rows at several junctions.
+- **Where the records of a slot disagree,** the slot is `mixed`, and each record keeps its own values.
+- **Beyond the site:** how many alignments and rows the molecule has, at how many introns of the gene of the site, and at how many other genes, and the categories that the genome stage of run 009 gave its rows at the site.
+- **As context, and apart:** the other alignments that the aligner names in a tag of its records (`SA`). Mentions of one place are counted once. Each is said to match a record that is in the alignments or to match none, by transcript, strand, and first base, since the CIGAR string of a tag is shortened by the aligner. A place that a tag names is no placement and is counted in nothing else.
 
-- **For each site:** the ten sampled lost molecules by class and by signature, the retained molecules of its slots the same way, and whether nine or more of the ten have one class and one signature.
-- **The complete pools beside the sample.** The signature needs no base, so it is counted for every molecule of the `lost` and the `retained` pool of each site from the records table. The ten are then set beside all: how many of the pool have the signature of the top break, and how many of the ten.
-- **For `CG32708`:** the ten molecules of site 1 at both places side by side, and the ten `exclusive` molecules, in tables of their own.
+### The summaries, and the one statistic of a site
+
+- **For each site:** its ten lost slots by signature and by class, its retained slots apart, and the complete pools by signature beside the sample.
+- **Nine of ten, defined here and before anything is opened.** For a site, count the lost slots that have the top signature of the frozen draw and whose records with that signature, as far as they can be assessed, all have one and the same class. **The denominator is always ten.** A slot whose records with the top signature have different classes (`conflicting`), a slot without the top signature, and a slot that is `indeterminate` there or has no donor stay in the ten and are shown apart. The site "has one class at nine of ten" when nine or ten slots agree on one class. Other signatures of the same slots are shown and enter no statistic.
+- **For `CG32708`:** the ten slots of site 1 at both places side by side, and the ten `exclusive` slots, in tables of their own.
+
+**The tables of step E are the primary assessment.** Their classes, their denominators, and their checksums are recorded before step F is computed, and no written assessment is added to them.
 
 ## Rules
 
@@ -133,7 +177,7 @@ A record has the class of each of its two sides and the signature of its nearest
 3. **The list of sites, the sampling recipe, the window, and the classes are those written here.** Choose nothing from what a table of this run shows, and draw no molecule again.
 4. **Look no gene up:** not in a list of known retrogenes, not in FlyBase, not in the literature, and not on the web. Nothing is compared with the panel of Bai et al., and nobody opens `docs/dev/truth-sets/bai-panel-curation/` for this run.
 5. This run has nothing to do with the lines of Tan et al. and reads no file of them.
-6. **What is committed:** tables of counts, of offsets, and of classes by slot, and the public reference fields above. No read name, no base of a read, no table that says which read holds which slot, and no SAM or BAM file.
+6. **What is committed:** tables of counts, of offsets, and of classes by slot, and the public reference fields of `reference_windows.tsv`. No read name, no base of a read, no inserted stretch as bases, no digest of the ranking, no table that says which read holds which slot, and no SAM or BAM file.
 7. **What stays on project storage, opened by nobody:** the table of slots with read names, and the table of windows with read bases. The script writes them, the later steps read them, and the report gives their sizes, line counts, and checksums.
 8. Read only from the checkout and from the files that "Inputs" names. Write under a new directory.
 9. Run every step under Slurm, in one job, with the inventory of the files at its end inside the job. The paths of the tools and the administrative steps that are allowed outside the job are named in this specification when its commands are written.
@@ -153,40 +197,43 @@ All on project storage, under `R18` = `/tgen_labs/barthel/user/rranallo-benavide
 | The transcripts of run 001 | `run001/results/Transcriptome/ncbi_dmel/ncbi_dmel.multiexontranscriptome.fna.gz` | `b53fef2541e6199554297ded96c95dfbd539d65feb3b604e4f038788782890f6` |
 | Their table of junctions | `run001/results/Transcriptome/ncbi_dmel/ncbi_dmel.transcriptome.junctions.tsv` | `ba8283ab98ee66c522007e3f3b6fdd845f22ba2212ac38103cefb4634bf92143` |
 | The genome of run 001 | `run001/results/Genome/ncbi_dmel/ncbi_dmel.genome.fna.gz` | `9d83881f6614b68d3e9b3e18b41eb51003da29c995e242a7a881e9233ae105b2` |
+| The genome records of the reads of the evidence table, run 006, **for the bases of the drawn molecules alone** | `run006/work/genome/supporting.sam` | `d60c3f20da9d762a556f764c2354ec6e4f8c75a4b045e73a2f4a41e2b642fe92` |
 
-**Not read:** the alignments of the long reads to the genome, the genome records of run 006, and the source reads. What the genome stage found for a molecule comes from the rows of run 009.
+**Not read:** the alignments of the long reads to the genome, and the source reads. What the genome stage found for a molecule comes from the rows of run 009, and no placement on the genome is analyzed anew.
 
 ## Steps
 
 The command blocks come with the script. Their order is fixed here:
 
 - **A. The inputs,** by their checksums.
-- **B. The pools.** Both pools of every site and of `CG32708` from the three tables, with the check against the counts of the frozen draw and of run 017. No read name is written.
+- **B. The pools.** Both pools of every site and of `CG32708` from the three tables, with the checks against the frozen draw and run 017: the three counts of each site, the top signature of each `lost` pool, no molecule in two `lost` pools of the 13, and the 61 of site 1 among the 823 of `CG32708`. No read name is written.
 - **C. The sampling.** The rankings, the slots, and the private table of slots.
-- **D. The windows.** The records of the drawn molecules are taken from the alignments by their record numbers, each checked against the evidence table by its read, flag, transcript, and first base, as run 015 checked them. The private table of windows is written.
-- **E. The tables of the 13 sites,** and the record of their checksums.
-- **F. The tables of `CG32708`,** after step E.
+- **D. The records and the bases.** The records of the drawn molecules are taken from the alignments to the transcripts by their record numbers, each checked against the evidence table by its read group, read name, flag, transcript, and first base. The bases of each drawn molecule are taken from its donor. The private tables are written.
+- **E. The tables of the 13 sites,** which are the primary assessment, and the record of their checksums.
+- **F. The tables of `CG32708`,** after step E. Step E gives the same tables when step F is left out.
 - **G. The inventory** of every file of the run, with its size, line count, and checksum.
 
 ## What the report says, and in what order
 
 1. That the pools are those of run 017, with the three counts of each site.
 2. For each of the 13 sites: the public reference fields, the ten lost molecules by class and signature, the retained molecules of its slots, and the complete pools by signature beside the sample.
-3. Molecules that hold more than one slot, and evidence that was missing.
+3. Slots and distinct molecules, molecules that hold more than one slot, how many slots had a donor for their bases, and evidence that was missing.
 4. What the molecules have beyond their site, and the context from tags, apart.
 5. Then, and marked as apart: `CG32708`.
 6. Wall time, peak memory, deviations, and anything surprising.
 
 **No interpretation beyond the classes and what each does not rule out.**
 
-## Open points of the design, for the review agent
+## The design decisions, as the review agent settled them on 15 December 2026
 
-1. **Read bases in returned tables.** As written, none is returned, and an inserted stretch is described by its relation to public sequence. The alternative is to return the inserted bases of an insertion of up to three bases. It would make the tables easier to read and would put read bases in the repository.
-2. **The classes and their order,** and whether "can lie at the junction" is the right test for the first two.
-3. **Whether the classes of the script are the assessment,** or whether the review agent and I each record a written assessment of each site from the returned tables before the tables of `CG32708` are opened.
-4. **The genome side.** As written, the alignments to the genome are not read, and what the genome stage found comes from the rows of run 009.
-5. **A molecule with records on several transcripts of a gene** is one line with its records listed.
-6. **The retained molecules:** up to three for a site, and none drawn at a site whose count under `gapless_5` is zero.
+1. **Read bases stay private.** Offsets, lengths, equal placements, and the relation to reference sequence are returned, and no inserted stretch as bases.
+2. **"Can lie at the junction" is a test of compatibility,** with the rules for moving a gap, for insertions, and for deletions as written above, and with repeats and coverage recorded apart.
+3. **The tables of step E are the primary assessment.** No written assessment is added.
+4. **Reference context and the categories of run 009.** No placement on the genome is analyzed anew. The ninth input supplies bases alone.
+5. **One line for a slot,** with its records linked, `mixed` where they disagree, and the mentions of tags apart.
+6. **Ten lost molecules of a site and up to three retained,** with no retained slot at the six sites whose count under `gapless_5` is zero.
+
+**Before the run is approved,** the script is tested on made-up fixtures for the donor of the bases, the sets of signatures, and the statistic of nine of ten, and for sites on the reverse strand, short exons beside the junction, several gaps, repeats, clips, and missing bases.
 
 ## Known limits
 
@@ -195,6 +242,7 @@ The command blocks come with the script. Their order is fixed here:
 - A window of 15 bases on each side. A difference further from the junction is not seen.
 - A class is what the bases are consistent with. It rules out none of the other readings that the table names.
 - Ten molecules of a site, drawn by a fixed hash. The complete pool is set beside them by signature alone, which needs no base.
+- The bases of a read come from its primary record on the genome. A molecule without one has no bases here, and the source reads are not opened for it.
 
 ## Deliverables
 

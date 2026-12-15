@@ -4,6 +4,8 @@ Scripts for building truth tables without reads. Status: developed on simulated 
 
 The design of the first truth set, with the changes of the review agent's review, is in [`DESIGN.md`](DESIGN.md). Rhyker confirmed it on 8 December 2026.
 
+A truth set for human is proposed in [`human-truth-design-note.md`](human-truth-design-note.md), version 0 of 15 December 2026. It is a note for review, and nothing of it is decided.
+
 ## `assembly_junctions.py`
 
 Reports where an assembly holds each annotated junction, with and without its intron.

@@ -1,0 +1,13 @@
+slurm=41792320 host=g-c-1-4-07 cores=4 start=2026-12-14T14:36:56-07:00
+/scratch/rranallo-benavidez/retrodetector-work/run019/tools/bin/samtools
+/scratch/rranallo-benavidez/retrodetector-work/run019/env/bin/python
+/usr/bin/git
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.junctions.tsv: OK
+/scratch/rranallo-benavidez/retrodetector-work/run005/work/ann/fly/fly.multiexon.fa: OK
+/scratch/rranallo-benavidez/retrodetector-work/run004/work/fa/ref.fa: OK
+/tgen_labs/barthel/user/rranallo-benavidez/RetroDetector/run019/bam/335/transcripts.bam: OK
+/tgen_labs/barthel/user/rranallo-benavidez/RetroDetector/run019/bam/335/genome.bam: OK
+/tgen_labs/barthel/user/rranallo-benavidez/RetroDetector/run019/junction/335/335.aligned.introns.tsv: OK
+unresolved_few_or_conflicting_spliced_readings
+lines of git status of the checkout, with ignored files: 0
+DONE 2026-12-14T14:38:18-07:00

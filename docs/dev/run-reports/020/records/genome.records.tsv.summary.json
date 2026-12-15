@@ -1,0 +1,9 @@
+{
+  "step": "records",
+  "space": "genome",
+  "records_read": 1830,
+  "rows_written": 1332,
+  "locus_sha256": "fb566d1b9e3cbc5297af96636838f0e57f6aebf9724a9c44e2d9ff483c5eb9f3",
+  "records_table_sha256": "b22e349027611a5798208498320a12b0a3ef88fbbf16492f7895c23eda5b94a5",
+  "code_revision": "58da2bb9fc9361034bc12d4e85f3a9e4039329e5"
+}

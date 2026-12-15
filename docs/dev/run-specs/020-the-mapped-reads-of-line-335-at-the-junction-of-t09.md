@@ -8,7 +8,7 @@ Plan reference: `docs/dev/PLAN.md`, Phase 6 (fly, parent detection), and `docs/d
 
 **Status: run once, on 14 December 2026, from commit `58da2bb9fc9361034bc12d4e85f3a9e4039329e5`, as Slurm job 41792320. The report is `docs/dev/run-reports/020/`, and the result is in `docs/dev/truth-sets/tan-2016-result.md`.**
 
-**One editorial correction after the run, on 15 December 2026.** The sentence on the four ways of falling short, under "What is counted beside the reading", ended with "since every record far from a junction falls short of it". That clause was false, and it is removed: a record with a long deletion over a junction passes the screen with no aligned base near it, as the section after it says and as the script counts. No command, no definition, and no number changed. The text as it was run is at the commit of the run, and `tests/test_run_report_020.py` checks that the job script of the run holds the command blocks below, byte for byte.
+**One editorial correction after the run, on 15 December 2026.** The sentence on the four ways of falling short, under "What is counted beside the reading", ended with "since every record far from a junction falls short of it". That clause was false, and it is removed: a record with a long deletion over a junction can pass the screen with no aligned base near it, as the section after it says and as the script counts. No command, no definition, and no number changed. The text as it was run is at the commit of the run, and `tests/test_run_report_020.py` checks that the job script of the run holds the command blocks below, byte for byte.
 
 ## Purpose
 

@@ -112,13 +112,19 @@ def test_the_run_was_of_the_commit_the_inputs_and_the_commands_of_the_specificat
     assert checked == pinned
     log = (REPORT / "provenance/slurm/rd020-41792320.out").read_text()
     assert log.count(": OK\n") == 6 and "FAILED" not in log
-    # the job script holds the command blocks of the specification, byte for byte and in
-    # their order. The specification had one editorial correction after the run, and
-    # this shows that no command of it changed
-    job = (REPORT / "provenance/scripts/run020.sbatch").read_text()
-    position = 0
-    for block in its:
-        position = job.index(block, position) + len(block)
+    # the command blocks of the specification are the blocks of the job script, whole,
+    # byte for byte, and in their order. A block of the specification that is shortened
+    # later is no longer the block that ran (review agent, 15 December 2026). The
+    # specification had one editorial correction after the run, and this shows that no
+    # command of it changed
+    flags = re.MULTILINE | re.DOTALL
+    of_the_specification = re.findall(rb"^```sh\n(.*?)^```\n", SPEC.read_bytes(), flags)
+    job_bytes = (REPORT / "provenance/scripts/run020.sbatch").read_bytes()
+    of_the_job = re.findall(rb"^# ---- specification, [^\n]+\n(.*?)^# ---- end\n", job_bytes, flags)
+    assert len(of_the_specification) == 6
+    assert of_the_specification == of_the_job
+    assert [block.decode() for block in of_the_specification] == its
+    job = job_bytes.decode()
     assert f"RUN_COMMIT={RUN_COMMIT}" in job
     assert "41792320|rd020|COMPLETED|" in (REPORT / "provenance/sacct.tsv").read_text()
 
@@ -190,7 +196,9 @@ def test_the_screen_of_run_019_applied_again_gives_the_totals_of_run_019():
         if (row["space"], row["run"], row["point"]) == ("transcripts", "all", "junction"):
             if (row["measure"], row["bin"]) == ("screen_of_run_019", "passes"):
                 here[row["intron"]] = int(row["molecules"])
-                # each molecule has a record on each of the three transcripts
+                # in every one of these rows the records are three times the molecules.
+                # That is a ratio of two totals: it does not show that each molecule has
+                # one record on each of the three transcripts
                 assert int(row["records"]) == 3 * int(row["molecules"])
     assert here == PASSING
     # an intron without a row in the table of run 019 had no molecule there

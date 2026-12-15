@@ -53,7 +53,7 @@ Written by Claude on 14 December 2026, after run report 019 was merged. The run 
 
 Written on 15 December 2026, after run report 020 was merged as `d6ca41505faa259ebc55b18bda3a89b12279b572`. The run was made once, on 14 December 2026, from `58da2bb9fc9361034bc12d4e85f3a9e4039329e5`, and its report is `docs/dev/run-reports/020/`. Its protocol is `docs/dev/run-specs/020-the-mapped-reads-of-line-335-at-the-junction-of-t09.md`.
 
-**This was an exploratory analysis of one gene in one line, chosen after the score was known. It is no second scoring, and the result above is unchanged.** It read the mapped records of `Dmel_CG3631` in line 335, in the mapping to the transcripts and in the mapping to the genome, and set each record against the genome and against the genome with the intron taken out.
+**This was an exploratory analysis of one gene in one line, chosen after the score was known. It is no second scoring, and the result above is unchanged.** It read the mapped records of `Dmel_CG3631` in line 335, in the mapping to the transcripts and in the mapping to the genome, and compared eligible nearby records with the sequences with and without the intron.
 
 **The outcome is `unresolved_few_or_conflicting_spliced_readings`.** In the sentence that the protocol gives for it: "1 molecule had a spliced record and no with-intron record at the assay junction. 0 additional molecules had both."
 
@@ -77,7 +77,7 @@ Written on 15 December 2026, after run report 020 was merged as `d6ca41505faa259
 | `14881536-14881595` | other | 5 | 5 |
 | `14881797-14881852` | comparator | 11 | 11 |
 
-An intron without a row in the table of run 019 had no molecule there. This is a reapplication of the screen to the same alignments, with the helpers of the package for alignments. Equal totals are good evidence against a slip of counting. They do not show that the molecules are the same ones, and they do not rule out evidence that both counts missed. At the comparator, 10 molecules met the exploratory spliced criterion alone, 9 of those had a spliced record on a transcript that passes the screen, and 11 molecules passed the screen in all.
+A missing run 019 row means zero molecules passed the screen at that intron. This is a reapplication of the screen to the same alignments, with the helpers of the package for alignments. Equal totals are good evidence against a slip of counting. They do not show that the molecules are the same ones, and they do not rule out evidence that both counts missed. At the comparator, 10 molecules met the exploratory spliced criterion alone, 9 of those had a spliced record on a transcript that passes the screen, and 11 molecules passed the screen in all.
 
 **What the run does not say.**
 
